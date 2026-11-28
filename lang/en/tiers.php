@@ -19,6 +19,7 @@ return [
     'features'          => [
         'api_requests'      => 'Up to :amount API requests per minute',
         'boosters'          => 'Campaign Boosters',
+        'custom_domain'     => 'Custom domain for a campaign',
         'discord'           => 'Unique :discord role and channel',
         'feature_influence' => 'Champion a roadmap idea',
         'file_size'         => ':size file uploads',
@@ -73,7 +74,7 @@ return [
         'current'       => 'Current subscription',
     ],
     'target'            => [
-        'elemental' => 'Maximum storage, 100 MiB uploads, up to 7 Premium worlds, and direct influence on the Kanka roadmap.',
+        'elemental' => 'Maximum storage, 100 MiB uploads, up to 7 Premium worlds, a custom domain, and direct influence on the Kanka roadmap.',
         'owlbear'   => 'Everything you need to elevate your main world or campaign with plugins, themes, bigger maps, and zero ads.',
         'wyvern'    => 'For dedicated worldbuilders and GMs who want larger uploads, more custom categories, multiple worlds, and pro tools.',
     ],
