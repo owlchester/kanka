@@ -29,7 +29,7 @@ function setup({ savedCard = true, confirmSetup = async () => ({}), couponValue 
     const coupon = element({ value: couponValue, dataset: { url: '/coupon' } });
     const card = { value: savedCard ? 'pm_saved' : '' };
     const pricingNow = element({ dataset: { originalPrice: '50.00' }, textContent: '50.00', innerHTML: '50.00' });
-    const pricingButton = element({ dataset: { originalPrice: '50.00' }, textContent: '50.00' });
+    const pricingButton = element({ dataset: { originalPrice: '50.00' }, textContent: '50.00', innerHTML: '50.00' });
     const couponError = element();
     const couponSuccess = element();
     const ids = {
@@ -79,7 +79,7 @@ function setup({ savedCard = true, confirmSetup = async () => ({}), couponValue 
         fetchCalls: () => fetchCalls,
         submitEvent: () => form.listeners.submit({ target: form, preventDefault() {} }),
         couponChange: () => coupon.listeners.change({ target: coupon }),
-        resolveCoupon: valid => resolveCoupon({ json: async () => ({ valid, error: 'Invalid coupon', price: '10', coupon: 'VALID' }) }),
+        resolveCoupon: valid => resolveCoupon({ json: async () => ({ valid, error: 'Invalid coupon', price: '<del>50.00</del> 10', coupon: 'VALID' }) }),
         submissions: () => submissions,
     };
 }
@@ -139,8 +139,8 @@ test('valid coupon updates both pricing-now and pricing-button, and invalid rest
     const first = state.couponChange();
     state.resolveCoupon(true);
     await first;
-    assert.equal(state.pricingNow.innerHTML, '10');
-    assert.equal(state.pricingButton.textContent, '10');
+    assert.equal(state.pricingNow.innerHTML, '<del>50.00</del> 10');
+    assert.equal(state.pricingButton.innerHTML, '<del>50.00</del> 10');
 
     const second = state.couponChange();
     state.resolveCoupon(false);
