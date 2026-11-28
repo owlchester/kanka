@@ -236,6 +236,8 @@ it('passes the coupon to swapAndInvoice for monthly-to-yearly switches and omits
 ]);
 
 it('rejects coupon validation for existing yearly subscribers without calling Stripe', function (): void {
+    Carbon::setTestNow(Carbon::parse('2026-11-30 12:00:00', 'UTC'));
+
     $wyvern = Tier::factory()->create(['code' => 'wyvern', 'name' => 'Wyvern']);
     $yearlyPrice = TierPrice::factory()->for($wyvern)->create([
         'currency' => 'usd',
@@ -262,3 +264,19 @@ it('rejects coupon validation for existing yearly subscribers without calling St
     expect($result['valid'])->toBeFalse()
         ->and($result['error'])->toBe(__('subscriptions/promos.errors.only-new'));
 });
+
+it('rejects CYBER26 with a SOON warning before the deal starts', function (string $code): void {
+    Carbon::setTestNow(Carbon::parse('2026-11-29 23:59:59', 'UTC'));
+
+    $wyvern = Tier::factory()->create(['code' => 'wyvern', 'name' => 'Wyvern']);
+    $user = User::factory()->create(['settings' => ['currency' => 'usd']]);
+
+    $result = (new CouponService)
+        ->user($user)
+        ->tier($wyvern)
+        ->code($code)
+        ->check();
+
+    expect($result['valid'])->toBeFalse()
+        ->and($result['error'])->toBe('SOON 👀');
+})->with(['CYBER26', 'cyber26']);
