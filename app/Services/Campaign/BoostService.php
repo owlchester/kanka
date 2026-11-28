@@ -79,6 +79,10 @@ class BoostService
         $this->campaign->boost_count = $this->campaign->boosts()->count();
         $this->campaign->saveQuietly();
 
+        if ($this->campaign->premium()) {
+            app(CustomDomainService::class)->campaign($this->campaign)->handleCampaignRestoredPremium();
+        }
+
         $key = $this->action === 'superboost' ? 'boost.superboost' : 'boost.add';
         $this->notify($key);
     }
@@ -103,6 +107,10 @@ class BoostService
         }
         $this->campaign->boost_count = $this->campaign->boosts()->count();
         $this->campaign->saveQuietly();
+
+        if ($this->campaign->premium()) {
+            app(CustomDomainService::class)->campaign($this->campaign)->handleCampaignRestoredPremium();
+        }
 
         $this->notify('premium.add');
     }
@@ -131,6 +139,10 @@ class BoostService
         }
 
         $this->campaign->saveQuietly();
+
+        if (! $this->campaign->premium()) {
+            app(CustomDomainService::class)->campaign($this->campaign)->handleCampaignLostPremium();
+        }
 
         if (isset($this->user)) {
             $key = $this->user->hasLegacyBoosterNomenclature() ? 'boost.remove' : 'premium.remove';

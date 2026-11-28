@@ -5,6 +5,7 @@ namespace App\Services\Caches;
 use App\Facades\CampaignLocalization;
 use App\Models\Campaign;
 use App\Services\Caches\Traits\Campaign\ApplicationCache;
+use App\Services\Caches\Traits\Campaign\CustomDomainCache;
 use App\Services\Caches\Traits\Campaign\DashboardCache;
 use App\Services\Caches\Traits\Campaign\FlagCache;
 use App\Services\Caches\Traits\Campaign\MemberCache;
@@ -21,6 +22,7 @@ use App\Services\Caches\Traits\PrimaryCache;
 class CampaignCacheService extends BaseCache
 {
     use ApplicationCache;
+    use CustomDomainCache;
     use DashboardCache;
     use FlagCache;
     use MemberCache;
@@ -56,6 +58,7 @@ class CampaignCacheService extends BaseCache
             'admin-role' => $this->formatAdminRole(),
             'applications' => $this->formatApplications(),
             'flags' => $this->formatFlags(),
+            'custom_domain' => $this->formatCustomDomain(),
             'time' => time(),
         ];
     }

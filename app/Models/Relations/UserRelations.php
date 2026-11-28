@@ -6,6 +6,7 @@ use App\Enums\FeatureStatus;
 use App\Models\Application;
 use App\Models\Campaign;
 use App\Models\CampaignBoost;
+use App\Models\CampaignDomain;
 use App\Models\CampaignFollower;
 use App\Models\CampaignPermission;
 use App\Models\CampaignRole;
@@ -57,6 +58,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  * @property Collection|Tutorial[] $tutorials
  * @property Collection|UserDevice[] $devices
  * @property Collection|EntityClaim[] $entityClaims
+ * @property ?CampaignDomain $customDomain
  */
 trait UserRelations
 {
@@ -315,5 +317,13 @@ trait UserRelations
     public function devices(): HasMany
     {
         return $this->hasMany(UserDevice::class);
+    }
+
+    /**
+     * @return HasOne<CampaignDomain, $this>
+     */
+    public function customDomain(): HasOne
+    {
+        return $this->hasOne(CampaignDomain::class);
     }
 }

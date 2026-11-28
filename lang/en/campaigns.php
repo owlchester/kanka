@@ -345,6 +345,7 @@ return [
         'tabs'      => [
             'achievements'      => 'Achievements',
             'customisation'     => 'Customisation',
+            'custom-domain'     => 'Custom domain',
             'danger'            => 'Danger',
             'data'              => 'Data',
             'default-images'    => 'Default thumbnails',

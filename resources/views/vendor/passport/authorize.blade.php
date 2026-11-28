@@ -27,6 +27,17 @@
         </p>
     @endif
 
+    @if (! empty($client->redirect_uris))
+        <div class="text-sm text-slate-600 dark:text-slate-400">
+            <p class="font-semibold">{{ __('Redirect URIs') }}</p>
+            <ul class="list-disc pl-5 mt-1 space-y-1 break-all">
+                @foreach ($client->redirect_uris as $redirectUri)
+                    <li><code>{{ $redirectUri }}</code></li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <div class="flex flex-col md:grid grid-cols-2 gap-4">
         <!-- Authorize Button -->
         <form method="post" action="{{ route('passport.authorizations.approve') }}">

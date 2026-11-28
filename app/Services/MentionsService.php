@@ -239,7 +239,7 @@ class MentionsService
         // outer preg_replace_callback finishes, and would otherwise clobber the flag for
         // any field:map mention that appears later in the same outer text.
         $renderMapPreview = $this->renderMapPreview;
-        $this->text = preg_replace_callback('`\[([a-z_-]+):(.*?)\]`i', function ($matches) use ($renderMapPreview) {
+        $this->text = preg_replace_callback(self::MENTION_PATTERN, function ($matches) use ($renderMapPreview) {
             // Icons
             $fontAwesomes = ['fa ', 'fas ', 'far ', 'fab ', 'ra ', 'fa-solid ', 'fa-regular ', 'fa-brands '];
             if ($matches[1] == 'icon' && Str::startsWith($matches[2], $fontAwesomes)) {
@@ -509,7 +509,7 @@ class MentionsService
      */
     protected function parseMentionsForEdit(): self
     {
-        $this->text = preg_replace_callback('`\[([a-z_-]+):(.*?)\]`i', function ($matches) {
+        $this->text = preg_replace_callback(self::MENTION_PATTERN, function ($matches) {
             $data = $this->extractData($matches);
 
             if ($data['type'] === 'post') {
@@ -696,7 +696,7 @@ class MentionsService
     {
         // First, let's prepare all mentions to do a single query on the entities table
         $this->mentionedEntities = [];
-        preg_replace_callback('`\[([a-z_-]+):(.*?)\]`i', function ($matches) {
+        preg_replace_callback(self::MENTION_PATTERN, function ($matches) {
             $segments = explode('|', $matches[2]);
             $id = (int) $segments[0];
 

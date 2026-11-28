@@ -43,7 +43,7 @@ export const MentionParser = Extension.create<MentionParserOptions>({
                     let modified = false
 
                     // Regular expression to match mentions like [moduleName:id] or [moduleName:id|page:inventory|alias:456]
-                    const mentionRegex = /\[([a-zA-Z_]+):(\d+)(?:\|[^\]]+)?\]/g
+                    const mentionRegex = /\[([0-9_-]*[a-zA-Z][a-zA-Z0-9_-]*):(\d+)(?:\|[^\]]+)?\]/g
 
                     newState.doc.descendants((node, pos) => {
                         if (node.isText && node.text) {

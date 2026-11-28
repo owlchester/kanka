@@ -583,3 +583,47 @@ it('flags unfiltered bookmarks that duplicate custom categories without flagging
         ->assertSee('data-duplicate-bookmarks-banner', false)
         ->assertSee(__('campaigns/sidebar-v2.manage_bookmarks'));
 });
+
+it('preserves sidebar_v2 and other ui_settings when updating the campaign', function () {
+    $sidebarV2 = [
+        'enabled' => true,
+        'layouts' => [
+            'default' => [
+                'items' => [
+                    ['id' => 'system:dashboard'],
+                ],
+            ],
+        ],
+    ];
+    $legacySidebar = [
+        'order' => ['characters' => null],
+    ];
+
+    $this->campaign->update([
+        'ui_settings' => [
+            'sidebar_v2' => $sidebarV2,
+            'sidebar' => $legacySidebar,
+            'connections' => 1,
+            'hide_members' => '1',
+        ],
+    ]);
+
+    $this->patch(route('campaigns.update', $this->campaign), [
+        'name' => $this->campaign->name,
+        'ui_settings' => [
+            'hide_members' => '0',
+            'hide_history' => '1',
+        ],
+    ])->assertRedirect();
+
+    $uiSettings = $this->campaign->fresh()->ui_settings;
+
+    expect($uiSettings)
+        ->toMatchArray([
+            'sidebar_v2' => $sidebarV2,
+            'sidebar' => $legacySidebar,
+            'connections' => 1,
+            'hide_history' => '1',
+        ])
+        ->not->toHaveKey('hide_members');
+});

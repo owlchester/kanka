@@ -47,6 +47,10 @@ return [
             'driver' => 'passport',
             'provider' => 'users',
         ],
+
+        'guest' => [
+            'driver' => 'null',
+        ],
     ],
 
     /*

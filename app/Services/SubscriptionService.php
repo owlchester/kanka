@@ -19,6 +19,7 @@ use App\Models\Role;
 use App\Models\SubscriptionCancellation;
 use App\Models\Tier;
 use App\Models\TierPrice;
+use App\Services\Campaign\CustomDomainService;
 use App\Services\Roadmap\FeatureChampionService;
 use App\Services\Subscription\YearlyNudgeService;
 use App\Traits\UserAware;
@@ -298,6 +299,12 @@ class SubscriptionService
 
         if ($this->tier->name !== Pledge::ELEMENTAL) {
             app(FeatureChampionService::class)->user($this->user)->releaseActive();
+        }
+
+        if ($this->tier->name !== Pledge::ELEMENTAL && ! $this->user->hasRole('admin')) {
+            app(CustomDomainService::class)->user($this->user)->handleUserLostEligibility();
+        } else {
+            app(CustomDomainService::class)->user($this->user)->handleUserRestoredEligibility();
         }
 
         // We're so far, good. Let's add the user to the subscriber group

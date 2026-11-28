@@ -8,6 +8,7 @@ use App\Models\Pledge;
 use App\Models\Role;
 use App\Models\User;
 use App\Notifications\Header;
+use App\Services\Campaign\CustomDomainService;
 use App\Services\DiscordService;
 use App\Services\Roadmap\FeatureChampionService;
 use Exception;
@@ -82,6 +83,7 @@ class SubscriptionEndJob implements ShouldQueue
 
         // Release any active roadmap champion slot
         app(FeatureChampionService::class)->user($user)->releaseActive();
+        app(CustomDomainService::class)->user($user)->handleUserLostEligibility();
 
         // Cleanup the subscriber role
         /** @var Role $role */

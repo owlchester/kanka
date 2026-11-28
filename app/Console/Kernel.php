@@ -2,6 +2,7 @@
 
 namespace App\Console;
 
+use App\Console\Commands\Campaigns\ExpireCustomDomainGracePeriods;
 use App\Console\Commands\Campaigns\ImportS3CleanupCommand;
 use App\Console\Commands\Campaigns\VisibileEntityCountCommand;
 use App\Console\Commands\Cleanup\AnonymiseUserLogs;
@@ -53,6 +54,7 @@ class Kernel extends ConsoleKernel
         $schedule->command(PauseResumingCommand::class)->onOneServer()->dailyAt('06:45');
         $schedule->command(NudgeYearlyCommand::class)->onOneServer()->dailyAt('09:00');
         $schedule->command(RegenerateDiscordToken::class)->onOneServer()->dailyAt('00:15');
+        $schedule->command(ExpireCustomDomainGracePeriods::class)->onOneServer()->dailyAt('00:25');
         $schedule->command(VisibileEntityCountCommand::class)->onOneServer()->dailyAt('01:00');
         $schedule->command(CleanupTrashed::class)->onOneServer()->dailyAt('01:15');
         $schedule->command('backup:clean')->onOneServer()->dailyAt('01:20');

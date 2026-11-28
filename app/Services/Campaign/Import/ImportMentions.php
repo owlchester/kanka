@@ -18,7 +18,7 @@ trait ImportMentions
         }
 
         $text = preg_replace_callback(
-            '`\[([a-z_]+):(.*?)\]`i',
+            '`\[([0-9_-]*[a-z][a-z0-9_-]*):(.*?)\]`i',
             function ($matches) {
                 $segments = explode('|', $matches[2]);
                 $oldEntityID = (int) $segments[0];

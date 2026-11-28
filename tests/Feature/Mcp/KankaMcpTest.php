@@ -33,6 +33,8 @@ use App\Services\Caches\CampaignCacheService;
 use App\Services\Caches\UserCacheService;
 use App\Services\Campaign\ModuleService;
 use App\Services\Permissions\EntityPermission as EntityPermissionService;
+use Illuminate\Support\Facades\Log;
+use Laravel\Passport\ClientRepository;
 use Laravel\Passport\Passport;
 
 beforeEach(function () {
@@ -454,4 +456,63 @@ it('adds an article post and creates a relation defaulting to admin-only visibil
             ->where('attitude', 25)
             ->where('visibility', Visibility::Admin->value)
             ->etc());
+});
+
+it('logs rejected redirect URIs during MCP OAuth client registration', function () {
+    config(['mcp.redirect_domains' => ['https://allowed.example']]);
+    Log::spy();
+
+    $this->postJson('/oauth/register', [
+        'client_name' => 'DeepSeek Client',
+        'redirect_uris' => ['https://chat.deepseek.com/oauth/callback'],
+    ])
+        ->assertStatus(400)
+        ->assertJsonPath('error', 'invalid_redirect_uri');
+
+    Log::shouldHaveReceived('warning')
+        ->once()
+        ->withArgs(function (string $message, array $context): bool {
+            return $message === 'MCP OAuth client registration rejected: invalid redirect URI'
+                && ($context['client_name'] ?? null) === 'DeepSeek Client'
+                && ($context['redirect_uris'] ?? null) === ['https://chat.deepseek.com/oauth/callback']
+                && is_string($context['error_description'] ?? null);
+        });
+});
+
+it('does not log a warning when MCP OAuth client registration succeeds', function () {
+    config(['mcp.redirect_domains' => ['https://allowed.example']]);
+    Log::spy();
+
+    $this->postJson('/oauth/register', [
+        'client_name' => 'Allowed Client',
+        'redirect_uris' => ['https://allowed.example/callback'],
+    ])->assertCreated();
+
+    Log::shouldNotHaveReceived('warning');
+});
+
+it('displays all client redirect URIs on the OAuth authorization screen', function () {
+    $this->actingAs(User::factory()->create());
+
+    $client = app(ClientRepository::class)->createAuthorizationCodeGrantClient(
+        name: 'Test Client',
+        redirectUris: ['https://app.example/callback', 'https://app.example/callback-alt'],
+        confidential: false,
+        enableDeviceFlow: false,
+    );
+
+    $codeChallenge = rtrim(strtr(base64_encode(hash('sha256', 'test-verifier', true)), '+/', '-_'), '=');
+
+    $this->get(route('passport.authorizations.authorize', [
+        'client_id' => $client->id,
+        'redirect_uri' => 'https://app.example/callback',
+        'response_type' => 'code',
+        'scope' => 'mcp:use',
+        'code_challenge' => $codeChallenge,
+        'code_challenge_method' => 'S256',
+    ]))
+        ->assertOk()
+        ->assertViewIs('vendor.passport.authorize')
+        ->assertSee('https://app.example/callback')
+        ->assertSee('https://app.example/callback-alt');
 });
