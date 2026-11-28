@@ -13,7 +13,7 @@ export interface MentionOptions {
 export const MentionPluginKey = new PluginKey('mention')
 
 const mentionIdentity = (element: HTMLElement) =>
-    element.getAttribute('data-mention')?.match(/^\[?([a-zA-Z_-]+:\d+)(?=[|\]]|$)/)?.[1]
+    element.getAttribute('data-mention')?.match(/^\[?([0-9_-]*[a-zA-Z][a-zA-Z0-9_-]*:\d+)(?=[|\]]|$)/)?.[1]
 
 const mentionId = (element: HTMLElement) =>
     mentionIdentity(element)?.split(':')[1] ?? element.getAttribute('data-id')

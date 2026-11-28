@@ -4,7 +4,9 @@ import { getSchema } from '@tiptap/core'
 import StarterKit from '@tiptap/starter-kit'
 import Link from '@tiptap/extension-link'
 import { DOMParser as PMDOMParser } from '@tiptap/pm/model'
+import { EditorState } from '@tiptap/pm/state'
 import { Mention } from './Mention.ts'
+import { MentionParser } from './MentionParser.ts'
 
 const entity = {
     id: 123,
@@ -101,4 +103,67 @@ test('a[data-mention] takes precedence over Link a[href] in ProseMirror DOMParse
     assert.ok(mentionRuleIndex !== -1, 'Missing mention parseDOM rule')
     assert.ok(linkRuleIndex !== -1, 'Missing link parseDOM rule')
     assert.ok(mentionRuleIndex < linkRuleIndex, 'a[data-mention] must match before a[href]')
+})
+
+test('mention HTML round trip supports underscores, hyphens, and digits in type codes', () => {
+    for (const typeCode of ['attribute_template', 'my_custom_type', 'my-custom-type', 'tier-1', '2nd-edition']) {
+        const mentionCode = `${typeCode}:123`
+        const { node, htmlAttrs } = roundTrip({
+            id: '123',
+            mention: mentionCode,
+            name: 'Custom Entity',
+            entity,
+        })
+
+        assert.equal(node.attrs.id, '123')
+        assert.equal(node.attrs.mention, mentionCode)
+        assert.equal(htmlAttrs['data-mention'], `[${mentionCode}]`)
+    }
+})
+
+test('MentionParser converts mentions with underscores, hyphens, and digits while ignoring numeric timestamps', () => {
+    const parserSchema = getSchema([
+        StarterKit,
+        Mention.configure({ resolveEntity: id => id === '123' ? entity : null }),
+        MentionParser.configure({ entities: [entity] }),
+    ])
+
+    const plugin = MentionParser.config.addProseMirrorPlugins.call({
+        options: { entities: [entity] },
+    })[0]
+
+    const emptyDoc = parserSchema.node('doc', null, [
+        parserSchema.node('paragraph'),
+    ])
+    let state = EditorState.create({
+        doc: emptyDoc,
+        schema: parserSchema,
+        plugins: [plugin],
+    })
+
+    const text = 'Check [attribute_template:123], [my_category:123], [my-category:123|Custom|page:inventory], [tier-1:123] at [12:30].'
+    state = state.apply(state.tr.insertText(text, 1))
+
+    const mentions = []
+    let plainText = ''
+    state.doc.descendants(node => {
+        if (node.type.name === 'mention') {
+            mentions.push({
+                mention: node.attrs.mention,
+                id: node.attrs.id,
+                label: node.attrs.label,
+                config: node.attrs.config,
+            })
+        } else if (node.isText) {
+            plainText += node.text
+        }
+    })
+
+    assert.deepEqual(mentions, [
+        { mention: 'attribute_template:123', id: '123', label: '', config: null },
+        { mention: 'my_category:123', id: '123', label: '', config: null },
+        { mention: 'my-category:123', id: '123', label: 'Custom', config: 'page:inventory' },
+        { mention: 'tier-1:123', id: '123', label: '', config: null },
+    ])
+    assert.ok(plainText.includes('[12:30]'))
 })

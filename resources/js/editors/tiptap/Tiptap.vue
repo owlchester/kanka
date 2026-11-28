@@ -416,7 +416,7 @@
                     }
                 }
 
-                const mentionPattern = /\[([a-zA-Z_]+):(\d+)(?:\|[^\]]+)?\]/
+                const mentionPattern = /\[([0-9_-]*[a-zA-Z][a-zA-Z0-9_-]*):(\d+)(?:\|[^\]]+)?\]/
                 // Keep rich-text pastes on Tiptap's default path, even when they contain mentions.
                 if (!htmlText && mentionPattern.test(plainText)) {
                     editor.value?.commands.insertContent(plainText)
@@ -464,7 +464,7 @@
     const serializeMentionToText = (node: any): string => {
         const config = node.attrs.config
         const id = node.attrs.id
-        const identity = node.attrs.mention?.match(/^\[?([a-zA-Z_-]+:\d+)(?=[|\]]|$)/)?.[1]
+        const identity = node.attrs.mention?.match(/^\[?([0-9_-]*[a-zA-Z][a-zA-Z0-9_-]*:\d+)(?=[|\]]|$)/)?.[1]
         if (!identity) return node.attrs.label || node.attrs.name || id || ''
 
         const parts = [identity]
@@ -492,7 +492,7 @@
         const postIds: number[] = []
 
         // Match patterns like [entity_type:123] or [entity_type:123|label] or [entity_type:123|label|config]
-        const mentionPattern = /\[([a-zA-Z_]+):(\d+)(?:\|[^\]]+)?\]/g
+        const mentionPattern = /\[([0-9_-]*[a-zA-Z][a-zA-Z0-9_-]*):(\d+)(?:\|[^\]]+)?\]/g
         let match
 
         while ((match = mentionPattern.exec(content)) !== null) {
