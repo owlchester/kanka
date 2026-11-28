@@ -141,31 +141,32 @@ defineExpose({
                 <button
                     v-for="(item, itemIndex) in section.items"
                     :key="item.id ?? `${section.key}-${itemIndex}`"
+                    type="button"
                     @click="selectItem(getFlatIndex(section.key, itemIndex))"
-                    class="mention-item flex items-center gap-2 w-full text-left px-3 py-2 hover:bg-base-200 text-xs justify-between cursor-pointer"
+                    class="mention-item flex items-center gap-4 w-full text-left px-3 py-2 hover:bg-base-200 text-xs justify-between cursor-pointer"
                     :class="{ 'bg-base-200': getFlatIndex(section.key, itemIndex) === selectedIndex }"
                 >
-                    <div class="flex gap-2 items-center">
+                    <div class="flex gap-2 items-center min-w-0">
                         <template v-if="section.key === 'new'">
-                            <i class="fa-regular fa-plus text-success" aria-hidden="true"></i>
+                            <i class="fa-regular fa-plus text-success shrink-0" aria-hidden="true"></i>
                         </template>
                         <img
                             v-else-if="item.image"
                             :src="item.image"
                             :alt="item.image_alt || item.name"
                             loading="lazy"
-                            class="w-6 h-6 rounded-full object-cover"
+                            class="w-6 h-6 rounded-full object-cover shrink-0"
                         />
-                        <span class="mention-name flex gap-1">
+                        <span class="mention-name flex items-center gap-1 min-w-0">
                             <span v-html="item.name"></span>
                             <template v-if="item.alias_name">
-                                <i class="fa-regular fa-masks-theater" aria-hidden="true"></i>
+                                <i class="fa-regular fa-masks-theater shrink-0" aria-hidden="true"></i>
                                 ({{ item.alias_name }})
                             </template>
                         </span>
                     </div>
-                    <span v-if="item.type" class="mention-type text-neutral-content" v-html="item.type"></span>
-                    <span v-if="item.value" class="text-neutral-content" v-html="item.value"></span>
+                    <span v-if="item.type" class="mention-type text-neutral-content text-right" v-html="item.type"></span>
+                    <span v-if="item.value" class="text-neutral-content text-right" v-html="item.value"></span>
                 </button>
             </div>
         </template>
@@ -187,6 +188,7 @@ defineExpose({
 <style scoped>
 .mention-list {
     min-width: 200px;
+    scrollbar-gutter: stable;
 }
 
 .mention-item {
