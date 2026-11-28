@@ -5,6 +5,7 @@ use App\Enums\CampaignVisibility;
 use App\Http\Middleware\ReplicationSwitcher;
 use App\Models\Campaign;
 use App\Models\CampaignDomain;
+use App\Models\EntityType;
 use App\Models\User;
 
 beforeEach(function () {
@@ -176,13 +177,91 @@ it('renders a neutral 404 inactive page without leaking campaign details', funct
     $response->assertNotFound()
         ->assertHeader('Cache-Control', 'no-store, private')
         ->assertSee('<meta name="robots" content="noindex, nofollow" />', false)
-        ->assertSee(__('campaigns/custom-domain.inactive.title'), false)
+        ->assertSee(__('campaigns/custom-domain.inactive.title'))
+        ->assertSee(__('campaigns/custom-domain.inactive.dns_ok', ['app' => 'MyRPGHost']))
         ->assertSee('https://worldbuilder.example.org', false)
         ->assertSee('MyRPGHost', false)
         ->assertDontSee('Secret Campaign Name', false);
+
+    if (($domainOverrides['status'] ?? null) === CampaignDomainStatus::Pending) {
+        $response->assertSee(__('campaigns/custom-domain.inactive.pending_activation', ['app' => 'MyRPGHost']));
+    } else {
+        $response->assertSee(__('campaigns/custom-domain.inactive.not_active', ['app' => 'MyRPGHost']));
+    }
 })->with([
     'pending domain' => [[], ['status' => CampaignDomainStatus::Pending]],
     'suspended domain' => [[], ['status' => CampaignDomainStatus::Suspended]],
     'non-premium campaign' => [['boost_count' => 3], []],
     'private campaign' => [['visibility_id' => CampaignVisibility::private], []],
 ]);
+
+it('restricts default thumbnails to campaign members and hides it from non-member sidebars', function () {
+    config(['limits.campaigns.premium' => true]);
+
+    $this->asUser()->withCampaign([
+        'slug' => 'thumb-world',
+        'boost_count' => 4,
+        'visibility_id' => CampaignVisibility::public,
+    ]);
+
+    $campaign = Campaign::first();
+    $member = User::first();
+    $nonMember = User::factory()->create();
+
+    CampaignDomain::factory()->active()->create([
+        'campaign_id' => $campaign->id,
+        'user_id' => $member->id,
+        'domain' => 'thumb.test',
+    ]);
+
+    $this->get('http://thumb.test/')
+        ->assertSuccessful()
+        ->assertDontSee('/placeholder-images', false);
+
+    $this->get('http://thumb.test/w/' . $campaign->slug . '/placeholder-images')
+        ->assertRedirect();
+
+    auth()->shouldUse('web');
+    $this->get('http://localhost/w/' . $campaign->slug . '/placeholder-images')
+        ->assertRedirect();
+
+    $this->actingAs($nonMember)
+        ->get('http://localhost/w/' . $campaign->slug . '/placeholder-images')
+        ->assertForbidden();
+
+    $this->actingAs($member)
+        ->get('http://localhost/w/' . $campaign->slug . '/placeholder-images')
+        ->assertSuccessful();
+});
+
+it('hides entity listing filters and the 100 per-page option on custom domains', function () {
+    $this->asUser()->withCampaign([
+        'slug' => 'grid-world',
+        'boost_count' => 4,
+        'visibility_id' => CampaignVisibility::public,
+    ])->withCharacters();
+
+    $campaign = Campaign::first();
+    CampaignDomain::factory()->active()->create([
+        'campaign_id' => $campaign->id,
+        'user_id' => User::first()->id,
+        'domain' => 'grid.test',
+    ]);
+
+    $entityType = EntityType::where('code', 'character')->firstOrFail();
+
+    $this->getJson('http://grid.test/w/' . $campaign->slug . '/t/' . $entityType->getRouteKey() . '/api')
+        ->assertSuccessful()
+        ->assertJsonPath('filters.enabled', false)
+        ->assertJsonPath('perPageOptions', [15, 25, 45])
+        ->assertJsonPath('subscriberPerPageOptions', [])
+        ->assertJsonPath('urls.preferences', null)
+        ->assertJsonPath('urls.preferencesReset', null);
+
+    auth()->shouldUse('web');
+    $this->getJson('http://localhost/w/' . $campaign->slug . '/t/' . $entityType->getRouteKey() . '/api')
+        ->assertSuccessful()
+        ->assertJsonPath('filters.enabled', true)
+        ->assertJsonPath('perPageOptions', [15, 25, 45, 100])
+        ->assertJsonPath('subscriberPerPageOptions', [100]);
+});

@@ -296,6 +296,7 @@ class IndexController extends Controller
         ];
 
         $bookmarkable = $this->filterService->activeFiltersCount() > 0 && auth()->check() && auth()->user()->can('create', [Bookmark::class, $campaign]) && ! $request->has('bookmark');
+        $isCustomDomain = Domain::isCustom();
 
         return response()->json([
             'error' => $loadError,
@@ -325,11 +326,12 @@ class IndexController extends Controller
                 'delete' => route('bulk.delete', [$campaign, $entityType]),
                 'print' => route('bulk.print', [$campaign, $entityType]),
                 'bookmark' => route('filters.modal_form', [$campaign, $entityType]),
-                'preferences' => route('entities.listing-preferences.update', [$campaign, $entityType]),
-                'preferencesReset' => route('entities.listing-preferences.destroy', [$campaign, $entityType]),
+                'preferences' => $isCustomDomain ? null : route('entities.listing-preferences.update', [$campaign, $entityType]),
+                'preferencesReset' => $isCustomDomain ? null : route('entities.listing-preferences.destroy', [$campaign, $entityType]),
             ],
             'csrf' => csrf_token(),
             'filters' => [
+                'enabled' => ! $isCustomDomain,
                 'count' => $this->filterService->activeFiltersCount(),
                 'name' => $this->filterService->single('name'),
                 'active' => $hasListingCriteria,
@@ -361,8 +363,8 @@ class IndexController extends Controller
                 'isSubscriber' => auth()->check() && auth()->user()->isSubscriber(),
                 'url' => route('datagrids.subscription'),
             ],
-            'perPageOptions' => $this->paginationService->options(),
-            'subscriberPerPageOptions' => $this->paginationService->subscriberOnlyOptions(),
+            'perPageOptions' => $isCustomDomain ? $this->paginationService->guestOptions() : $this->paginationService->options(),
+            'subscriberPerPageOptions' => $isCustomDomain ? [] : $this->paginationService->subscriberOnlyOptions(),
             'emptyState' => [
                 'title' => __('lists.empty.title', ['plural' => strtolower($entityType->plural())]),
                 'helper' => __($entityType->pluralCode() . '.lists.empty'),

@@ -60,6 +60,9 @@ return [
     'inactive' => [
         'title' => 'Custom domain inactive',
         'body' => 'The custom domain :domain is not currently active.',
+        'dns_ok' => 'Your DNS is pointing to :app\'s servers.',
+        'pending_activation' => 'The :app team has activated your custom domain. You\'ll be notified as soon as it\'s live.',
+        'not_active' => 'This custom domain is active and eligible in :app campaign settings.',
         'back_to_app' => 'Go to :app',
     ],
 ];

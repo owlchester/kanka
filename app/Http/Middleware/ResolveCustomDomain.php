@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\CampaignDomainStatus;
 use App\Facades\AdCache;
 use App\Facades\CampaignLocalization;
 use App\Facades\Domain;
@@ -31,6 +32,7 @@ class ResolveCustomDomain
             return response()
                 ->view('errors.custom-domain-inactive', [
                     'domain' => $campaignDomain->domain,
+                    'isPending' => $campaignDomain->status === CampaignDomainStatus::Pending,
                 ], 404, ['Cache-Control' => 'no-store']);
         }
 
