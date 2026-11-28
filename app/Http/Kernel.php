@@ -34,6 +34,7 @@ class Kernel extends HttpKernel
      */
     protected $middleware = [
         Middleware\TrustProxies::class,
+        Middleware\ResolveCustomDomain::class,
         HandleCors::class,
         CheckForMaintenanceMode::class,
         ValidatePostSize::class,
@@ -49,6 +50,7 @@ class Kernel extends HttpKernel
             Middleware\EncryptCookies::class,
             AddQueuedCookiesToResponse::class,
             StartSession::class,
+            Middleware\EnforceCustomDomain::class,
             AuthenticateSession::class,
             ShareErrorsFromSession::class,
             Middleware\VerifyCsrfToken::class,
@@ -65,6 +67,7 @@ class Kernel extends HttpKernel
         ],
         'api' => [
             // Do this in the routes 'throttle:rate_limit,1',
+            Middleware\EnforceCustomDomain::class,
             'bindings',
             Middleware\ApiLogMiddleware::class,
         ],
@@ -73,6 +76,7 @@ class Kernel extends HttpKernel
             Middleware\EncryptCookies::class,
             AddQueuedCookiesToResponse::class,
             StartSession::class,
+            Middleware\EnforceCustomDomain::class,
             ShareErrorsFromSession::class,
             Middleware\VerifyCsrfToken::class,
             SubstituteBindings::class,
@@ -80,6 +84,7 @@ class Kernel extends HttpKernel
             ReplicationSwitcher::class,
         ],
         'webhooks' => [
+            Middleware\EnforceCustomDomain::class,
             SubstituteBindings::class,
             Middleware\HttpsProtocol::class,
         ],

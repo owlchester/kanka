@@ -2,13 +2,24 @@
 
 namespace App\Http\Controllers;
 
+use App\Facades\Domain;
 use App\Models\Campaign;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
 
 class HomeController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        if (Domain::isCustom()) {
+            $campaign = Domain::customCampaign();
+            if ($campaign !== null) {
+                $request->route()?->setParameter('campaign', $campaign);
+
+                return app(DashboardController::class)->index($campaign);
+            }
+        }
+
         if (auth()->guest()) {
             return redirect()->route('login');
         }
