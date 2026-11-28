@@ -147,6 +147,18 @@
                             ></x-sidebar.element>
                         </li>
                     @endif
+                    @if (config('domains.custom.enabled'))
+                        @can('customDomain', $campaign)
+                            <li class="px-2 section-custom-domain {{ $active('custom-domain') }}">
+                                <x-sidebar.element
+                                    :url="route('campaign.custom-domain', [$campaign])"
+                                    icon="fa-duotone fa-globe"
+                                    :text="__('campaigns.show.tabs.custom-domain')"
+                                    premium
+                                ></x-sidebar.element>
+                            </li>
+                        @endcan
+                    @endif
                     @endif
                 </ul>
             </li>

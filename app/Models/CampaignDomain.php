@@ -98,11 +98,18 @@ class CampaignDomain extends Model
         return 'custom_domain:' . self::normalize($domain);
     }
 
+    public function inGracePeriod(): bool
+    {
+        return $this->status === CampaignDomainStatus::Active
+            && $this->grace_ends_at !== null
+            && $this->grace_ends_at->isFuture();
+    }
+
     public function isServable(): bool
     {
         return $this->status === CampaignDomainStatus::Active
             && $this->campaign !== null
-            && $this->campaign->premium()
+            && ($this->campaign->premium() || $this->inGracePeriod())
             && ($this->campaign->isPublic() || $this->campaign->isUnlisted());
     }
 }
