@@ -2,6 +2,7 @@
 
 use App\Enums\CampaignDomainStatus;
 use App\Enums\CampaignVisibility;
+use App\Facades\Domain;
 use App\Http\Middleware\ReplicationSwitcher;
 use App\Models\Campaign;
 use App\Models\CampaignDomain;
@@ -215,7 +216,10 @@ it('overrides session cookie domain for custom domain requests and restores it a
 });
 
 it('generates non-campaign links using app.url while keeping campaign and utility routes on the custom domain', function () {
-    config(['app.url' => 'https://selfhosted.example.org']);
+    config([
+        'app.url' => 'https://selfhosted.example.org',
+        'app.name' => 'SelfHostRPG',
+    ]);
 
     $this->asUser()->withCampaign([
         'slug' => 'my-world',
@@ -224,7 +228,7 @@ it('generates non-campaign links using app.url while keeping campaign and utilit
     ]);
 
     $campaign = Campaign::first();
-    CampaignDomain::factory()->active()->create([
+    $domain = CampaignDomain::factory()->active()->create([
         'campaign_id' => $campaign->id,
         'user_id' => User::first()->id,
         'domain' => 'myworld.test',
@@ -232,9 +236,18 @@ it('generates non-campaign links using app.url while keeping campaign and utilit
 
     $this->get('http://myworld.test/')
         ->assertSuccessful()
-        ->assertSee('https://selfhosted.example.org/login', false)
-        ->assertSee('https://selfhosted.example.org/roadmap', false)
+        ->assertSee('https://selfhosted.example.org/w/' . $campaign->slug, false)
+        ->assertSee('https://selfhosted.example.org', false)
         ->assertSee('http://myworld.test/w/' . $campaign->slug, false);
+
+    Domain::setCustomDomain($domain, $campaign);
+    try {
+        expect(route('login'))->toBe('https://selfhosted.example.org/login')
+            ->and(route('roadmap'))->toBe('https://selfhosted.example.org/roadmap')
+            ->and(route('home'))->toBe('https://selfhosted.example.org');
+    } finally {
+        Domain::clearCustomDomain();
+    }
 
     $this->get('http://myworld.test/_ccapi/country')->assertSuccessful();
     expect(route('cookieconsent.country'))->toBe('http://myworld.test/_ccapi/country');

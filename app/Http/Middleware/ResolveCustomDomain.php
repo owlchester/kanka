@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Facades\AdCache;
 use App\Facades\CampaignLocalization;
 use App\Facades\Domain;
 use Closure;
@@ -27,7 +28,10 @@ class ResolveCustomDomain
         }
 
         if (! $campaignDomain->isServable()) {
-            abort(404);
+            return response()
+                ->view('errors.custom-domain-inactive', [
+                    'domain' => $campaignDomain->domain,
+                ], 404, ['Cache-Control' => 'no-store']);
         }
 
         $allowedReadMethod = in_array($request->method(), ['GET', 'HEAD', 'OPTIONS'], true);
@@ -44,6 +48,7 @@ class ResolveCustomDomain
         }
 
         Domain::setCustomDomain($campaignDomain, $campaign);
+        AdCache::adless();
 
         $previousSessionDomain = config('session.domain');
         $previousGuard = Auth::getDefaultDriver();

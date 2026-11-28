@@ -15,6 +15,7 @@ class CampaignDomainObserver
     public function saved(CampaignDomain $campaignDomain): void
     {
         Cache::forget(CampaignDomain::cacheKey($campaignDomain->domain));
+        Cache::forget(CampaignDomain::campaignCacheKey($campaignDomain->campaign_id));
 
         if ($campaignDomain->wasChanged('domain')) {
             $original = $campaignDomain->getOriginal('domain');
@@ -22,10 +23,18 @@ class CampaignDomainObserver
                 Cache::forget(CampaignDomain::cacheKey($original));
             }
         }
+
+        if ($campaignDomain->wasChanged('campaign_id')) {
+            $originalCampaignId = $campaignDomain->getOriginal('campaign_id');
+            if (is_numeric($originalCampaignId)) {
+                Cache::forget(CampaignDomain::campaignCacheKey((int) $originalCampaignId));
+            }
+        }
     }
 
     public function deleted(CampaignDomain $campaignDomain): void
     {
         Cache::forget(CampaignDomain::cacheKey($campaignDomain->domain));
+        Cache::forget(CampaignDomain::campaignCacheKey($campaignDomain->campaign_id));
     }
 }

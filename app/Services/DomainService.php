@@ -4,8 +4,10 @@ namespace App\Services;
 
 use App\Models\Campaign;
 use App\Models\CampaignDomain;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 class DomainService
 {
@@ -156,5 +158,79 @@ class DomainService
         }
 
         return ltrim($route->uri(), '/') === '' || $this->isCustomDomainRoute($route);
+    }
+
+    public function activeDomainForCampaign(Campaign $campaign): ?string
+    {
+        if ($this->isCustom() && $this->customCampaign?->id === $campaign->id && $this->customDomain !== null) {
+            return $this->customDomain->domain;
+        }
+
+        $domainId = Cache::remember(
+            CampaignDomain::campaignCacheKey($campaign->id),
+            now()->addMinutes(5),
+            fn (): int => (int) (CampaignDomain::active()->where('campaign_id', $campaign->id)->value('id') ?? 0)
+        );
+
+        if ($domainId === 0) {
+            return null;
+        }
+
+        $campaignDomain = CampaignDomain::find($domainId);
+        if ($campaignDomain === null) {
+            return null;
+        }
+
+        $campaignDomain->setRelation('campaign', $campaign);
+
+        return $campaignDomain->isServable() ? $campaignDomain->domain : null;
+    }
+
+    public function currentAppUrl(?Campaign $campaign = null): string
+    {
+        $base = $this->appBaseUrl();
+        if ($campaign === null) {
+            return $base;
+        }
+
+        $path = ltrim(request()->path(), '/');
+        if ($path === '') {
+            return $base . '/w/' . $campaign->getRouteKey();
+        }
+
+        if (str_starts_with($path, 'w/')) {
+            return $base . '/' . $path;
+        }
+
+        return $base . '/w/' . $campaign->getRouteKey();
+    }
+
+    public function canonicalUrl(Request $request, ?Campaign $campaign = null): string
+    {
+        $cleanUrl = Str::before($request->fullUrl(), '%3');
+        if ($campaign === null) {
+            return $cleanUrl;
+        }
+
+        $activeDomain = $this->activeDomainForCampaign($campaign);
+        if ($activeDomain === null) {
+            return $cleanUrl;
+        }
+
+        $scheme = (app()->isProduction() || $request->isSecure()) ? 'https' : $request->getScheme();
+        $path = ltrim($request->path(), '/');
+        $isDashboardRoot = $path === ''
+            || $path === 'w/' . $campaign->slug
+            || $path === 'w/' . $campaign->id;
+
+        $canonical = $isDashboardRoot
+            ? "{$scheme}://{$activeDomain}"
+            : "{$scheme}://{$activeDomain}/{$path}";
+
+        if (! $isDashboardRoot && $request->getQueryString()) {
+            $canonical .= '?' . Str::before($request->getQueryString(), '%3');
+        }
+
+        return $canonical;
     }
 }

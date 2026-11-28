@@ -53,4 +53,13 @@ return [
         'requested' => 'Your custom domain request has been submitted and is pending activation.',
         'removed' => 'The custom domain has been removed from this campaign.',
     ],
+    'ui' => [
+        'open_in_app' => 'Open in :app',
+        'powered_by' => 'Powered by :app',
+    ],
+    'inactive' => [
+        'title' => 'Custom domain inactive',
+        'body' => 'The custom domain :domain is not currently active.',
+        'back_to_app' => 'Go to :app',
+    ],
 ];

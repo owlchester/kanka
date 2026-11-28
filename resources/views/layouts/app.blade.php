@@ -6,7 +6,7 @@
 $seoTitle = isset($seoTitle) ? $seoTitle : (isset($title) ? $title : null);
 $showSidebar = (!empty($sidebar) && $sidebar === 'settings') || !empty($campaign);
 $sidebarCollapsed = Cookie::get('toggleState') === 'collapsed';
-$cleanCanonical = \Illuminate\Support\Str::before(request()->fullUrl(), '%3');
+$cleanCanonical = \App\Facades\Domain::canonicalUrl(request(), $campaign ?? null);
 $themeOverride = request()->get('_theme');
 if (!empty($themeOverride) && in_array($themeOverride, ['dark', 'midnight', 'base'])) {
     $specificTheme = ($themeOverride === 'base') ? 'light' : $themeOverride;
@@ -26,14 +26,17 @@ if (!empty($themeOverride) && in_array($themeOverride, ['dark', 'midnight', 'bas
 ?><!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" class="scroll-pt-16 overflow-auto">
 <head>
-@include('layouts.tracking.tracking')
+@includeWhen(!\App\Facades\Domain::isCustom(), 'layouts.tracking.tracking')
     <meta charset="utf-8">
     <title>{!! $seoTitle !!}</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta content='width=device-width, initial-scale=1, maximum-scale=5' name='viewport'>
     <meta property="og:title" content="{!! $seoTitle !!}" />
-    <meta property="og:site_name" content="{{ config('app.site_name') }}" />
+    <meta property="og:site_name" content="{{ \App\Facades\Domain::isCustom() && !empty($campaign) ? $campaign->name : config('app.site_name') }}" />
     <link rel="canonical" href="{{ $cleanCanonical }}" />
+    @if (!empty($campaign) && $campaign->isUnlisted())
+        <meta name="robots" content="noindex, nofollow" />
+    @endif
 
 
     @yield('og')
@@ -45,13 +48,15 @@ if (!empty($themeOverride) && in_array($themeOverride, ['dark', 'midnight', 'bas
     <link rel="preconnect" href="https://images.kanka.io" crossorigin>
     <link rel="preconnect" href="https://th.kanka.io" crossorigin>
     <link rel="dns-prefetch" href="//cdnjs.cloudflare.com">
-    <link rel="dns-prefetch" href="//www.googletagmanager.com">
+    @if (!\App\Facades\Domain::isCustom())
+        <link rel="dns-prefetch" href="//www.googletagmanager.com">
+    @endif
     @vite([
         'resources/css/vendor.css',
         'resources/css/app.css',
     ])
     @includeWhen(config('fontawesome.pro_url') || !config('fontawesome.kit'), 'layouts.styles.fontawesome')
-    @includeWhen (config('ads.nitro.enabled'), 'ads.nitro.styles')
+    @includeWhen(config('ads.nitro.enabled') && !\App\Facades\Domain::isCustom(), 'ads.nitro.styles')
     @yield('styles')
     @include('layouts._theme_css')
 
@@ -124,7 +129,7 @@ if (!empty($themeOverride) && in_array($themeOverride, ['dark', 'midnight', 'bas
     @vite('resources/js/app.js')
     @yield('scripts')
 
-@includeWhen(config('tracking.consent'), 'partials.cookieconsent')
+@includeWhen(config('tracking.consent') && !\App\Facades\Domain::isCustom(), 'partials.cookieconsent')
 @include('ads.anchor')
 @livewireScripts
 </body>
