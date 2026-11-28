@@ -4,7 +4,9 @@ namespace App\Services\Subscription;
 
 use App\Enums\PricingPeriod;
 use App\Models\Tier;
+use App\Models\TierPrice;
 use App\Traits\UserAware;
+use Carbon\Carbon;
 use Exception;
 use Illuminate\Support\Number;
 use Stripe\PromotionCode;
@@ -39,6 +41,17 @@ class CouponService
                 'valid' => false,
                 'error' => 'Empty code',
             ];
+        }
+
+        if (mb_strtoupper($this->code) === 'CYBER26' && now('UTC')->lessThan(Carbon::create(2026, 11, 30, 0, 0, 0, 'UTC'))) {
+            return $this->error('SOON 👀');
+        }
+
+        if ($this->user->subscribed('kanka')) {
+            $currentPrice = TierPrice::stripe($this->user->subscription('kanka')->stripe_price)->first();
+            if ($currentPrice === null || $currentPrice->isYearly()) {
+                return $this->error(__('subscriptions/promos.errors.only-new'));
+            }
         }
 
         try {

@@ -97,7 +97,7 @@ const checkCoupon = (event) => {
             document.getElementById('pricing-now').innerHTML = result.price;
             const pricingButton = document.getElementById('pricing-button');
             if (pricingButton) {
-                pricingButton.textContent = result.price;
+                pricingButton.innerHTML = result.price;
             }
             couponError.classList.add('hidden');
             couponSuccess.innerHTML = result.discount;
