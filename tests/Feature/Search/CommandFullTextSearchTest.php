@@ -150,6 +150,8 @@ it('returns matching helper pages in full-text command search', function (string
     'import' => ['import', 'campaign.import'],
     'export' => ['export', 'campaign.export'],
     'defaults' => ['defaults', 'campaign-defaults'],
+    'custom domain' => ['custom domain', 'campaign.custom-domain'],
+    'dns' => ['dns', 'campaign.custom-domain'],
 ]);
 
 it('returns matching helper pages in name command search', function (string $query, string $expectedRouteName) {
@@ -181,6 +183,8 @@ it('returns matching helper pages in name command search', function (string $que
     'import' => ['import', 'campaign.import'],
     'export' => ['export', 'campaign.export'],
     'defaults' => ['defaults', 'campaign-defaults'],
+    'custom domain' => ['custom domain', 'campaign.custom-domain'],
+    'dns' => ['dns', 'campaign.custom-domain'],
 ]);
 
 it('returns empty pages for short queries in full-text command search', function () {
