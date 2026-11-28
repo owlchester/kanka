@@ -210,6 +210,7 @@ export const Mention = Node.create<MentionOptions>({
         return [
             {
                 tag: 'a[data-mention]',
+                priority: 60,
             },
             {
                 tag: `span[data-mention]`,

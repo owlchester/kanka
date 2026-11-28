@@ -2,6 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { getSchema } from '@tiptap/core'
 import StarterKit from '@tiptap/starter-kit'
+import Link from '@tiptap/extension-link'
+import { DOMParser as PMDOMParser } from '@tiptap/pm/model'
 import { Mention } from './Mention.ts'
 
 const entity = {
@@ -84,4 +86,19 @@ test('unknown mentions preserve their identity without trusting clipboard entity
     assert.equal(node.attrs.mention, 'location:999')
     assert.equal(node.attrs.name, 'Unknown location')
     assert.equal(node.attrs.entity, null)
+})
+
+test('a[data-mention] takes precedence over Link a[href] in ProseMirror DOMParser', () => {
+    const schemaWithLink = getSchema([
+        StarterKit.configure({ link: false }),
+        Link.configure({ openOnClick: false, defaultProtocol: 'https', HTMLAttributes: { class: 'text-link' } }),
+        Mention.configure({ resolveEntity: id => id === '123' ? entity : null }),
+    ])
+    const parser = PMDOMParser.fromSchema(schemaWithLink)
+    const mentionRuleIndex = parser.rules.findIndex(rule => rule.tag === 'a[data-mention]' && rule.node === 'mention')
+    const linkRuleIndex = parser.rules.findIndex(rule => rule.tag === 'a[href]' && rule.mark === 'link')
+
+    assert.ok(mentionRuleIndex !== -1, 'Missing mention parseDOM rule')
+    assert.ok(linkRuleIndex !== -1, 'Missing link parseDOM rule')
+    assert.ok(mentionRuleIndex < linkRuleIndex, 'a[data-mention] must match before a[href]')
 })

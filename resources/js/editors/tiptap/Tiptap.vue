@@ -87,6 +87,7 @@
     const sourceModeCursorBlock = ref(0)
     const isFullscreen = ref(false)
     const showToolbar = ref<boolean>(getInitialToolbarState())
+    let isHydratingMentions = false
 
     const toggleToolbar = () => {
         showToolbar.value = !showToolbar.value
@@ -341,7 +342,9 @@
                 '<table$1 class="$2"$3>'
             )
             emit('update:modelValue', html.value)
-            window.entityFormHasUnsavedChanges = true
+            if (!isHydratingMentions) {
+                window.entityFormHasUnsavedChanges = true
+            }
             if (!hasReceivedInput.value && !editor.isEmpty) {
                 hasReceivedInput.value = true
             }
@@ -525,7 +528,12 @@
                 }).then(res => {
                     res.data.forEach(addEntityToMentions)
                     // Re-set content to trigger MentionParser with loaded mentions
-                    editor.value?.commands.setContent(props.content)
+                    isHydratingMentions = true
+                    try {
+                        editor.value?.commands.setContent(props.content)
+                    } finally {
+                        isHydratingMentions = false
+                    }
                 })
             }
         }
