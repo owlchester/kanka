@@ -21,7 +21,7 @@ class CustomDomainService
     {
         $target = $user ?? ($this->hasUser() ? $this->user : null);
 
-        return $target !== null && ($target->isWyvern() || $target->isElemental());
+        return $target !== null && ($target->isElemental() || $target->hasRole('admin'));
     }
 
     /**
@@ -193,7 +193,7 @@ class CustomDomainService
 
     public function handleUserLostEligibility(): void
     {
-        if (! $this->hasUser()) {
+        if (! $this->hasUser() || $this->userHasEligibleTier()) {
             return;
         }
 

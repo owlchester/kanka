@@ -86,6 +86,8 @@ it('sets canonical, og:site_name, og:url, and robots tags properly on custom dom
         ->assertSuccessful()
         ->assertSee('<link rel="canonical" href="http://myworld.test/w/' . $campaign->slug . '/entities/' . $entity->id . '" />', false);
 
+    auth()->shouldUse('web');
+
     $this->get('https://worldbuilder.example.org/w/' . $campaign->slug)
         ->assertSuccessful()
         ->assertSee('<link rel="canonical" href="https://myworld.test" />', false);
@@ -94,6 +96,12 @@ it('sets canonical, og:site_name, og:url, and robots tags properly on custom dom
         ->assertSuccessful()
         ->assertSee('<link rel="canonical" href="https://myworld.test/w/' . $campaign->slug . '/entities/' . $entity->id . '" />', false);
 
+    $this->actingAs(User::first())
+        ->get('https://worldbuilder.example.org/w/' . $campaign->slug)
+        ->assertSuccessful()
+        ->assertSee('<link rel="canonical" href="https://worldbuilder.example.org/w/' . $campaign->slug . '" />', false);
+    auth('web')->logout();
+
     $domain->update(['status' => CampaignDomainStatus::Suspended]);
 
     $this->get('https://worldbuilder.example.org/w/' . $campaign->slug)
@@ -101,6 +109,11 @@ it('sets canonical, og:site_name, og:url, and robots tags properly on custom dom
         ->assertSee('<link rel="canonical" href="https://worldbuilder.example.org/w/' . $campaign->slug . '" />', false);
 
     $domain->update(['status' => CampaignDomainStatus::Active]);
+
+    $this->get('https://worldbuilder.example.org/w/' . $campaign->slug)
+        ->assertSuccessful()
+        ->assertSee('<link rel="canonical" href="https://myworld.test" />', false);
+
     $campaign->update(['visibility_id' => CampaignVisibility::unlisted]);
 
     $this->get('http://myworld.test/')

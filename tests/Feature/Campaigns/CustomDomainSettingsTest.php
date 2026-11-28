@@ -11,6 +11,7 @@ use App\Models\CampaignRole;
 use App\Models\CampaignRoleUser;
 use App\Models\CampaignUser;
 use App\Models\Pledge;
+use App\Models\Role;
 use App\Models\User;
 use Database\Seeders\VisibilitiesTableSeeder;
 use Illuminate\Support\Facades\Http;
@@ -64,7 +65,7 @@ it('allows campaign admins to view custom domain settings and blocks non-admins 
         ->assertForbidden();
 });
 
-it('lets eligible wyvern and elemental subscribers request a custom domain and dispatches a discord notification', function (string $tier, CampaignVisibility $visibility) {
+it('lets eligible elemental subscribers and site admins request a custom domain and dispatches a discord notification', function (string $tier, CampaignVisibility $visibility, bool $siteAdmin) {
     Queue::fake();
 
     $this->asUser(true)->withCampaign([
@@ -75,6 +76,13 @@ it('lets eligible wyvern and elemental subscribers request a custom domain and d
 
     $user = User::first();
     $user->update(['pledge' => $tier]);
+    if ($siteAdmin) {
+        $adminRole = new Role;
+        $adminRole->name = 'admin';
+        $adminRole->display_name = 'Admin';
+        $adminRole->save();
+        $user->roles()->attach($adminRole->id);
+    }
     $campaign = Campaign::first();
 
     $this->actingAs($user)
@@ -94,8 +102,9 @@ it('lets eligible wyvern and elemental subscribers request a custom domain and d
         return $job->campaignDomain->is($domain);
     });
 })->with([
-    'wyvern public' => [Pledge::WYVERN, CampaignVisibility::public],
-    'elemental unlisted' => [Pledge::ELEMENTAL, CampaignVisibility::unlisted],
+    'elemental public' => [Pledge::ELEMENTAL, CampaignVisibility::public, false],
+    'elemental unlisted' => [Pledge::ELEMENTAL, CampaignVisibility::unlisted, false],
+    'site admin' => [Pledge::KOBOLD, CampaignVisibility::public, true],
 ]);
 
 it('sends the discord webhook embed when DiscordCustomDomainJob runs', function () {
@@ -152,6 +161,7 @@ it('rejects ineligible custom domain requests', function (string $tier, int $boo
 })->with([
     'kobold tier' => [Pledge::KOBOLD, 4, CampaignVisibility::public],
     'owlbear tier' => [Pledge::OWLBEAR, 4, CampaignVisibility::public],
+    'wyvern tier' => [Pledge::WYVERN, 4, CampaignVisibility::public],
     'non-premium campaign' => [Pledge::ELEMENTAL, 3, CampaignVisibility::public],
     'private campaign' => [Pledge::ELEMENTAL, 4, CampaignVisibility::private],
 ]);
@@ -190,7 +200,7 @@ it('enforces one custom domain per subscriber and one per campaign', function ()
 
     // Advance user ID past 2 so CampaignPolicy::admin()'s static $cache['2-1'] from earlier tests is not reused.
     User::factory()->create();
-    $otherAdmin = User::factory()->create(['pledge' => Pledge::WYVERN]);
+    $otherAdmin = User::factory()->create(['pledge' => Pledge::ELEMENTAL]);
     CampaignUser::create(['campaign_id' => $first->id, 'user_id' => $otherAdmin->id]);
     $adminRole = CampaignRole::where('campaign_id', $first->id)->where('is_admin', true)->firstOrFail();
     CampaignRoleUser::create(['campaign_role_id' => $adminRole->id, 'user_id' => $otherAdmin->id]);

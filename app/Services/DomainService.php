@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Facades\CampaignCache;
 use App\Models\Campaign;
 use App\Models\CampaignDomain;
 use Illuminate\Http\Request;
@@ -166,24 +167,18 @@ class DomainService
             return $this->customDomain->domain;
         }
 
-        $domainId = Cache::remember(
-            CampaignDomain::campaignCacheKey($campaign->id),
-            now()->addMinutes(5),
-            fn (): int => (int) (CampaignDomain::active()->where('campaign_id', $campaign->id)->value('id') ?? 0)
-        );
-
-        if ($domainId === 0) {
+        if ($campaign->isPrivate()) {
             return null;
         }
 
-        $campaignDomain = CampaignDomain::find($domainId);
-        if ($campaignDomain === null) {
+        $cached = CampaignCache::campaign($campaign)->customDomain();
+        if ($cached === null) {
             return null;
         }
 
-        $campaignDomain->setRelation('campaign', $campaign);
+        $inGrace = isset($cached['grace_ends_at']) && $cached['grace_ends_at'] > now()->getTimestamp();
 
-        return $campaignDomain->isServable() ? $campaignDomain->domain : null;
+        return ($campaign->premium() || $inGrace) ? $cached['domain'] : null;
     }
 
     public function currentAppUrl(?Campaign $campaign = null): string
@@ -208,7 +203,7 @@ class DomainService
     public function canonicalUrl(Request $request, ?Campaign $campaign = null): string
     {
         $cleanUrl = Str::before($request->fullUrl(), '%3');
-        if ($campaign === null) {
+        if ($campaign === null || (! $this->isCustom() && (auth()->check() || $campaign->isPrivate()))) {
             return $cleanUrl;
         }
 

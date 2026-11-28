@@ -16,7 +16,7 @@ return [
     ],
     'requirements' => [
         'title' => 'Requirements',
-        'tier' => 'Active Wyvern or Elemental subscription',
+        'tier' => 'Active Elemental subscription',
         'premium' => 'Campaign has Premium features enabled',
         'visibility' => 'Campaign visibility is Public or Unlisted',
         'single_campaign' => 'Only one custom domain campaign per subscriber at a time',

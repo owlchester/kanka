@@ -182,6 +182,44 @@ it('removes a custom domain only when its owner leaves the campaign', function (
     expect(CampaignDomain::find($domain->id))->toBeNull();
 });
 
+it('keeps a site admin custom domain active without grace period when SubscriptionEndJob runs', function () {
+    Queue::fake();
+
+    $this->asUser(true)->withCampaign([
+        'slug' => 'admin-world',
+        'boost_count' => 4,
+        'visibility_id' => CampaignVisibility::public,
+    ]);
+
+    $user = User::first();
+    $role = new Role;
+    $role->id = 5;
+    $role->name = Pledge::ROLE;
+    $role->display_name = 'Subscriber';
+    $role->save();
+
+    $adminRole = new Role;
+    $adminRole->name = 'admin';
+    $adminRole->display_name = 'Admin';
+    $adminRole->save();
+    $user->roles()->attach($adminRole->id);
+    $user->subscriptions()->delete();
+
+    $campaign = Campaign::first();
+
+    $domain = CampaignDomain::factory()->active()->create([
+        'campaign_id' => $campaign->id,
+        'user_id' => $user->id,
+        'domain' => 'admin.test',
+    ]);
+
+    (new SubscriptionEndJob($user))->handle();
+
+    $domain->refresh();
+    expect($domain->status)->toBe(CampaignDomainStatus::Active)
+        ->and($domain->grace_ends_at)->toBeNull();
+});
+
 it('expires grace periods via artisan command and stops serving expired domains immediately', function () {
     $this->asUser(true)->withCampaign([
         'slug' => 'expired-world',
@@ -194,7 +232,7 @@ it('expires grace periods via artisan command and stops serving expired domains 
     ]);
 
     $user1 = User::first();
-    $user2 = User::factory()->create(['pledge' => Pledge::WYVERN]);
+    $user2 = User::factory()->create(['pledge' => Pledge::ELEMENTAL]);
     $expiredCampaign = Campaign::findOrFail(1);
     $futureCampaign = Campaign::findOrFail(2);
 

@@ -299,7 +299,7 @@ class SubscriptionService
             app(FeatureChampionService::class)->user($this->user)->releaseActive();
         }
 
-        if (! in_array($this->tier->name, [Pledge::WYVERN, Pledge::ELEMENTAL], true)) {
+        if ($this->tier->name !== Pledge::ELEMENTAL && ! $this->user->hasRole('admin')) {
             app(CustomDomainService::class)->user($this->user)->handleUserLostEligibility();
         } else {
             app(CustomDomainService::class)->user($this->user)->handleUserRestoredEligibility();

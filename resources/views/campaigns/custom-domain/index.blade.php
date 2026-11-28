@@ -59,7 +59,7 @@
                     @endif
 
                     @if ($customDomain->user_id !== auth()->id())
-                        <p class="text-sm text-base-content/70">
+                        <p class="text-sm text-base-content">
                             {{ __('campaigns/custom-domain.status.owned_by_other', ['user' => $customDomain->user->name ?? __('crud.history.unknown')]) }}
                         </p>
                     @endif
@@ -71,7 +71,7 @@
         <x-box class="bg-base-100">
             <ul class="flex flex-col gap-2 text-sm">
                 <li class="flex items-center gap-2">
-                    <x-icon class="{{ $eligibility['tier'] ? 'fa-regular fa-check text-success' : 'fa-regular fa-xmark text-error-content' }}" />
+                    <x-icon class="{{ $eligibility['tier'] ? 'fa-regular fa-check text-success-content' : 'fa-regular fa-xmark text-error-content' }}" />
                     <span>{{ __('campaigns/custom-domain.requirements.tier') }}</span>
                 </li>
                 <li class="flex items-center gap-2">

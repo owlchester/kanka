@@ -98,11 +98,6 @@ class CampaignDomain extends Model
         return 'custom_domain:' . self::normalize($domain);
     }
 
-    public static function campaignCacheKey(int $campaignId): string
-    {
-        return 'campaign_custom_domain:' . $campaignId;
-    }
-
     public function inGracePeriod(): bool
     {
         return $this->status === CampaignDomainStatus::Active
