@@ -30,6 +30,14 @@ class PaginationService
     }
 
     /**
+     * Options available without a subscription prompt
+     */
+    public function guestOptions(): array
+    {
+        return array_values(array_filter($this->options, fn ($v) => $v <= $this->nonSubscriberMax));
+    }
+
+    /**
      * Options that require a subscription
      */
     public function subscriberOnlyOptions(): array

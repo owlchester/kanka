@@ -21,6 +21,11 @@ return [
             'superboost'    => ':user is now superboosting :campaign.',
         ],
         'created'           => 'You have created :campaign.',
+        'custom_domain'     => [
+            'activated'     => 'Your custom domain :domain for :campaign is now active.',
+            'grace_period'  => 'Your custom domain :domain for :campaign entered a :days-day grace period because eligibility requirements are no longer met.',
+            'suspended'     => 'Your custom domain :domain for :campaign has been suspended.',
+        ],
         'deleted'           => ':campaign was deleted.',
         'export'            => 'An export for :campaign is available. The link is available for :time minutes.',
         'export_error'      => 'An error occurred while exporting :campaign. Please contact us if this problem persists.',

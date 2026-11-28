@@ -70,6 +70,8 @@ class AppServiceProvider extends ServiceProvider
         Passport::$clientUuids = false;
         Passport::authorizationView('vendor.passport.authorize');
 
+        Auth::viaRequest('null', fn () => null);
+
         // Override Passport's TokenGuard to fix a false positive in 13.7 where
         // personal access tokens are rejected when user ID == client ID.
         Auth::resolved(function ($auth): void {

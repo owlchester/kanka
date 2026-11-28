@@ -38,6 +38,11 @@ class LeaveService
             $role->deleteQuietly();
         }
 
+        app(CustomDomainService::class)
+            ->campaign($this->campaign)
+            ->user($this->user)
+            ->handleUserLeftCampaign();
+
         UserLeft::dispatch($this->campaign, $this->user);
 
         $this->user->notify(new Header(

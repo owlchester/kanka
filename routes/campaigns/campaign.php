@@ -3,6 +3,7 @@
 use App\Http\Controllers\Attributes\ApiController;
 use App\Http\Controllers\Campaign\CategoryStatusController;
 use App\Http\Controllers\Campaign\CssController;
+use App\Http\Controllers\Campaign\CustomDomainController;
 use App\Http\Controllers\Campaign\EntityTypeController;
 use App\Http\Controllers\Campaign\LogController;
 use App\Http\Controllers\Campaign\MemberController;
@@ -245,6 +246,10 @@ Route::delete('/sidebar-setup/reset', 'Campaign\SidebarController@reset')->name(
 
 Route::get('/campaign-defaults', 'Campaign\DefaultsController@index')->name('campaign-defaults');
 Route::post('/campaign-defaults', 'Campaign\DefaultsController@save')->name('campaign-defaults-save');
+
+Route::get('/custom-domain', [CustomDomainController::class, 'index'])->name('campaign.custom-domain');
+Route::post('/custom-domain', [CustomDomainController::class, 'store'])->name('campaign.custom-domain.store');
+Route::delete('/custom-domain', [CustomDomainController::class, 'destroy'])->name('campaign.custom-domain.destroy');
 
 Route::get('/presets/type/{preset_type}/list', [PresetController::class, 'presets'])->name('presets.list');
 Route::get('/presets/type/{preset_type}/create', [PresetController::class, 'create'])->name('presets.create');

@@ -44,7 +44,7 @@
                     <i class="fa-regular fa-magnifying-glass pointer-events-none shrink-0 text-sm text-neutral-content" aria-hidden="true"></i>
                     <input v-model="nameFilter" type="search" class="min-h-11 min-w-0 w-full flex-1 appearance-none border-0! bg-transparent! p-0! outline-none!" :placeholder="i18n.findInList" :aria-label="i18n.findInList" @search="applyNameFilter" />
                 </form>
-                <button type="button" class="flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-base-300 bg-base-100 px-3 text-xs font-medium" :class="filters > 0 ? 'text-primary' : ''" @click="openFilters">
+                <button v-if="filtersEnabled" type="button" class="flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-base-300 bg-base-100 px-3 text-xs font-medium" :class="filters > 0 ? 'text-primary' : ''" @click="openFilters">
                     <i class="fa-regular fa-sliders" aria-hidden="true"></i>
                     <span>{{ i18n.filterSort }}</span>
                     <span v-if="filters > 0" class="rounded-full bg-primary px-1.5 text-primary-content">{{ filters }}</span>
@@ -73,7 +73,7 @@
 
                 <!-- Filter button: no active filters -->
                 <button
-                    v-if="!bulkActions.selecting.value && filters === 0"
+                    v-if="filtersEnabled && !bulkActions.selecting.value && filters === 0"
                     class="btn2 btn-sm"
                     :aria-label="i18n.filters"
                     :title="i18n.filters"
@@ -85,7 +85,7 @@
 
                 <!-- Filter pill: active filters -->
                 <div
-                    v-else-if="!bulkActions.selecting.value && filters > 0"
+                    v-else-if="filtersEnabled && !bulkActions.selecting.value && filters > 0"
                     class="join"
                 >
                     <button class="btn2 btn-sm join-item" @click="openFilters">
@@ -780,6 +780,7 @@ const entityType = ref<any>({});
 const urls = ref<any>({});
 const templates = ref<any[]>([]);
 const filters = ref(0);
+const filtersEnabled = ref(true);
 const criteriaActive = ref(false);
 const filterUrls = ref<any>({});
 const bookmarkable = ref(false);
@@ -872,6 +873,7 @@ const toggleableColumns = computed(() => {
 const hasPermissions = () => permissions.value;
 
 const openFilters = () => {
+    if (!filtersEnabled.value) return;
     (window as any).openDialog("datagrid-filters", filterUrls.value.form);
 };
 
@@ -1036,6 +1038,7 @@ onMounted(() => {
         }
         // Import state from API response
         filters.value = response.filters?.count ?? 0;
+        filtersEnabled.value = response.filters?.enabled ?? true;
         nameFilter.value = response.filters?.name ?? "";
         criteriaActive.value = response.filters?.active ?? false;
         filterUrls.value = response.filters?.urls ?? {};

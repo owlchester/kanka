@@ -1,3 +1,20 @@
+@if (\App\Facades\Domain::isCustom())
+<footer id="footer" class="main-footer mt-12 px-6 py-8 print:hidden">
+    <div class="mx-auto flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between lg:max-w-7xl text-xs text-neutral-content">
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+            @if (!empty($campaign))
+                <span class="font-medium text-base-content">{{ $campaign->name }}</span>
+                <span class="opacity-40" aria-hidden="true">&middot;</span>
+            @endif
+            <a href="{{ \App\Facades\Domain::appBaseUrl() }}" class="text-link">
+                {{ __('campaigns/custom-domain.ui.powered_by', ['app' => config('app.name')]) }}
+            </a>
+        </div>
+
+        @include('layouts._lang-switcher')
+    </div>
+</footer>
+@else
 <footer id="footer" class="main-footer mt-12 px-6 py-12 print:hidden">
     <div class="mx-auto flex flex-col gap-10 lg:max-w-7xl">
         @if(config('tracking.consent'))
@@ -110,3 +127,4 @@
         <div id="ncmp-consent-link"></div>
     </div>
 </footer>
+@endif

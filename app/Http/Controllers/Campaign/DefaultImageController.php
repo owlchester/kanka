@@ -21,6 +21,7 @@ class DefaultImageController extends Controller
         protected EntityTypeService $entityTypeService,
         protected DefaultImageService $service
     ) {
+        $this->middleware('auth');
         $this->middleware(Boosted::class, ['only' => ['create', 'store']]);
     }
 
@@ -31,6 +32,8 @@ class DefaultImageController extends Controller
      */
     public function index(Campaign $campaign)
     {
+        $this->authorize('member', $campaign);
+
         $entityTypes = [];
         /** @var EntityType $entityType */
         foreach (EntityType::inCampaign($campaign)->get() as $entityType) {
