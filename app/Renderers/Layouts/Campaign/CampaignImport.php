@@ -41,7 +41,7 @@ class CampaignImport extends Layout
                 'label' => __('campaigns/plugins.fields.status'),
                 'render' => function (\App\Models\CampaignImport $model) {
                     if ($model->status_id === CampaignImportStatus::FAILED) {
-                        if ($model->isCsv()) {
+                        if ($model->isCsv() || $model->isMarkdown()) {
                             return '<span class="text-error-content"><i class="fa-regular fa-xmark-circle" aria-hidden="true"></i> ' . __('campaigns/import.status.invalid') . '</span>';
                         }
 
@@ -51,7 +51,11 @@ class CampaignImport extends Layout
                     } elseif ($model->status_id == CampaignImportStatus::FINISHED) {
                         return '<span class="text-success-content"><i class="fa-regular fa-check-circle" aria-hidden="true"></i> ' . __('campaigns/import.status.finished') . '</span>';
                     } elseif ($model->status_id == CampaignImportStatus::READY) {
-                        return '<a href="' . route('campaign.import.csv', [$model->campaign, $model]) . '" class="btn2 btn-outline btn-sm"> <i class="fa-regular fa-check-circle" aria-hidden="true"></i> ' . __('campaigns/import.status.ready') . '</a>';
+                        $route = $model->isMarkdown()
+                            ? route('campaign.import.markdown', [$model->campaign, $model])
+                            : route('campaign.import.csv', [$model->campaign, $model]);
+
+                        return '<a href="' . $route . '" class="btn2 btn-outline btn-sm"> <i class="fa-regular fa-check-circle" aria-hidden="true"></i> ' . __('campaigns/import.status.ready') . '</a>';
                     } elseif ($model->status_id == CampaignImportStatus::VALIDATING) {
                         return '<span class="text-info"><i class="fa-regular fa-microscope" aria-hidden="true"></i> ' . __('campaigns/import.status.validating') . '</span>';
                     } elseif ($model->status_id == CampaignImportStatus::PROCESSING) {

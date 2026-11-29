@@ -44,23 +44,21 @@ class ImportController extends Controller
             ]);
         }
 
-        $token = null;
-        if (auth()->user()->can('import', $campaign)) {
-            $token = $this->service
-                ->campaign($campaign)
-                ->user(auth()->user())
-                ->token();
-        }
+        $token = $this->service
+            ->campaign($campaign)
+            ->user(auth()->user())
+            ->token();
 
         return view('campaigns.import.index')
             ->with('campaign', $campaign)
             ->with('token', $token)
+            ->with('canImportBackup', auth()->user()->can('import', $campaign))
             ->with('rows', $rows);
     }
 
     public function presign(Campaign $campaign, CampaignImport $campaignImport): JsonResponse
     {
-        $this->authorize('import', $campaign);
+        $this->authorize('setting', $campaign);
 
         if ($campaignImport->campaign_id !== $campaign->id) {
             abort(403);
@@ -70,16 +68,30 @@ class ImportController extends Controller
             abort(422);
         }
 
-        $ext = request()->validate(['ext' => 'required|in:zip,csv'])['ext'];
+        $validated = request()->validate([
+            'ext' => 'required|in:zip,csv',
+            'type' => 'nullable|in:markdown,csv,backup',
+        ]);
 
-        $result = $this->signedUploadService->campaign($campaign)->presign($campaignImport, $ext);
+        $ext = $validated['ext'];
+        $type = $validated['type'] ?? ($ext === 'csv' ? 'csv' : 'backup');
+
+        if (($type === 'csv' && $ext !== 'csv') || (in_array($type, ['markdown', 'backup'], true) && $ext !== 'zip')) {
+            abort(422, 'File extension does not match import type.');
+        }
+
+        if ($type === 'backup') {
+            $this->authorize('import', $campaign);
+        }
+
+        $result = $this->signedUploadService->campaign($campaign)->presign($campaignImport, $ext, $type);
 
         return response()->json($result);
     }
 
     public function confirm(Campaign $campaign, CampaignImport $campaignImport): JsonResponse
     {
-        $this->authorize('import', $campaign);
+        $this->authorize('setting', $campaign);
 
         if ($campaignImport->campaign_id !== $campaign->id) {
             abort(403);
@@ -87,6 +99,10 @@ class ImportController extends Controller
 
         if (! $campaignImport->isPrepared()) {
             abort(422);
+        }
+
+        if ($campaignImport->isBackup()) {
+            $this->authorize('import', $campaign);
         }
 
         $this->signedUploadService->campaign($campaign)->confirm($campaignImport);
@@ -102,11 +118,28 @@ class ImportController extends Controller
             abort(403);
         }
 
-        if ($campaignImport->status_id !== CampaignImportStatus::READY) {
+        if ($campaignImport->status_id !== CampaignImportStatus::READY || ! $campaignImport->isCsv()) {
             abort(422);
         }
 
         return view('campaigns.import.process-csv')
+            ->with('campaign', $campaign)
+            ->with('import', $campaignImport);
+    }
+
+    public function markdown(Campaign $campaign, CampaignImport $campaignImport)
+    {
+        $this->authorize('setting', $campaign);
+
+        if ($campaignImport->campaign_id !== $campaign->id) {
+            abort(403);
+        }
+
+        if ($campaignImport->status_id !== CampaignImportStatus::READY || ! $campaignImport->isMarkdown()) {
+            abort(422);
+        }
+
+        return view('campaigns.import.process-markdown')
             ->with('campaign', $campaign)
             ->with('import', $campaignImport);
     }

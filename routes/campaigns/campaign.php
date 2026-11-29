@@ -219,6 +219,7 @@ Route::get('/campaign-import', 'Campaign\ImportController@index')->name('campaig
 Route::post('/campaign-import/{campaign_import}/presign', 'Campaign\ImportController@presign')->name('campaign.import.presign');
 Route::post('/campaign-import/{campaign_import}/confirm', 'Campaign\ImportController@confirm')->name('campaign.import.confirm');
 Route::get('/campaign-import/{campaign_import}/csv', 'Campaign\ImportController@csv')->name('campaign.import.csv');
+Route::get('/campaign-import/{campaign_import}/markdown', 'Campaign\ImportController@markdown')->name('campaign.import.markdown');
 Route::get('/campaign-{ts}.styles', [CssController::class, 'index'])->name('campaign.css');
 Route::get('/campaign_plugin-{ts}.styles', 'Campaign\Plugins\CssController@index')->name('campaign_plugins.css');
 Route::get('/campaign-visibility', 'Campaign\VisibilityController@edit')->name('campaign-visibility');
