@@ -1,10 +1,10 @@
 <?php
 
 return [
-    'actions'           => [
+    'actions'               => [
         'import'    => 'Subir la exportación',
     ],
-    'csv'               => [
+    'csv'                   => [
         'continue'          => 'Continuar',
         'download_error'    => 'No se pudo descargar el archivo CSV.',
         'encoding_error'    => 'El archivo CSV debe estar codificado en UTF-8.',
@@ -23,17 +23,41 @@ return [
         'type_helper'       => 'Selecciona la categoría en la que deseas importar las nuevas entradas.',
         'validation_error'  => 'Al menos 1 columna debe estar completamente rellena',
     ],
-    'description_v2'    => 'Importa entradas, artículos, propiedades, galerías y otros datos desde una exportación de campaña o nuevas entradas desde un archivo .CSV en esta campaña. La importación se ejecuta en segundo plano y puede tardar un tiempo. Tú y cualquier otro administrador serán notificados cuando finalice.',
-    'fields'            => [
+    'description_v2'        => 'Importa entradas, artículos, propiedades, galerías y otros datos desde una exportación de campaña o nuevas entradas desde un archivo .CSV en esta campaña. La importación se ejecuta en segundo plano y puede tardar un tiempo. Tú y cualquier otro administrador serán notificados cuando finalice.',
+    'fields'                => [
         'file_v2'   => 'Archivo CSV o archivo ZIP de exportación',
+        'type'      => 'Tipo de importación',
         'updated'   => 'Última actualización',
     ],
-    'form'              => 'Formulario de carga',
-    'limitation_v2'     => 'Solo se aceptan archivos zip y csv. Máximo :size.',
-    'progress'          => [
+    'form'                  => 'Formulario de carga',
+    'limitation_backup'     => 'Solo se aceptan archivos .zip de exportación de Kanka. Máx :size.',
+    'limitation_csv'        => 'Solo se aceptan archivos .csv. Máx :size.',
+    'limitation_markdown'   => 'Solo se aceptan archivos .zip que contengan archivos .md. Máx :size y :count archivos.',
+    'limitation_v2'         => 'Solo se aceptan archivos zip y csv. Máximo :size.',
+    'markdown'              => [
+        'apply'             => 'Aplicar',
+        'apply_all'         => 'Aplicar a todo',
+        'at_least_one'      => 'Por favor selecciona una categoría para al menos un archivo.',
+        'default_category'  => 'Categoría predeterminada',
+        'download_error'    => 'No se pudo descargar el archivo Markdown.',
+        'file'              => 'Archivo',
+        'folder_bulk'       => 'Asignar en lote por carpeta',
+        'invalid_category'  => 'La categoría seleccionada no es válida.',
+        'invalid_zip'       => 'El archivo subido no es un archivo zip válido.',
+        'is_private'        => 'Hacer privadas las entidades importadas',
+        'local_write_error' => 'No se pudo guardar el archivo Markdown para procesarlo.',
+        'mapping_helper'    => ':mapped de :total archivos asignados a una categoría. Los archivos marcados como Omitir no se importarán.',
+        'mapping_title'     => 'Asignar archivos Markdown a categorías',
+        'no_files'          => 'No se encontraron archivos Markdown (.md) en el archivo zip.',
+        'skip'              => '— Omitir —',
+        'submit'            => 'Iniciar importación Markdown',
+        'too_large'         => 'Los archivos Markdown descomprimidos superan el tamaño máximo permitido.',
+        'too_many_files'    => 'El archivo contiene más de :max archivos Markdown.',
+    ],
+    'progress'              => [
         'uploading' => 'Subiendo',
     ],
-    'status'            => [
+    'status'                => [
         'failed'        => 'Fallida',
         'finished'      => 'Terminada',
         'invalid'       => 'Datos inválidos',
@@ -43,8 +67,22 @@ return [
         'running'       => 'Ejecutándose',
         'validating'    => 'Validando',
     ],
-    'subscription'      => [
+    'subscription'          => [
         'pitch' => 'Restaura una copia de seguridad de campaña o importa un archivo exportado de otra campaña. Disponible en los planes :wyvern o :elemental.',
     ],
-    'title'             => 'Importar',
+    'title'                 => 'Importar',
+    'types'                 => [
+        'backup'    => [
+            'description'   => 'Copia de seguridad completa de campaña Kanka (.zip, máx 512 MiB).',
+            'title'         => 'Copia de seguridad de Kanka',
+        ],
+        'csv'       => [
+            'description'   => 'Importación de hoja de cálculo (.csv, máx 50 MiB).',
+            'title'         => 'Archivo CSV',
+        ],
+        'markdown'  => [
+            'description'   => 'Archivo de Obsidian, Notion o Markdown (.zip, máx 50 MiB).',
+            'title'         => 'Markdown (.zip)',
+        ],
+    ],
 ];

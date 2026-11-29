@@ -122,6 +122,7 @@ return [
             'text'      => 'Délier le compte Patreon de Kanka supprime les bonus, le nom du Hall of Fame, les boosters de campagne et d\'autres fonctionnalités liées au supporter de Kanka. Aucun contenu boosté ne sera perdu (par exemple les en-têtes d\'entrée). Lors du réabonnement, toutes les données seront à nouveau visibles, y compris la possibilité de booster des campagnes précédemment boostées.',
             'title'     => 'Délier le compte Patreon de Kanka',
         ],
+        'subtitle'      => 'Ancienne vue pour les mécènes ayant lié leur compte Patreon avant le passage de Kanka aux abonnements intégrés.',
         'title'         => 'Patreon',
     ],
     'profile'       => [
@@ -135,6 +136,7 @@ return [
         'avatar_success'    => 'Succès',
         'remove_image'      => 'Supprimer l’image',
         'select_image'      => 'Sélectionner une image',
+        'subtitle'          => 'Gère la manière dont ton profil, avatar, biographie et préférences apparaissent aux autres utilisateurs de Kanka.',
         'success'           => 'Mise à jour effectuée.',
         'title'             => 'Profil personnel',
     ],

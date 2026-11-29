@@ -290,6 +290,7 @@ return [
             ],
             'errors'    => [
                 'cant_kick_admins'  => 'Pour éviter des abus, il n\'est pas possible de supprimer des membres du rôle :admin de la campagne. En cas de problème, contactes-nous sur :discord ou a :email.',
+                'last_admin'        => 'Tu ne peux pas retirer le dernier membre du rôle :admin.',
                 'needs_more_roles'  => 'Tu dois d\'ajouter à un autre rôle de la campagne avant de pouvoir de retirer du rôle :admin.',
             ],
             'fields'    => [
@@ -348,6 +349,7 @@ return [
         ],
         'tabs'      => [
             'achievements'      => 'Succès',
+            'custom-domain'     => 'Domaine personnalisé',
             'customisation'     => 'Personnalisation',
             'danger'            => 'Danger',
             'data'              => 'Données',

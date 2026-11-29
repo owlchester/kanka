@@ -293,6 +293,7 @@ return [
             ],
             'errors'    => [
                 'cant_kick_admins'  => 'Para evitar abusos, no es posible eliminar a otros miembros del rol de :admin de la campaña. En caso de problemas, contáctanos en :discord o en :email.',
+                'last_admin'        => 'No puedes eliminar al último miembro del rol :admin.',
                 'needs_more_roles'  => 'Debes agregarte a otro rol en la campaña antes de poder eliminarte del rol de :admin.',
             ],
             'fields'    => [
@@ -351,6 +352,7 @@ return [
         ],
         'tabs'      => [
             'achievements'      => 'Logros',
+            'custom-domain'     => 'Dominio personalizado',
             'customisation'     => 'Personalización',
             'danger'            => 'Peligro',
             'data'              => 'Datos',

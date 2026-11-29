@@ -55,4 +55,5 @@ return [
         'title'     => 'Désactiver les fonctionnalités Premium',
         'warning'   => 'Es-tu sûr de vouloir désactivé les fonctionnalités Premium de :campaign? Cela te permettra de débloquer une autre campagne. Rien ne sera supprimé, tout le contenu et toutes les fonctionnalités liés aux avantages seront cachées jusqu\'à ce que le statut Premium de la campagne soit réactivé.',
     ],
+    'subtitle'      => 'Gère quelles campagnes ont les fonctionnalités Premium débloquées.',
 ];

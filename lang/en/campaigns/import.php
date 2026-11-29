@@ -1,10 +1,10 @@
 <?php
 
 return [
-    'actions'           => [
+    'actions'               => [
         'import'    => 'Upload the export',
     ],
-    'csv'               => [
+    'csv'                   => [
         'continue'          => 'Continue',
         'download_error'    => 'The CSV file could not be downloaded.',
         'encoding_error'    => 'The CSV file must be encoded in UTF-8.',
@@ -23,18 +23,18 @@ return [
         'type_helper'       => 'Select the category you want to import the new entries into.',
         'validation_error'  => 'At least 1 column must be fully populated',
     ],
-    'description_v2'    => 'Import entries, articles, properties, galleries, and other data from an export  or new entries from a .CSV file into this campaign. The import runs in the background and may take some time. You and any other  admins will be notified when it finishes.',
-    'fields'            => [
+    'description_v2'        => 'Import entries, articles, properties, galleries, and other data from an export  or new entries from a .CSV file into this campaign. The import runs in the background and may take some time. You and any other  admins will be notified when it finishes.',
+    'fields'                => [
         'file_v2'   => 'Import file',
         'type'      => 'Import type',
         'updated'   => 'Last updated',
     ],
-    'form'              => 'Upload form',
-    'limitation_backup'   => 'Only Kanka export .zip files are accepted. Max :size.',
-    'limitation_csv'      => 'Only .csv files are accepted. Max :size.',
-    'limitation_markdown' => 'Only .zip files containing .md files are accepted. Max :size and :count files.',
-    'limitation_v2'     => 'Only zip and csv files are accepted. Max :size.',
-    'markdown'          => [
+    'form'                  => 'Upload form',
+    'limitation_backup'     => 'Only Kanka export .zip files are accepted. Max :size.',
+    'limitation_csv'        => 'Only .csv files are accepted. Max :size.',
+    'limitation_markdown'   => 'Only .zip files containing .md files are accepted. Max :size and :count files.',
+    'limitation_v2'         => 'Only zip and csv files are accepted. Max :size.',
+    'markdown'              => [
         'apply'             => 'Apply',
         'apply_all'         => 'Apply to all',
         'at_least_one'      => 'Please select a category for at least one file.',
@@ -54,7 +54,24 @@ return [
         'too_large'         => 'The uncompressed Markdown files exceed the maximum allowed size.',
         'too_many_files'    => 'The archive contains more than :max Markdown files.',
     ],
-    'types'             => [
+    'progress'              => [
+        'uploading' => 'Uploading',
+    ],
+    'status'                => [
+        'failed'        => 'Failed',
+        'finished'      => 'Finished',
+        'invalid'       => 'Invalid Data',
+        'processing'    => 'Processing',
+        'queued'        => 'Queued',
+        'ready'         => 'Ready for mapping',
+        'running'       => 'Running',
+        'validating'    => 'Validating',
+    ],
+    'subscription'          => [
+        'pitch' => 'Restore a campaign backup or bring in an export from another campaign. Available on :wyvern or :elemental plans.',
+    ],
+    'title'                 => 'Import',
+    'types'                 => [
         'backup'    => [
             'description'   => 'Full Kanka campaign backup (.zip, max 512 MiB).',
             'title'         => 'Kanka backup',
@@ -68,21 +85,4 @@ return [
             'title'         => 'Markdown (.zip)',
         ],
     ],
-    'progress'          => [
-        'uploading' => 'Uploading',
-    ],
-    'status'            => [
-        'failed'        => 'Failed',
-        'finished'      => 'Finished',
-        'invalid'       => 'Invalid Data',
-        'processing'    => 'Processing',
-        'queued'        => 'Queued',
-        'ready'         => 'Ready for mapping',
-        'running'       => 'Running',
-        'validating'    => 'Validating',
-    ],
-    'subscription'      => [
-        'pitch' => 'Restore a campaign backup or bring in an export from another campaign. Available on :wyvern or :elemental plans.',
-    ],
-    'title'             => 'Import',
 ];
