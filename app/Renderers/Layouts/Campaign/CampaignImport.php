@@ -27,6 +27,16 @@ class CampaignImport extends Layout
                     return $html;
                 },
             ],
+            'type' => [
+                'label' => __('campaigns/import.fields.type'),
+                'render' => function (\App\Models\CampaignImport $model): string {
+                    return match ($model->importType()) {
+                        'markdown' => '<i class="fa-regular fa-file-lines mr-1" aria-hidden="true"></i> ' . __('campaigns/import.types.markdown.title'),
+                        'csv' => '<i class="fa-regular fa-file-csv mr-1" aria-hidden="true"></i> ' . __('campaigns/import.types.csv.title'),
+                        default => '<i class="fa-regular fa-file-zipper mr-1" aria-hidden="true"></i> ' . __('campaigns/import.types.backup.title'),
+                    };
+                },
+            ],
             'updated_at' => [
                 'key' => 'updated_at',
                 'label' => __('campaigns/import.fields.updated'),
