@@ -2,9 +2,7 @@
 
 return [
     'actions'           => [
-        'import'        => 'Upload the export',
-        'upload'        => 'Upload file',
-        'upload_csv'    => 'Upload CSV',
+        'import'    => 'Upload the export',
     ],
     'csv'               => [
         'continue'          => 'Continue',
@@ -25,21 +23,51 @@ return [
         'type_helper'       => 'Select the category you want to import the new entries into.',
         'validation_error'  => 'At least 1 column must be fully populated',
     ],
-    'description_csv'   => 'Bulk-import new entries into this campaign from a .CSV file. The import runs in the background, and campaign admins are notified when it finishes.',
-    'description_v2'    => 'Import full campaign .zip exports (entries, articles, properties, galleries, and more) or bulk-import new entries from a .csv file. Imports run in the background, and campaign admins are notified when they finish.',
-    'errors'            => [
-        'file_size'     => 'File is too large. Maximum size is :size.',
-        'file_type_all' => 'Please select a .zip or .csv file.',
-        'file_type_csv' => 'Please select a .csv file.',
-    ],
+    'description_v2'    => 'Import entries, articles, properties, galleries, and other data from an export  or new entries from a .CSV file into this campaign. The import runs in the background and may take some time. You and any other  admins will be notified when it finishes.',
     'fields'            => [
-        'file_csv'  => 'CSV file',
-        'file_v2'   => 'Campaign export (.zip) or CSV file',
+        'file_v2'   => 'Import file',
+        'type'      => 'Import type',
         'updated'   => 'Last updated',
     ],
     'form'              => 'Upload form',
-    'limitation_csv'    => 'Only .csv files are accepted. Max :size.',
-    'limitation_v2'     => 'Only .zip (max :size) and .csv (max :csv_size) files are accepted.',
+    'limitation_backup'   => 'Only Kanka export .zip files are accepted. Max :size.',
+    'limitation_csv'      => 'Only .csv files are accepted. Max :size.',
+    'limitation_markdown' => 'Only .zip files containing .md files are accepted. Max :size and :count files.',
+    'limitation_v2'     => 'Only zip and csv files are accepted. Max :size.',
+    'markdown'          => [
+        'apply'             => 'Apply',
+        'apply_all'         => 'Apply to all',
+        'at_least_one'      => 'Please select a category for at least one file.',
+        'default_category'  => 'Default category',
+        'download_error'    => 'The Markdown archive could not be downloaded.',
+        'file'              => 'File',
+        'folder_bulk'       => 'Bulk-assign by folder',
+        'invalid_category'  => 'Selected category is invalid.',
+        'invalid_zip'       => 'The uploaded file is not a valid zip archive.',
+        'is_private'        => 'Make imported entities private',
+        'local_write_error' => 'The Markdown archive could not be saved for processing.',
+        'mapping_helper'    => ':mapped of :total files mapped to a category. Files set to Skip will not be imported.',
+        'mapping_title'     => 'Map Markdown files to categories',
+        'no_files'          => 'No Markdown (.md) files were found in the zip archive.',
+        'skip'              => '— Skip —',
+        'submit'            => 'Start Markdown import',
+        'too_large'         => 'The uncompressed Markdown files exceed the maximum allowed size.',
+        'too_many_files'    => 'The archive contains more than :max Markdown files.',
+    ],
+    'types'             => [
+        'backup'    => [
+            'description'   => 'Full Kanka campaign backup (.zip, max 512 MiB).',
+            'title'         => 'Kanka backup',
+        ],
+        'csv'       => [
+            'description'   => 'Spreadsheet import (.csv, max 50 MiB).',
+            'title'         => 'CSV file',
+        ],
+        'markdown'  => [
+            'description'   => 'Obsidian, Notion, or Markdown archive (.zip, max 50 MiB).',
+            'title'         => 'Markdown (.zip)',
+        ],
+    ],
     'progress'          => [
         'uploading' => 'Uploading',
     ],
@@ -54,8 +82,7 @@ return [
         'validating'    => 'Validating',
     ],
     'subscription'      => [
-        'pitch' => 'Need to clone a world or restore a full backup? Campaign .zip imports (entries, articles, properties, and galleries) are included with :wyvern and :elemental plans.',
-        'title' => 'Duplicate or restore a full campaign',
+        'pitch' => 'Restore a campaign backup or bring in an export from another campaign. Available on :wyvern or :elemental plans.',
     ],
     'title'             => 'Import',
 ];

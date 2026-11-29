@@ -32,6 +32,15 @@
 {{--@endif--}}
 
 <div @class(['max-w-7xl mx-auto' => isset($centered) && $centered])>
+@if (auth()->check() && ! auth()->user()->isSubscriber() && now('UTC')->greaterThanOrEqualTo(\Carbon\Carbon::create(2026, 11, 30, 0, 0, 0, 'UTC')) && now('UTC')->lessThan(\Carbon\Carbon::create(2026, 12, 2, 0, 0, 0, 'UTC')))
+    <x-tutorial code="cyber26" type="warning" class="mx-4 mt-4">
+        <p>
+            <a href="{{ route('settings.subscription') }}" class="block text-warning-content">
+                {!! __('banners.cyber26', ['code' => '<code>CYBER26</code>']) !!}
+            </a>
+        </p>
+    </x-tutorial>
+@endif
 @can('freeTrial', auth()->user())
     <x-tutorial code="banner_free_trial" type="info" class="mx-4 mt-4">
             <p>

@@ -43,7 +43,43 @@ it('presign — happy path returns URL and sets upload_key', function () {
     expect($token->fresh()->config['upload_key'])->toEndWith('.zip');
 });
 
-it('presign — user without import permission gets 403', function () {
+it('presign — free campaign admin can presign markdown zip and csv', function () {
+    $user = User::factory()->create(); // no pledge
+    Auth::login($user);
+    $this->withCampaign();
+    $campaign = Campaign::first();
+
+    $token = new CampaignImport;
+    $token->campaign_id = $campaign->id;
+    $token->user_id = $user->id;
+    $token->status_id = CampaignImportStatus::PREPARED;
+    $token->save();
+
+    $mock = $this->mock(SignedUploadService::class);
+    $mock->shouldReceive('campaign')->andReturnSelf();
+    $mock->shouldReceive('presign')->andReturnUsing(function (CampaignImport $t, string $ext, ?string $type) use ($campaign) {
+        $key = "campaigns/{$campaign->id}/imports/test.{$ext}";
+        $t->config = array_merge($t->config ?? [], ['upload_key' => $key, 'type' => $type]);
+        $t->save();
+
+        return ['url' => 'https://fake-s3.example.com/upload'];
+    });
+
+    $this->actingAs($user)
+        ->postJson(route('campaign.import.presign', [$campaign, $token]), ['ext' => 'zip', 'type' => 'markdown'])
+        ->assertStatus(200)
+        ->assertJsonStructure(['url']);
+
+    expect($token->fresh()->config['type'])->toBe('markdown');
+
+    $this->actingAs($user)
+        ->postJson(route('campaign.import.presign', [$campaign, $token]), ['ext' => 'csv', 'type' => 'csv'])
+        ->assertStatus(200);
+
+    expect($token->fresh()->config['type'])->toBe('csv');
+});
+
+it('presign — free campaign admin without import permission gets 403 for backup zip', function () {
     Storage::fake('export');
     Bus::fake();
 
@@ -61,6 +97,57 @@ it('presign — user without import permission gets 403', function () {
     $this->actingAs($user)
         ->postJson(route('campaign.import.presign', [$campaign, $token]), ['ext' => 'zip'])
         ->assertStatus(403);
+});
+
+it('presign — non-admin member gets 403 for markdown import', function () {
+    $owner = User::factory()->create();
+    Auth::login($owner);
+    $this->withCampaign();
+    $campaign = Campaign::first();
+
+    $member = User::factory()->create();
+    $campaign->members()->create(['user_id' => $member->id]);
+
+    $token = new CampaignImport;
+    $token->campaign_id = $campaign->id;
+    $token->user_id = $member->id;
+    $token->status_id = CampaignImportStatus::PREPARED;
+    $token->save();
+
+    $this->actingAs($member)
+        ->postJson(route('campaign.import.presign', [$campaign, $token]), ['ext' => 'zip', 'type' => 'markdown'])
+        ->assertStatus(403);
+});
+
+it('confirm — markdown file over 50 MiB returns 422', function () {
+    Storage::fake('export');
+    Bus::fake();
+
+    $user = User::factory()->create(); // free admin
+    Auth::login($user);
+    $this->withCampaign();
+    $campaign = Campaign::first();
+
+    $key = "campaigns/{$campaign->id}/imports/large.zip";
+    $token = new CampaignImport;
+    $token->campaign_id = $campaign->id;
+    $token->user_id = $user->id;
+    $token->status_id = CampaignImportStatus::PREPARED;
+    $token->config = ['upload_key' => $key, 'type' => 'markdown'];
+    $token->save();
+
+    $mockDisk = Mockery::mock(Filesystem::class);
+    $mockDisk->shouldReceive('exists')->with($key)->andReturn(true);
+    $mockDisk->shouldReceive('size')->with($key)->andReturn(51 * 1024 * 1024);
+    $mockDisk->shouldReceive('delete')->andReturn(true);
+
+    Storage::shouldReceive('disk')->with('export')->andReturn($mockDisk);
+
+    $this->actingAs($user)
+        ->postJson(route('campaign.import.confirm', [$campaign, $token]))
+        ->assertStatus(422);
+
+    Bus::assertNotDispatched(Import::class);
 });
 
 it('presign — token belonging to different campaign gets 403', function () {
@@ -228,9 +315,9 @@ it('presign and confirm — free campaign admin can upload a csv', function () {
     $token->save();
 
     $mock = $this->mock(SignedUploadService::class)->makePartial();
-    $mock->shouldReceive('presign')->once()->andReturnUsing(function (CampaignImport $t, string $ext) use ($campaign) {
+    $mock->shouldReceive('presign')->once()->andReturnUsing(function (CampaignImport $t, string $ext, ?string $type = null) use ($campaign) {
         $key = "campaigns/{$campaign->id}/imports/test.{$ext}";
-        $t->config = array_merge($t->config ?? [], ['upload_key' => $key]);
+        $t->config = array_merge($t->config ?? [], ['upload_key' => $key, 'type' => $type]);
         $t->save();
 
         return ['url' => 'https://fake-s3.example.com/upload', 'headers' => []];
@@ -331,7 +418,7 @@ it('confirm — csv file over 50 MiB returns 422 and deletes file', function () 
     $token->campaign_id = $campaign->id;
     $token->user_id = $user->id;
     $token->status_id = CampaignImportStatus::PREPARED;
-    $token->config = ['upload_key' => $key];
+    $token->config = ['upload_key' => $key, 'type' => 'csv'];
     $token->save();
 
     $mockDisk = Mockery::mock(Filesystem::class);
@@ -348,7 +435,7 @@ it('confirm — csv file over 50 MiB returns 422 and deletes file', function () 
     Bus::assertNotDispatched(Import::class);
 });
 
-it('index — shows csv-only form and zip upsell to free admin, and full form to wyvern admin', function () {
+it('index — shows 3-type import form with disabled backup option to free admin, and enabled backup option to wyvern admin', function () {
     $freeUser = User::factory()->create();
     Auth::login($freeUser);
     $this->withCampaign();
@@ -357,8 +444,10 @@ it('index — shows csv-only form and zip upsell to free admin, and full form to
     $this->actingAs($freeUser)
         ->get(route('campaign.import', $campaign))
         ->assertOk()
-        ->assertSee('accept=".csv"', false)
-        ->assertSee(__('campaigns/import.subscription.title'));
+        ->assertSee('value="markdown"', false)
+        ->assertSee('value="csv"', false)
+        ->assertSee('value="backup" class="radio radio-primary radio-sm" disabled', false)
+        ->assertSee(__('callouts.actions.subscription'));
 
     $freeUser->pledge = Pledge::WYVERN;
     $freeUser->save();
@@ -366,6 +455,7 @@ it('index — shows csv-only form and zip upsell to free admin, and full form to
     $this->actingAs($freeUser)
         ->get(route('campaign.import', $campaign))
         ->assertOk()
-        ->assertSee('accept=".zip, .csv"', false)
-        ->assertDontSee(__('campaigns/import.subscription.title'));
+        ->assertSee('value="backup" class="radio radio-primary radio-sm" ', false)
+        ->assertDontSee('value="backup" class="radio radio-primary radio-sm" disabled', false)
+        ->assertDontSee(__('callouts.actions.subscription'));
 });

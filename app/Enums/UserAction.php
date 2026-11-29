@@ -59,4 +59,5 @@ enum UserAction: int
     case post = 102;
     case csvImport = 103;
     case zipImport = 104;
+    case markdownImport = 105;
 }

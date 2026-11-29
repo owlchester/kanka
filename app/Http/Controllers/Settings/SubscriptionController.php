@@ -146,6 +146,7 @@ class SubscriptionController extends Controller
         $isDowngrading = $this->subscription->downgrading();
         $isYearly = $period->isYearly();
         $hasPromo = true; // \Carbon\Carbon::create(2023, 11, 28)->isFuture();
+        $canUseCoupon = $this->subscription->canUseCoupon();
         $upgrade = $this->subscriptionUpgrade
             ->user($user)
             ->tier($tier)
@@ -180,6 +181,7 @@ class SubscriptionController extends Controller
             'upgrade',
             'isDowngrading',
             'hasPromo',
+            'canUseCoupon',
             'isYearly',
             'nextBillingDate'
         ));

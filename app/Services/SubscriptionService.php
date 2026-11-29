@@ -64,8 +64,8 @@ class SubscriptionService
 
     protected bool $duplicate = false;
 
-    /** @var string applied coupon */
-    protected string $coupon;
+    /** @var ?string applied coupon */
+    protected ?string $coupon = null;
 
     /** Value of the subscription */
     protected float $subscriptionValue = 0;
@@ -117,11 +117,26 @@ class SubscriptionService
 
     public function coupon(?string $coupon = null): self
     {
-        if ($this->period === PricingPeriod::Yearly && ! empty($coupon)) {
-            $this->coupon = $coupon;
-        }
+        $this->coupon = ($this->period === PricingPeriod::Yearly && ! empty($coupon))
+            ? $coupon
+            : null;
 
         return $this;
+    }
+
+    public function canUseCoupon(): bool
+    {
+        if (! $this->isYearly()) {
+            return false;
+        }
+
+        if (! $this->user->subscribed('kanka')) {
+            return true;
+        }
+
+        $currentPlan = $this->currentPlan();
+
+        return $currentPlan !== null && ! $currentPlan->isYearly();
     }
 
     /**
@@ -239,12 +254,16 @@ class SubscriptionService
             return $this;
         }
 
+        $swapOptions = ($this->coupon !== null && $this->canUseCoupon())
+            ? ['coupon' => $this->coupon]
+            : [];
+
         // If going down from elemental to owlbear, keep it as is until the current billing period
         if ($this->downgrading()) {
-            $this->user->subscription('kanka')->swap($this->tierPrice()->stripe_id);
+            $this->user->subscription('kanka')->swap($this->tierPrice()->stripe_id, $swapOptions);
             UserLogger::user($this->user)->log(UserAction::subDowngrade);
         } else {
-            $this->user->subscription('kanka')->swapAndInvoice($this->tierPrice()->stripe_id);
+            $this->user->subscription('kanka')->swapAndInvoice($this->tierPrice()->stripe_id, $swapOptions);
             UserLogger::user($this->user)->log(UserAction::subUpgrade);
         }
 
