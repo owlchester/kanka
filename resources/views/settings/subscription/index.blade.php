@@ -14,17 +14,18 @@
 ])
 
 @section('content')
-    <x-grid type="1/1">
-        <h1 class="text-2xl">{{ __('settings.subscription.manage_subscription') }}</h1>
-
-        <p class="">
+    <x-hero>
+        <x-slot name="title">{{ __('settings.subscription.manage_subscription') }}</x-slot>
+        <x-slot name="subtitle">
             {!! __('subscription.benefits.main', [
                 'more' => '<a href="https://kanka.io/pricing" class="text-link" target="_blank" rel="noopener noreferrer">' . __('subscription.benefits.more') . '</a>',
                 'boosters' => '<a href="https://kanka.io/premium" class="text-link" target="_blank" rel="noopener noreferrer">' . __('concept.premium-campaigns') . '</a>',
                 'stripe' => '<a href="https://stripe.com" class="text-link" target="_blank" rel="noopener noreferrer">Stripe</a>'
             ]) !!}
-        </p>
+        </x-slot>
+    </x-hero>
 
+    <x-grid type="1/1">
         @include('partials.errors')
 
         @if ($user->isSubscriber() || $user->isLegacyPatron() || $hasManual)

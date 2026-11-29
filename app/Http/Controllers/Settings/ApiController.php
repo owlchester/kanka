@@ -55,6 +55,10 @@ class ApiController extends Controller
             ->with('client')
             ->where('revoked', false)
             ->where('expires_at', '>', Date::now())
+            ->whereHas('client', fn ($query) => $query
+                ->where('revoked', false)
+                ->where('personal_access_client', true)
+            )
             ->orderByDesc('created_at')
             ->paginate(config('limits.pagination'), ['*'], 'tokensPage');
 

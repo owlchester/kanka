@@ -9,6 +9,7 @@
 @section('content')
     <x-hero>
         <x-slot name="title">{{ __('settings.patreon.title') }}</x-slot>
+        <x-slot name="subtitle">{{ __('settings.patreon.subtitle') }}</x-slot>
     </x-hero>
     <x-grid type="1/1">
         @include('partials.errors')

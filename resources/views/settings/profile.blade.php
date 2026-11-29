@@ -7,13 +7,14 @@
 ])
 
 @section('content')
+    <x-hero>
+        <x-slot name="title">{{ __('settings.profile.title') }}</x-slot>
+        <x-slot name="subtitle">{{ __('settings.profile.subtitle') }}</x-slot>
+    </x-hero>
+
     @include('partials.errors')
 
     <x-box class="mb-12 rounded-2xl">
-        <x-slot name="title">
-            {{ __('settings.profile.title') }}
-        </x-slot>
-
         <x-form :action="['settings.profile-process']" method="PATCH" files>
             <div class="flex flex-col md:flex-row gap-5">
                 <div class="relative shrink-0" data-profile-avatar>

@@ -55,4 +55,5 @@ return [
         'title'     => 'Removing premium features',
         'warning'   => 'Are you sure you want to remove premium features from :campaign? This will allow you to unlock another one, and hide all content and features related to the perks until the campaign\'s premium status is re-enabled.',
     ],
+    'subtitle'      => 'Manage which of your campaigns have premium features unlocked.',
 ];

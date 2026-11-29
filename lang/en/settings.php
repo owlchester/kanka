@@ -122,6 +122,7 @@ return [
             'text'      => 'Unlinking your Patreon account with Kanka will remove your bonuses, name on the hall of fame, campaign boosts, and other features linked to supporting Kanka. None of your boosted content will be lost (e.g. entry headers). By subscribing again, you will have access to all your previous data, including the ability to unlock your previously premium campaigns.',
             'title'     => 'Unlink your Patreon account with Kanka',
         ],
+        'subtitle'      => 'Legacy view for patrons who linked their Patreon account before Kanka moved to built-in subscriptions.',
         'title'         => 'Patreon',
     ],
     'profile'       => [
@@ -135,6 +136,7 @@ return [
         'avatar_success'    => 'Success',
         'remove_image'      => 'Remove image',
         'select_image'      => 'Select an image',
+        'subtitle'          => 'Manage how your profile, avatar, bio, and preferences appear to other Kanka users.',
         'success'           => 'Profile updated.',
         'title'             => 'Public Profile',
     ],
