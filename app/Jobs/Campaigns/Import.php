@@ -6,6 +6,7 @@ use App\Enums\CampaignImportStatus;
 use App\Models\CampaignImport;
 use App\Services\Campaign\Import\ImportService;
 use App\Services\CsvValidatorService;
+use App\Services\MarkdownValidatorService;
 use Exception;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -64,7 +65,12 @@ class Import implements ShouldQueue
 
         if ($job->isCsv()) {
             Log::info('Campaign import', ['csv', 'id' => $this->jobID]);
-            $service = app()->make(CsvValidatorService::class)
+            app()->make(CsvValidatorService::class)
+                ->job($job)
+                ->run();
+        } elseif ($job->isMarkdown()) {
+            Log::info('Campaign import', ['markdown', 'id' => $this->jobID]);
+            app()->make(MarkdownValidatorService::class)
                 ->job($job)
                 ->run();
         } else {

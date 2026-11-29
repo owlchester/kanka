@@ -20,15 +20,23 @@ class SignedUploadService
      *
      * @return array{url: string, headers: array<string, string>}
      */
-    public function presign(CampaignImport $token, string $ext): array
+    public function presign(CampaignImport $token, string $ext, ?string $type = null): array
     {
         if (! in_array($ext, ['zip', 'csv'], true)) {
             abort(422);
         }
 
+        $type ??= $ext === 'csv' ? 'csv' : 'backup';
+        if (! in_array($type, ['markdown', 'csv', 'backup'], true)) {
+            abort(422);
+        }
+
         $key = 'campaigns/' . $this->campaign->id . '/imports/' . Str::uuid() . '.' . $ext;
 
-        $token->config = array_merge($token->config ?? [], ['upload_key' => $key]);
+        $token->config = array_merge($token->config ?? [], [
+            'upload_key' => $key,
+            'type' => $type,
+        ]);
         $token->save();
 
         return Storage::disk('export')->temporaryUploadUrl($key, now()->addHour());
@@ -48,9 +56,16 @@ class SignedUploadService
             abort(422, 'File not found on storage.');
         }
 
-        if (Storage::disk('export')->size($key) > 512 * 1024 * 1024) {
+        $maxBytes = match ($token->importType()) {
+            'markdown' => (int) config('imports.markdown_max_bytes', 50 * 1024 * 1024),
+            'csv' => (int) config('imports.csv_max_bytes', 50 * 1024 * 1024),
+            default => (int) config('imports.backup_max_bytes', 512 * 1024 * 1024),
+        };
+
+        if (Storage::disk('export')->size($key) > $maxBytes) {
             Storage::disk('export')->delete($key);
-            abort(422, 'File exceeds 512 MiB limit.');
+            $limitMb = (int) round($maxBytes / (1024 * 1024));
+            abort(422, "File exceeds {$limitMb} MiB limit.");
         }
 
         $token->config = array_merge($token->config, ['files' => [$key]]);
