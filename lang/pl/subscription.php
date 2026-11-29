@@ -12,5 +12,6 @@ return [
         ],
         'invalid_currency'      => 'Poprzednia subskrypcja w :old uniemożliwia nową w :new. Przełącz walutę na :old albo napisz do nas na adres: email, jeżeli chcesz ją zmienić.',
         'legacy_paypal'         => 'Twoją subsktybcję obsługuje wycofywany system PayPal i pozostanie aktywna do :date. Potem możesz zasubskrybować z pomocą Stripe. Nie utracisz żadnych danych.',
+        'pending'               => 'Płatność za subskrypcję jest przetwarzana. Sprawdź swoją subskrypcję zanim spróbujesz ponownie. Jeśli problem się potwarza, skontaktuj się z działem wsparcia.',
     ],
 ];
