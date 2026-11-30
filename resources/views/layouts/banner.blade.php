@@ -32,6 +32,7 @@
 {{--@endif--}}
 
 @if (auth()->check() && ! auth()->user()->isSubscriber() && now('UTC')->greaterThanOrEqualTo(\Carbon\Carbon::create(2026, 11, 30, 0, 0, 0, 'UTC')) && now('UTC')->lessThan(\Carbon\Carbon::create(2026, 12, 2, 0, 0, 0, 'UTC')))
+    <div class="mx-4 mt-4">
     <x-tutorial code="cyber26" type="warning">
         <p>
             <a href="{{ route('settings.subscription') }}" class="block text-warning-content">
@@ -39,6 +40,7 @@
             </a>
         </p>
     </x-tutorial>
+    </div>
 @endif
 
 @can('freeTrial', auth()->user())
