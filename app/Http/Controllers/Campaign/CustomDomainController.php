@@ -9,7 +9,9 @@ use App\Models\Campaign;
 use App\Models\User;
 use App\Services\Campaign\CustomDomainService;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 class CustomDomainController extends Controller
 {
@@ -40,9 +42,12 @@ class CustomDomainController extends Controller
         ]);
     }
 
-    public function store(StoreCustomDomain $request, Campaign $campaign): RedirectResponse
+    public function store(StoreCustomDomain $request, Campaign $campaign): RedirectResponse|JsonResponse
     {
         $this->authorize('customDomain', $campaign);
+        if ($request->ajax()) {
+            return response()->json();
+        }
 
         /** @var User $user */
         $user = auth()->user();
@@ -64,9 +69,12 @@ class CustomDomainController extends Controller
             ->with('success', __('campaigns/custom-domain.flash.requested'));
     }
 
-    public function destroy(Campaign $campaign): RedirectResponse
+    public function destroy(Request $request, Campaign $campaign): RedirectResponse|JsonResponse
     {
         $this->authorize('customDomain', $campaign);
+        if ($request->ajax()) {
+            return response()->json();
+        }
 
         /** @var User $user */
         $user = auth()->user();
