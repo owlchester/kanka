@@ -40,7 +40,6 @@
             </a>
         </p>
     </x-tutorial>
-    </div>
 @endif
 @can('freeTrial', auth()->user())
     <x-tutorial code="banner_free_trial" type="info" class="mx-4 mt-4">
