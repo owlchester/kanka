@@ -351,8 +351,8 @@ class IndexController extends Controller
             'columns' => $columns,
             'columnPreferences' => $columnPreferences,
             'ads' => [
-                'enabled' => false, // $this->showAds($campaign),
-                'frequency' => 7,
+                'enabled' => $this->showAds($campaign),
+                'frequency' => 10,
             ],
             'preferences' => $preference ? [
                 'layout' => $preference->layout,

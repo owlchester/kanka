@@ -36,7 +36,9 @@
                     />
                     <!-- Ad row -->
                     <tr v-if="ads.enabled && (idx + 1) % ads.frequency === 0" class="adrow">
-                        <td :colspan="totalColumns" class="adrow" v-html="adContent"></td>
+                        <td :colspan="totalColumns" class="adrow">
+                            <EntityAdSlot :idx="idx" variant="table" />
+                        </td>
                     </tr>
                 </template>
                 <tr v-if="entities.length === 0">
@@ -50,6 +52,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import EntityRow from './EntityRow.vue'
+import EntityAdSlot from './EntityAdSlot.vue'
 
 const props = defineProps<{
     entities: any[]
@@ -63,7 +66,6 @@ const props = defineProps<{
     ads: { enabled: boolean; frequency: number }
     isOrdering: (field: string) => boolean
     orderByIcon: (field: string) => string
-    adContent?: string
     onToggleChild?: (id: number) => void
 }>()
 

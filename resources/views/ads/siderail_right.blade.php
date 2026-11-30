@@ -15,7 +15,9 @@
                 "wording": "Report Ad",
                 "position": "bottom-right"
             },
-            "mediaQuery": "(min-width: 1025px)",
+            "mediaQuery": "(min-width: 1024px)",
+            "renderVisibleOnly": true,
+            "refreshVisibleOnly": true,
             "demo": {{ request()->filled('nitro_demo') ? "true" : "false" }}
         });
     </script>
@@ -39,10 +41,6 @@
                     "250"
                 ],
                 [
-                    "320",
-                    "480"
-                ],
-                [
                     "336",
                     "280"
                 ]
@@ -53,7 +51,9 @@
                 "wording": "Report Ad",
                 "position": "bottom-right"
             },
-            "mediaQuery": "(max-width: 767px)",
+            "mediaQuery": "(max-width: 1023px)",
+            "renderVisibleOnly": true,
+            "refreshVisibleOnly": true,
             "demo": {{ request()->filled('nitro_demo') ? "true" : "false" }}
         });
     </script>

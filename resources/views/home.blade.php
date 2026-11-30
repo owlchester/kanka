@@ -40,6 +40,7 @@ use App\Enums\Widget;
         @endif
 
         @include('ads.top')
+        @include('ads.rail')
 
             <div class="dashboard-widgets grid grid-cols-12 gap-4 md:gap-5 ">
 

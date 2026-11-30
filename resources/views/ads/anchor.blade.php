@@ -17,6 +17,7 @@
                 "anchorClose": true,
                 "anchorPersistClose": false,
                 "anchorStickyOffset": stickyOffset,
+                "refreshVisibleOnly": true,
                 "report": {
                     "enabled": true,
                     "icon": true,

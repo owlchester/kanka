@@ -23,7 +23,8 @@
                 "wording": "Report Ad",
                 "position": "bottom-right"
             },
-            "mediaQuery": "(min-width: 1025px)",
+            "mediaQuery": "(min-width: 768px)",
+            "refreshVisibleOnly": true,
             "demo": {{ request()->filled('nitro_demo') ? "true" : "false" }}
         });
     </script>
@@ -47,7 +48,9 @@
                 "wording": "Report Ad",
                 "position": "top-right"
             },
-            "mediaQuery": "(max-width: 767px)"
+            "mediaQuery": "(max-width: 767px)",
+            "refreshVisibleOnly": true,
+            "demo": {{ request()->filled('nitro_demo') ? "true" : "false" }}
         });
     </script>
 

@@ -31,7 +31,9 @@
                 "wording": "Report Ad",
                 "position": "bottom-right"
             },
-            "mediaQuery": "(min-width: 1025px)",
+            "mediaQuery": "(min-width: 768px)",
+            "renderVisibleOnly": true,
+            "refreshVisibleOnly": true,
             "demo": {{ request()->filled('nitro_demo') ? "true" : "false" }}
         });
     </script>
@@ -41,6 +43,10 @@
     <script>
         window['nitroAds'].createAd('{{ $adIdMobile }}', {
             "sizes": [
+                [
+                    "300",
+                    "250"
+                ],
                 [
                     "320",
                     "50"
@@ -57,6 +63,8 @@
                 "position": "bottom-right"
             },
             "mediaQuery": "(max-width: 767px)",
+            "renderVisibleOnly": true,
+            "refreshVisibleOnly": true,
             "demo": {{ request()->filled('nitro_demo') ? "true" : "false" }}
         });
     </script>

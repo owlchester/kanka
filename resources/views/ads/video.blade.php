@@ -3,6 +3,7 @@
     <script>
         window['nitroAds'].createAd('ad-nitro-video', {
             "format": "floating",
+            "mediaQuery": "(min-width: 1025px)",
             "demo": {{ request()->filled('nitro_demo') ? "true" : "false" }}
         });
     </script>

@@ -19,6 +19,7 @@
 @section('content')
     @include('partials.errors')
     @include('ads.top')
+    @include('ads.rail')
 
     <div class="flex gap-5 flex-col">
         <div class="flex gap-2 items-center justify-between">

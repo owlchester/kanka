@@ -25,6 +25,7 @@
             <EntityAdSlot
                 v-if="ads.enabled && (idx + 1) % ads.frequency === 0"
                 :idx="idx"
+                variant="grid"
             />
         </template>
     </div>
