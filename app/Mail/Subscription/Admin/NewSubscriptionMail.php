@@ -47,7 +47,14 @@ class NewSubscriptionMail extends Mailable
 
         // Auto-cancelled subs due to credit card issues don't trigger a cancellation, so we need to check previous
         // subs instead.
-        $cancelled = Subscription::where('user_id', $this->user->id)->canceled()->count();
+        $cancelled = Subscription::where('user_id', $this->user->id)
+            ->canceled()
+            ->where('stripe_id', 'not like', 'manual_%')
+            ->where(function ($query): void {
+                $query->whereNull('stripe_price')
+                    ->orWhere('stripe_price', 'not like', 'trial_%');
+            })
+            ->count();
         if ($this->new && $cancelled > 0) {
             $action = 'Renewed';
         }
