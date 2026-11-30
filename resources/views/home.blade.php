@@ -74,7 +74,7 @@ use App\Enums\Widget;
 
         @can('dashboard', $campaign)
             <div class="flex justify-center mt-8">
-                <a href="{{ route('dashboard.setup', !empty($dashboard) ? [$campaign, 'dashboard' => $dashboard->id] : [$campaign]) }}" class="btn2 btn-block flex gap-1" title="{{ __('dashboard.settings.title') }}">
+                <a href="{{ route('dashboard.setup', !empty($dashboard) ? [$campaign, 'dashboard' => $dashboard->id] : [$campaign]) }}" class="btn2 btn-block flex gap-1">
                     <x-icon class="cog" />
                     {{ __('dashboard.actions.customise') }}
                 </a>
