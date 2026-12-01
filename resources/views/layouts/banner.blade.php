@@ -17,7 +17,6 @@
 {{--@endif--}}
 
 <div @class(['max-w-7xl mx-auto' => isset($centered) && $centered])>
-
 @if (auth()->check() && auth()->user()->isSubscriber() && ! \App\Facades\UserCache::dismissedTutorial('banner_yearly_nudge'))
     @if ($yearlyNudgeOffer = app(\App\Services\Subscription\YearlyNudgeService::class)->user(auth()->user())->cachedOffer())
         <x-tutorial code="banner_yearly_nudge" type="info" class="mx-4 mt-4">
