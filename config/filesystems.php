@@ -68,14 +68,15 @@ return [
             'endpoint' => env('CF_ENDPOINT'),
             'use_path_style_endpoint' => true,
             'retries' => [
-                'mode' => 'adaptive', // handles backoff automatically
-                'max' => 10,
+                'mode' => 'standard', // handles backoff automatically
+                'max_attempts' => 5,
             ],
             'options' => [
-                'part_size' => 1024 * 1024 * 500,
+                'part_size' => 1024 * 1024 * 50,
+                'concurrency' => 10,             
             ],
             'http' => [
-                'timeout' => 0, // No timeout for the request
+                'timeout' => 120,
                 'connect_timeout' => 10, // Time to wait for a connection
             ],
             'throw' => false,
