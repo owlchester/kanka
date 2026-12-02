@@ -133,6 +133,8 @@ class SubscriptionController extends Controller
                 ->with('user', $user);
         }
 
+        $this->currencyService->user($user)->setDefaultCurrency();
+
         $amount = $this->subscription
             ->user($request->user())
             ->tier($tier)

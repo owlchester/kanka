@@ -38,19 +38,22 @@ class CurrencyService
 
     public function setDefaultCurrency(): void
     {
-        // If the user has defined their preferred currency, we use that
-        if (Arr::has($this->user->settings, 'currency')) {
-            return;
-        }
-        // If the user has a subscription, use that
+        // If the user has a subscription, keep their currency aligned with it
         if ($this->user->subscribed('kanka')) {
             $id = $this->user->subscription('kanka')->stripe_price;
             $price = TierPrice::stripe($id)->first();
             if ($price) {
-                $this->save($price->currency);
+                if (! Arr::has($this->user->settings, 'currency') || $this->user->currency() !== $price->currency) {
+                    $this->save($price->currency);
+                }
 
                 return;
             }
+        }
+
+        // If the user has defined their preferred currency, we use that
+        if (Arr::has($this->user->settings, 'currency')) {
+            return;
         }
 
         $country = $this->countryService->getCountry();

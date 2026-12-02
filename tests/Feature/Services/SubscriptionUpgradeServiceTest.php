@@ -6,6 +6,7 @@ use App\Models\TierPrice;
 use App\Models\User;
 use App\Services\SubscriptionUpgradeService;
 use Laravel\Cashier\Subscription;
+use Stripe\Exception\InvalidRequestException;
 use Stripe\StripeClient;
 use Stripe\Util\Util;
 
@@ -117,4 +118,70 @@ it('only charges the proration for right now, not the following billing cycle, w
         ->upgradePrice();
 
     expect($price)->toBe(2.0);
+});
+
+it('falls back to the full tier price when Stripe cannot preview the upcoming invoice', function () {
+    config(['services.stripe.enabled' => true]);
+
+    $user = User::factory()->create(['stripe_id' => 'cus_test456']);
+
+    $subscription = new Subscription;
+    $subscription->user_id = $user->id;
+    $subscription->type = 'kanka';
+    $subscription->stripe_id = 'sub_test456';
+    $subscription->stripe_status = 'active';
+    $subscription->stripe_price = 'price_old';
+    $subscription->quantity = 1;
+    $subscription->save();
+
+    $tier = Tier::factory()->create();
+
+    $tierPrice = new TierPrice;
+    $tierPrice->tier_id = $tier->id;
+    $tierPrice->currency = 'usd';
+    $tierPrice->cost = 8.00;
+    $tierPrice->period = PricingPeriod::Monthly;
+    $tierPrice->stripe_id = 'price_new';
+    $tierPrice->is_active = true;
+    $tierPrice->save();
+
+    $stripeSubscription = Util::convertToStripeObject([
+        'id' => 'sub_test456',
+        'object' => 'subscription',
+        'status' => 'active',
+        'items' => [
+            'object' => 'list',
+            'has_more' => false,
+            'data' => [[
+                'id' => 'si_test456',
+                'object' => 'subscription_item',
+                'price' => [
+                    'id' => 'price_old',
+                    'object' => 'price',
+                    'recurring' => ['usage_type' => 'licensed'],
+                ],
+            ]],
+        ],
+    ], []);
+
+    $subscriptionsMock = Mockery::mock();
+    $subscriptionsMock->shouldReceive('retrieve')->andReturn($stripeSubscription);
+
+    $invoicesMock = Mockery::mock();
+    $invoicesMock->shouldReceive('upcoming')->andThrow(new InvalidRequestException('Currency mismatch'));
+
+    $stripeClientMock = new class($subscriptionsMock, $invoicesMock)
+    {
+        public function __construct(public mixed $subscriptions, public mixed $invoices) {}
+    };
+
+    $this->app->bind(StripeClient::class, fn () => $stripeClientMock);
+
+    $price = (new SubscriptionUpgradeService)
+        ->user($user)
+        ->tier($tier)
+        ->period(PricingPeriod::Monthly)
+        ->upgradePrice();
+
+    expect($price)->toBe(8.0);
 });
