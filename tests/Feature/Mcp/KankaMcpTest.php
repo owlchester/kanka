@@ -9,6 +9,7 @@ use App\Mcp\Servers\KankaServer;
 use App\Mcp\Tools\AddEntityPostTool;
 use App\Mcp\Tools\CreateEntityTool;
 use App\Mcp\Tools\CreateRelationTool;
+use App\Mcp\Tools\GetEntityPostTool;
 use App\Mcp\Tools\GetEntityRelationsTool;
 use App\Mcp\Tools\GetEntityTool;
 use App\Mcp\Tools\ListCampaignsTool;
@@ -515,4 +516,146 @@ it('displays all client redirect URIs on the OAuth authorization screen', functi
         ->assertViewIs('vendor.passport.authorize')
         ->assertSee('https://app.example/callback')
         ->assertSee('https://app.example/callback-alt');
+});
+
+it('retrieves a full post and pages through long post content', function () {
+    $this->asUser()->withCampaign();
+    $character = Character::factory()->create(['campaign_id' => 1, 'name' => 'Session Log']);
+    $entity = $character->entity;
+    $post = Post::factory()->create([
+        'entity_id' => $entity->id,
+        'name' => 'Session 42',
+        'entry' => str_repeat('A', 9000),
+    ]);
+
+    $fullEntry = (string) $post->fresh()->entry;
+    $fullLength = mb_strlen($fullEntry);
+
+    KankaServer::actingAs(auth()->user(), 'api')
+        ->tool(GetEntityTool::class, ['campaign_id' => 1, 'entity_id' => $entity->id])
+        ->assertHasNoErrors()
+        ->assertStructuredContent(fn ($json) => $json
+            ->where('articles.items.0.id', $post->id)
+            ->where('articles.items.0.entry_truncated', true)
+            ->where('articles.items.0.entry_length', $fullLength)
+            ->etc());
+
+    KankaServer::actingAs(auth()->user(), 'api')
+        ->tool(GetEntityPostTool::class, [
+            'campaign_id' => 1,
+            'entity_id' => $entity->id,
+            'post_id' => $post->id,
+        ])
+        ->assertHasNoErrors()
+        ->assertStructuredContent(fn ($json) => $json
+            ->where('id', $post->id)
+            ->where('entity_id', $entity->id)
+            ->where('campaign_id', 1)
+            ->where('name', 'Session 42')
+            ->where('entry', $fullEntry)
+            ->where('entry_length', $fullLength)
+            ->where('entry_offset', 0)
+            ->where('entry_next_offset', null)
+            ->etc());
+
+    $chunk1 = mb_substr($fullEntry, 0, 4000);
+    $chunk2 = mb_substr($fullEntry, 4000, 4000);
+    $chunk3 = mb_substr($fullEntry, 8000, 4000);
+
+    KankaServer::actingAs(auth()->user(), 'api')
+        ->tool(GetEntityPostTool::class, [
+            'campaign_id' => 1,
+            'entity_id' => $entity->id,
+            'post_id' => $post->id,
+            'entry_offset' => 0,
+            'entry_limit' => 4000,
+        ])
+        ->assertHasNoErrors()
+        ->assertStructuredContent(fn ($json) => $json
+            ->where('entry', $chunk1)
+            ->where('entry_offset', 0)
+            ->where('entry_next_offset', 4000)
+            ->etc());
+
+    KankaServer::actingAs(auth()->user(), 'api')
+        ->tool(GetEntityPostTool::class, [
+            'campaign_id' => 1,
+            'entity_id' => $entity->id,
+            'post_id' => $post->id,
+            'entry_offset' => 4000,
+            'entry_limit' => 4000,
+        ])
+        ->assertHasNoErrors()
+        ->assertStructuredContent(fn ($json) => $json
+            ->where('entry', $chunk2)
+            ->where('entry_offset', 4000)
+            ->where('entry_next_offset', 8000)
+            ->etc());
+
+    KankaServer::actingAs(auth()->user(), 'api')
+        ->tool(GetEntityPostTool::class, [
+            'campaign_id' => 1,
+            'entity_id' => $entity->id,
+            'post_id' => $post->id,
+            'entry_offset' => 8000,
+            'entry_limit' => 4000,
+        ])
+        ->assertHasNoErrors()
+        ->assertStructuredContent(fn ($json) => $json
+            ->where('entry', $chunk3)
+            ->where('entry_offset', 8000)
+            ->where('entry_next_offset', null)
+            ->etc());
+
+    expect($chunk1 . $chunk2 . $chunk3)->toBe($fullEntry);
+});
+
+it('enforces post visibility and entity scoping in get_entity_post', function () {
+    $this->asUser()->withCampaign();
+    $admin = auth()->user();
+
+    $c1 = Character::factory()->create(['campaign_id' => 1, 'name' => 'Public Hero', 'is_private' => false]);
+    $c2 = Character::factory()->create(['campaign_id' => 1, 'name' => 'Other Hero', 'is_private' => false]);
+
+    $adminPost = Post::factory()->create([
+        'entity_id' => $c1->entity->id,
+        'name' => 'Secret GM Notes',
+        'entry' => 'Hidden plot twist.',
+        'visibility_id' => Visibility::Admin,
+    ]);
+
+    KankaServer::actingAs($admin, 'api')
+        ->tool(GetEntityPostTool::class, [
+            'campaign_id' => 1,
+            'entity_id' => $c1->entity->id,
+            'post_id' => $adminPost->id,
+        ])
+        ->assertHasNoErrors()
+        ->assertStructuredContent(fn ($json) => $json
+            ->where('id', $adminPost->id)
+            ->where('name', 'Secret GM Notes')
+            ->etc());
+
+    KankaServer::actingAs($admin, 'api')
+        ->tool(GetEntityPostTool::class, [
+            'campaign_id' => 1,
+            'entity_id' => $c2->entity->id,
+            'post_id' => $adminPost->id,
+        ])
+        ->assertHasErrors();
+
+    $member = User::factory()->create(['pledge' => Pledge::WYVERN]);
+    CampaignUser::create(['campaign_id' => 1, 'user_id' => $member->id]);
+
+    CampaignLocalization::clearCampaign();
+    app()->forgetInstance(EntityPermissionService::class);
+    app(EntityPermissionService::class);
+
+    KankaServer::actingAs($member, 'api')
+        ->tool(GetEntityPostTool::class, [
+            'campaign_id' => 1,
+            'entity_id' => $c1->entity->id,
+            'post_id' => $adminPost->id,
+        ])
+        ->assertHasErrors();
 });

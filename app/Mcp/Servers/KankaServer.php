@@ -5,6 +5,7 @@ namespace App\Mcp\Servers;
 use App\Mcp\Tools\AddEntityPostTool;
 use App\Mcp\Tools\CreateEntityTool;
 use App\Mcp\Tools\CreateRelationTool;
+use App\Mcp\Tools\GetEntityPostTool;
 use App\Mcp\Tools\GetEntityRelationsTool;
 use App\Mcp\Tools\GetEntityTool;
 use App\Mcp\Tools\ListCampaignsTool;
@@ -31,6 +32,7 @@ class KankaServer extends Server
         GetEntityTool::class,
         ListEntityAttributesTool::class,
         ListEntityPostsTool::class,
+        GetEntityPostTool::class,
         GetEntityRelationsTool::class,
         CreateEntityTool::class,
         AddEntityPostTool::class,

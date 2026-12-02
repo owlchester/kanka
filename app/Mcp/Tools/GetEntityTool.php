@@ -19,7 +19,7 @@ use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
-#[Description('Returns a bounded entry dossier including visible articles, properties, status, and character details where applicable. Use continuation tools for more articles or properties.')]
+#[Description('Returns a bounded entry dossier including visible articles, properties, status, and character details where applicable. Use get_entity_post for truncated or full article text, and list_entity_posts or list_entity_attributes for more items.')]
 #[IsReadOnly]
 #[IsIdempotent]
 class GetEntityTool extends Tool
