@@ -3,7 +3,7 @@
     import StarterKit from '@tiptap/starter-kit'
     import { Placeholder } from '@tiptap/extensions'
     import { BubbleMenu, FloatingMenu } from '@tiptap/vue-3/menus'
-    import Link from '@tiptap/extension-link'
+    import { CustomLink } from './extensions/CustomLink'
     import TableRow from '@tiptap/extension-table-row'
     import { CustomTableCell } from './extensions/table/CustomTableCell'
     import { CustomTableHeader } from './extensions/table/CustomTableHeader'
@@ -25,6 +25,7 @@
     import { Div } from './extensions/Div'
     import { PreserveClass } from './extensions/PreserveClass'
     import { PreserveStyle } from './extensions/PreserveStyle'
+    import { PreserveId } from './extensions/PreserveId'
     import { Details, DetailsContent, DetailsSummary } from '@tiptap/extension-details'
     import { TextStyle } from '@tiptap/extension-text-style'
     import { Color } from '@tiptap/extension-color'
@@ -208,15 +209,13 @@
         }),
         PreserveClass,
         PreserveStyle,
+        PreserveId,
         Placeholder.configure({
             placeholder: t('placeholder', 'Start writing...'),
         }),
-        Link.configure({
+        CustomLink.configure({
             openOnClick: false,
             defaultProtocol: 'https',
-            HTMLAttributes: {
-                class: 'text-link',
-            },
         }),
         ListKit.configure({
             taskItem: {
