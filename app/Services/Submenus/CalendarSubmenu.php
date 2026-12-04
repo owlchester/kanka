@@ -3,6 +3,8 @@
 namespace App\Services\Submenus;
 
 use App\Models\Calendar;
+use App\Models\Entity;
+use App\Models\Post;
 
 class CalendarSubmenu extends BaseSubmenu
 {
@@ -11,7 +13,7 @@ class CalendarSubmenu extends BaseSubmenu
         /** @var Calendar $calendar */
         $calendar = $this->entity->child;
         // @phpstan-ignore-next-line
-        $count = $calendar->calendarEvents()->whereHas('remindable')->count();
+        $count = $calendar->calendarEvents()->whereHasMorph('remindable', [Entity::class, Post::class])->count();
         $items = [];
         if ($count > 0) {
             $items['second']['events'] = [

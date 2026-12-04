@@ -707,7 +707,7 @@ class CalendarRenderer
     {
         // @phpstan-ignore-next-line
         return $calendar->calendarEvents()
-            ->whereHas('remindable')
+            ->whereHasMorph('remindable', [Entity::class, Post::class])
             ->with([
                 'remindable' => function ($morphTo) {
                     $morphTo->morphWith([
