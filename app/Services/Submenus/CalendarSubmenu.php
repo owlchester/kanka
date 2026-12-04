@@ -12,7 +12,6 @@ class CalendarSubmenu extends BaseSubmenu
     {
         /** @var Calendar $calendar */
         $calendar = $this->entity->child;
-        // @phpstan-ignore-next-line
         $count = $calendar->calendarEvents()->whereHasMorph('remindable', [Entity::class, Post::class])->count();
         $items = [];
         if ($count > 0) {
