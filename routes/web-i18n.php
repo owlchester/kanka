@@ -5,9 +5,12 @@ use App\Http\Controllers\Campaign\CreateController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\TroubleshootingController;
+use App\Http\Middleware\CachedResponse;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/', [HomeController::class, 'index'])
+    ->name('home')
+    ->middleware(CachedResponse::class);
 
 Route::get('/new-campaign', [CreateController::class, 'index'])->name('start');
 Route::post('/new-campaign', [CreateController::class, 'store'])->name('create-campaign');

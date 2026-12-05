@@ -49,7 +49,7 @@ class Kernel extends HttpKernel
         'web' => [
             Middleware\EncryptCookies::class,
             AddQueuedCookiesToResponse::class,
-            StartSession::class,
+            Middleware\ConditionalStartSession::class,
             Middleware\EnforceCustomDomain::class,
             AuthenticateSession::class,
             ShareErrorsFromSession::class,
