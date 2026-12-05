@@ -84,8 +84,12 @@ it('renders top leaderboard ad on entity subpages for eligible users', function 
     $campaign = Campaign::firstOrFail();
     $entity = Character::firstOrFail()->entity;
 
-    $this->get(route('entities.relations.index', [$campaign, $entity]))
+    $response = $this->get(route('entities.relations.index', [$campaign, $entity]))
         ->assertSuccessful()
         ->assertSee('ad-nitro-leaderboard')
-        ->assertSee('"mediaQuery": "(min-width: 768px)"', false);
+        ->assertSee('"mediaQuery": "(min-width: 768px)"', false)
+        ->assertSee(__('misc.ads.member'));
+
+    $content = $response->getContent();
+    expect(collect(__('misc.ads.prompts'))->contains(fn (string $prompt) => str_contains($content, $prompt)))->toBeTrue();
 });

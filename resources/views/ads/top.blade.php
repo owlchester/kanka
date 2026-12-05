@@ -54,13 +54,18 @@
         });
     </script>
 
-    @php $amount = auth()->check() && auth()->user()->currency() === 'brl' ? 20 : 5; @endphp
-    <p class="italic mb-4 mx-4">
-        {!! __('misc.ads.remove_v5', [
-        'amount' => $amount,
-        'currency' => auth()->check() ? auth()->user()->currencySymbol() : '$',
-        'premium' =>  __('concept.premium-campaigns'),
-        ]) !!}
+    @php
+        $prompts = __('misc.ads.prompts');
+        $prompt = is_array($prompts) && count($prompts) > 0
+            ? $prompts[array_rand($prompts)]
+            : __('misc.ads.remove_v5', [
+                'amount' => auth()->check() && auth()->user()->currency() === 'brl' ? 20 : 5,
+                'currency' => auth()->check() ? auth()->user()->currencySymbol() : '$',
+                'premium' => __('concept.premium-campaigns'),
+            ]);
+    @endphp
+    <p class="mt-1.5 mb-4 text-center text-xs text-neutral-content">
+        {{ $prompt }}
         <a href="{{ route('settings.subscription') }}" class="text-link">
             {{ __('misc.ads.member') }}
         </a>
