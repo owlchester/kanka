@@ -66,7 +66,8 @@ it('enables entity listing ads with frequency 10 for eligible users on non-boost
     $this->getJson(route('entities.index-api', [$campaign, $entityType]))
         ->assertSuccessful()
         ->assertJsonPath('ads.enabled', true)
-        ->assertJsonPath('ads.frequency', 10);
+        ->assertJsonPath('ads.frequency', 10)
+        ->assertJsonPath('i18n.advertisement', __('misc.ads.label'));
 
     $campaign->forceFill(['boost_count' => 1])->saveQuietly();
 

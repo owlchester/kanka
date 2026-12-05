@@ -314,7 +314,7 @@
     "isDynamicEntry": true
   },
   "resources/css/app.css": {
-    "file": "assets/app-BSppVIlg.css",
+    "file": "assets/app-ctpWadvO.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -323,7 +323,7 @@
     ]
   },
   "resources/css/auth.css": {
-    "file": "assets/auth-Gs2pj4be.css",
+    "file": "assets/auth-DCBcR1F5.css",
     "src": "resources/css/auth.css",
     "isEntry": true,
     "name": "auth",
@@ -350,7 +350,7 @@
     ]
   },
   "resources/css/front.css": {
-    "file": "assets/front-BXjCQAWG.css",
+    "file": "assets/front-BeUrJQoY.css",
     "src": "resources/css/front.css",
     "isEntry": true,
     "name": "front",
@@ -724,7 +724,7 @@
     ]
   },
   "resources/js/entities/explore.js": {
-    "file": "assets/explore-BYX9KyzH.js",
+    "file": "assets/explore-Coj1wb5s.js",
     "name": "explore",
     "src": "resources/js/entities/explore.js",
     "isEntry": true,

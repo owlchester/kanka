@@ -1,8 +1,8 @@
 <template>
-    <div class="flex flex-wrap gap-3 lg:gap-5 w-full">
+    <div class="flex flex-wrap items-start gap-3 lg:gap-5 w-full">
         <!-- Back card when viewing children -->
         <a v-if="parent" :href="parent.urls.parent"
-           class="entity w-[47%] xs:w-[25%] sm:w-48 overflow-hidden rounded flex flex-col shadow-xs hover:shadow-md text-link"
+           class="entity w-[47%] xs:w-[25%] sm:w-48 aspect-square overflow-hidden rounded flex flex-col shadow-xs hover:shadow-md text-link"
            @click.prevent="$emit('back')">
             <div class="flex items-center justify-center grow text-6xl">
                 <i class="fa-regular fa-arrow-left" aria-hidden="true"></i>
@@ -26,6 +26,7 @@
                 v-if="ads.enabled && (idx + 1) % ads.frequency === 0"
                 :idx="idx"
                 variant="grid"
+                :label="i18n.advertisement"
             />
         </template>
     </div>

@@ -37,7 +37,7 @@
                     <!-- Ad row -->
                     <tr v-if="ads.enabled && (idx + 1) % ads.frequency === 0" class="adrow">
                         <td :colspan="totalColumns" class="adrow">
-                            <EntityAdSlot :idx="idx" variant="table" />
+                            <EntityAdSlot :idx="idx" variant="table" :label="i18n.advertisement" />
                         </td>
                     </tr>
                 </template>

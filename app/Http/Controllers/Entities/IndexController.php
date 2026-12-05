@@ -293,6 +293,7 @@ class IndexController extends Controller
             'filterSort' => __('mobile.lists.filter_sort'),
             'listSettings' => __('datagrids.display.title'),
             'fromTemplate' => __('entities.creator.modes.archetypes'),
+            'advertisement' => __('misc.ads.label'),
         ];
 
         $bookmarkable = $this->filterService->activeFiltersCount() > 0 && auth()->check() && auth()->user()->can('create', [Bookmark::class, $campaign]) && ! $request->has('bookmark');
