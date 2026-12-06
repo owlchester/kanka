@@ -314,7 +314,7 @@
     "isDynamicEntry": true
   },
   "resources/css/app.css": {
-    "file": "assets/app-ctpWadvO.css",
+    "file": "assets/app-CPRJXFrn.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -323,7 +323,7 @@
     ]
   },
   "resources/css/auth.css": {
-    "file": "assets/auth-DCBcR1F5.css",
+    "file": "assets/auth-CzxqqDnm.css",
     "src": "resources/css/auth.css",
     "isEntry": true,
     "name": "auth",
@@ -350,7 +350,7 @@
     ]
   },
   "resources/css/front.css": {
-    "file": "assets/front-BeUrJQoY.css",
+    "file": "assets/front-Cp3baDcY.css",
     "src": "resources/css/front.css",
     "isEntry": true,
     "name": "front",
@@ -457,7 +457,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-DmQZR9ki.js",
+    "file": "assets/app-BDuTFUtw.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -736,7 +736,7 @@
     ]
   },
   "resources/js/entities/reader.js": {
-    "file": "assets/reader-DTgaFueb.js",
+    "file": "assets/reader-DZTdiXAT.js",
     "name": "reader",
     "src": "resources/js/entities/reader.js",
     "isDynamicEntry": true,
