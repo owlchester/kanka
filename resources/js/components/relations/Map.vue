@@ -35,6 +35,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { renderIconDataUrl } from '../../utility/iconCanvas'
 
 const props = defineProps<{
     url: string
@@ -235,19 +236,23 @@ const loadMap = async () => {
 }
 
 const renderRelations = async (data: any) => {
+    if (document.fonts?.ready) {
+        await document.fonts.ready
+    }
+
     const elements: any[] = []
 
-    Object.values(data.entities).forEach((entry: any) => {
+    for (const entry of Object.values(data.entities) as any[]) {
         elements.push({
             group: 'nodes',
             data: {
                 id: entry.id,
                 name: entry.name,
-                image: entry.image,
+                image: entry.image || await renderIconDataUrl(entry.icon || 'fa-regular fa-cube'),
                 link: entry.link,
             },
         })
-    })
+    }
 
     data.relations.forEach((relationData: any) => {
         const element = {

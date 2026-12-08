@@ -44,14 +44,14 @@ class MemberController extends Controller
             ->with([
                 'organisation', 'organisation.entity' => fn ($sub) => $sub->grid(),
                 'organisation.entity.entityType' => function ($sub) {
-                    $sub->select('id', 'code');
+                    $sub->select('id', 'code', 'icon', 'campaign_id');
                 },
                 'parent', 'parent.character',
                 'parent.character.entity' => fn ($sub) => $sub->grid(),
                 'character', 'character.entity' => fn ($sub) => $sub->grid(),
                 'character.entity.image',
                 'character.entity.entityType' => function ($sub) {
-                    $sub->select('id', 'code');
+                    $sub->select('id', 'code', 'icon', 'campaign_id');
                 },
                 'character.entity.locations'])
             ->has('character')

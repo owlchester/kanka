@@ -117,6 +117,10 @@
     "file": "assets/floating-ui.dom-DS-PVue1.js",
     "name": "floating-ui.dom"
   },
+  "_iconCanvas-CXlxVzCF.js": {
+    "file": "assets/iconCanvas-CXlxVzCF.js",
+    "name": "iconCanvas"
+  },
   "_index-BCn5QfZZ.js": {
     "file": "assets/index-BCn5QfZZ.js",
     "name": "index"
@@ -574,7 +578,7 @@
     ]
   },
   "resources/js/connections/web.js": {
-    "file": "assets/web-D4B1dv1f.js",
+    "file": "assets/web-uG_ggR_9.js",
     "name": "web",
     "src": "resources/js/connections/web.js",
     "isEntry": true,
@@ -584,6 +588,7 @@
       "_preload-helper-oofcKs94.js",
       "_tippy.esm-CnBRltuW.js",
       "_colours-Dh8441-n.js",
+      "_iconCanvas-CXlxVzCF.js",
       "__commonjsHelpers-Cpj98o6Y.js"
     ],
     "dynamicImports": [
@@ -724,7 +729,7 @@
     ]
   },
   "resources/js/entities/explore.js": {
-    "file": "assets/explore-Coj1wb5s.js",
+    "file": "assets/explore-Dx6dLwoD.js",
     "name": "explore",
     "src": "resources/js/entities/explore.js",
     "isEntry": true,
@@ -920,13 +925,14 @@
     ]
   },
   "resources/js/relations.js": {
-    "file": "assets/relations-Ce29iOhF.js",
+    "file": "assets/relations-CaKBS9-S.js",
     "name": "relations",
     "src": "resources/js/relations.js",
     "isEntry": true,
     "imports": [
       "_vue.esm-bundler-DA275nbU.js",
-      "_preload-helper-oofcKs94.js"
+      "_preload-helper-oofcKs94.js",
+      "_iconCanvas-CXlxVzCF.js"
     ],
     "dynamicImports": [
       "node_modules/cytoscape/dist/cytoscape.esm.mjs",

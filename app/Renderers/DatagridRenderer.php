@@ -443,8 +443,17 @@ class DatagridRenderer
                     $route = $entity
                         ? $entity->url('show', $bookmarkId ? ['bookmark' => $bookmarkId] : [])
                         : $who->getLink($this->campaign);
-                    $content = '<a class="entity-image cover-background w-10 h-10" style="background-image: url(\'' . Avatar::for($entity)->size(40)->fallback()->thumbnail() .
-                        '\');" title="' . e($who->name) . '" href="' . $route . '"></a>';
+                    $thumb = Avatar::for($entity)->size(40)->campaignDefault()->thumbnail();
+                    if ($thumb) {
+                        $content = '<a class="entity-image cover-background w-10 h-10" style="background-image: url(\'' . $thumb .
+                            '\');" title="' . e($who->name) . '" href="' . $route . '"></a>';
+                    } else {
+                        $icon = $entity?->entityType?->icon() ?: 'fa-regular fa-cube';
+                        $content = '<a class="entity-image overflow-hidden w-10 h-10" title="' . e($who->name) . '" href="' . $route . '">' .
+                            '<span class="flex h-full w-full items-center justify-center bg-base-200 text-base-content/50">' .
+                            '<i class="' . e($icon) . ' text-base" aria-hidden="true"></i>' .
+                            '</span></a>';
+                    }
                 }
             } elseif ($type == 'location') {
                 $class = $this->hidden;
