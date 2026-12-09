@@ -109,7 +109,7 @@ class DashboardController extends Controller
         if ($headerWidgets->isNotEmpty()) {
             (new EloquentCollection($headerWidgets->all()))->loadMissing([
                 'target' => fn ($morph) => $morph->morphWith([
-                    Entity::class => ['entityType:id,code,is_special'],
+                    Entity::class => ['entityType:id,code,is_special,icon,campaign_id'],
                 ]),
             ]);
         }
@@ -141,7 +141,7 @@ class DashboardController extends Controller
             'entity.mentions',
             'entity.mentions.target',
             'entity.mentions.target.tags:id,name,slug',
-            'entity.mentions.target.entityType:id,code,is_special',
+            'entity.mentions.target.entityType:id,code,is_special,icon,campaign_id',
         ]);
 
         if (! $campaign->boosted()) {

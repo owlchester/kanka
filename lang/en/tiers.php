@@ -27,7 +27,6 @@ return [
         'markdown_export'   => 'Full Markdown campaign export',
         'mcp'               => 'AI assistant access via Kanka MCP',
         'modules'           => ':count custom categories',
-        'nice_image'        => 'Default thumbnail per category',
         'no_ads'            => 'Remove all ads',
         'pagination'        => 'Up to :amount elements visible per page',
         'premium'           => 'Each includes: :storage GiB storage, :modules custom categories',

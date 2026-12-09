@@ -92,7 +92,7 @@ class EntityListing extends Component
             ])
             ->with([
                 'image:campaign_id,id,ext,focus_x,focus_y,version',
-                'entityType:id,code,is_special',
+                'entityType:id,code,is_special,icon,campaign_id',
                 'status',
             ])
             ->get()

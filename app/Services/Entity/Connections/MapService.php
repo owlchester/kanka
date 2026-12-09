@@ -144,9 +144,8 @@ class MapService
             return $this;
         }
 
-        $img = $image ?? Avatar::for($entity)->size(192)->fallback()->thumbnail();
+        $img = $image ?? Avatar::for($entity)->size(192)->campaignDefault()->thumbnail();
         if (empty($img)) {
-            // Fallback?
             $img = '';
         }
         $params = [$this->campaign, $entity->id, 'mode' => 'map'];
@@ -157,6 +156,7 @@ class MapService
             'id' => $entity->id,
             'name' => $entity->name . "\n(" . $entity->entityType->name() . ')',
             'image' => $img,
+            'icon' => $entity->entityType?->icon() ?: 'fa-regular fa-cube',
             'link' => route('entities.relations.index', $params),
             // 'tooltip' => route('entities.tooltip', $entity->id)
         ];
@@ -350,7 +350,7 @@ class MapService
                 continue;
             }
             $this->orgMembers[$member->id] = true;
-            $this->addEntity($member->character->entity, Avatar::for($member->character->entity)->fallback()->size(192)->thumbnail());
+            $this->addEntity($member->character->entity, Avatar::for($member->character->entity)->campaignDefault()->size(192)->thumbnail());
 
             // Add relation
             $this->relations[] = [
@@ -491,7 +491,7 @@ class MapService
         /** @var Character $member */
         foreach ($family->members()->with(['entity', 'entity.image', 'entity.entityType'])->has('entity')->get() as $member) {
             $this
-                ->addEntity($member->entity, Avatar::for($member->entity)->fallback()->size(192)->thumbnail())
+                ->addEntity($member->entity, Avatar::for($member->entity)->campaignDefault()->size(192)->thumbnail())
                 ->addRelations($member->entity);
 
             // Add relation
@@ -544,7 +544,7 @@ class MapService
         $members = $organisation->members()->with(['character', 'character.entity', 'character.entity.image', 'character.entity.entityType'])->has('character')->has('character.entity')->get();
         foreach ($members as $member) {
             $this
-                ->addEntity($member->character->entity, Avatar::for($member->character->entity)->fallback()->size(192)->thumbnail())
+                ->addEntity($member->character->entity, Avatar::for($member->character->entity)->campaignDefault()->size(192)->thumbnail())
                 ->addRelations($member->character->entity);
 
             // Add relation

@@ -31,7 +31,7 @@ class SetupController extends Controller
                 'entityType',
                 'tags',
                 'target' => fn ($morph) => $morph->morphWith([
-                    Entity::class => ['entityType:id,code,is_special'],
+                    Entity::class => ['entityType:id,code,is_special,icon,campaign_id'],
                 ]),
             ])
             ->positioned()

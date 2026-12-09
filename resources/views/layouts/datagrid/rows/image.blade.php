@@ -16,5 +16,5 @@
     ></span>
 @elseif (!empty($with))
     @php $target = \Illuminate\Support\Arr::get($with, 'target', false); @endphp
-    <a class="entity-image w-10 h-10 cover-background" style="background-image: url('{{ Avatar::for($model->$target->entity)->size(40)->fallback()->thumbnail() }}');" title="{{ $model->$target->name }}" href="{{ route('entities.show', [$campaign, $model->$target->entity]) }}"></a>
+    <x-entities.thumbnail :entity="$model->$target->entity" :title="$model->$target->name" />
 @endif

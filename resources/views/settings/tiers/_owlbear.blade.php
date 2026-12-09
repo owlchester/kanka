@@ -15,8 +15,6 @@
         <div class="">10 MiB</div>
         <div class="">{!! __('front.features.patreon.discord', ['discord' => '<a href="https://kanka.io/go/discord">Discord</a>']) !!}</div>
         <div class=""><x-icon class="fa-solid fa-check-circle" /></div>
-        <div class="">{{ __('front.features.patreon.default_image') }}</div>
-        <div class=""><x-icon class="fa-solid fa-check-circle" /></div>
         <div class="">{!! __('front.features.patreon.hall_of_fame', ['link' => '<a href="https://kanka.io/hall-of-fame">' . __('front/hall-of-fame.title') . '</a>']) !!}</div>
         <div class=""><x-icon class="fa-solid fa-check-circle" /></div>
         <div class="">{{ __('front.features.patreon.api_calls') }}</div>

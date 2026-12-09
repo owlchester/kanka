@@ -7,10 +7,22 @@
     @endif
     <div class="flex items-center gap-2 justify-between" data-entity-type="{{ $entity->entityType->pluralCode() }}">
         <div class="flex items-center gap-2 overflow-hidden">
-            <a class="entity-picture inline-block rounded-full cover-background w-9 h-9 shrink-0" style="background-image: url('{{ Avatar::for($entity)->campaign($campaign)->fallback()->size(80)->thumbnail() }}');"
-                title="{{ $entity->name }}"
-                href="{{ $entity->url() }}">
-            </a>
+            @php
+                $thumb = Avatar::for($entity)->campaign($campaign)->campaignDefault()->size(80)->thumbnail();
+                $icon = $entity->entityType?->icon() ?: 'fa-regular fa-cube';
+            @endphp
+            @if ($thumb)
+                <a class="entity-picture inline-block rounded-full cover-background w-9 h-9 shrink-0" style="background-image: url('{{ $thumb }}');"
+                    title="{{ $entity->name }}"
+                    href="{{ $entity->url() }}">
+                </a>
+            @else
+                <a class="entity-picture inline-flex items-center justify-center rounded-full bg-base-200 text-base-content/50 w-9 h-9 shrink-0"
+                    title="{{ $entity->name }}"
+                    href="{{ $entity->url() }}">
+                    <x-icon class="{{ $icon }} text-sm" />
+                </a>
+            @endif
 
             <div class="break-all truncate">
                 <x-entity-link

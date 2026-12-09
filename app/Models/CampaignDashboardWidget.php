@@ -317,7 +317,7 @@ class CampaignDashboardWidget extends Model
         }
         $relations = [
             'image:campaign_id,id,ext,focus_x,focus_y,version',
-            'entityType:id,code,is_special',
+            'entityType:id,code,is_special,icon,campaign_id',
             'status',
         ];
 
@@ -350,7 +350,7 @@ class CampaignDashboardWidget extends Model
                 'mentions',
                 'mentions.target',
                 'mentions.target.tags:id,name,slug',
-                'mentions.target.entityType:id,code,is_special',
+                'mentions.target.entityType:id,code,is_special,icon,campaign_id',
                 'child' => fn ($child) => $child
                     ->morphWith(self::previewChildRelations())
                     ->morphWithCount([Conversation::class => ['participants']]),
