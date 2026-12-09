@@ -22,8 +22,6 @@ use Psr\Container\NotFoundExceptionInterface;
 
 class StyleController extends Controller
 {
-    public const int MAX_THEMES = 30;
-
     /**
      * Create a new controller instance.
      *
@@ -43,9 +41,10 @@ class StyleController extends Controller
     public function index(Campaign $campaign)
     {
         $this->authorize('recover', $campaign);
+        $styleLimit = $campaign->styleLimit();
         $styles = $campaign->styles()
             ->sort(request()->only(['o', 'k']))
-            ->take(self::MAX_THEMES)
+            ->take($styleLimit)
             ->paginate(config('limits.pagination'));
         Datagrid::layout(\App\Renderers\Layouts\Campaign\Theme::class)->permissions(false);
 
@@ -62,9 +61,23 @@ class StyleController extends Controller
         }
 
         $theme = $campaign->theme;
-        $reorderStyles = $campaign->styles()->select(['id', 'name', 'is_enabled'])->defaultOrder()->take(self::MAX_THEMES)->get();
+        $reorderStyles = $campaign->styles()->select(['id', 'name', 'is_enabled'])->defaultOrder()->take($styleLimit)->get();
+        $limitReached = $styles->total() >= $styleLimit;
+        $canUpgradeLimit = $this->canUpgradeStyleLimit($campaign, $styleLimit);
+        $isPremiumUnlocker = $this->isPremiumUnlocker($campaign);
+        $upgradeStyleLimit = $this->maxStyleLimit();
 
-        return view('campaigns.styles.index', compact('campaign', 'styles', 'theme', 'reorderStyles'));
+        return view('campaigns.styles.index', compact(
+            'campaign',
+            'styles',
+            'theme',
+            'reorderStyles',
+            'styleLimit',
+            'limitReached',
+            'canUpgradeLimit',
+            'isPremiumUnlocker',
+            'upgradeStyleLimit',
+        ));
     }
 
     public function show(Campaign $campaign, CampaignStyle $campaignStyle)
@@ -77,9 +90,8 @@ class StyleController extends Controller
     {
         $this->authorize('update', $campaign);
 
-        if ($campaign->styles()->count() >= self::MAX_THEMES) {
-            return redirect()->route('campaign_styles.index', $campaign)
-                ->with('error', __('campaigns/styles.errors.max_reached', ['max' => self::MAX_THEMES]));
+        if (! $campaign->canHaveMoreStyles()) {
+            return $this->maxReachedRedirect($campaign);
         }
 
         return view('campaigns.styles.create', compact('campaign'));
@@ -92,9 +104,8 @@ class StyleController extends Controller
             return response()->json(['success' => true]);
         }
 
-        if ($campaign->styles()->count() >= self::MAX_THEMES) {
-            return redirect()->route('campaign_styles.index', $campaign)
-                ->with('error', __('campaigns/styles.errors.max_reached', ['max' => self::MAX_THEMES]));
+        if (! $campaign->canHaveMoreStyles()) {
+            return $this->maxReachedRedirect($campaign);
         }
 
         $style = new CampaignStyle($request->only('name', 'content', 'is_enabled'));
@@ -263,5 +274,52 @@ class StyleController extends Controller
                 'success',
                 $message
             );
+    }
+
+    protected function maxStyleLimit(): int
+    {
+        return max(
+            (int) config('limits.campaigns.styles.wyvern'),
+            (int) config('limits.campaigns.styles.elemental'),
+        );
+    }
+
+    protected function canUpgradeStyleLimit(Campaign $campaign, int $styleLimit): bool
+    {
+        return $styleLimit < $this->maxStyleLimit();
+    }
+
+    protected function isPremiumUnlocker(Campaign $campaign): bool
+    {
+        return $campaign->boosts->first()?->user_id === auth()->id();
+    }
+
+    protected function maxReachedRedirect(Campaign $campaign): RedirectResponse
+    {
+        $styleLimit = $campaign->styleLimit();
+
+        if ($this->canUpgradeStyleLimit($campaign, $styleLimit)) {
+            $upgradeLimit = $this->maxStyleLimit();
+
+            if ($this->isPremiumUnlocker($campaign)) {
+                return redirect()->route('campaign_styles.index', $campaign)
+                    ->with(
+                        'error_raw',
+                        e(__('campaigns/styles.errors.subscription_upgrade', [
+                            'max' => $styleLimit,
+                            'upgrade' => $upgradeLimit,
+                        ])) . ' <a href="' . e(route('settings.subscription')) . '" class="text-link">' . e(__('callouts.actions.subscription')) . '</a>'
+                    );
+            }
+
+            return redirect()->route('campaign_styles.index', $campaign)
+                ->with('error', __('campaigns/styles.errors.subscription_limit', [
+                    'max' => $styleLimit,
+                    'upgrade' => $upgradeLimit,
+                ]));
+        }
+
+        return redirect()->route('campaign_styles.index', $campaign)
+            ->with('error', __('campaigns/styles.errors.max_reached', ['max' => $styleLimit]));
     }
 }

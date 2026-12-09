@@ -25,10 +25,12 @@ use App\Facades\Datagrid ?>
                         <x-icon class="fa-regular fa-palette" />
                         {{ __('campaigns/styles.actions.builder') }}
                     </a>
-                    <a href="{{ route('campaign_styles.create', $campaign) }}" class="btn2 btn-primary btn-sm">
-                        <x-icon class="plus" />
-                        {{ __('campaigns/styles.actions.new') }}
-                    </a>
+                    @if (! $limitReached)
+                        <a href="{{ route('campaign_styles.create', $campaign) }}" class="btn2 btn-primary btn-sm">
+                            <x-icon class="plus" />
+                            {{ __('campaigns/styles.actions.new') }}
+                        </a>
+                    @endif
                 @endif
             </x-slot>
         </x-campaigns.page-header>
@@ -44,16 +46,45 @@ use App\Facades\Datagrid ?>
             </x-premium-cta-alert>
         @endif
 
-        <x-infoBox
-            :title="__('campaigns/styles.theme.override')"
-            :icon="!empty($theme) ? 'fa-solid fa-check text-success-content' : 'fa-solid fa-user text-neutral-content'"
-            :subtitle="!empty($theme) ? $theme->__toString() : __('campaigns/styles.theme.none')"
-            background="{{ !empty($theme) ? 'bg-green-200' : 'bg-neutral' }}"
-            :campaign="$campaign"
-            :url="$campaign->boosted() ? route('campaign-theme', $campaign) : null"
-            :urlTooltip="__('campaigns/styles.theme.title')"
-            ajax
-        ></x-infoBox>
+        <x-grid :type="$campaign->boosted() ? '1/2' : '1/1'">
+            <x-infoBox
+                :title="__('campaigns/styles.theme.override')"
+                :icon="!empty($theme) ? 'fa-solid fa-check text-success-content' : 'fa-solid fa-user text-neutral-content'"
+                :subtitle="!empty($theme) ? $theme->__toString() : __('campaigns/styles.theme.none')"
+                background="{{ !empty($theme) ? 'bg-green-200' : 'bg-neutral' }}"
+                :campaign="$campaign"
+                :url="$campaign->boosted() ? route('campaign-theme', $campaign) : null"
+                :urlTooltip="__('campaigns/styles.theme.title')"
+                ajax
+            ></x-infoBox>
+
+            @if ($campaign->boosted())
+                <x-infoBox
+                    :title="__('campaigns/styles.overview.title')"
+                    :icon="$limitReached ? 'fa-solid fa-warning text-error-content' : 'fa-solid fa-palette text-success-content'"
+                    :subtitle="__('campaigns/styles.overview.limited', ['amount' => $styles->total(), 'total' => $styleLimit])"
+                    :background="$limitReached ? 'bg-error' : 'bg-green-200'"
+                    :campaign="$campaign"
+                ></x-infoBox>
+            @endif
+        </x-grid>
+
+        @if ($campaign->boosted() && $limitReached)
+            <x-alert type="warning">
+                @if ($canUpgradeLimit && $isPremiumUnlocker)
+                    <p>{{ __('campaigns/styles.errors.subscription_upgrade', ['max' => $styleLimit, 'upgrade' => $upgradeStyleLimit]) }}</p>
+                    <div>
+                        <a href="{{ route('settings.subscription') }}" class="text-link">
+                            {{ __('callouts.actions.subscription') }}
+                        </a>
+                    </div>
+                @elseif ($canUpgradeLimit)
+                    <p>{{ __('campaigns/styles.errors.subscription_limit', ['max' => $styleLimit, 'upgrade' => $upgradeStyleLimit]) }}</p>
+                @else
+                    <p>{{ __('campaigns/styles.errors.max_reached', ['max' => $styleLimit]) }}</p>
+                @endif
+            </x-alert>
+        @endif
         @if ($styles->count() === 0)
             <x-box class="border-dashed border-neutral-content border">
                 <div class="mx-auto max-w-2xl lg:p-4 flex flex-col items-center gap-2">
