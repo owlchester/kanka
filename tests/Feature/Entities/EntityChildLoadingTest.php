@@ -341,7 +341,9 @@ it('keeps conversation previews bounded to five messages per child and preloads 
         ]);
     }
 
-    $widgets = CampaignDashboardWidget::positioned()->get();
+    $widgets = $this->get('/w/test-campaign')
+        ->assertSuccessful()
+        ->viewData('widgets');
     foreach ($widgets as $widget) {
         expect($widget->entity->relationLoaded('child'))->toBeTrue()
             ->and($widget->entity->child->participants_count)->toBe(1)

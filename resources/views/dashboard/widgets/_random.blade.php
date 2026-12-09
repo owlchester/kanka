@@ -6,6 +6,7 @@
  */
 ?>
 <livewire:widgets.random-entity
+    lazy
     :campaign="$campaign"
     :widget="$widget"/>
 
