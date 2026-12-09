@@ -44,7 +44,6 @@ class StyleController extends Controller
         $styleLimit = $campaign->styleLimit();
         $styles = $campaign->styles()
             ->sort(request()->only(['o', 'k']))
-            ->take($styleLimit)
             ->paginate(config('limits.pagination'));
         Datagrid::layout(\App\Renderers\Layouts\Campaign\Theme::class)->permissions(false);
 
@@ -61,7 +60,7 @@ class StyleController extends Controller
         }
 
         $theme = $campaign->theme;
-        $reorderStyles = $campaign->styles()->select(['id', 'name', 'is_enabled'])->defaultOrder()->take($styleLimit)->get();
+        $reorderStyles = $campaign->styles()->select(['id', 'name', 'is_enabled'])->defaultOrder()->get();
         $limitReached = $styles->total() >= $styleLimit;
         $canUpgradeLimit = $this->canUpgradeStyleLimit($campaign, $styleLimit);
         $isPremiumUnlocker = $this->isPremiumUnlocker($campaign);

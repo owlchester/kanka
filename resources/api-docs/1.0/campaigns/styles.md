@@ -63,10 +63,10 @@ To get the details of a single campaign Style, use the following endpoint.
 ```
 
 
-<a name="create-campaign Style"></a>
+<a name="create-campaign-style"></a>
 ## Create a Campaign Style
 
-To create a campaign Style, use the following endpoint.
+To create a campaign Style, use the following endpoint. Premium campaigns are limited to 45 styles, or up to 100 styles when the campaign's premium features are unlocked by a Wyvern or Elemental subscriber.
 
 | Method | URI | Headers |
 | :- |   :-   |  :-  |
@@ -82,7 +82,9 @@ To create a campaign Style, use the following endpoint.
 
 ### Results
 
-> {success} Code 200 with JSON body of the new campaign Style.
+> {success} Code 201 with JSON body of the new campaign Style.
+>
+> {warning} Code 422 with `{"error": "..."}` when the campaign has reached its maximum number of styles.
 
 
 <a name="update-campaign-style"></a>
@@ -103,14 +105,14 @@ The same body parameters are available as for when creating a campaign Style.
 > {success} Code 200 with JSON body of the updated campaign Style.
 
 
-<a name="delete-campaign Style"></a>
+<a name="delete-campaign-style"></a>
 ## Delete a Campaign Style
 
 To delete a campaign style, use the following endpoint.
 
-| Method | URI                                   | Headers |
-| :- |:--------------------------------------|  :-  |
-| DELETE | `campaign_styles/{campaign_style.id}` | Default |
+| Method | URI | Headers |
+| :- |:-----------------------------------------------------------------|  :-  |
+| DELETE | `{{version}}/campaigns/{id}/campaign_styles/{campaign_style.id}` | Default |
 
 ### Results
 

@@ -223,3 +223,82 @@ it('shows max reached message without upgrade guidance when Wyvern or Elemental 
     'wyvern' => ['Wyvern'],
     'elemental' => ['Elemental'],
 ]);
+
+it('rejects API style creation with 422 when an Owlbear campaign reaches the limit', function () {
+    $this->asUser(true)
+        ->withCampaign(['boost_count' => 4]);
+
+    auth()->user()->update(['pledge' => 'Owlbear']);
+    CampaignBoost::create([
+        'campaign_id' => 1,
+        'user_id' => auth()->id(),
+    ]);
+
+    CampaignStyle::factory()->count(45)->create(['campaign_id' => 1]);
+
+    $this->postJson('/api/1.0/campaigns/1/campaign_styles', [
+        'name' => 'Extra API style',
+        'content' => 'body { color: red; }',
+        'is_enabled' => true,
+    ])
+        ->assertStatus(422)
+        ->assertJson([
+            'error' => __('campaigns/styles.errors.subscription_upgrade', ['max' => 45, 'upgrade' => 100]),
+        ]);
+
+    expect(CampaignStyle::where('campaign_id', 1)->count())->toBe(45);
+});
+
+it('allows API style creation beyond 45 styles for Wyvern and Elemental campaigns', function (string $pledge) {
+    $this->asUser(true)
+        ->withCampaign(['boost_count' => 4]);
+
+    auth()->user()->update(['pledge' => $pledge]);
+    CampaignBoost::create([
+        'campaign_id' => 1,
+        'user_id' => auth()->id(),
+    ]);
+
+    CampaignStyle::factory()->count(45)->create(['campaign_id' => 1]);
+
+    $this->postJson('/api/1.0/campaigns/1/campaign_styles', [
+        'name' => 'Style 46',
+        'content' => 'body { color: blue; }',
+        'is_enabled' => true,
+    ])
+        ->assertStatus(201);
+})->with([
+    'wyvern' => ['Wyvern'],
+    'elemental' => ['Elemental'],
+]);
+
+it('rejects API style creation with 422 when Wyvern or Elemental reaches its cap', function (string $pledge) {
+    config([
+        'limits.campaigns.styles.wyvern' => 2,
+        'limits.campaigns.styles.elemental' => 2,
+    ]);
+
+    $this->asUser(true)
+        ->withCampaign(['boost_count' => 4]);
+
+    auth()->user()->update(['pledge' => $pledge]);
+    CampaignBoost::create([
+        'campaign_id' => 1,
+        'user_id' => auth()->id(),
+    ]);
+
+    CampaignStyle::factory()->count(2)->create(['campaign_id' => 1]);
+
+    $this->postJson('/api/1.0/campaigns/1/campaign_styles', [
+        'name' => 'Over cap style',
+        'content' => 'body { color: green; }',
+        'is_enabled' => true,
+    ])
+        ->assertStatus(422)
+        ->assertJson([
+            'error' => __('campaigns/styles.errors.max_reached', ['max' => 2]),
+        ]);
+})->with([
+    'wyvern' => ['Wyvern'],
+    'elemental' => ['Elemental'],
+]);
