@@ -371,9 +371,22 @@ trait EntityRelations
             ->with('image');
     }
 
+    public function pinnedAttributes()
+    {
+        return $this->entityAttributes()->where('is_pinned', 1);
+    }
+
     public function starredAttributes()
     {
-        return $this->entityAttributes->where('is_pinned', 1);
+        if ($this->relationLoaded('pinnedAttributes')) {
+            return $this->getRelation('pinnedAttributes');
+        }
+
+        if ($this->relationLoaded('entityAttributes')) {
+            return $this->entityAttributes->where('is_pinned', 1);
+        }
+
+        return $this->pinnedAttributes()->get();
     }
 
     public function pinnedRelations(): HasMany

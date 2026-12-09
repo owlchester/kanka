@@ -73,7 +73,7 @@ use App\Enums\Widget;
                         @endif
                     @endif
                 @if ($widget->widget === Widget::Gallery && !empty($widget->conf('folder_id')))
-                    @php $galleryFolder = \App\Models\Image::find($widget->conf('folder_id')); @endphp
+                    @php $galleryFolder = $widget->relationLoaded('galleryFolder') ? $widget->getRelation('galleryFolder') : \App\Models\Image::find($widget->conf('folder_id')); @endphp
                     @if ($galleryFolder)
                         <p class="text-neutral-content text-sm">
                             <x-icon class="fa-regular fa-folder" />

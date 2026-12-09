@@ -4,13 +4,10 @@
  * @var \App\Models\CampaignDashboardWidget $widget
  * @var array $images
  * @var bool $showName
- * @var bool $readyToLoad
  */
 ?>
-<div wire:init="loadImages" class="aspect-4/3">
-    @if (!$readyToLoad)
-        <x-icon class="loading"></x-icon>
-    @elseif (count($images) > 0)
+<div class="aspect-4/3">
+    @if (count($images) > 0)
         <x-box padding="0" class="widget-gallery {{ $widget->customClass() }}" id="dashboard-widget-{{ $widget->id }}">
             <div
                 x-data="{

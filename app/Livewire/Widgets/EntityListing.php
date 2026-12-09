@@ -4,18 +4,16 @@ namespace App\Livewire\Widgets;
 
 use App\Models\Campaign;
 use App\Models\CampaignDashboardWidget;
+use App\Models\Entity;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
-use Illuminate\Support\Collection;
+use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 class EntityListing extends Component
 {
-    use WithPagination;
-
     #[Locked]
-    public Collection $entities;
+    public array $entityIds = [];
 
     #[Locked]
     public CampaignDashboardWidget $widget;
@@ -29,31 +27,83 @@ class EntityListing extends Component
     #[Locked]
     public bool $hasMorePages;
 
-    public function mount(Campaign $campaign, CampaignDashboardWidget $widget)
+    protected ?EloquentCollection $loadedEntities = null;
+
+    public function mount(Campaign $campaign, CampaignDashboardWidget $widget): void
     {
-        $this->entities = new Collection;
         $this->campaign = $campaign;
         $this->widget = $widget;
-        $entities = $widget->entities();
-        $this->entities->push(...$entities->items());
+        $entities = $widget->entities(1);
+        $this->loadedEntities = new EloquentCollection($entities->items());
+        $this->entityIds = $this->loadedEntities->modelKeys();
         $this->hasMorePages = $entities->hasMorePages();
-        // $this->loadEntities();
     }
 
-    public function loadEntities()
+    public function placeholder(): string
+    {
+        return <<<'BLADE'
+            <div class="text-center py-6">
+                <x-icon class="loading" />
+            </div>
+        BLADE;
+    }
+
+    public function loadEntities(): void
     {
         $this->pageNumber += 1;
         $entities = $this->widget->entities($this->pageNumber);
 
         $this->hasMorePages = $entities->hasMorePages();
+        $this->loadedEntities = null;
 
-        $this->entities->push(...$entities->items());
+        $newIds = (new EloquentCollection($entities->items()))->modelKeys();
+        $this->entityIds = array_values(array_unique(array_merge($this->entityIds, $newIds)));
+        unset($this->entities);
+    }
+
+    #[Computed]
+    public function entities(): EloquentCollection
+    {
+        if ($this->loadedEntities !== null) {
+            return $this->loadedEntities;
+        }
+
+        if ($this->entityIds === []) {
+            return new EloquentCollection;
+        }
+
+        $order = array_flip($this->entityIds);
+
+        return Entity::whereIn('entities.id', $this->entityIds)
+            ->select([
+                'entities.id',
+                'entities.campaign_id',
+                'entities.child_type',
+                'entities.status_id',
+                'entities.name',
+                'entities.is_private',
+                'entities.type_id',
+                'entities.entity_id',
+                'entities.image_path',
+                'entities.created_by',
+                'entities.updated_by',
+                'entities.updated_at',
+                'entities.image_uuid',
+            ])
+            ->with([
+                'image:campaign_id,id,ext,focus_x,focus_y,version',
+                'entityType:id,code,is_special',
+                'status',
+            ])
+            ->get()
+            ->sortBy(fn (Entity $entity) => $order[$entity->id] ?? PHP_INT_MAX)
+            ->values();
     }
 
     public function render()
     {
-        (new EloquentCollection($this->entities->all()))->loadMissing(['image', 'entityType', 'status']);
-
-        return view('livewire.dashboards.entity-listing');
+        return view('livewire.dashboards.entity-listing', [
+            'entities' => $this->entities(),
+        ]);
     }
 }
