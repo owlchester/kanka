@@ -29,6 +29,6 @@ For summernote etc, the same needs to be done for the `public/js/` folder.
 
 ## Images
 
-Stuff like default thumbnails, subscriber thumbnails
+Stuff like default thumbnails
 
 > aws s3 sync public/images/ s3://kanka-user-assets/images/ --include "*" --acl public-read --delete
