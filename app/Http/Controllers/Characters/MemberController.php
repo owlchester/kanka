@@ -32,7 +32,7 @@ class MemberController extends Controller
                 'organisation.entity' => fn ($sub) => $sub->grid(),
                 'organisation.entity.image',
                 'organisation.entity.entityType' => function ($sub) {
-                    $sub->select('id', 'code');
+                    $sub->select('id', 'code', 'icon', 'campaign_id');
                 },
                 'organisation.entity.tags',
             ])

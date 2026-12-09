@@ -720,7 +720,7 @@ class MentionsService
         }
 
         // Directly get with the mentioned entity types (provided they are valid)
-        $entities = Entity::whereIn('id', $ids)->with(['tags:id,name,slug', 'entityType:id,code,is_special', 'child'])->get();
+        $entities = Entity::whereIn('id', $ids)->with(['tags:id,name,slug', 'entityType:id,code,is_special,icon,campaign_id', 'child'])->get();
         // dump(count($ids));
         foreach ($entities as $entity) {
             $entity->child?->setRelation('entity', $entity);
@@ -754,7 +754,7 @@ class MentionsService
 
         // Directly get with the mentioned entity types (provided they are valid)
         // @phpstan-ignore-next-line
-        $entities = Entity::whereIn('id', $ids)->with(['entityType:id,code,is_special'])->withInvisible()->get();
+        $entities = Entity::whereIn('id', $ids)->with(['entityType:id,code,is_special,icon,campaign_id'])->withInvisible()->get();
         // dump(count($ids));
         foreach ($entities as $entity) {
             $this->privateEntities[$entity->id] = $entity;

@@ -88,6 +88,7 @@
 import { ref, onMounted, onBeforeUnmount} from 'vue';
 import tippy, { Instance, ReferenceElement } from 'tippy.js'
 import { cssVariable } from '../../utility/colours';
+import { renderIconDataUrl } from '../../utility/iconCanvas';
 
 
 const props = defineProps<{
@@ -114,6 +115,9 @@ const urls = ref(null)
 
 onMounted(async () => {
     await initCytoscape()
+    if (document.fonts?.ready) {
+        await document.fonts.ready
+    }
     await loadData()
     await addToCy()
     ready.value = true
@@ -137,12 +141,12 @@ onBeforeUnmount(() => {
     document.removeEventListener('submit', handleDialogFormSubmit, true)
 })
 
-const parseData = (data) => {
+const parseData = async (data) => {
     parsing.value = true
 
-    Object.values(data.entities).forEach((entity: any) => {
-        addEntity(entity)
-    });
+    for (const entity of Object.values(data.entities) as any[]) {
+        await addEntity(entity)
+    }
     data.nodes.forEach((node: any) => {
         addNode(node)
     })
@@ -152,7 +156,7 @@ const parseData = (data) => {
     parsing.value = false
 }
 
-const addEntity = (entity) => {
+const addEntity = async (entity) => {
     // Already loaded entity
     if (elements.value.find(e => e.data.id == entity.id)) {
         return;
@@ -163,7 +167,7 @@ const addEntity = (entity) => {
         data: {
             id: entity.id,
             name: entity.name,
-            image: entity.image,
+            image: entity.image || await renderIconDataUrl(entity.icon || 'fa-regular fa-cube'),
             link: entity.link,
             tooltip: entity.tooltip,
         }
@@ -276,7 +280,7 @@ const loadData = async () => {
     loading.value = false;
 
     const data = res.data;
-    parseData(data);
+    await parseData(data);
 
 }
 const addToCy = async () => {
@@ -519,7 +523,7 @@ const handleRelationUpdate = async (data) => {
     // Cytoscape edges are immutable (source/target), so if the target changes, we need to re-create the edge
     if (edge.data().target != data.target.id) {
         // Maybe import the new entity
-        addEntity(data.target);
+        await addEntity(data.target);
         await finishDrawing();
 
         const newEdge = {
@@ -548,7 +552,7 @@ const handleRelationCreate = async (data) => {
     if (!cy.value || !data) return
 
     // Add both source and target entities (they may already exist)
-    addEntity(data.target);
+    await addEntity(data.target);
     if (data.source) {
         const sourceNode = cy.value.getElementById(data.source);
         if (sourceNode.length === 0) {

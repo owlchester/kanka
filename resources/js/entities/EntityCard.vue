@@ -4,8 +4,10 @@
          @contextmenu="handleContextMenu">
         <div class="entity overflow-hidden rounded shadow-xs hover:shadow-md aspect-square w-full flex flex-col bg-box" v-bind="dataAttributes">
             <a :href="entity.urls.show" :title="entity.name"
-               class="block avatar grow relative cover-background overflow-hidden text-center text-link"
+               class="avatar grow relative overflow-hidden text-center text-link"
+               :class="entity.images.thumb ? 'block cover-background' : 'flex items-center justify-center bg-base-200 text-base-content/40'"
                :style="entityImage" @click.prevent="handleImageClick">
+                <i v-if="!entity.images.thumb" :class="entity.images.icon || 'fa-regular fa-cube'" class="text-5xl" aria-hidden="true" />
                 <div v-if="entity.is_private && !selecting"
                      class="bubble-private absolute left-1.5 top-1.5 text-xs shadow-xs flex justify-center items-center aspect-square rounded-full w-6 h-6 bg-box opacity-80 text-base-content"
                      :title="i18n.is_private">
@@ -61,8 +63,11 @@
     <div v-else :class="entityClass" v-bind="dataAttributes"
          @pointerdown="lpStart" @pointerup="lpCancel" @pointermove="lpMove" @pointercancel="lpCancel"
          @contextmenu="handleContextMenu">
-        <a :href="entity.urls.show" class="block avatar grow relative cover-background" :style="entityImage"
+        <a :href="entity.urls.show" class="avatar grow relative"
+            :class="entity.images.thumb ? 'block cover-background' : 'flex items-center justify-center bg-base-200 text-base-content/40'"
+            :style="entityImage"
             :title="entity.name" @click.prevent="handleImageClick">
+            <i v-if="!entity.images.thumb" :class="entity.images.icon || 'fa-regular fa-cube'" class="text-5xl" aria-hidden="true" />
             <div v-if="entity.is_private && !selecting"
                  class="bubble-private absolute left-1.5 top-1.5 text-xs shadow-xs flex justify-center items-center aspect-square rounded-full w-6 h-6 bg-box opacity-80 text-base-content"
                  :title="i18n.is_private">
@@ -142,9 +147,11 @@ const exploreColumn = computed(() => props.columns?.find(c => c.type === 'explor
 const drawColumn = computed(() => props.columns?.find(c => c.type === 'draw'))
 const hasExploreOrDraw = computed(() => !!(exploreColumn.value && props.entity.explore) || !!(drawColumn.value && props.entity.draw))
 
-const entityImage = computed(() => ({
-    backgroundImage: `url('${props.entity.images.thumb}')`
-}))
+const entityImage = computed(() => (
+    props.entity.images.thumb
+        ? { backgroundImage: `url('${props.entity.images.thumb}')` }
+        : {}
+))
 
 const entityClass = computed(() => {
     return 'entity overflow-hidden rounded shadow-xs hover:shadow-md w-[47%] xs:w-[25%] sm:w-48 aspect-square flex flex-col bg-box'

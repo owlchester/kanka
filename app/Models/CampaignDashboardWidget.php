@@ -175,7 +175,7 @@ class CampaignDashboardWidget extends Model
                 ->morphWithCount([Conversation::class => ['participants']]),
             //            'tags',
             'entity.mentions', 'entity.mentions.target', 'entity.mentions.target.tags:id,name,slug',
-            'entity.mentions.target.entityType:id,code,is_special',
+            'entity.mentions.target.entityType:id,code,is_special,icon,campaign_id',
             'entityType',
         ])
             ->orderBy('position');
@@ -327,12 +327,12 @@ class CampaignDashboardWidget extends Model
         }
         $relations = [
             'image:campaign_id,id,ext,focus_x,focus_y,version',
-            'entityType:id,code,is_special',
+            'entityType:id,code,is_special,icon,campaign_id',
             'status',
             'mentions',
             'mentions.target',
             'mentions.target.tags',
-            'mentions.target.entityType:id,code,is_special',
+            'mentions.target.entityType:id,code,is_special,icon,campaign_id',
         ];
 
         // Use the same canonical filter path as entity lists and saved bookmarks.
