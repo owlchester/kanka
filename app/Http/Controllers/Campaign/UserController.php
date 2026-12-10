@@ -6,6 +6,7 @@ use App\Facades\Datagrid;
 use App\Http\Controllers\Controller;
 use App\Models\Campaign;
 use App\Models\CampaignUser;
+use App\Services\Search\DropdownPaginator;
 use App\Traits\CampaignAware;
 use App\Traits\Controllers\HasDatagrid;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -101,20 +102,24 @@ class UserController extends Controller
         $this->authorize('members', $campaign);
 
         $term = $request->get('q', null);
-        if (empty($term)) {
-            $members = $campaign->users()->orderBy('name', 'asc')->limit(5)->get();
-        } else {
-            $members = $campaign->users()->where('name', 'like', '%' . $term . '%')->limit(5)->get();
+        $query = $campaign->users();
+
+        if (! empty($term)) {
+            $query->where('name', 'like', '%' . $term . '%');
         }
 
-        $results = [];
-        foreach ($members as $member) {
-            $results[] = [
-                'id' => $member->id,
-                'text' => $member->name,
-            ];
-        }
+        $query->orderBy('name', 'asc')->orderBy('id', 'asc');
 
-        return response()->json($results);
+        return response()->json(
+            DropdownPaginator::execute(
+                $query,
+                $request,
+                fn ($member): array => [
+                    'id' => $member->id,
+                    'text' => $member->name,
+                ],
+                legacyLimit: 5
+            )
+        );
     }
 }

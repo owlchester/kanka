@@ -8,6 +8,7 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from "vue";
 import TomSelect from "tom-select";
+import { createRemotePagination } from "../tomSelectPagination.js";
 
 const props = defineProps({
     pin: { type: Object, required: true },
@@ -21,22 +22,17 @@ const selectEl = ref(null);
 let ts = null;
 
 onMounted(() => {
+    const pagination = createRemotePagination(props.searchUrl);
     ts = new TomSelect(selectEl.value, {
         valueField: "id",
         labelField: "text",
         searchField: "text",
+        maxOptions: pagination.maxOptions,
         preload: "focus",
         loadThrottle: 500,
         placeholder: props.i18n.linked_entry,
         dropdownParent: "body",
-        load(query, callback) {
-            fetch(`${props.searchUrl}?q=${encodeURIComponent(query.trim())}`, {
-                headers: { "X-Requested-With": "XMLHttpRequest" },
-            })
-                .then((res) => (res.ok ? res.json() : []))
-                .then((data) => callback(data))
-                .catch(() => callback());
-        },
+        load: pagination.load,
         onChange(value) {
             ts.blur();
 
@@ -50,6 +46,7 @@ onMounted(() => {
             emit("change", { id: Number(value), text: option ? option.text : null });
         },
     });
+    pagination.attach(ts);
 
     if (props.pin.entityId) {
         ts.addOption({ id: props.pin.entityId, text: props.pin.entityName || "" });

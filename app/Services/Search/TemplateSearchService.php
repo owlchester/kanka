@@ -36,23 +36,21 @@ class TemplateSearchService
         if ($this->entityType->isStandard()) {
             $query->whereHasMorph('child', $this->entityType->getMiscClass()::class);
         }
-        $entities = $query->limit(10)->get();
 
-        $list = [];
-        /** @var Entity $entity */
-        foreach ($entities as $entity) {
-            $format = [
-                'id' => $entity->id,
-                'entity_id' => $entity->id,
-                'name' => $entity->name,
-                'text' => $entity->name,
-            ];
-            $format['image'] = Avatar::for($entity)->fallback()->size(40)->thumbnail();
-            $format['url'] = $entity->url();
-
-            $list[] = $format;
-        }
-
-        return $list;
+        return DropdownPaginator::execute(
+            $query,
+            $this->request,
+            function (Entity $entity): array {
+                return [
+                    'id' => $entity->id,
+                    'entity_id' => $entity->id,
+                    'name' => $entity->name,
+                    'text' => $entity->name,
+                    'image' => Avatar::for($entity)->fallback()->size(40)->thumbnail(),
+                    'url' => $entity->url(),
+                ];
+            },
+            legacyLimit: 10
+        );
     }
 }

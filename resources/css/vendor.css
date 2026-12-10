@@ -237,6 +237,50 @@
     display: none;
 }
 
+.ts-dropdown-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.4rem 0.6rem;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    color: hsl(var(--bc) / 0.7);
+    background-color: hsl(var(--b2) / 0.6);
+    border-top: 1px solid hsl(var(--bc) / 0.1);
+}
+
+.ts-dropdown-footer.hidden {
+    display: none;
+}
+
+.ts-dropdown-footer-meta {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ts-dropdown-footer-btn {
+    flex-shrink: 0;
+    font-weight: 600;
+    color: hsl(var(--p));
+    background: transparent;
+    border: 0;
+    padding: 0.125rem 0.25rem;
+    cursor: pointer;
+}
+
+.ts-dropdown-footer-btn:hover {
+    text-decoration: underline;
+}
+
+.ts-dropdown-footer-loading {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
 @media (max-width: 767px) {
     .note-popover {
         left: 0 !important;

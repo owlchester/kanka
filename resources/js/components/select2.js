@@ -1,42 +1,5 @@
 import TomSelect from "tom-select";
-
-const tsCache = {};
-const tsPending = {};
-
-const fetchWithCache = (url, query) => {
-    const key = url + (url.includes("?") ? "&" : "?") + "q=" + query;
-    if (tsCache[key] !== undefined) {
-        return Promise.resolve(tsCache[key]);
-    }
-    if (tsPending[key]) {
-        return tsPending[key];
-    }
-    const promise = fetch(key, {
-        headers: { "X-Requested-With": "XMLHttpRequest" },
-    })
-        .then((r) => {
-            if (!r.ok) {
-                if (r.status === 503) {
-                    r.json().then((data) =>
-                        window.showToast(data.message, "error"),
-                    );
-                }
-                return [];
-            }
-            return r.json();
-        })
-        .then((data) => {
-            tsCache[key] = data;
-            delete tsPending[key];
-            return data;
-        })
-        .catch(() => {
-            delete tsPending[key];
-            return [];
-        });
-    tsPending[key] = promise;
-    return promise;
-};
+import { createRemotePagination } from "./tomSelectPagination.js";
 
 const resolveDropdownParent = (field) => {
     const attr = field.dataset.dropdownParent;
@@ -93,8 +56,10 @@ window.initForeignSelect = function () {
             return;
         }
 
-        new TomSelect(field, {
+        const pagination = createRemotePagination(url);
+        const ts = new TomSelect(field, {
             ...baseOptions,
+            maxOptions: pagination.maxOptions,
             preload: "focus",
             loadThrottle: 500,
             create: allowNew
@@ -110,11 +75,7 @@ window.initForeignSelect = function () {
                       });
                   }
                 : false,
-            load: function (query, callback) {
-                fetchWithCache(url, query.trim())
-                    .then((data) => callback(data))
-                    .catch(() => callback());
-            },
+            load: pagination.load,
             render: {
                 option: function (data, escape) {
                     if (data.image) {
@@ -136,6 +97,7 @@ window.initForeignSelect = function () {
                 },
             },
         });
+        pagination.attach(ts);
     });
 
     initLocalSelects();

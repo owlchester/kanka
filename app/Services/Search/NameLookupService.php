@@ -12,6 +12,7 @@ use App\Services\EntityTypeService;
 use App\Services\Images\Avatar;
 use App\Traits\CampaignAware;
 use App\Traits\UserAware;
+use Illuminate\Database\Connection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -28,6 +29,9 @@ class NameLookupService
 
     /** Amount of results (sql limit) */
     protected int $limit = 10;
+
+    /** Requested page for paginated dropdowns */
+    protected ?int $page = null;
 
     /** List of excluded entity types */
     protected array $excludedTypes = [];
@@ -131,6 +135,13 @@ class NameLookupService
         return $this;
     }
 
+    public function page(?int $page = null): self
+    {
+        $this->page = $page;
+
+        return $this;
+    }
+
     public function exclude($types): self
     {
         $this->excludedTypes = is_array($types) ? $types : [$types];
@@ -201,7 +212,8 @@ class NameLookupService
             ->where('entities.campaign_id', $this->campaign->id)
             ->whereNull('archived_at');
         if (empty($this->term)) {
-            $query->orderBy('updated_at', 'desc');
+            $query->orderBy('updated_at', 'desc')
+                ->orderBy('entities.id', 'desc');
         } else {
             $query
                 ->select(['entities.*', 'ea.id as alias_id', 'ea.name as alias_name'])
@@ -223,11 +235,24 @@ class NameLookupService
                             ->orWhere('ea.name', 'like', '%' . $this->term . '%');
                     }
                 });
+        }
 
+        if (! empty($this->excludeIds)) {
+            $query->whereNotIn('entities.id', $this->excludeIds);
+        }
+
+        $total = $this->page !== null
+            ? (clone $query)->distinct()->count('entities.id')
+            : 0;
+
+        if (! empty($this->term)) {
             // Exact name match comes first
             // Only do this when the input string is utf8
             $cleanTerm = preg_replace("/[^a-zA-Z0-9_\-\.\s]/", '', $cleanTerm);
-            if (mb_strlen($cleanTerm, 'UTF-8') === mb_strlen($cleanTerm)) {
+            $connection = $query->getConnection();
+            if ($connection instanceof Connection && $connection->getDriverName() === 'sqlite') {
+                $query->orderBy('entities.name', 'asc');
+            } elseif (mb_strlen($cleanTerm, 'UTF-8') === mb_strlen($cleanTerm)) {
                 $escapedTerm = preg_replace('/&/', '\\&', preg_quote($cleanTerm));
                 $query->orderByRaw('FIELD(entities.name, ?) DESC', [$cleanTerm]);
                 $query->orderByRaw('FIELD(ea.name, ?) DESC', [$cleanTerm]);
@@ -240,10 +265,7 @@ class NameLookupService
                 $query->orderByRaw('entities.name LIKE ? DESC', ["%{$cleanTerm}%"]);
                 $query->orderByRaw('ea.name LIKE ? DESC', ["%{$cleanTerm}%"]);
             }
-        }
-
-        if (! empty($this->excludeIds)) {
-            $query->whereNotIn('entities.id', $this->excludeIds);
+            $query->orderBy('entities.id', 'asc');
         }
 
         $with = ['image', 'entityType', 'child'];
@@ -253,9 +275,13 @@ class NameLookupService
         if ($this->posts) {
             $with[] = 'posts';
         }
-        $query
-            ->with($with)
-            ->limit($this->limit);
+        $query->with($with);
+
+        if ($this->page !== null) {
+            $query->forPage($this->page, DropdownPaginator::DEFAULT_PER_PAGE);
+        } else {
+            $query->limit($this->limit);
+        }
 
         $searchResults = $foundEntityIds = [];
         /** @var Entity $model */
@@ -294,6 +320,7 @@ class NameLookupService
                     'id' => $model->id,
                     'text' => $parsedName . ' (' . $model->entityType->name() . ')',
                 ];
+                $foundEntityIds[] = $model->id;
 
                 continue;
             }
@@ -354,6 +381,10 @@ class NameLookupService
                     'entities' => $searchResults,
                     'pages' => $this->includePages ? $this->pages() : [],
                 ];
+            }
+
+            if ($this->page !== null) {
+                return DropdownPaginator::formatResponse($searchResults, $this->page, DropdownPaginator::DEFAULT_PER_PAGE, $total);
             }
 
             return $searchResults;

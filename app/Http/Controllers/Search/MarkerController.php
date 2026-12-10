@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Search;
 use App\Http\Controllers\Controller;
 use App\Models\Campaign;
 use App\Models\MapMarker;
+use App\Services\Search\DropdownPaginator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -31,26 +32,21 @@ class MarkerController extends Controller
             } else {
                 $modelClass->where('name', 'like', "%{$term}%");
             }
+            $modelClass->orderBy('name', 'asc')->orderBy('id', 'asc');
         } else {
-            $modelClass->orderBy('updated_at', 'desc');
+            $modelClass->orderBy('updated_at', 'desc')->orderBy('id', 'desc');
         }
 
-        // execute query
-        $models = $modelClass->limit(10)
-            ->get();
-
-        // format results for frontend select
-        $formatted = [];
-        /** @var MapMarker $model */
-        foreach ($models as $model) {
-            $format = [
-                'id' => $model->id,
-                'text' => $model->markerTitle(),
-            ];
-
-            $formatted[] = $format;
-        }
-
-        return response()->json($formatted);
+        return response()->json(
+            DropdownPaginator::execute(
+                $modelClass,
+                $request,
+                fn (MapMarker $model): array => [
+                    'id' => $model->id,
+                    'text' => $model->markerTitle(),
+                ],
+                legacyLimit: 10
+            )
+        );
     }
 }

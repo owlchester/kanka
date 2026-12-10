@@ -8,6 +8,7 @@ use App\Models\Campaign;
 use App\Models\Organisation;
 use App\Models\OrganisationMember;
 use App\Models\Tag;
+use App\Services\Search\DropdownPaginator;
 use App\Services\Search\NameLookupService;
 use Illuminate\Http\Request;
 
@@ -61,6 +62,7 @@ class LiveController extends Controller
             $this->searchService
                 ->term($term)
                 ->campaign($campaign)
+                ->page(DropdownPaginator::requestedPage($request))
                 ->exclude([
                     config('entities.ids.calendar'),
                     config('entities.ids.tag'),
@@ -87,6 +89,7 @@ class LiveController extends Controller
             $this->searchService
                 ->term($term)
                 ->campaign($campaign)
+                ->page(DropdownPaginator::requestedPage($request))
                 ->exclude([config('entities.ids.bookmark')])
                 ->excludeIds($exclude)
                 ->only($request->get('only'))
@@ -113,6 +116,7 @@ class LiveController extends Controller
             $this->searchService
                 ->term($term)
                 ->campaign($campaign)
+                ->page(DropdownPaginator::requestedPage($request))
                 ->excludeIds($exclude)
                 ->find()
         );
@@ -136,6 +140,7 @@ class LiveController extends Controller
             $this->searchService
                 ->term($term)
                 ->campaign($campaign)
+                ->page(DropdownPaginator::requestedPage($request))
                 ->exclude([config('entities.ids.tag')])
                 ->excludeIds($exclude)
                 ->find()

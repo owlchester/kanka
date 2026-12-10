@@ -49,42 +49,40 @@ class LiveSearchService
         }
         $this->query->with($with);
         $this->order($term);
-        $entities = $this->query
-            ->limit(10)
-            ->get();
 
         $onlyEntity = $this->request->filled('entity');
 
-        $list = [];
-        /** @var Entity $entity */
-        foreach ($entities as $entity) {
-            $child = $withChild ? $entity->child : null;
-            $format = [
-                'id' => $this->entityType->isCustom() || $onlyEntity ? $entity->id : $entity->entity_id,
-                'entity_id' => $entity->id,
-                'name' => $entity->name,
-                'text' => $entity->name,
-            ];
-            if ($withParent && $entity->parent) {
-                $format['text'] .= ' (' . $entity->parent->name . ')';
-            }
-            if ($this->entityType->code === 'tag' && $child instanceof Tag && $child->hasColour()) {
-                $format['colour'] = $child->colour;
-                $format['colour_style'] = $child->colourStyle();
-            }
-            $format['image'] = Avatar::for($entity)->fallback()->size(40)->thumbnail();
-            $format['url'] = $entity->url();
-
-            if ($this->request->filled('with-family') && $child instanceof Character) {
-                $families = $child->families->pluck('name')->toArray();
-                if (! empty($families)) {
-                    $format['text'] .= ' (' . implode(', ', $families) . ')';
+        return DropdownPaginator::execute(
+            $this->query,
+            $this->request,
+            function (Entity $entity) use ($withChild, $withParent, $onlyEntity): array {
+                $child = $withChild ? $entity->child : null;
+                $format = [
+                    'id' => $this->entityType->isCustom() || $onlyEntity ? $entity->id : $entity->entity_id,
+                    'entity_id' => $entity->id,
+                    'name' => $entity->name,
+                    'text' => $entity->name,
+                ];
+                if ($withParent && $entity->parent) {
+                    $format['text'] .= ' (' . $entity->parent->name . ')';
                 }
-            }
+                if ($this->entityType->code === 'tag' && $child instanceof Tag && $child->hasColour()) {
+                    $format['colour'] = $child->colour;
+                    $format['colour_style'] = $child->colourStyle();
+                }
+                $format['image'] = Avatar::for($entity)->fallback()->size(40)->thumbnail();
+                $format['url'] = $entity->url();
 
-            $list[] = $format;
-        }
+                if ($this->request->filled('with-family') && $child instanceof Character) {
+                    $families = $child->families->pluck('name')->toArray();
+                    if (! empty($families)) {
+                        $format['text'] .= ' (' . implode(', ', $families) . ')';
+                    }
+                }
 
-        return $list;
+                return $format;
+            },
+            legacyLimit: 10
+        );
     }
 }

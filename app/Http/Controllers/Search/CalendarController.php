@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Search;
 
 use App\Http\Controllers\Controller;
 use App\Models\Campaign;
+use App\Services\Search\DropdownPaginator;
 use App\Services\Search\NameLookupService;
 use Illuminate\Http\Request;
 
@@ -19,6 +20,7 @@ class CalendarController extends Controller
             $this->searchService
                 ->term($term)
                 ->campaign($campaign)
+                ->page(DropdownPaginator::requestedPage($request))
                 ->only(config('entities.ids.calendar'))
                 ->find()
         );

@@ -126,6 +126,14 @@ if (!empty($themeOverride) && in_array($themeOverride, ['dark', 'midnight', 'bas
     <div class="toast-container fixed overflow-y-auto overflow-x-hidden bottom-4 right-4 max-h-full flex flex-col gap-2 z-1001"></div>
 
     @includeWhen(!config('fontawesome.pro_url') && config('fontawesome.kit'), 'layouts.scripts.fontawesome')
+    <script>
+        window.kankaDropdownI18n = {{ \Illuminate\Support\Js::from([
+            'load_more' => __('search.dropdown.load_more'),
+            'loading_more' => __('search.dropdown.loading_more'),
+            'refine_hint' => __('search.dropdown.refine_hint'),
+            'showing_of' => __('search.dropdown.showing_of'),
+        ]) }};
+    </script>
     @vite('resources/js/app.js')
     @yield('scripts')
 

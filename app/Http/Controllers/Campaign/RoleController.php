@@ -10,6 +10,7 @@ use App\Models\CampaignRole;
 use App\Models\EntityType;
 use App\Services\EntityTypeService;
 use App\Services\Permissions\RolePermissionService;
+use App\Services\Search\DropdownPaginator;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
@@ -255,23 +256,28 @@ class RoleController extends Controller
         $this->authorize('members', $campaign);
 
         $term = $request->get('q', null);
-        if (empty($term)) {
-            $members = $campaign->roles()->where('is_admin', 0)->where('is_public', 0)->orderBy('name', 'asc')->limit(5)->get();
-        } elseif ($request->get('with-admin', null)) {
-            $members = $campaign->roles()->where('is_public', 0)->where('name', 'like', '%' . $term . '%')->limit(5)->get();
-        } else {
-            $members = $campaign->roles()->where('is_admin', 0)->where('is_public', 0)->where('name', 'like', '%' . $term . '%')->limit(5)->get();
+        $query = $campaign->roles()->where('is_public', 0);
+
+        if (empty($term) || ! $request->get('with-admin', null)) {
+            $query->where('is_admin', 0);
+        }
+        if (! empty($term)) {
+            $query->where('name', 'like', '%' . $term . '%');
         }
 
-        $results = [];
-        foreach ($members as $member) {
-            $results[] = [
-                'id' => $member->id,
-                'text' => $member->name,
-            ];
-        }
+        $query->orderBy('name', 'asc')->orderBy('id', 'asc');
 
-        return response()->json($results);
+        return response()->json(
+            DropdownPaginator::execute(
+                $query,
+                $request,
+                fn (CampaignRole $role): array => [
+                    'id' => $role->id,
+                    'text' => $role->name,
+                ],
+                legacyLimit: 5
+            )
+        );
     }
 
     /**
