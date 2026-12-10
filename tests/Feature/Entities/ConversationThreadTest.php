@@ -8,7 +8,9 @@ use App\Models\CampaignPermission;
 use App\Models\Character;
 use App\Models\Conversation;
 use App\Models\ConversationMessage;
+use App\Models\EntityType;
 use App\Models\User;
+use App\Services\Campaign\CreateService;
 
 beforeEach(function () {
     $this->asUser()->withCampaign(['visibility_id' => CampaignVisibility::public]);
@@ -156,4 +158,17 @@ it('edits only the text and returns the edited message', function () {
         ->assertJsonPath('data.from_id', $author->id)
         ->assertJsonPath('data.message', 'Revised')
         ->assertJsonPath('data.is_updated', true);
+});
+
+it('is no longer marked deprecated', function () {
+    expect(EntityType::where('code', 'conversation')->firstOrFail()->isDeprecated())->toBeFalse();
+});
+
+it('enables conversations by default on newly created campaigns', function () {
+    $campaign = app(CreateService::class)
+        ->user(User::firstOrFail())
+        ->data(['name' => 'Conversations Enabled', 'locale' => 'en'])
+        ->create();
+
+    expect((bool) $campaign->setting->conversations)->toBeTrue();
 });

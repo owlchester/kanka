@@ -109,7 +109,6 @@ class InitialService
         $settings = $this->campaign->setting;
         $settings->quests = 0;
         $settings->dice_rolls = 0;
-        $settings->conversations = 0;
         $settings->abilities = 0;
         $settings->items = 0;
         $settings->save();
@@ -221,7 +220,6 @@ class InitialService
         $settings = $this->campaign->setting;
         $settings->quests = 0;
         $settings->dice_rolls = 0;
-        $settings->conversations = 0;
         $settings->abilities = 0;
         $settings->calendars = 0;
         $settings->save();
