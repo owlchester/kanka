@@ -75,14 +75,6 @@ $translations = json_encode([
 @section('entity-header-actions-override')
     <div class="header-buttons flex flex-wrap gap-2 items-center justify-end">
         @if ($canManage)
-            <button
-                type="button"
-                class="btn2 btn-sm"
-                data-toggle="dialog"
-                data-url="{{ $participantUrl }}">
-                <x-icon class="fa-solid fa-users" />
-                {{ __('conversations.fields.participants') }} {{ $conversation->participants->count() }}
-            </button>
             @include('entities.headers.toggle')
             @include('entities.headers.actions')
         @endif

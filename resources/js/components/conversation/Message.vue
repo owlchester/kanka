@@ -181,7 +181,7 @@
                 </template>
             </div>
         </div>
-        <p v-if="failed" class="pb-2 text-right text-sm" role="alert">{{ trans.request_failed }}</p>
+        <p v-if="failed" class="pb-2 text-right text-sm text-error-content" role="alert">{{ trans.request_failed }}</p>
     </li>
 </template>
 

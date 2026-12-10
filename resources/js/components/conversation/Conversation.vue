@@ -160,7 +160,7 @@
                     {{ trans.loading }}
                 </div>
                 <div v-else-if="!ready" class="flex flex-col items-center gap-2 py-8 text-sm">
-                    <p role="alert">{{ trans.request_failed }}</p>
+                    <p class="text-error-content" role="alert">{{ trans.request_failed }}</p>
                     <button type="button" class="btn2 btn-sm btn-default" @click="loadThread">{{ trans.retry }}</button>
                 </div>
                 <template v-else>
@@ -173,7 +173,7 @@
                         >
                             {{ loadingEarlier ? trans.loading : trans.load_previous }}
                         </button>
-                        <p v-if="historyError" class="text-sm" role="alert">{{ trans.request_failed }}</p>
+                        <p v-if="historyError" class="text-sm text-error-content" role="alert">{{ trans.request_failed }}</p>
                     </div>
 
                     <p v-if="!messages.length" class="flex flex-col gap-1 py-8 text-center text-sm" role="status">
@@ -215,7 +215,7 @@
         </div>
 
         <div v-if="refreshError" class="flex flex-wrap items-center gap-2 px-4 pb-3 text-sm sm:px-6">
-            <p role="alert">{{ trans.refresh_failed }}</p>
+            <p class="text-error-content" role="alert">{{ trans.refresh_failed }}</p>
             <button type="button" class="btn2 btn-sm btn-default" :disabled="busy || loadingEarlier" @click="refresh">{{ trans.retry }}</button>
         </div>
 

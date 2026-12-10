@@ -118,7 +118,7 @@
                 </button>
             </div>
         </div>
-        <p v-if="error" class="text-sm" role="alert">{{ error }}</p>
+        <p v-if="error" class="text-sm text-error-content" role="alert">{{ error }}</p>
 
         <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-1">
@@ -240,7 +240,7 @@ function closeMentions() {
 function onInput() {
     if (!props.mentionUrl || !input.value) return
     const pos = input.value.selectionStart ?? 0
-    const before = body.value.slice(0, pos)
+    const before = input.value.value.slice(0, pos)
     const match = before.match(/(?:^|\s)@([^\s@\n]{1,40})$/)
     if (!match) {
         closeMentions()
@@ -313,6 +313,19 @@ async function triggerMention() {
 }
 
 function onKeydown(event) {
+    if (!props.busy && (event.metaKey || event.ctrlKey) && !event.altKey) {
+        const key = event.key.toLowerCase()
+        if (key === 'b') {
+            event.preventDefault()
+            wrapSelection('**', '**')
+            return
+        }
+        if (key === 'i') {
+            event.preventDefault()
+            wrapSelection('*', '*')
+            return
+        }
+    }
     if (mentionOpen.value && mentionResults.value.length) {
         if (event.key === 'ArrowDown') {
             event.preventDefault()
