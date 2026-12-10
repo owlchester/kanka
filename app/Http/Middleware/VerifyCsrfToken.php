@@ -13,4 +13,13 @@ class VerifyCsrfToken extends Middleware
         'stripe/*',
         'api/*',
     ];
+
+    protected function addCookieToResponse($request, $response)
+    {
+        if ($request->attributes->get(ConditionalStartSession::STATELESS_ATTRIBUTE)) {
+            return $response;
+        }
+
+        return parent::addCookieToResponse($request, $response);
+    }
 }
