@@ -24,6 +24,7 @@ trait HasLocations
     public function locations(): BelongsToMany
     {
         return $this->belongsToMany('App\Models\Location', $this->getLocationPivotTableName())
+            ->orderBy($this->getLocationPivotTableName() . '.id')
             ->has('entity')
             ->with(['entity' => fn ($sub) => $sub->grid()]);
     }

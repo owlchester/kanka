@@ -232,7 +232,14 @@ class CharacterRelationsService implements RelationsServiceInterface
             Family::class,
             config('entities.ids.family'),
         );
-        $this->saveMany($character, 'families', $families, Family::class);
+        $this->saveMany(
+            $character,
+            'families',
+            $families,
+            Family::class,
+            'characterFamilies',
+            'family_id',
+        );
 
         return $this;
     }

@@ -22,7 +22,7 @@ window.initForeignSelect = function () {
         if (field.classList.contains("campaign-genres")) {
             new TomSelect(field, {
                 maxItems: 3,
-                plugins: ["remove_button"],
+                plugins: ["remove_button", "no_backspace_delete"],
             });
             return;
         }
@@ -32,13 +32,31 @@ window.initForeignSelect = function () {
         const placeholder = field.dataset.placeholder || "";
         const allowNew = field.dataset.allowNew === "true";
         const dropdownParent = resolveDropdownParent(field);
-        const plugins = ["dropdown_input"];
+        const plugins = {
+            dropdown_input: {},
+        };
 
         if (field.multiple) {
-            plugins.push("remove_button");
+            plugins.remove_button = {};
+            plugins.no_backspace_delete = {};
+            if (field.dataset.sortable === "true") {
+                plugins.drag_drop = {};
+            }
         }
         if (allowClear) {
-            plugins.push("clear_button");
+            plugins.clear_button = {};
+        }
+        if (url && allowNew) {
+            plugins.restore_on_backspace = {
+                text: (option) => {
+                    const id = String(option.id ?? "");
+                    if (id.startsWith("new:")) {
+                        return id.slice(4);
+                    }
+
+                    return option.text ?? "";
+                },
+            };
         }
 
         const baseOptions = {
@@ -60,6 +78,7 @@ window.initForeignSelect = function () {
         const ts = new TomSelect(field, {
             ...baseOptions,
             maxOptions: pagination.maxOptions,
+            score: pagination.score,
             preload: "focus",
             loadThrottle: 500,
             create: allowNew

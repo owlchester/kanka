@@ -28,6 +28,7 @@ onMounted(() => {
         labelField: "text",
         searchField: "text",
         maxOptions: pagination.maxOptions,
+        score: pagination.score,
         preload: "focus",
         loadThrottle: 500,
         placeholder: props.i18n.linked_entry,

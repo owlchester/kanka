@@ -8,7 +8,10 @@ window.initTags = function () {
         }
 
         const allowNew = ele.dataset.allowNew === 'true';
-        const plugins = ['dropdown_input', 'remove_button'];
+        const plugins = ['dropdown_input', 'remove_button', 'no_backspace_delete'];
+        if (allowNew) {
+            plugins.push('restore_on_backspace');
+        }
         if (ele.dataset.allowClear === 'true') {
             plugins.push('clear_button');
         }
@@ -17,6 +20,7 @@ window.initTags = function () {
         const ts = new TomSelect(ele, {
             plugins,
             maxOptions: pagination.maxOptions,
+            score: pagination.score,
             allowEmptyOption: true,
             preload: 'focus',
             loadThrottle: 500,
@@ -69,7 +73,7 @@ window.initTags = function () {
             return;
         }
         new TomSelect(ele, {
-            plugins: ['remove_button', 'clear_button'],
+            plugins: ['remove_button', 'clear_button', 'no_backspace_delete', 'restore_on_backspace'],
             placeholder: ele.dataset.placeholder || '',
             allowEmptyOption: true,
             dropdownParent: ele.dataset.dropdownParent || null,

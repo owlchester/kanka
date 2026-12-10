@@ -41,6 +41,7 @@ elseif(!empty($model)) {
     data-allow-clear="true"
     data-new-tag="{{ __('crud.actions.new') }}"
     data-allow-new="{{ $dynamicNew ? 'true' : 'false' }}"
+    data-sortable="true"
     data-placeholder="{{ __('crud.placeholders.search') }}"
     id="{{ $fieldUniqIdentifier }}">
     @foreach ($selectedOption as $key => $val)

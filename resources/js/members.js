@@ -11,7 +11,7 @@ const initFormMembersSelect = () => {
             return;
         }
 
-        const plugins = ['remove_button'];
+        const plugins = ['remove_button', 'no_backspace_delete'];
         if (form.dataset.allowClear === 'true') {
             plugins.push('clear_button');
         }
@@ -20,6 +20,7 @@ const initFormMembersSelect = () => {
         const ts = new TomSelect(form, {
             plugins,
             maxOptions: pagination.maxOptions,
+            score: pagination.score,
             placeholder: form.dataset.placeholder || '',
             allowEmptyOption: true,
             loadThrottle: 500,

@@ -230,6 +230,8 @@ export const createRemotePagination = (
         updateFooter();
     };
 
+    const score = () => () => 1;
+
     const load = (query, callback) => {
         const trimmed = String(query ?? "").trim();
         if (trimmed.length < minQueryLength) {
@@ -251,6 +253,19 @@ export const createRemotePagination = (
                     more: res.pagination.more,
                     loading: false,
                 });
+
+                if (trimmed !== activeQuery) {
+                    callback();
+
+                    return;
+                }
+
+                if (tsInstance) {
+                    tsInstance.clearOptions((_opt, value) =>
+                        tsInstance.items.includes(value),
+                    );
+                }
+
                 callback(res.results);
                 updateFooter();
             })
@@ -306,6 +321,7 @@ export const createRemotePagination = (
 
     return {
         maxOptions: null,
+        score,
         load,
         attach,
         loadNextPage,

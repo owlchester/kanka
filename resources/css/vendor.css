@@ -281,6 +281,20 @@
     gap: 0.35rem;
 }
 
+.ts-wrapper.multi .ts-control .item[draggable="true"] {
+    cursor: grab;
+}
+
+.ts-wrapper.multi .ts-control .item.ts-dragging {
+    opacity: 0.5;
+    cursor: grabbing;
+}
+
+.ts-wrapper.multi .ts-control .item.ts-drag-over {
+    outline: 2px dashed hsl(var(--p));
+    outline-offset: 1px;
+}
+
 @media (max-width: 767px) {
     .note-popover {
         left: 0 !important;

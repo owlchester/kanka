@@ -39,6 +39,7 @@ elseif(!empty($model)) {
         data-allow-clear="true"
         data-allow-new="{{ $dynamicNew ? 'true' : 'false' }}"
         data-new-tag="{{ __('crud.actions.new') }}"
+        data-sortable="true"
         data-placeholder="">
         @foreach ($selectedOption as $key => $val)
             <option value="{{ $key }}" selected="selected">{{ $val }}</option>

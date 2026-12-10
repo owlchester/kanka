@@ -40,6 +40,7 @@ elseif(!empty($model)) {
     data-allow-clear="true"
     data-placeholder="{{ __('crud.placeholders.search') }}"
     data-allow-new="{{ $dynamicNew ? 'true' : 'false' }}"
+    data-sortable="true"
     data-placeholder=""
     id="{{ $fieldUniqIdentifier }}">
     @foreach ($selectedOption as $key => $val)

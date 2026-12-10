@@ -118,6 +118,104 @@ describe("createRemotePagination", () => {
         assert.equal(calls.length, 2);
     });
 
+    it("provides a server-trusted score function and clears non-selected options on new query", async () => {
+        const clearedWith = [];
+        const fakeTs = {
+            lastValue: "",
+            items: ["1"],
+            currentResults: { items: [] },
+            dropdown: null,
+            dropdown_content: { scrollTop: 0 },
+            clearOptions: (filter) => {
+                // Simulate TomSelect keeping selected "1" and dropping unselected "2"
+                clearedWith.push({ keep1: filter({}, "1"), keep2: filter({}, "2") });
+            },
+            addOptions: () => {},
+            refreshOptions: () => {},
+            on: () => {},
+        };
+
+        const controller = createRemotePagination("/search", {
+            fetcher: async (_url, query) => ({
+                results: [{ id: "3", text: query }],
+                pagination: { page: 1, per_page: 15, total: 1, more: false },
+            }),
+        });
+        controller.attach(fakeTs);
+
+        assert.equal(controller.score("anything")({ id: "3", text: "Alias" }), 1);
+
+        await new Promise((resolve) => {
+            controller.load("=Elf", () => resolve());
+        });
+
+        assert.deepEqual(clearedWith, [{ keep1: true, keep2: false }]);
+    });
+
+    it("ignores stale responses when activeQuery has moved on", async () => {
+        let resolveFirst;
+        let calls = 0;
+        let cleared = 0;
+        const callbacks = [];
+
+        const fakeTs = {
+            lastValue: "",
+            items: [],
+            currentResults: { items: [] },
+            dropdown: null,
+            dropdown_content: { scrollTop: 0 },
+            clearOptions: () => {
+                cleared += 1;
+            },
+            addOptions: () => {},
+            refreshOptions: () => {},
+            on: () => {},
+        };
+
+        const controller = createRemotePagination("/search", {
+            fetcher: (_url, query) => {
+                calls += 1;
+                if (calls === 1) {
+                    return new Promise((resolve) => {
+                        resolveFirst = resolve;
+                    });
+                }
+
+                return Promise.resolve({
+                    results: [{ id: "2", text: query }],
+                    pagination: { page: 1, per_page: 15, total: 1, more: false },
+                });
+            },
+        });
+        controller.attach(fakeTs);
+
+        const firstDone = new Promise((resolve) => {
+            controller.load("El", (res) => {
+                callbacks.push({ query: "El", res });
+                resolve();
+            });
+        });
+
+        await new Promise((resolve) => {
+            controller.load("Elf", (res) => {
+                callbacks.push({ query: "Elf", res });
+                resolve();
+            });
+        });
+
+        resolveFirst({
+            results: [{ id: "1", text: "Old" }],
+            pagination: { page: 1, per_page: 15, total: 1, more: false },
+        });
+        await firstDone;
+
+        assert.equal(cleared, 1);
+        assert.deepEqual(callbacks, [
+            { query: "Elf", res: [{ id: "2", text: "Elf" }] },
+            { query: "El", res: undefined },
+        ]);
+    });
+
     it("enforces minQueryLength when configured", () => {
         let fetched = false;
         let callbackCalledWithEmpty = false;

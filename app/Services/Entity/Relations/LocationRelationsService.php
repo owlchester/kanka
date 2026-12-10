@@ -49,31 +49,97 @@ class LocationRelationsService implements RelationsServiceInterface
     /** Sync entity locations, optionally detaching removed ones */
     protected function syncLocations(array $locations, bool $detach): void
     {
-        $existing = $unique = $recreate = [];
-        foreach ($this->entity->locations as $location) {
-            if (! empty($existing[$location->id])) {
-                $recreate[$location->id] = $location->id;
-                $this->entity->locations()->detach($location->id);
+        if (! $detach) {
+            $this->attachLocations($locations);
+
+            return;
+        }
+
+        $currentOrder = [];
+        $existingCreatedBy = [];
+        $hasDuplicates = false;
+
+        foreach ($this->entity->entityLocations()->orderBy('id')->get() as $pivot) {
+            $locationId = (int) $pivot->location_id;
+            if (array_key_exists($locationId, $existingCreatedBy)) {
+                $hasDuplicates = true;
 
                 continue;
             }
-            $existing[$location->id] = $location->id;
-            $unique[$location->id] = $location->id;
+            $currentOrder[] = $locationId;
+            $existingCreatedBy[$locationId] = $pivot->created_by;
         }
 
-        if (! empty($recreate)) {
-            $this->entity->locations()->attach($recreate, ['created_by' => auth()->user()?->id]);
+        $orderedIds = [];
+        $seen = [];
+        foreach ($locations as $raw) {
+            if (! is_numeric($raw)) {
+                foreach ($this->resolveNewModels([$raw], Location::class, config('entities.ids.location')) as $newId) {
+                    $newId = (int) $newId;
+                    if (! isset($seen[$newId])) {
+                        $seen[$newId] = true;
+                        $orderedIds[] = $newId;
+                    }
+                }
+
+                continue;
+            }
+
+            $id = (int) $raw;
+            if ($id <= 0 || isset($seen[$id])) {
+                continue;
+            }
+            if (! array_key_exists($id, $existingCreatedBy) && empty(Location::find($id))) {
+                continue;
+            }
+            $seen[$id] = true;
+            $orderedIds[] = $id;
+        }
+
+        if (! $hasDuplicates && $orderedIds === $currentOrder) {
+            return;
+        }
+
+        $userId = auth()->user()?->id;
+        $isAppendOnly = ! $hasDuplicates
+            && count($orderedIds) >= count($currentOrder)
+            && array_slice($orderedIds, 0, count($currentOrder)) === $currentOrder;
+
+        if ($isAppendOnly) {
+            foreach (array_slice($orderedIds, count($currentOrder)) as $newId) {
+                $this->entity->locations()->attach($newId, ['created_by' => $userId]);
+            }
+            EntityLogger::dirty('locations', null);
+
+            return;
+        }
+
+        if (! empty($currentOrder) || $hasDuplicates) {
+            $this->entity->locations()->detach();
+        }
+
+        foreach ($orderedIds as $id) {
+            $this->entity->locations()->attach($id, [
+                'created_by' => $existingCreatedBy[$id] ?? $userId,
+            ]);
+        }
+
+        EntityLogger::dirty('locations', null);
+    }
+
+    /** Add-only location attach without reordering or detaching existing rows */
+    protected function attachLocations(array $locations): void
+    {
+        $existing = $unique = [];
+        foreach ($this->entity->locations as $location) {
+            $existing[$location->id] = $location->id;
+            $unique[$location->id] = $location->id;
         }
 
         $newLocations = [];
         $newNames = [];
         foreach ($locations as $id) {
-            if (! empty($existing[$id])) {
-                unset($existing[$id]);
-
-                continue;
-            }
-            if (! empty($unique[$id])) {
+            if (! empty($existing[$id]) || ! empty($unique[$id])) {
                 continue;
             }
             if (! is_numeric($id)) {
@@ -95,10 +161,5 @@ class LocationRelationsService implements RelationsServiceInterface
         }
 
         $this->entity->locations()->attach($newLocations, ['created_by' => auth()->user()?->id]);
-
-        if ($detach && ! empty($existing)) {
-            $this->entity->locations()->detach($existing);
-            EntityLogger::dirty('locations', null);
-        }
     }
 }
