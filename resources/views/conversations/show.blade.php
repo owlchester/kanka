@@ -64,6 +64,11 @@ $translations = json_encode([
  'scene_break' => __('conversations.messages.scene_break'),
  'scene_title' => __('conversations.messages.placeholders.scene_title'),
  'in_game_date' => __('conversations.messages.placeholders.in_game_date'),
+ 'refresh' => __('conversations.messages.refresh'),
+ 'new_messages' => __('conversations.messages.new_messages'),
+ 'filter_placeholder' => __('conversations.messages.filter_placeholder'),
+ 'filter_empty' => __('conversations.messages.filter_empty'),
+ 'export_markdown' => __('conversations.messages.export_markdown'),
 ]);
 @endphp
 

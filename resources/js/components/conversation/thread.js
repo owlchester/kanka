@@ -21,3 +21,31 @@ export async function readNewerMessages(cursor, load, receive) {
         await receive(page.messages, cursor)
     } while (page.more_newer)
 }
+
+export function formatTranscript(title, messages) {
+    const lines = [`# ${title || 'Conversation'}`, '']
+
+    for (const msg of messages) {
+        const dateSuffix = msg.in_game_date ? ` *(${msg.in_game_date})*` : ''
+
+        if (msg.kind === 'scene') {
+            lines.push(`## ${msg.message}${dateSuffix}`, '')
+            continue
+        }
+
+        if (msg.kind === 'narrator') {
+            lines.push(`> *${msg.message}*${dateSuffix}`, '')
+            continue
+        }
+
+        const speaker = msg.entity ?? msg.user ?? 'Unknown'
+        const body = msg.is_action ? `*${speaker} ${msg.message.replace(/^\s*\/me\s+/, '')}*` : msg.message
+        if (msg.is_action) {
+            lines.push(`${body}${dateSuffix}`, '')
+        } else {
+            lines.push(`**${speaker}**${dateSuffix}: ${body}`, '')
+        }
+    }
+
+    return lines.join('\n').trimEnd() + '\n'
+}

@@ -9,6 +9,7 @@ use App\Http\Resources\Conversation\ConversationResource;
 use App\Models\Campaign;
 use App\Models\Conversation;
 use App\Models\ConversationMessage;
+use App\Services\Conversation\NotificationService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -64,6 +65,11 @@ class ConversationMessageController extends Controller
             $message->participant()->associate($participant);
         }
         $message->save();
+
+        app(NotificationService::class)
+            ->campaign($campaign)
+            ->user($request->user())
+            ->notify($message);
 
         return new ConversationMessageResource($message);
     }

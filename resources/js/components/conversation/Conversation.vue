@@ -41,6 +41,38 @@
                     {{ trans.participants }} ({{ participantsList.length }})
                 </span>
             </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+                <div class="relative">
+                    <input
+                        v-model="filterQuery"
+                        type="search"
+                        class="w-36 rounded-lg py-1 pr-2 text-xs sm:w-44"
+                        :placeholder="trans.filter_placeholder"
+                        :aria-label="trans.filter_placeholder"
+                    >
+                </div>
+                <button
+                    type="button"
+                    class="btn2 btn-sm btn-ghost"
+                    :title="trans.refresh"
+                    :aria-label="trans.refresh"
+                    :disabled="busy || loadingEarlier || !ready"
+                    @click="refresh"
+                >
+                    <i class="fa-solid fa-arrows-rotate" :class="refreshing ? 'fa-spin' : ''" aria-hidden="true"></i>
+                </button>
+                <button
+                    v-if="messages.length"
+                    type="button"
+                    class="btn2 btn-sm btn-ghost"
+                    :title="trans.export_markdown"
+                    :aria-label="trans.export_markdown"
+                    @click="exportTranscript"
+                >
+                    <i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i>
+                </button>
+            </div>
         </div>
 
         <div v-if="showParticipants && canManage" class="border-b border-base-300/60 bg-base-200/30 px-4 py-3">
@@ -115,55 +147,71 @@
             </div>
         </div>
 
-        <div
-            ref="transcript"
-            class="box-comments max-h-[60dvh] min-h-32 overflow-y-auto overscroll-contain p-4 [overflow-anchor:none]"
-            role="region"
-            :aria-label="trans.messages"
-            tabindex="0"
-        >
-            <div v-if="loading" class="py-8 text-center text-sm text-base-content" role="status">
-                {{ trans.loading }}
-            </div>
-            <div v-else-if="!ready" class="flex flex-col items-center gap-2 py-8 text-sm">
-                <p role="alert">{{ trans.request_failed }}</p>
-                <button type="button" class="btn2 btn-sm btn-default" @click="loadThread">{{ trans.retry }}</button>
-            </div>
-            <template v-else>
-                <div v-if="hasEarlier" class="flex flex-col items-center gap-2 pb-3 pt-1">
-                    <button
-                        type="button"
-                        class="btn2 btn-sm btn-default"
-                        :aria-disabled="loadingEarlier || busy"
-                        @click="loadEarlier"
-                    >
-                        {{ loadingEarlier ? trans.loading : trans.load_previous }}
-                    </button>
-                    <p v-if="historyError" class="text-sm" role="alert">{{ trans.request_failed }}</p>
+        <div class="relative">
+            <div
+                ref="transcript"
+                class="box-comments max-h-[60dvh] min-h-32 overflow-y-auto overscroll-contain p-4 [overflow-anchor:none]"
+                role="region"
+                :aria-label="trans.messages"
+                tabindex="0"
+                @scroll="onTranscriptScroll"
+            >
+                <div v-if="loading" class="py-8 text-center text-sm text-base-content" role="status">
+                    {{ trans.loading }}
                 </div>
+                <div v-else-if="!ready" class="flex flex-col items-center gap-2 py-8 text-sm">
+                    <p role="alert">{{ trans.request_failed }}</p>
+                    <button type="button" class="btn2 btn-sm btn-default" @click="loadThread">{{ trans.retry }}</button>
+                </div>
+                <template v-else>
+                    <div v-if="hasEarlier" class="flex flex-col items-center gap-2 pb-3 pt-1">
+                        <button
+                            type="button"
+                            class="btn2 btn-sm btn-default"
+                            :aria-disabled="loadingEarlier || busy"
+                            @click="loadEarlier"
+                        >
+                            {{ loadingEarlier ? trans.loading : trans.load_previous }}
+                        </button>
+                        <p v-if="historyError" class="text-sm" role="alert">{{ trans.request_failed }}</p>
+                    </div>
 
-                <p v-if="!messages.length" class="flex flex-col gap-1 py-8 text-center text-sm" role="status">
-                    <strong>{{ trans.empty }}</strong>
-                    <span v-if="canPost" class="text-base-content/75">{{ trans.first_message }}</span>
-                </p>
-                <ol v-else ref="messageList" class="m-0 list-none p-0">
-                    <Message
-                        v-for="(message, index) in messages"
-                        :key="message.id"
-                        :message="message"
-                        :grouped="groupsWith(message, messages[index - 1])"
-                        :ends-group="!groupsWith(messages[index + 1], message)"
-                        :can-edit="canManage && !closed && message.can_edit"
-                        :can-delete="canManage && message.can_delete"
-                        :busy="busy || loadingEarlier"
-                        :editing="editing?.id === message.id"
-                        :failed="failedDelete === message.id"
-                        :trans="trans"
-                        @edit="startEdit(message)"
-                        @remove="removeMessage(message)"
-                    />
-                </ol>
-            </template>
+                    <p v-if="!messages.length" class="flex flex-col gap-1 py-8 text-center text-sm" role="status">
+                        <strong>{{ trans.empty }}</strong>
+                        <span v-if="canPost" class="text-base-content/75">{{ trans.first_message }}</span>
+                    </p>
+                    <p v-else-if="!visibleMessages.length" class="py-8 text-center text-sm text-base-content/75" role="status">
+                        {{ trans.filter_empty }}
+                    </p>
+                    <ol v-else ref="messageList" class="m-0 list-none p-0">
+                        <Message
+                            v-for="(message, index) in visibleMessages"
+                            :key="message.id"
+                            :message="message"
+                            :grouped="groupsWith(message, visibleMessages[index - 1])"
+                            :ends-group="!groupsWith(visibleMessages[index + 1], message)"
+                            :can-edit="canManage && !closed && message.can_edit"
+                            :can-delete="canManage && message.can_delete"
+                            :busy="busy || loadingEarlier"
+                            :editing="editing?.id === message.id"
+                            :failed="failedDelete === message.id"
+                            :trans="trans"
+                            @edit="startEdit(message)"
+                            @remove="removeMessage(message)"
+                        />
+                    </ol>
+                </template>
+            </div>
+
+            <button
+                v-if="unreadCount > 0"
+                type="button"
+                class="btn2 btn-sm btn-primary absolute bottom-3 right-4 z-10 shadow-md"
+                @click="jumpToLatest"
+            >
+                <i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
+                {{ trans.new_messages.replace(':count', String(unreadCount)) }}
+            </button>
         </div>
 
         <div v-if="refreshError" class="flex flex-wrap items-center gap-2 px-4 pb-3 text-sm sm:px-6">
@@ -196,10 +244,10 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import Form from './Form.vue'
 import Message from './Message.vue'
-import { groupsWith, mergeMessages, readNewerMessages } from './thread.js'
+import { formatTranscript, groupsWith, mergeMessages, readNewerMessages } from './thread.js'
 
 const props = defineProps({
     api: String,
@@ -247,7 +295,21 @@ const draftDate = ref('')
 const editDate = ref('')
 const speaker = ref(localSpeakers.value[0]?.id ?? null)
 const composeKind = ref(props.target === 'entity' && !localSpeakers.value.length ? 'narrator' : 'message')
+const filterQuery = ref('')
+const unreadCount = ref(0)
 let newest = 0
+let pollTimer = null
+
+const visibleMessages = computed(() => {
+    const query = filterQuery.value.trim().toLowerCase()
+    if (!query) return messages.value
+    return messages.value.filter(msg =>
+        (msg.message ?? '').toLowerCase().includes(query)
+        || (msg.entity ?? '').toLowerCase().includes(query)
+        || (msg.user ?? '').toLowerCase().includes(query)
+        || (msg.in_game_date ?? '').toLowerCase().includes(query)
+    )
+})
 
 const canPost = computed(() => props.canManage && !props.closed)
 const busy = computed(() => saving.value || deleting.value || refreshing.value)
@@ -348,6 +410,35 @@ async function removeParticipant(item) {
 
 function scrollToLatest() {
     transcript.value.scrollTop = transcript.value.scrollHeight
+    unreadCount.value = 0
+}
+
+function jumpToLatest() {
+    scrollToLatest()
+}
+
+function onTranscriptScroll() {
+    const box = transcript.value
+    if (box && box.scrollHeight - box.scrollTop - box.clientHeight < 32) {
+        unreadCount.value = 0
+    }
+}
+
+function exportTranscript() {
+    const markdown = formatTranscript(props.title, messages.value)
+    const slug = (props.title || 'conversation')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '') || 'conversation'
+    const blob = new Blob([markdown], { type: 'text/markdown;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `${slug}.md`
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
 }
 
 async function loadThread() {
@@ -406,10 +497,16 @@ async function refresh() {
         }, async (incoming, cursor) => {
             const box = transcript.value
             const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 32
+            const prevIds = new Set(messages.value.map(item => item.id))
+            const addedCount = incoming.filter(item => !prevIds.has(item.id)).length
             messages.value = mergeMessages(incoming, messages.value)
             newest = cursor
             await nextTick()
-            if (atEnd) scrollToLatest()
+            if (atEnd) {
+                scrollToLatest()
+            } else if (addedCount > 0) {
+                unreadCount.value += addedCount
+            }
         })
     } catch {
         refreshError.value = true
@@ -517,8 +614,28 @@ watch(messages, async () => {
     window.ajaxTooltip?.()
 })
 
+function pollIfVisible() {
+    if (document.visibilityState !== 'visible' || !ready.value || props.closed || editing.value || busy.value || loadingEarlier.value) {
+        return
+    }
+    refresh()
+}
+
+function handleVisibilityChange() {
+    if (document.visibilityState === 'visible') {
+        pollIfVisible()
+    }
+}
+
 onMounted(() => {
     loadThread()
     loadParticipants()
+    pollTimer = setInterval(pollIfVisible, 15_000)
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+})
+
+onUnmounted(() => {
+    clearInterval(pollTimer)
+    document.removeEventListener('visibilitychange', handleVisibilityChange)
 })
 </script>

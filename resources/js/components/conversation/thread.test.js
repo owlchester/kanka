@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { groupsWith, mergeMessages, readNewerMessages } from './thread.js'
+import { formatTranscript, groupsWith, mergeMessages, readNewerMessages } from './thread.js'
 
 const message = (id, seconds = 0, speaker = {}) => ({
     id,
@@ -49,4 +49,26 @@ test('continues from the last received message when refreshing after a partially
         return { messages: [message(3)], more_newer: false }
     }, receive)
     assert.deepEqual(thread.map(item => item.id), [1, 2, 3])
+})
+
+test('formats conversation messages into a clean Markdown transcript', () => {
+    const transcript = formatTranscript('Tavern Talk', [
+        { id: 1, kind: 'scene', message: 'Arrival', in_game_date: '14 Mirtul' },
+        { id: 2, kind: 'narrator', message: 'Rain falls outside.' },
+        { id: 3, kind: 'message', entity: 'Lyra', message: 'Two ales, please.' },
+        { id: 4, kind: 'message', entity: 'Lyra', is_action: true, message: '/me sits by the fire' },
+    ])
+
+    assert.equal(transcript, [
+        '# Tavern Talk',
+        '',
+        '## Arrival *(14 Mirtul)*',
+        '',
+        '> *Rain falls outside.*',
+        '',
+        '**Lyra**: Two ales, please.',
+        '',
+        '*Lyra sits by the fire*',
+        '',
+    ].join('\n'))
 })

@@ -6,13 +6,16 @@ use App\Enums\Permission;
 use App\Http\Middleware\ReplicationSwitcher;
 use App\Models\Campaign;
 use App\Models\CampaignPermission;
+use App\Models\CampaignUser;
 use App\Models\Character;
 use App\Models\Conversation;
 use App\Models\ConversationMessage;
 use App\Models\EntityType;
 use App\Models\User;
+use App\Notifications\Header;
 use App\Services\Campaign\CreateService;
 use App\Services\Images\Avatar;
+use Illuminate\Support\Facades\Notification;
 
 beforeEach(function () {
     $this->asUser()->withCampaign(['visibility_id' => CampaignVisibility::public]);
@@ -318,4 +321,38 @@ it('creates and edits scene dividers and narrator messages with optional in-game
     ])->assertCreated()
         ->assertJsonPath('data.kind', 'narrator')
         ->assertJsonPath('data.entity_id', null);
+});
+
+it('notifies other participating users without notifying the sender or unauthorized users', function () {
+    $sender = User::firstOrFail();
+    $privateCampaign = app(CreateService::class)
+        ->user($sender)
+        ->data(['name' => 'Private Campaign', 'locale' => 'en'])
+        ->create();
+    $this->actingAs($sender->fresh());
+    $conversation = Conversation::factory()->create([
+        'campaign_id' => $privateCampaign->id,
+        'target_id' => ConversationTarget::users,
+    ]);
+
+    $otherAdmin = User::factory()->create();
+    $outsider = User::factory()->create();
+
+    $adminRole = $privateCampaign->roles()->where('is_admin', true)->firstOrFail();
+    CampaignUser::create(['campaign_id' => $privateCampaign->id, 'user_id' => $otherAdmin->id]);
+    $adminRole->users()->create(['user_id' => $otherAdmin->id]);
+
+    $conversation->participants()->create(['participant_id' => $sender->id, 'participant_type' => User::class]);
+    $conversation->participants()->create(['participant_id' => $otherAdmin->id, 'participant_type' => User::class]);
+    $conversation->participants()->create(['participant_id' => $outsider->id, 'participant_type' => User::class]);
+
+    Notification::fake();
+
+    $this->postJson(route('conversations.conversation_messages.store', [$privateCampaign, $conversation]), [
+        'message' => 'Meet at the tavern',
+    ])->assertCreated();
+
+    Notification::assertSentTo($otherAdmin, Header::class, fn (Header $notification) => $notification->key === 'conversation.new_message');
+    Notification::assertNotSentTo($sender, Header::class);
+    Notification::assertNotSentTo($outsider, Header::class);
 });
