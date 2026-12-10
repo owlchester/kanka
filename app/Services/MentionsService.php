@@ -2,24 +2,18 @@
 
 namespace App\Services;
 
-use App\Enums\EntityTypeCode;
 use App\Facades\Attributes;
 use App\Facades\CampaignLocalization;
-use App\Facades\Domain;
 use App\Models\Attribute;
-use App\Models\Calendar;
-use App\Models\Character;
 use App\Models\Entity;
-use App\Models\EntityAsset;
-use App\Models\Map;
 use App\Models\MiscModel;
-use App\Models\Post;
-use App\Models\Quest;
-use App\Services\Entity\NewService;
+use App\Services\Mentions\MentionEditorRenderer;
+use App\Services\Mentions\MentionRenderer;
+use App\Services\Mentions\MentionRenderOptions;
+use App\Services\Mentions\MentionRepository;
 use App\Traits\CampaignAware;
 use App\Traits\MentionTrait;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use TOC\MarkupFixer;
 use TOC\TocGenerator;
@@ -29,54 +23,17 @@ class MentionsService
     use CampaignAware;
     use MentionTrait;
 
-    /** The text that is being parsed, usually an entry field */
-    protected ?string $text = '';
-
-    /** @var array|Entity[] List of entities */
-    protected array $entities = [];
-
-    /** @var array|Post[] List of posts */
-    protected array $posts = [];
-
-    /** @var array|Entity[] List of private entities */
-    protected array $privateEntities = [];
-
-    /** @var array|EntityAsset[] List of entity aliases */
-    protected array $aliases = [];
-
-    /** @var array|Attribute[] List of attributes */
-    protected array $attributes = [];
-
-    /** @var array List of mentioned entities (their ids) */
-    protected array $mentionedEntities = [];
-
-    /** @var array List of mentioned private entities (their ids) */
-    protected array $hiddenEntities = [];
-
-    /** @var array List of mentioned attributes (their ids) */
-    protected array $mentionedAttributes = [];
-
-    /** @var array List of valid entity types */
-    protected array $validEntityTypes = [];
-
     /** @var string Class used to inject and strip advanced mention name helpers */
     public const string ADVANCED_MENTION_CLASS = 'advanced-mention-name';
-
-    /** @var bool When false, parsing field:entry won't render mentions */
-    protected bool $enableEntryField = true;
 
     /** @var bool When true, names of entities will be rendered, instead of a tooltip link */
     protected bool $onlyName = false;
 
-    /** @var bool When true, mentions will be mapped into links to the entities */
-    protected bool $isCopying = false;
-
-    /** @var bool When true, a `field:map` mention renders an inline Vue map preview instead of an iframe */
-    protected bool $renderMapPreview = false;
-
     public function __construct(
         protected MarkupFixer $markupFixer,
-        protected NewService $newService,
+        protected MentionRepository $repository,
+        protected MentionRenderer $renderer,
+        protected MentionEditorRenderer $editorRenderer,
     ) {}
 
     /**
@@ -84,9 +41,9 @@ class MentionsService
      */
     public function map(MiscModel $model, string $field = 'entry'): string
     {
-        $this->text = ! empty($model->$field) ? $model->$field : '';
+        $text = ! empty($model->$field) ? (string) $model->$field : '';
 
-        return $this->extractAndReplace();
+        return $this->renderDisplay($text, $this->consumeRenderOptions());
     }
 
     /**
@@ -94,19 +51,22 @@ class MentionsService
      */
     public function mapText(?string $text = null): string
     {
-        $this->text = $text;
-
-        return $this->extractAndReplace();
+        return $this->renderDisplay((string) $text, $this->consumeRenderOptions());
     }
 
     /**
-     * Map a string
+     * Map a string when copying an entry between campaigns
      */
     public function mapCopiedEntry(?string $text = null): string
     {
-        $this->text = $text;
+        $campaign = isset($this->campaign) ? $this->campaign : null;
+        if ($campaign !== null) {
+            CampaignLocalization::forceCampaign($campaign);
+        }
 
-        return $this->extractAndLink();
+        $options = $this->consumeRenderOptions(isCopying: true);
+
+        return $this->renderer->render((string) $text, $campaign, $options);
     }
 
     /**
@@ -114,45 +74,39 @@ class MentionsService
      */
     public function mapEntity(Entity $entity, string $field = 'tooltip'): string
     {
-        $this->text = ! empty($entity->$field) ? $entity->$field : '';
+        $text = ! empty($entity->$field) ? (string) $entity->$field : '';
 
-        return $this->extractAndReplace();
+        return $this->renderDisplay($text, $this->consumeRenderOptions());
     }
 
     /**
      * Map the mentions in any model
-     *
-     * @return string|string[]|null
      */
-    public function mapAny(Model $model, string $field = 'entry', bool $renderMapPreview = false)
+    public function mapAny(Model $model, string $field = 'entry', bool $renderMapPreview = false): string
     {
-        $this->text = (string) $model->{$field};
-        $this->renderMapPreview = $renderMapPreview;
-
-        return $this->extractAndReplace();
+        return $this->renderDisplay(
+            (string) $model->{$field},
+            $this->consumeRenderOptions(renderMapPreview: $renderMapPreview)
+        );
     }
 
     /**
      * Map the mentions in an attribute
-     *
-     * @return string|string[]|null
      */
-    public function mapAttribute(Attribute $attribute, ?string $text = null)
+    public function mapAttribute(Attribute $attribute, ?string $text = null): string
     {
         // If the attribute mentions itself in the value, don't do any parsing, it would cause an endless loop.
         // The first check is for unchecked checkboxes
         if (! empty($attribute->value) && Str::contains($attribute->value, $attribute->mentionName())) {
+            $this->onlyName = false;
+
             return Attributes::parse($attribute);
         }
 
         // Called in this order to avoid a bug that would render an attribute mention inside an attribute wrong.
-        if (! $text) {
-            $this->text = Attributes::parse($attribute);
-        } else {
-            $this->text = $text;
-        }
+        $source = ! $text ? Attributes::parse($attribute) : $text;
 
-        return $this->extractAndReplace();
+        return $this->renderDisplay((string) $source, $this->consumeRenderOptions());
     }
 
     public function onlyName(bool $option = true): self
@@ -168,15 +122,11 @@ class MentionsService
      */
     public function parseForEdit(Model $model, string $field = 'entry'): string
     {
-        return $this->editEntity($model, $field);
-    }
-
-    protected function editEntity(Model $model, string $field): string
-    {
         // We have to cast to a string for when the entity was created in the API with a NULL entry
-        $this->text = (string) $model->$field;
+        $text = (string) $model->$field;
+        $campaign = isset($this->campaign) ? $this->campaign : null;
 
-        return $this->replaceForEdit();
+        return $this->editorRenderer->render($text, $campaign);
     }
 
     /**
@@ -184,296 +134,78 @@ class MentionsService
      */
     public function advancedMentionHelper(string $name): string
     {
-        $cleanEntityName = Str::replace(['"', '&amp;'], ['\'', '&'], $name);
+        return $this->editorRenderer->advancedMentionHelper($name);
+    }
 
-        return '<ins class="' . self::ADVANCED_MENTION_CLASS . '" data-name="'
-            . $cleanEntityName . '"></ins>';
+    public function preloadEntity(Entity $entity): void
+    {
+        $this->repository->preloadEntity($entity);
+    }
+
+    protected function consumeRenderOptions(bool $renderMapPreview = false, bool $isCopying = false): MentionRenderOptions
+    {
+        $options = new MentionRenderOptions(
+            onlyName: $this->onlyName,
+            isCopying: $isCopying,
+            renderMapPreview: $renderMapPreview,
+        );
+        $this->onlyName = false;
+
+        return $options;
+    }
+
+    protected function renderDisplay(string $text, MentionRenderOptions $options): string
+    {
+        $campaign = isset($this->campaign) ? $this->campaign : null;
+
+        $text = $this->renderer->render($text, $campaign, $options);
+        $text = $this->renderAttributes($text);
+        $text = $this->renderTableOfContents($text);
+        // Clean up weird ` chars that break the js
+        $text = str_replace('`', '\'', $text);
+
+        return $this->fixGalleryUrls($text);
+    }
+
+    protected function renderAttributes(string $text): string
+    {
+        $this->repository->preloadAttributesFromText($text);
+
+        return (string) preg_replace_callback('`\{attribute:(.*?)\}`i', function (array $matches): string {
+            $id = (int) $matches[1];
+            $attribute = $this->repository->attribute($id);
+            $fallback = str_contains($matches[1], '|') ? Str::after($matches[1], '|') : '';
+
+            if (empty($attribute)) {
+                $label = $fallback !== '' ? $fallback : __('crud.history.unknown');
+
+                return '<i class="unknown-mention unknown-attribute">' . $label . '</i>';
+            }
+
+            return '<span class="attribute attribute-mention" data-title="' . e($attribute->name)
+                . '" data-toggle="tooltip">' . $attribute->mappedValue() . '</span>';
+        }, $text);
     }
 
     /**
-     * Search mentions in a text and replace them with tooltiped links
-     *
-     * @return string|string[]|null
+     * Replace any table-of-content blocks with a real HTML table of content, adding unique ids to each heading
+     * so that links can work.
      */
-    protected function extractAndReplace()
+    protected function renderTableOfContents(string $text): string
     {
-        // Pre-fetch all the entities
-        $this->prepareEntities();
-        $this->prepareHiddenEntities();
+        $text = $this->markupFixer->fix($text);
 
-        // Extract links from the entry to foreign
-        $this->replaceEntityMentions();
+        if (! Str::contains($text, '{table-of-contents}')) {
+            return $text;
+        }
 
-        // And now for extra fun, let's do attributes!
-        $this->mapAttributes();
+        $toc = (new TocGenerator)->getHtmlMenu($text);
 
-        // Can't forget our custom blocks
-        $this->mapCodes();
-
-        // Clean up weird ` chars that break the js
-        $this->text = str_replace('`', '\'', $this->text);
-
-        $this->fixGalleryUrls();
-
-        return $this->text;
-    }
-
-    public function extractAndLink(): string
-    {
-        CampaignLocalization::forceCampaign($this->campaign);
-
-        $this->isCopying = true;
-        // Pre-fetch all the entities
-        $this->prepareEntities();
-        $this->prepareHiddenEntities();
-
-        // Extract links from the entry to foreign
-        $this->replaceEntityMentions();
-
-        return $this->text;
-    }
-
-    protected function replaceEntityMentions(): void
-    {
-        // Captured by value (not read from $this inside the closure) because a nested
-        // field:entry/transclude mention re-enters this same method on $this before the
-        // outer preg_replace_callback finishes, and would otherwise clobber the flag for
-        // any field:map mention that appears later in the same outer text.
-        $renderMapPreview = $this->renderMapPreview;
-        $this->text = preg_replace_callback(self::MENTION_PATTERN, function ($matches) use ($renderMapPreview) {
-            // Icons
-            $fontAwesomes = ['fa ', 'fas ', 'far ', 'fab ', 'ra ', 'fa-solid ', 'fa-regular ', 'fa-brands '];
-            if ($matches[1] == 'icon' && Str::startsWith($matches[2], $fontAwesomes)) {
-                return '<i class="' . e($matches[2]) . '" aria-hidden="true"></i>';
-            }
-
-            $data = $this->extractData($matches);
-            if (Arr::get($data, 'type') === 'post') {
-                return $this->mentionPost($data);
-            }
-
-            $entity = $this->entity($data['id']);
-            $tagClasses = [];
-            $cssClasses = ['entity-mention'];
-            // No entity found, the user might not be allowed to see it
-            if (empty($entity)) {
-                $hiddenEntity = $this->hiddenEntity($data['id']);
-                if (empty($hiddenEntity)) {
-                    if ($this->onlyName) {
-                        return __('crud.history.unknown');
-                    }
-                    $replace = Arr::get(
-                        $data,
-                        'text',
-                        '<i class="unknown-mention unknown-entity">' . __('crud.history.unknown') . '</i>'
-                    );
-                } else {
-                    // An alias was used for this mention, so let's try and find it. ACL is handled directly
-                    // on the EntityAlias object.
-                    if (! empty($data['alias'])) {
-                        $alias = $hiddenEntity->assets()->alias()->where('id', $data['alias'])->first();
-                        if (! empty($alias)) {
-                            $data['text'] = $alias->name;
-                        }
-                    }
-                    if ($this->onlyName) {
-                        return Arr::get($data, 'text', $hiddenEntity->name);
-                    }
-                    $replace = '<i class="unknown-mention unknown-entity" data-entity-type="' .
-                        $hiddenEntity->entityType->code . '">' .
-                        Arr::get($data, 'text', $hiddenEntity->name) . '</i>';
-                }
-            } else {
-                $routeOptions = [];
-                if (! empty($data['params'])) {
-                    $routeParams = explode('&amp;', $data['params']);
-                    foreach ($routeParams as $routeParam) {
-                        // Do we whitelist? or have a max length to avoid shenanigans?
-                        if (mb_strlen($routeParam) > 20) {
-                            continue;
-                        }
-                        $paramOptions = explode('=', $routeParam);
-                        if (count($paramOptions) != 2) {
-                            continue;
-                        }
-                        $routeOptions[$paramOptions[0]] = $paramOptions[1];
-                    }
-                }
-
-                $url = $entity->url('show', $routeOptions);
-                if (! empty($data['page'])) {
-                    // Let's validate this new url first. Maybe we need to map to entities/id (ex inventory)
-                    $entityPages = ['inventory', 'abilities', 'relations', 'attributes', 'assets'];
-                    if ($data['page'] === 'explore' && $entity->isMap()) {
-                        $url = route('entities.map', [$this->campaign, $entity->id] + $routeOptions);
-                    } elseif (in_array($data['page'], $entityPages)) {
-                        $page = $data['page'];
-                        if ($page === 'relations') {
-                            $page = 'relations.index';
-                        } elseif ($page === 'assets') {
-                            $page = 'entity_assets.index';
-                        }
-                        $url = route('entities.' . $page, [$this->campaign, $entity->id] + $routeOptions);
-                    } else {
-                        $url = $entity->url($data['page'], [$this->campaign] + $routeOptions);
-                    }
-                }
-                // An alias was used for this mention, so let's try and find it. ACL is handled directly
-                // on the EntityAlias object.
-                if (! empty($data['alias'])) {
-                    $alias = $entity->assets()->alias()->where('id', $data['alias'])->first();
-                    if (! empty($alias)) {
-                        $data['text'] = $alias->name;
-                    }
-                }
-                if (! empty($data['anchor'])) {
-                    $url .= '#' . $data['anchor'];
-                }
-
-                $dataUrl = route('entities.tooltip', [$this->campaign->id, $entity->id]);
-                if (! empty($data['tooltip']) && $data['tooltip'] === 'attributes') {
-                    $dataUrl = route('entities.tooltip', [$this->campaign, $entity, 'render' => 'attributes']);
-                }
-
-                // If this request is through the API, we need to inject the language in the url
-                if (Domain::isApi()) {
-                    $url = Str::replaceFirst('/campaign/', '/w/', $url);
-                    $dataUrl = Str::replaceFirst('/w/', '/w/', $dataUrl);
-                }
-
-                // Add tags as a class
-                foreach ($entity->tags as $tag) {
-                    $tagClasses[] = 'id-' . $tag->id;
-                    $tagClasses[] = $tag->slug;
-                }
-                // Referencing a custom field on the entity
-                if (! empty($data['field'])) {
-                    $field = $data['field'];
-                    // Mapping
-                    if ($field == 'gender') {
-                        $field = 'sex';
-                    }
-
-                    if ($entity->hasChild() && ! $entity->isMissingChild()) {
-                        /** @var Character|Map|Quest $child */
-                        $child = $entity->child;
-                        if ($field == 'family' && ! $child->families->isEmpty()) {
-                            $data['text'] = $child->characterFamilies->first()->family->entity->name;
-                        }
-                        if ($field == 'race' && ! $child->characterRaces->isEmpty()) {
-                            $data['text'] = $child->characterRaces->first()->race->entity->name;
-                        }
-                        if ($field == 'calendar_date' && $child->calendar_id) {
-                            $data['text'] = $entity->calendarReminder()->readableDate();
-                        }
-                    }
-                    if ($field === 'entry' && method_exists($entity, 'parsedEntry')) {
-                        if ($this->enableEntryField) {
-                            $this->lockEntryRendering();
-                            $parsedTargetEntry = $entity->parsedEntry();
-                            $this->unlockEntryRendering();
-                        } else {
-                            $parsedTargetEntry = $entity->entry;
-                        }
-                        $cssClasses[] = 'mention-field-entry block';
-                        $entityName = '<a href="' . $url . '"'
-                            . ' class="entity-mention-name block mb-2 text-link"'
-                            . ' data-toggle="tooltip-ajax"'
-                            . ' data-id="' . $entity->id . '"'
-                            . ' data-url="' . $dataUrl . '"'
-                            . '>'
-                            . Arr::get($data, 'text', $entity->name)
-                            . '</a>';
-
-                        return '<span class="' . implode(' ', $cssClasses) . '"'
-                            . ' data-entity-tags="' . implode(' ', $tagClasses) . '"'
-                            . '>'
-                            . $entityName
-                            . '<div class="mention-entry-content">'
-                            . $parsedTargetEntry
-                            . '</div>'
-                            . '</span>';
-                    } elseif ($field === 'attributes') {
-                        return '<iframe
-                            src="' . route('entities.attributes-dashboard', [$this->campaign, $entity]) . '"
-                            data-entity-tags="' . implode(' ', $tagClasses) . '"
-                            data-entity-type="' . $entity->entityType->code . '"
-                            class="entity-attributes-render w-full h-full"
-                        ></iframe>';
-                    } elseif ($field == 'map' && isset($child) && $child->explorable()) {
-                        $exploreUrl = route('entities.map', [$this->campaign, $entity]);
-
-                        if (! $renderMapPreview) {
-                            return '<a href="' . $exploreUrl . '" class="text-link">'
-                                . e(__('maps.actions.explore_named', ['name' => $entity->name]))
-                                . '</a>';
-                        }
-
-                        $height = 300;
-                        $width = 300;
-                        if (isset($routeOptions['height']) && is_numeric($routeOptions['height'])) {
-                            $height = $routeOptions['height'];
-                        }
-                        if (isset($routeOptions['width']) && is_numeric($routeOptions['width'])) {
-                            $width = $routeOptions['width'];
-                        }
-
-                        return '<div class="map-mention-preview rounded overflow-hidden" style="width: ' . $width . 'px; height: ' . $height . 'px; position: relative;">'
-                            . '<div class="js-map-preview absolute inset-0"'
-                            . ' data-api="' . route('entities.map-api', [$this->campaign, $entity]) . '"'
-                            . ' data-explore-url="' . $exploreUrl . '"'
-                            . ' data-loading="' . e(__('maps/explorer.loading')) . '"'
-                            . ' data-error="' . e(__('maps/explorer.errors.load')) . '"'
-                            . '></div>'
-                            . '</div>';
-                    } elseif ($entity->hasChild() && ! $entity->isMissingChild() && isset($entity->child->$field)) {
-                        $foreign = $entity->child->$field;
-                        if ($foreign instanceof Model) {
-                            $foreignName = $foreign instanceof MiscModel
-                                ? $foreign->entity?->name
-                                : $foreign->getAttribute('name');
-                            if (! empty($foreignName)) {
-                                $data['text'] = $foreignName;
-                            }
-                        } elseif (is_string($foreign)) {
-                            $data['text'] = $foreign;
-                        }
-                        if ($field == 'date' && $entity->child instanceof Calendar) {
-                            $data['text'] = $entity->child->niceDate();
-                        }
-                    } elseif (isset($entity->$field) && is_string($entity->$field)) {
-                        $data['text'] = $entity->$field;
-                    }
-
-                    $cssClasses[] = 'mention-field-' . Str::slug($field);
-                }
-
-                if ($this->onlyName) {
-                    return Arr::get($data, 'text', $entity->name);
-                }
-
-                if ($this->isCopying) {
-                    return '<a href="' . $url . '" class="external-mention text-link" data-entity-type="' . $entity->entityType->code . '"'
-                    . '>'
-                    . Arr::get($data, 'text', $entity->name)
-                    . '</a>';
-                }
-                $replace = '<a href="' . $url . '"'
-                    . ' class="' . implode(' ', $cssClasses) . '"'
-                    . ' data-entity-tags="' . implode(' ', $tagClasses) . '"'
-                    . ' data-entity-type="' . $entity->entityType->code . '"'
-                    . ' data-toggle="tooltip-ajax"'
-                    . ' data-id="' . $entity->id . '"'
-                    . ' data-url="' . $dataUrl . '"'
-//                    . ' data-mention-url="' . route('entities.tooltip', $entity). '"'
-//                    . ' title="<i class=\'fa fa-spinner fa-spin\'></i>"'
-                    . '>'
-                    . Arr::get($data, 'text', $entity->name)
-                    . '</a>';
-            }
-
-            return $replace;
-        }, $this->text);
+        return Str::replaceFirst(
+            '{table-of-contents}',
+            '<div class="toc">' . $toc . "</div>\n",
+            $text
+        );
     }
 
     /**
@@ -481,484 +213,16 @@ class MentionsService
      * Meaning that when we switched from images.kanka.io to th.kanka.io,
      * all the gallery images in text were broken.
      */
-    protected function fixGalleryUrls(): self
+    protected function fixGalleryUrls(string $text): string
     {
         if (empty(config('thumbor.key'))) {
-            return $this;
+            return $text;
         }
-        $this->text = Str::replace(
+
+        return Str::replace(
             'https://images.kanka.io/user/',
             config('thumbor.url'),
-            $this->text
+            $text
         );
-
-        return $this;
-    }
-
-    protected function replaceForEdit(): string
-    {
-        // Extract links from the entry to foreign
-        $this
-            ->parseMentionsForEdit()
-            ->parseAttributesForEdit();
-
-        return (string) $this->text;
-    }
-
-    /**
-     * Replace mentions of entities to a visual representation for the text editor
-     */
-    protected function parseMentionsForEdit(): self
-    {
-        $this->text = preg_replace_callback(self::MENTION_PATTERN, function ($matches) {
-            $data = $this->extractData($matches);
-
-            if ($data['type'] === 'post') {
-                return $this->parsePostForEdit($matches[0], $data);
-            }
-
-            $hasCustom = Arr::has($data, 'custom');
-            // If the user always wants advanced mentions, we force the [] syntax upon them
-            if ($hasCustom || auth()->user()->alwaysAdvancedMentions()) {
-                // Still need to show the target's name in the advanced mention
-                $entity = $this->entity($data['id']);
-                if (empty($entity) || ($entity->hasChild() && $entity->isMissingChild())) {
-                    return $matches[0];
-                }
-
-                $advancedName = $this->advancedMentionHelper($entity->name);
-                if (! Arr::has($data, 'alias')) {
-                    return Str::replaceLast(']', $advancedName . ']', $matches[0]);
-                }
-
-                // An alias was attached, try loading that too
-                $alias = $this->alias($data['alias']);
-                if (empty($alias) || empty($alias->entity)) {
-                    return Str::replaceLast(']', $advancedName . ']', $matches[0]);
-                }
-                $aliasName = $this->advancedMentionHelper($alias->name);
-
-                $mention = Str::replaceLast(']', $aliasName . ']', $matches[0]);
-                $replaceId = ':' . $data['id'] . '|';
-
-                return Str::replaceFirst($replaceId, ':' . $data['id'] . $advancedName . '|', $mention);
-            }
-
-            // This was matched on an attribute
-            if ($data['type'] == 'icon') {
-                return $matches[0];
-            }
-
-            $entity = $this->entity($data['id']);
-
-            // No entity found, the user might not be allowed to see it
-            if (empty($entity) || ($entity->hasChild() && $entity->isMissingChild())) {
-                $name = __('crud.history.unknown');
-                $dataName = $name;
-            } else {
-                $name = $entity->name;
-                $dataName = Str::replace('"', '&quot;', $entity->name);
-            }
-
-            return '<a href="#" class="mention" data-name="' . $dataName . '" data-mention="' . $matches[0]
-                . '">' . $name . '</a>';
-        }, $this->text);
-
-        return $this;
-    }
-
-    /**
-     * Replace mentions of attributes to a visual representation for the text editor
-     */
-    protected function parseAttributesForEdit(): self
-    {
-        // If the user has advanced mentions always on, don't replace attributes
-        if (auth()->user()->alwaysAdvancedMentions()) {
-            return $this;
-        }
-        // Extract links from the entry to attribute
-        $this->text = preg_replace_callback('`\{attribute:(.*?)\}`i', function ($matches) {
-            $id = (int) $matches[1];
-
-            /** @var ?Attribute $attribute */
-            $attribute = $this->attribute($id);
-
-            // No entity found, the user might not be allowed to see it
-            if (empty($attribute)) {
-                $name = __('crud.history.unknown');
-            } else {
-                $name = $attribute->name;
-            }
-            if (str_contains($matches[1], '|')) {
-                return $matches[0];
-            }
-
-            return '<a href="#" class="attribute attribute-mention" data-attribute="' . $matches[0]
-                . '">{' . $name . '}</a>';
-        }, $this->text);
-
-        return $this;
-    }
-
-    protected function parsePostForEdit(string $mention, array $data): string
-    {
-        $post = $this->post($data['id']);
-
-        $hasCustom = Arr::has($data, 'custom');
-        if ($hasCustom || auth()->user()->alwaysAdvancedMentions()) {
-            if (! $post) {
-                return $mention;
-            }
-            $advancedName = $this->advancedMentionHelper($post->name);
-
-            return Str::replaceLast(']', $advancedName . ']', $mention);
-        }
-
-        // No entity found, the user might not be allowed to see it
-        if (empty($post) || $post->entity->isMissingChild()) {
-            $name = __('crud.history.unknown');
-            $dataName = $name;
-        } else {
-            $name = $post->name;
-            $dataName = Str::replace('"', '&quot;', $post->name);
-        }
-
-        return '<a href="#" class="post-mention" data-name="' . $dataName . '" data-mention="' . $mention
-            . '">' . $name . '</a>';
-    }
-
-    protected function entity(int $id): ?Entity
-    {
-        if (! Arr::has($this->entities, (string) $id) && ! Arr::has($this->privateEntities, (string) $id)) {
-            if ($this->isCopying) {
-                CampaignLocalization::forceCampaign($this->campaign);
-            }
-            $this->entities[$id] = Entity::where(['id' => $id])->first();
-        }
-
-        return Arr::get($this->entities, $id);
-    }
-
-    protected function post(int $id): ?Post
-    {
-        if (! Arr::has($this->posts, (string) $id)) {
-            $this->posts[$id] = Post::with(['entity', 'entity.tags', 'entity.entityType'])
-                ->has('entity')
-                ->find($id);
-        }
-
-        return Arr::get($this->posts, $id);
-    }
-
-    protected function hiddenEntity(int $id): ?Entity
-    {
-        if (! $this->campaign->showPrivateEntityMentions()) {
-            return null;
-        }
-
-        if (! Arr::has($this->entities, (string) $id) && ! Arr::has($this->privateEntities, (string) $id)) {
-            // @phpstan-ignore-next-line
-            $this->privateEntities[$id] = Entity::where(['id' => $id])->withInvisible()->first();
-        }
-
-        return Arr::get($this->privateEntities, $id);
-    }
-
-    public function preloadEntity(Entity $entity): void
-    {
-        if (Arr::has($this->entities, (string) $entity->id)) {
-            return;
-        }
-        $this->entities[$entity->id] = $entity;
-    }
-
-    protected function alias(int $id): ?EntityAsset
-    {
-        if (! Arr::has($this->aliases, (string) $id)) {
-            $this->aliases[$id] = EntityAsset::alias()->where(['id' => $id])->first();
-        }
-
-        return Arr::get($this->aliases, $id);
-    }
-
-    protected function attribute(int $id): ?Attribute
-    {
-        if (! Arr::has($this->attributes, (string) $id)) {
-            $this->attributes[$id] = Attribute::where(['id' => $id])->first();
-        }
-
-        return Arr::get($this->attributes, $id, null);
-    }
-
-    /**
-     * Pre-fetch all mentioned entities
-     */
-    protected function prepareEntities(): void
-    {
-        // First, let's prepare all mentions to do a single query on the entities table
-        $this->mentionedEntities = [];
-        preg_replace_callback(self::MENTION_PATTERN, function ($matches) {
-            $segments = explode('|', $matches[2]);
-            $id = (int) $segments[0];
-
-            if (! in_array($id, $this->mentionedEntities)) {
-                $this->mentionedEntities[] = $id;
-            }
-
-            return $matches[0];
-        }, $this->text);
-
-        // Remove those already cached in memory
-        $ids = [];
-        foreach ($this->mentionedEntities as $id) {
-            if (! Arr::has($this->entities, $id)) {
-                $ids[] = $id;
-            }
-        }
-
-        if (empty($ids)) {
-            return;
-        }
-
-        // Directly get with the mentioned entity types (provided they are valid)
-        $entities = Entity::whereIn('id', $ids)->with(['tags:id,name,slug', 'entityType:id,code,is_special,icon,campaign_id', 'child'])->get();
-        // dump(count($ids));
-        foreach ($entities as $entity) {
-            $entity->child?->setRelation('entity', $entity);
-            $this->entities[$entity->id] = $entity;
-            $findKey = array_search($entity->id, $ids);
-            unset($ids[$findKey]);
-        }
-        $this->hiddenEntities = $ids;
-    }
-
-    /**
-     * Pre-fetch all private mentioned entities
-     */
-    protected function prepareHiddenEntities(): void
-    {
-        if (isset($this->campaign) && ! $this->campaign->showPrivateEntityMentions()) {
-            return;
-        }
-
-        // Remove those already cached in memory
-        $ids = [];
-        foreach ($this->hiddenEntities as $id) {
-            if (! Arr::has($this->privateEntities, $id)) {
-                $ids[] = $id;
-            }
-        }
-
-        if (empty($ids)) {
-            return;
-        }
-
-        // Directly get with the mentioned entity types (provided they are valid)
-        // @phpstan-ignore-next-line
-        $entities = Entity::whereIn('id', $ids)->with(['entityType:id,code,is_special,icon,campaign_id'])->withInvisible()->get();
-        // dump(count($ids));
-        foreach ($entities as $entity) {
-            $this->privateEntities[$entity->id] = $entity;
-        }
-    }
-
-    /**
-     * Pre-fetch the attributes of the entity
-     */
-    protected function prepareAttributes()
-    {
-        // Remove those already cached in memory
-        $ids = [];
-        foreach ($this->mentionedAttributes as $id) {
-            if (! Arr::has($this->attributes, $id)) {
-                $ids[] = $id;
-            }
-        }
-
-        if (empty($ids)) {
-            return;
-        }
-
-        $attributes = Attribute::whereIn('id', $ids)->get();
-        foreach ($attributes as $attribute) {
-            $this->attributes[$attribute->id] = $attribute;
-        }
-    }
-
-    /**
-     * Validate the entity type that was inserted in the mention block
-     */
-    protected function validEntityType(string $type): bool
-    {
-        return in_array($type, $this->validEntityTypes());
-    }
-
-    /**
-     * List of valid entity types
-     */
-    protected function validEntityTypes(): array
-    {
-        if (! empty($this->validEntityTypes)) {
-            return $this->validEntityTypes;
-        }
-
-        $validEntityTypes = EntityTypeCode::codes();
-
-        return $this->validEntityTypes = $validEntityTypes;
-    }
-
-    /**
-     * Replace all attributes with their values and a toolip
-     */
-    protected function mapAttributes()
-    {
-        $this->mentionedAttributes = [];
-        preg_replace_callback('`\{attribute:(.*?)\}`i', function ($matches) {
-            $id = (int) $matches[1];
-            if (! in_array($id, $this->mentionedAttributes)) {
-                $this->mentionedAttributes[] = $id;
-            }
-
-            return $matches[0];
-        }, $this->text);
-
-        // Pre-fetch all the entities
-        $this->prepareAttributes();
-
-        // Extract links from the entry to foreign
-        $this->text = preg_replace_callback('`\{attribute:(.*?)\}`i', function ($matches) {
-            $id = (int) $matches[1];
-            $attribute = $this->attribute($id);
-            $fallback = '';
-            if (str_contains($matches[1], '|')) {
-                $fallback = Str::after($matches[1], '|');
-            }
-            // No entity found, the user might not be allowed to see it, if theres a fallback, apply it
-            if (empty($attribute)) {
-                if (! $fallback) {
-                    $replace = '<i class="unknown-mention unknown-attribute">' . __('crud.history.unknown') . '</i>';
-                } else {
-                    $replace = '<i class="unknown-mention unknown-attribute">' . $fallback . '</i>';
-                }
-            } else {
-                $replace = '<span class="attribute attribute-mention" data-title="' . e($attribute->name)
-                    . '" data-toggle="tooltip">' . $attribute->mappedValue() . '</span>';
-            }
-
-            return $replace;
-        }, $this->text);
-    }
-
-    /**
-     * Replace any table-of-content blocks with a real HTML table of content, adding unique ids to each heading
-     * so that links can work.
-     *
-     * @return void
-     */
-    protected function mapCodes()
-    {
-        $tocGenerator = new TocGenerator;
-        $this->text = $this->markupFixer->fix($this->text);
-
-        if (! Str::contains($this->text, '{table-of-contents}')) {
-            return;
-        }
-
-        // $this->text = $this->markupFixer->fix($this->text);
-        $toc = $tocGenerator->getHtmlMenu($this->text);
-        $this->text = Str::replaceFirst(
-            '{table-of-contents}',
-            '<div class="toc">' . $toc . "</div>\n",
-            $this->text
-        );
-    }
-
-    /**
-     * Protect from rendering future field:entry mentions to avoid endless loops
-     */
-    protected function lockEntryRendering(): void
-    {
-        $this->enableEntryField = false;
-    }
-
-    /**
-     * Re-enable rendering field:entry mentions
-     */
-    protected function unlockEntryRendering(): void
-    {
-        $this->enableEntryField = true;
-    }
-
-    protected function mentionPost(array $data): string
-    {
-        $post = $this->post($data['id']);
-        $isTranscluding = Arr::get($data, 'text') === 'transclude';
-        if (! $post) {
-            if ($this->onlyName || $isTranscluding) {
-                return __('crud.history.unknown');
-            }
-
-            return Arr::get(
-                $data,
-                'text',
-                '<i class="unknown-mention unknown-entity">' . __('crud.history.unknown') . '</i>'
-            );
-        }
-
-        $url = route('entities.show', [$this->campaign, $post->entity, '#post-' . $post->id]);
-        $tooltipUrl = route('entities.tooltip', [$this->campaign, $post->entity]);
-
-        $cssClasses = ['entity-mention'];
-
-        $tagClasses = [];
-        foreach ($post->entity->tags as $tag) {
-            $tagClasses[] = 'id-' . $tag->id;
-            $tagClasses[] = $tag->slug;
-        }
-
-        if ($isTranscluding) {
-            if ($this->enableEntryField) {
-                $this->lockEntryRendering();
-                $parsedTargetEntry = $post->parsedEntry();
-                $this->unlockEntryRendering();
-            } else {
-                $parsedTargetEntry = $post->entry;
-            }
-            $cssClasses[] = 'mention-field-post block';
-            $entityName = '<a href="' . $url . '"'
-                . ' class="entity-mention-name block mb-2"'
-                . ' data-toggle="tooltip-ajax"'
-                . ' data-id="' . $post->entity->id . '"'
-                . ' data-url="' . $tooltipUrl . '"'
-                . '>'
-                . $post->name
-                . '</a>';
-
-            return '<span class="' . implode(' ', $cssClasses) . '"'
-                . ' data-entity-tags="' . implode(' ', $tagClasses) . '"'
-                . '>'
-                . $entityName
-                . '<div class="mention-post-content">'
-                . $parsedTargetEntry
-                . '</div>'
-                . '</span>';
-        }
-
-        if ($this->onlyName) {
-            return Arr::get($data, 'text', $post->name);
-        }
-
-        return '<a href="' . $url . '"'
-            . ' class="' . implode(' ', $cssClasses) . '"'
-            . ' data-entity-tags="' . implode(' ', $tagClasses) . '"'
-            . ' data-entity-type="' . $post->entity->entityType->code . '"'
-            . ' data-toggle="tooltip-ajax"'
-            . ' data-id="' . $post->entity->id . '"'
-            . ' data-url="' . $tooltipUrl . '"'
-//                    . ' data-mention-url="' . route('entities.tooltip', $entity). '"'
-//                    . ' title="<i class=\'fa fa-spinner fa-spin\'></i>"'
-            . '>'
-            . Arr::get($data, 'text', $post->name)
-            . '</a>';
     }
 }
