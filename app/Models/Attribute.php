@@ -98,7 +98,7 @@ class Attribute extends Model
      */
     public function entity(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Entity', 'entity_id', 'id');
+        return $this->belongsTo(Entity::class, 'entity_id', 'id');
     }
 
     /**
@@ -106,7 +106,7 @@ class Attribute extends Model
      */
     public function origin(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Attribute', 'origin_attribute_id', 'id');
+        return $this->belongsTo(Attribute::class, 'origin_attribute_id', 'id');
     }
 
     /**

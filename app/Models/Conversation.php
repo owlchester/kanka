@@ -78,7 +78,7 @@ class Conversation extends MiscModel
      */
     public function messages(): HasMany
     {
-        return $this->hasMany('App\Models\ConversationMessage', 'conversation_id');
+        return $this->hasMany(ConversationMessage::class, 'conversation_id');
     }
 
     /**
@@ -86,7 +86,7 @@ class Conversation extends MiscModel
      */
     public function participants(): HasMany
     {
-        return $this->hasMany('App\Models\ConversationParticipant', 'conversation_id')
+        return $this->hasMany(ConversationParticipant::class, 'conversation_id')
             ->with('participant');
     }
 

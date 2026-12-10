@@ -261,7 +261,7 @@ class Character extends MiscModel
      */
     public function organisationMemberships(): HasMany
     {
-        return $this->hasMany('App\Models\OrganisationMember', 'character_id', 'id');
+        return $this->hasMany(OrganisationMember::class, 'character_id', 'id');
     }
 
     /**
@@ -269,7 +269,7 @@ class Character extends MiscModel
      */
     public function organisations(): BelongsToMany
     {
-        return $this->belongsToMany('App\Models\Organisation', 'organisation_member')
+        return $this->belongsToMany(Organisation::class, 'organisation_member')
             ->orderBy('organisation_member.id')
             ->with([
                 'entity' => function ($sub) {
@@ -283,7 +283,7 @@ class Character extends MiscModel
      */
     public function items(): HasMany
     {
-        return $this->hasMany('App\Models\Item', 'character_id', 'id');
+        return $this->hasMany(Item::class, 'character_id', 'id');
     }
 
     /**
@@ -291,7 +291,7 @@ class Character extends MiscModel
      */
     public function diceRolls(): HasMany
     {
-        return $this->hasMany('App\Models\DiceRoll', 'character_id', 'id');
+        return $this->hasMany(DiceRoll::class, 'character_id', 'id');
     }
 
     /**
@@ -299,7 +299,7 @@ class Character extends MiscModel
      */
     public function characterTraits(): HasMany
     {
-        return $this->hasMany('App\Models\CharacterTrait', 'character_id', 'id');
+        return $this->hasMany(CharacterTrait::class, 'character_id', 'id');
     }
 
     public function appearances()

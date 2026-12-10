@@ -2,6 +2,27 @@
 
 namespace App\Enums;
 
+use App\Http\Requests\StoreAbility;
+use App\Http\Requests\StoreAttributeTemplate;
+use App\Http\Requests\StoreBookmark;
+use App\Http\Requests\StoreCalendar;
+use App\Http\Requests\StoreCharacter;
+use App\Http\Requests\StoreConversation;
+use App\Http\Requests\StoreCreature;
+use App\Http\Requests\StoreDiceRoll;
+use App\Http\Requests\StoreEvent;
+use App\Http\Requests\StoreFamily;
+use App\Http\Requests\StoreItem;
+use App\Http\Requests\StoreJournal;
+use App\Http\Requests\StoreLocation;
+use App\Http\Requests\StoreMap;
+use App\Http\Requests\StoreNote;
+use App\Http\Requests\StoreOrganisation;
+use App\Http\Requests\StoreQuest;
+use App\Http\Requests\StoreRace;
+use App\Http\Requests\StoreTag;
+use App\Http\Requests\StoreTimeline;
+use App\Http\Requests\StoreWhiteboard;
 use App\Models\Ability;
 use App\Models\AttributeTemplate;
 use App\Models\Bookmark;
@@ -25,6 +46,7 @@ use App\Models\Tag;
 use App\Models\Timeline;
 use App\Models\Whiteboard;
 use App\Services\Campaign\EntityTypeRegistry;
+use Illuminate\Foundation\Http\FormRequest;
 
 enum EntityTypeCode: string
 {
@@ -114,6 +136,36 @@ enum EntityTypeCode: string
             self::Bookmark => Bookmark::class,
             self::Creature => Creature::class,
             self::Whiteboard => Whiteboard::class,
+        };
+    }
+
+    /**
+     * @return class-string<FormRequest>
+     */
+    public function storeRequestClass(): string
+    {
+        return match ($this) {
+            self::Character => StoreCharacter::class,
+            self::Family => StoreFamily::class,
+            self::Location => StoreLocation::class,
+            self::Organisation => StoreOrganisation::class,
+            self::Item => StoreItem::class,
+            self::Note => StoreNote::class,
+            self::Event => StoreEvent::class,
+            self::Calendar => StoreCalendar::class,
+            self::Race => StoreRace::class,
+            self::Quest => StoreQuest::class,
+            self::Journal => StoreJournal::class,
+            self::Tag => StoreTag::class,
+            self::DiceRoll => StoreDiceRoll::class,
+            self::Conversation => StoreConversation::class,
+            self::AttributeTemplate => StoreAttributeTemplate::class,
+            self::Ability => StoreAbility::class,
+            self::Map => StoreMap::class,
+            self::Timeline => StoreTimeline::class,
+            self::Bookmark => StoreBookmark::class,
+            self::Creature => StoreCreature::class,
+            self::Whiteboard => StoreWhiteboard::class,
         };
     }
 

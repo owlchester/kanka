@@ -128,7 +128,7 @@ class Family extends MiscModel
 
     public function members(): BelongsToMany
     {
-        $query = $this->belongsToMany('App\Models\Character', 'character_family');
+        $query = $this->belongsToMany(Character::class, 'character_family');
         $campaign = CampaignLocalization::getCampaign();
         if (auth()->guest() || ! auth()->user()->can('admin', $campaign)) {
             $query->wherePivot('is_private', false);

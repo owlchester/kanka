@@ -20,7 +20,8 @@ it('resolves all standard entity type codes from the database registry including
             ->and($code->entityType()->is($dbType))->toBeTrue()
             ->and(EntityTypeCode::tryFromId($dbType->id))->toBe($code)
             ->and(EntityTypeCode::isStandardId($dbType->id))->toBeTrue()
-            ->and(class_exists($code->modelClass()))->toBeTrue();
+            ->and(class_exists($code->modelClass()))->toBeTrue()
+            ->and(class_exists($code->storeRequestClass()))->toBeTrue();
     }
 });
 

@@ -115,7 +115,7 @@ $traits = $model->characterTraits()->personality()->orderBy('default_order')->ge
                 @foreach ($traits as $trait)
                     <p class="entity-trait-{{ \Illuminate\Support\Str::slug($trait->name) }}">
                         <b>{{ $trait->name }}</b><br />
-                        {!! nl2br(\App\Facades\Mentions::mapAny($trait, 'entry')) !!}
+                        {!! nl2br(Mentions::mapAny($trait, 'entry')) !!}
                     </p>
                 @endforeach
             </x-box>

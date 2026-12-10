@@ -55,7 +55,7 @@ class AttributeTemplate extends MiscModel
      */
     public function entityType(): BelongsTo
     {
-        return $this->belongsTo('App\Models\EntityType', 'entity_type_id', 'id');
+        return $this->belongsTo(EntityType::class, 'entity_type_id', 'id');
     }
 
     /**

@@ -192,7 +192,7 @@ class Bookmark extends Model
      */
     public function target(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Entity', 'entity_id');
+        return $this->belongsTo(Entity::class, 'entity_id');
     }
 
     /**
@@ -200,7 +200,7 @@ class Bookmark extends Model
      */
     public function entity(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Entity', 'entity_id');
+        return $this->belongsTo(Entity::class, 'entity_id');
     }
 
     /**
@@ -208,7 +208,7 @@ class Bookmark extends Model
      */
     public function dashboard(): BelongsTo
     {
-        return $this->belongsTo('App\Models\CampaignDashboard', 'dashboard_id');
+        return $this->belongsTo(CampaignDashboard::class, 'dashboard_id');
     }
 
     /**

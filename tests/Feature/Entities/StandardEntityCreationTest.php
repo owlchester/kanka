@@ -6,8 +6,8 @@ use App\Models\Campaign;
 use App\Models\Character;
 use App\Models\Entity;
 use App\Models\EntityType;
-use App\Models\Item;
 use App\Models\Location;
+use App\Models\Map;
 use App\Services\Entity\StandardEntityCreationService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -142,14 +142,14 @@ it('does not persist entities when making factory models', function () {
 
 it('preserves factory relationships and callbacks through service creation', function () {
     $location = Location::factory()
-        ->has(Item::factory()->state(['campaign_id' => 1]), 'items')
+        ->has(Map::factory()->state(['campaign_id' => 1]), 'maps')
         ->afterCreating(function (Location $location): void {
             expect($location->entity->fresh()->entity_id)->toBe($location->id);
         })
         ->create(['campaign_id' => 1]);
 
-    expect($location->items)->toHaveCount(1)
-        ->and($location->items->first()->entity->entity_id)->toBe($location->items->first()->id);
+    expect($location->maps)->toHaveCount(1)
+        ->and($location->maps->first()->entity->entity_id)->toBe($location->maps->first()->id);
 });
 
 it('does not create an entity implicitly when saving a child', function () {

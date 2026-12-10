@@ -51,7 +51,7 @@ class CharacterTrait extends Model
      */
     public function character(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Character', 'character_id');
+        return $this->belongsTo(Character::class, 'character_id');
     }
 
     public function scopePersonality(Builder $query): Builder

@@ -118,7 +118,7 @@ class StandardController extends Controller
         }
 
         /** @var FormRequest $request */
-        $request = app('App\Http\Requests\Store' . Str::studly($entityType->code));
+        $request = app(EntityTypeCode::from($entityType->code)->storeRequestClass());
         if ($request->ajax()) {
             return response()->json(['success' => true]);
         }

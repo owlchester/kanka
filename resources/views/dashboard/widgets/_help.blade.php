@@ -11,19 +11,19 @@
             </a>
         </li>
         <li>
-            <a href="{{ \App\Facades\Domain::toFront('kb') }}" class="text-link">
+            <a href="{{ Domain::toFront('kb') }}" class="text-link">
                <x-icon class="fa-regular fa-question-circle" />
                {{ __('footer.kb') }}
             </a>
         </li>
         <li>
-            <a href="{{ \App\Facades\Domain::toFront('go/discord') }}" class="text-link">
+            <a href="{{ Domain::toFront('go/discord') }}" class="text-link">
                <x-icon class="fa-brands fa-discord" />
                Discord
             </a>
         </li>
             <li>
-                <a href="{{ \App\Facades\Domain::toFront('campaigns') }}" class="text-link">
+                <a href="{{ Domain::toFront('campaigns') }}" class="text-link">
                     <x-icon class="fa-regular fa-globe" />
                     {{ __('footer.public-campaigns') }}
                 </a>

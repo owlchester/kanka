@@ -137,7 +137,7 @@ class Item extends MiscModel
      */
     public function inventories(): HasMany
     {
-        return $this->hasMany('App\Models\Inventory', 'item_id');
+        return $this->hasMany(Inventory::class, 'item_id');
     }
 
     /**
@@ -146,7 +146,7 @@ class Item extends MiscModel
     public function entities(): HasManyThrough
     {
         return $this->hasManyThrough(
-            'App\Models\Entity',
+            Entity::class,
             'App\Models\Inventory',
             'item_id',
             'id',

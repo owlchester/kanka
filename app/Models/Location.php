@@ -67,7 +67,7 @@ class Location extends MiscModel
      */
     public function entities(): BelongsToMany
     {
-        return $this->belongsToMany('App\Models\Entity', 'entity_locations');
+        return $this->belongsToMany(Entity::class, 'entity_locations');
     }
 
     /**
@@ -85,7 +85,7 @@ class Location extends MiscModel
      */
     public function maps(): HasMany
     {
-        return $this->hasMany('App\Models\Map', 'location_id', 'id')
+        return $this->hasMany(Map::class, 'location_id', 'id')
             ->with('entity')
             ->with('entity.image')
             ->has('entity')

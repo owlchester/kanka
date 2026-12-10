@@ -17,7 +17,7 @@ trait HasLocation
     public function location(): BelongsTo
     {
         return $this
-            ->belongsTo('App\Models\Location', 'location_id', 'id')
+            ->belongsTo(Location::class, 'location_id', 'id')
             ->select('locations.id')
             ->with([
                 'entity' => function ($sub) {

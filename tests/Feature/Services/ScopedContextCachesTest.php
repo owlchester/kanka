@@ -32,7 +32,7 @@ it('follows CampaignLocalization switches dynamically without priming CampaignCa
     CampaignLocalization::forceCampaign($campaign2);
 
     expect(CampaignCache::settings()->get('dice_rolls'))->toBe(1)
-        ->and(Module::singular('character', 'Fallback'))->toBe('Fallback');
+        ->and(Module::for('character')->singular('Fallback'))->toBe('Fallback');
 });
 
 it('does not leak explicit campaign or user overrides into subsequent default calls', function () {
@@ -72,16 +72,6 @@ it('shares per-request primary cache invalidation when clearing via a scoped clo
     CampaignCache::campaign($campaign1)->clear();
 
     expect(CampaignCache::settings()->get('dice_rolls'))->toBe(1);
-});
-
-it('does not leak fallback flag across Module calls', function () {
-    $this->asUser()->withCampaign();
-
-    $withFallback = Module::fallback()->plural('character');
-    $withoutFallback = Module::plural('character', 'custom.key');
-
-    expect($withFallback)->toBe(__('entities.characters'))
-        ->and($withoutFallback)->toBe('custom.key');
 });
 
 it('scopes Module::campaign()->for() without leaking to default campaign', function () {

@@ -71,7 +71,7 @@ class QuestElement extends Model
      */
     public function quest(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Quest', 'quest_id');
+        return $this->belongsTo(Quest::class, 'quest_id');
     }
 
     /**
@@ -79,7 +79,7 @@ class QuestElement extends Model
      */
     public function entity(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Entity', 'entity_id');
+        return $this->belongsTo(Entity::class, 'entity_id');
     }
 
     public function colourClass(): string

@@ -26,7 +26,7 @@
         </p>
 
         <div class="text-center ">
-            <a href="{{ \App\Facades\Domain::toFront('premium')  }}" target="_blank" class="btn2 bg-boost text-white rounded-full px-8 mr-5">
+            <a href="{{ Domain::toFront('premium')  }}" target="_blank" class="btn2 bg-boost text-white rounded-full px-8 mr-5">
                 {!! __('callouts.booster.learn-more') !!}
             </a>
             <a href="{{ route('settings.subscription') }}" class="btn2 bg-boost text-white rounded-full px-8">

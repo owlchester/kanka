@@ -95,7 +95,7 @@ trait UserRelations
      */
     public function campaigns(): BelongsToMany
     {
-        return $this->belongsToMany('App\Models\Campaign', 'campaign_user')
+        return $this->belongsToMany(Campaign::class, 'campaign_user')
             ->withPivot('created_at')
             ->using('App\Models\CampaignUser');
     }
@@ -111,7 +111,7 @@ trait UserRelations
      */
     public function following(): BelongsToMany
     {
-        return $this->belongsToMany('App\Models\Campaign', 'campaign_followers')
+        return $this->belongsToMany(Campaign::class, 'campaign_followers')
             ->withPivot('created_at')
             ->using('App\Models\CampaignFollower');
     }
@@ -122,7 +122,7 @@ trait UserRelations
     public function campaignRoles(): HasManyThrough
     {
         return $this->hasManyThrough(
-            'App\Models\CampaignRole',
+            CampaignRole::class,
             'App\Models\CampaignRoleUser',
             'user_id',
             'id',
@@ -146,7 +146,7 @@ trait UserRelations
      */
     public function campaignRoleUser(): HasMany
     {
-        return $this->hasMany('App\Models\CampaignRoleUser');
+        return $this->hasMany(CampaignRoleUser::class);
     }
 
     /**
@@ -156,7 +156,7 @@ trait UserRelations
      */
     public function boosts(): HasMany
     {
-        return $this->hasMany('App\Models\CampaignBoost', 'user_id', 'id');
+        return $this->hasMany(CampaignBoost::class, 'user_id', 'id');
     }
 
     /**
@@ -166,7 +166,7 @@ trait UserRelations
      */
     public function logs(): HasMany
     {
-        return $this->hasMany('App\Models\UserLog', 'user_id', 'id');
+        return $this->hasMany(UserLog::class, 'user_id', 'id');
     }
 
     /**
@@ -186,7 +186,7 @@ trait UserRelations
      */
     public function permissions(): HasMany
     {
-        return $this->hasMany('App\Models\CampaignPermission', 'user_id');
+        return $this->hasMany(CampaignPermission::class, 'user_id');
     }
 
     /**
@@ -249,7 +249,7 @@ trait UserRelations
      */
     public function cancellations(): HasMany
     {
-        return $this->hasMany('App\Models\SubscriptionCancellation', 'user_id', 'id');
+        return $this->hasMany(SubscriptionCancellation::class, 'user_id', 'id');
     }
 
     /**

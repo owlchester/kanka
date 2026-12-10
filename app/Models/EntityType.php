@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EntityTypeCode;
 use App\Facades\Module;
 use App\Models\Concerns\Sanitizable;
 use App\Observers\EntityTypeObserver;
@@ -133,7 +134,8 @@ class EntityType extends Model
      */
     public function getClass(): MiscModel|Model
     {
-        $className = 'App\Models\\' . Str::studly($this->code);
+        $className = EntityTypeCode::tryFrom($this->code)?->modelClass()
+            ?? 'App\Models\\' . Str::studly($this->code);
 
         return app()->make($className);
     }
@@ -143,7 +145,7 @@ class EntityType extends Model
      */
     public function getMiscClass(): MiscModel
     {
-        $className = 'App\Models\\' . Str::studly($this->code);
+        $className = EntityTypeCode::from($this->code)->modelClass();
 
         return app()->make($className);
     }

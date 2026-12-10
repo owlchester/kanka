@@ -136,7 +136,7 @@ class Organisation extends MiscModel
      */
     public function members(): HasMany
     {
-        return $this->hasMany('App\Models\OrganisationMember', 'organisation_id', 'id');
+        return $this->hasMany(OrganisationMember::class, 'organisation_id', 'id');
     }
 
     /**

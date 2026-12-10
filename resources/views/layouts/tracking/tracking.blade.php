@@ -1,13 +1,13 @@
 @if (!empty(config('tracking.ga')))
-    @php isset($campaign) ? \App\Facades\DataLayer::campaign($campaign) : null @endphp
+    @php isset($campaign) ? DataLayer::campaign($campaign) : null @endphp
     @php if (auth()->check()) {
-        \App\Facades\DataLayer::user(auth()->user());
+        DataLayer::user(auth()->user());
     } @endphp
     <!-- Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id={{ config('tracking.ga') }}"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
-        dataLayer.push({!! \App\Facades\DataLayer::base() !!});
+        dataLayer.push({!! DataLayer::base() !!});
         function gtag(){dataLayer.push(arguments);}
         gtag('js', new Date());
         gtag('config', '{{ config('tracking.ga') }}');

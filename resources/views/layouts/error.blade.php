@@ -64,7 +64,7 @@
 </section>
 
 <section class="lg:max-w-7xl mx-auto flex flex-col gap-10 lg:gap-10 py-10 lg:py-12 px-4 xl:px-0 text-dark text-center" >
-    @if ($error !== 503 && auth()->check() && !\App\Facades\Identity::isImpersonating())
+    @if ($error !== 503 && auth()->check() && !Identity::isImpersonating())
         <p class="text-md">{{ __('errors.back-to-campaigns') }}</p>
         <div class="flex flex-wrap justify-center items-center gap-10 max-w-3xl mx-auto">
 

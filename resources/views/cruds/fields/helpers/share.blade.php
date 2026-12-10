@@ -17,5 +17,5 @@
         @endif
     @endif
 @else
-    <a href="{{ \App\Facades\Domain::toFront('pricing') }}" class="text-link">{{ __('callouts.subscribe.pitch-image', ['max' => $max]) }}</a>
+    <a href="{{ Domain::toFront('pricing') }}" class="text-link">{{ __('callouts.subscribe.pitch-image', ['max' => $max]) }}</a>
 @endif

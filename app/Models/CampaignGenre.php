@@ -27,7 +27,7 @@ class CampaignGenre extends Pivot
      */
     public function campaign(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Campaign', 'campaign_id', 'id');
+        return $this->belongsTo(Campaign::class, 'campaign_id', 'id');
     }
 
     /**
@@ -35,6 +35,6 @@ class CampaignGenre extends Pivot
      */
     public function genre(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Genre', 'genre_id', 'id');
+        return $this->belongsTo(Genre::class, 'genre_id', 'id');
     }
 }

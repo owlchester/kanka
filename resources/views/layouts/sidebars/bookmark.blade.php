@@ -2,7 +2,7 @@
 $bookmark->setRelation('campaign', $campaign);
 ?>
 @auth
-    @php \App\Facades\Dashboard::user(auth()->user()); @endphp
+    @php Dashboard::user(auth()->user()); @endphp
 @endif
 @if ($bookmark->dashboard && $campaign->boosted() && $bookmark->isValidDashboard($campaign))
     <li class="{{ $css ?? null }} p-0 m-0 subsection sidebar-bookmark sidebar-bookmark-{{ $bookmark->position }} {{ $bookmark->customClass() }}">

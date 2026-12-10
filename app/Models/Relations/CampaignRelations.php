@@ -129,7 +129,7 @@ trait CampaignRelations
      */
     public function setting(): BelongsTo
     {
-        return $this->belongsTo('App\Models\CampaignSetting', 'id', 'campaign_id');
+        return $this->belongsTo(CampaignSetting::class, 'id', 'campaign_id');
     }
 
     /**
@@ -137,7 +137,7 @@ trait CampaignRelations
      */
     public function members(): HasMany
     {
-        return $this->hasMany('App\Models\CampaignUser');
+        return $this->hasMany(CampaignUser::class);
     }
 
     /**
@@ -362,7 +362,7 @@ trait CampaignRelations
      */
     public function theme(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Theme');
+        return $this->belongsTo(Theme::class);
     }
 
     /**
@@ -378,7 +378,7 @@ trait CampaignRelations
      */
     public function entityRelations(): HasMany
     {
-        return $this->hasMany('App\Models\Relation');
+        return $this->hasMany(Relation::class);
     }
 
     /**
@@ -402,7 +402,7 @@ trait CampaignRelations
      */
     public function plugins(): BelongsToMany
     {
-        return $this->belongsToMany('App\Models\Plugin', 'campaign_plugins', 'campaign_id', 'plugin_id')
+        return $this->belongsToMany(Plugin::class, 'campaign_plugins', 'campaign_id', 'plugin_id')
             // ->using('App\Models\CampaignPlugin')
             ->withPivot('is_active')
             ->withPivot('plugin_version_id');
@@ -484,7 +484,7 @@ trait CampaignRelations
      */
     public function invites(): HasMany
     {
-        return $this->hasMany('App\Models\CampaignInvite');
+        return $this->hasMany(CampaignInvite::class);
     }
 
     /**

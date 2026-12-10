@@ -63,7 +63,7 @@ class ConversationMessage extends Model
      */
     public function conversation(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Conversation', 'conversation_id');
+        return $this->belongsTo(Conversation::class, 'conversation_id');
     }
 
     /**

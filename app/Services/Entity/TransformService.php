@@ -21,7 +21,6 @@ use App\Traits\EntityTypeAware;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class TransformService
 {
@@ -220,12 +219,12 @@ class TransformService
 
     protected function new(string $class): MiscModel
     {
-        $class = '\App\Models\\' . Str::studly($class);
-        try {
-            return app()->make($class);
-        } catch (Exception $e) {
+        $modelClass = EntityTypeCode::tryFromAny($class)?->modelClass();
+        if ($modelClass === null) {
             throw new Exception("Unknown target '{$class}' for transforming entity");
         }
+
+        return app()->make($modelClass);
     }
 
     protected function attributes(): self

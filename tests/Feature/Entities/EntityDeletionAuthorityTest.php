@@ -208,47 +208,19 @@ it('preserves campaign scoping when bypassing deletion filtering for cleanup', f
     }
 });
 
-it('restores current deletion state to child columns when rolling back', function () {
+it('restores and drops child deleted_at columns while keeping entity soft deletion authoritative', function () {
     $child = createDeletionAuthorityChild('character');
     $child->entity->delete();
     $schema = require database_path('migrations/2026_10_21_235313_drop_deleted_at_from_entity_children.php');
-    $reconcile = require database_path('migrations/2026_10_21_235312_reconcile_entity_child_soft_deletions.php');
 
     $schema->down();
-    $reconcile->down();
 
-    expect(DB::table('characters')->where('id', $child->id)->value('deleted_at'))->toBe($child->entity->getRawOriginal('deleted_at'));
+    expect(Schema::hasColumn('characters', 'deleted_at'))->toBeTrue()
+        ->and(Character::find($child->id))->toBeNull();
 
-    $reconcile->up();
     $schema->up();
 
     expect(Character::find($child->id))->toBeNull()
-        ->and(Schema::hasColumn('characters', 'deleted_at'))->toBeFalse();
-});
-
-it('reconciles child-only tombstones without overwriting existing entity deletion dates', function (string $type) {
-    $schema = require database_path('migrations/2026_10_21_235313_drop_deleted_at_from_entity_children.php');
-    $schema->down();
-    $childOnly = createDeletionAuthorityChild($type);
-    $both = createDeletionAuthorityChild($type);
-    $entityOnly = createDeletionAuthorityChild($type);
-    $active = createDeletionAuthorityChild($type);
-    $childDate = now()->subDays(3)->startOfSecond();
-    $entityDate = now()->subDays(7)->startOfSecond();
-    $updatedAt = $childOnly->entity->getRawOriginal('updated_at');
-    DB::table($childOnly->getTable())->whereIn('id', [$childOnly->id, $both->id])->update(['deleted_at' => $childDate]);
-    DB::table('entities')->whereIn('id', [$both->entity->id, $entityOnly->entity->id])->update(['deleted_at' => $entityDate]);
-
-    $reconcile = require database_path('migrations/2026_10_21_235312_reconcile_entity_child_soft_deletions.php');
-    $reconcile->up();
-    $schema->up();
-
-    expect(Entity::onlyTrashed()->findOrFail($childOnly->entity->id)->deleted_at->equalTo($childDate))->toBeTrue()
-        ->and(Entity::onlyTrashed()->findOrFail($childOnly->entity->id)->getRawOriginal('updated_at'))->toBe($updatedAt)
-        ->and(Entity::onlyTrashed()->findOrFail($both->entity->id)->deleted_at->equalTo($entityDate))->toBeTrue()
-        ->and(Entity::onlyTrashed()->findOrFail($entityOnly->entity->id)->deleted_at->equalTo($entityDate))->toBeTrue()
-        ->and($active::find($active->id))->not->toBeNull()
-        ->and($childOnly::find($childOnly->id))->toBeNull()
-        ->and(Schema::hasColumn($childOnly->getTable(), 'deleted_at'))->toBeFalse()
+        ->and(Schema::hasColumn('characters', 'deleted_at'))->toBeFalse()
         ->and(Schema::hasColumn((new Post)->getTable(), 'deleted_at'))->toBeTrue();
-})->with('deletion authority types');
+});

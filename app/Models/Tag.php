@@ -130,7 +130,7 @@ class Tag extends MiscModel
     public function entities(): BelongsToMany
     {
         return $this->belongsToMany(
-            'App\Models\Entity',
+            Entity::class,
             'entity_tags',
             'tag_id',
             'entity_id',
@@ -153,7 +153,7 @@ class Tag extends MiscModel
     public function posts(): BelongsToMany
     {
         return $this->belongsToMany(
-            'App\Models\Post',
+            Post::class,
             'post_tag',
             'tag_id',
             'post_id',

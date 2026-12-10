@@ -6,7 +6,7 @@
 $seoTitle = isset($seoTitle) ? $seoTitle : (isset($title) ? $title : null);
 $showSidebar = (!empty($sidebar) && $sidebar === 'settings') || !empty($campaign);
 $sidebarCollapsed = Cookie::get('toggleState') === 'collapsed';
-$cleanCanonical = \App\Facades\Domain::canonicalUrl(request(), $campaign ?? null);
+$cleanCanonical = Domain::canonicalUrl(request(), $campaign ?? null);
 $themeOverride = request()->get('_theme');
 if (!empty($themeOverride) && in_array($themeOverride, ['dark', 'midnight', 'base'])) {
     $specificTheme = ($themeOverride === 'base') ? 'light' : $themeOverride;
@@ -26,13 +26,13 @@ if (!empty($themeOverride) && in_array($themeOverride, ['dark', 'midnight', 'bas
 ?><!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" class="scroll-pt-16 overflow-auto">
 <head>
-@includeWhen(!\App\Facades\Domain::isCustom(), 'layouts.tracking.tracking')
+@includeWhen(!Domain::isCustom(), 'layouts.tracking.tracking')
     <meta charset="utf-8">
     <title>{!! $seoTitle !!}</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta content='width=device-width, initial-scale=1, maximum-scale=5' name='viewport'>
     <meta property="og:title" content="{!! $seoTitle !!}" />
-    <meta property="og:site_name" content="{{ \App\Facades\Domain::isCustom() && !empty($campaign) ? $campaign->name : config('app.site_name') }}" />
+    <meta property="og:site_name" content="{{ Domain::isCustom() && !empty($campaign) ? $campaign->name : config('app.site_name') }}" />
     <link rel="canonical" href="{{ $cleanCanonical }}" />
     @if (!empty($campaign) && $campaign->isUnlisted())
         <meta name="robots" content="noindex, nofollow" />
@@ -48,7 +48,7 @@ if (!empty($themeOverride) && in_array($themeOverride, ['dark', 'midnight', 'bas
     <link rel="preconnect" href="https://images.kanka.io" crossorigin>
     <link rel="preconnect" href="https://th.kanka.io" crossorigin>
     <link rel="dns-prefetch" href="//cdnjs.cloudflare.com">
-    @if (!\App\Facades\Domain::isCustom())
+    @if (!Domain::isCustom())
         <link rel="dns-prefetch" href="//www.googletagmanager.com">
     @endif
     @vite([
@@ -56,7 +56,7 @@ if (!empty($themeOverride) && in_array($themeOverride, ['dark', 'midnight', 'bas
         'resources/css/app.css',
     ])
     @includeWhen(config('fontawesome.pro_url') || !config('fontawesome.kit'), 'layouts.styles.fontawesome')
-    @includeWhen(config('ads.nitro.enabled') && !\App\Facades\Domain::isCustom(), 'ads.nitro.styles')
+    @includeWhen(config('ads.nitro.enabled') && !Domain::isCustom(), 'ads.nitro.styles')
     @yield('styles')
     @include('layouts._theme_css')
 
@@ -64,7 +64,7 @@ if (!empty($themeOverride) && in_array($themeOverride, ['dark', 'midnight', 'bas
     @livewireStyles
 </head>
 {{-- Hide the sidebar if the there is no current campaign --}}
-<body class=" @if(\App\Facades\DataLayer::groupB())ab-testing-second @else ab-testing-first @endif
+<body class=" @if(DataLayer::groupB())ab-testing-second @else ab-testing-first @endif
 @if(!empty($campaign)) has-mobile-navigation @endif
 @if(isset($entity)){{ $entity->bodyClasses() }}@endif
 @if(isset($dashboard))dashboard-{{ $dashboard->id }}@endif @if(isset($bodyClass)){{ $bodyClass }}@endif @if (!empty($campaign) && auth()->check() && auth()->user()->can('admin', $campaign)) is-admin @endif @guest is-guest @endif @if(!app()->isProduction()) env-{{ app()->environment() }} @endif @if($showSidebar) has-sidebar @endif @if(!$showSidebar || $sidebarCollapsed) sidebar-collapse @endif antialiased" data-theme="{{ $specificTheme }}" @if (!empty($campaign)) data-user-member="{{ auth()->check() && auth()->user()->can('member', $campaign) ? 1 : 0 }}" @endif >
@@ -137,7 +137,7 @@ if (!empty($themeOverride) && in_array($themeOverride, ['dark', 'midnight', 'bas
     @vite('resources/js/app.js')
     @yield('scripts')
 
-@includeWhen(config('tracking.consent') && !\App\Facades\Domain::isCustom(), 'partials.cookieconsent')
+@includeWhen(config('tracking.consent') && !Domain::isCustom(), 'partials.cookieconsent')
 @include('ads.anchor')
 @livewireScripts
 </body>

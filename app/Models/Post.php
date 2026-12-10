@@ -113,7 +113,7 @@ class Post extends Model
      */
     public function entity(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Entity', 'entity_id');
+        return $this->belongsTo(Entity::class, 'entity_id');
     }
 
     /**
@@ -121,7 +121,7 @@ class Post extends Model
      */
     public function layout(): BelongsTo
     {
-        return $this->belongsTo('App\Models\PostLayout', 'layout_id');
+        return $this->belongsTo(PostLayout::class, 'layout_id');
     }
 
     /**
@@ -149,7 +149,7 @@ class Post extends Model
      */
     public function imageMentions(): HasMany
     {
-        return $this->hasMany('App\Models\ImageMention', 'post_id', 'id');
+        return $this->hasMany(ImageMention::class, 'post_id', 'id');
     }
 
     /**

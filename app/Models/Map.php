@@ -135,7 +135,7 @@ class Map extends MiscModel
      */
     public function layers(): HasMany
     {
-        return $this->hasMany('App\Models\MapLayer', 'map_id', 'id')
+        return $this->hasMany(MapLayer::class, 'map_id', 'id')
             ->with('image');
     }
 
@@ -144,7 +144,7 @@ class Map extends MiscModel
      */
     public function groups(): HasMany
     {
-        return $this->hasMany('App\Models\MapGroup', 'map_id', 'id');
+        return $this->hasMany(MapGroup::class, 'map_id', 'id');
     }
 
     /**
@@ -152,7 +152,7 @@ class Map extends MiscModel
      */
     public function markers(): HasMany
     {
-        return $this->hasMany('App\Models\MapMarker', 'map_id', 'id')
+        return $this->hasMany(MapMarker::class, 'map_id', 'id')
             ->with(['entity', 'entity.entityType', 'group', 'map', 'entity.image']);
     }
 
@@ -161,7 +161,7 @@ class Map extends MiscModel
      */
     public function centerMarker(): HasOne
     {
-        return $this->hasOne('App\Models\MapMarker', 'id', 'center_marker_id');
+        return $this->hasOne(MapMarker::class, 'id', 'center_marker_id');
     }
 
     /**

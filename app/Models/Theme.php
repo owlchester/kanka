@@ -20,7 +20,7 @@ class Theme extends Model
      */
     public function campaigns(): HasMany
     {
-        return $this->hasMany('App\Models\Campaign', 'theme_id');
+        return $this->hasMany(Campaign::class, 'theme_id');
     }
 
     public function __toString(): string

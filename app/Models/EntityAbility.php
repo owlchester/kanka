@@ -70,7 +70,7 @@ class EntityAbility extends Model
      */
     public function entity(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Entity');
+        return $this->belongsTo(Entity::class);
     }
 
     /**
@@ -78,7 +78,7 @@ class EntityAbility extends Model
      */
     public function ability(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Ability');
+        return $this->belongsTo(Ability::class);
     }
 
     public function scopeDefaultOrder(Builder $query): Builder

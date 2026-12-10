@@ -68,7 +68,7 @@ class DiceRoll extends MiscModel
      */
     public function character(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Character', 'character_id');
+        return $this->belongsTo(Character::class, 'character_id');
     }
 
     /**
@@ -76,7 +76,7 @@ class DiceRoll extends MiscModel
      */
     public function diceRollResults(): HasMany
     {
-        return $this->hasMany('App\Models\DiceRollResult', 'dice_roll_id');
+        return $this->hasMany(DiceRollResult::class, 'dice_roll_id');
     }
 
     /**

@@ -75,7 +75,7 @@ class Inventory extends Model
      */
     public function entity(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Entity');
+        return $this->belongsTo(Entity::class);
     }
 
     /**
@@ -83,7 +83,7 @@ class Inventory extends Model
      */
     public function item(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Item');
+        return $this->belongsTo(Item::class);
     }
 
     /**
@@ -91,7 +91,7 @@ class Inventory extends Model
      */
     public function image(): HasOne
     {
-        return $this->hasOne('App\Models\Image', 'id', 'image_uuid');
+        return $this->hasOne(Image::class, 'id', 'image_uuid');
     }
 
     /**

@@ -88,7 +88,7 @@ class OrganisationMember extends Model
      */
     public function character(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Character', 'character_id');
+        return $this->belongsTo(Character::class, 'character_id');
     }
 
     /**
@@ -96,7 +96,7 @@ class OrganisationMember extends Model
      */
     public function organisation(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Organisation', 'organisation_id');
+        return $this->belongsTo(Organisation::class, 'organisation_id');
     }
 
     /**
@@ -104,7 +104,7 @@ class OrganisationMember extends Model
      */
     public function parent(): BelongsTo
     {
-        return $this->belongsTo('App\Models\OrganisationMember', 'parent_id');
+        return $this->belongsTo(OrganisationMember::class, 'parent_id');
     }
 
     public function tags()
