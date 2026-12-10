@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Str;
 
 /**
@@ -86,7 +87,10 @@ class Reminder extends Model
         'is_recurring' => 'boolean',
     ];
 
-    public function remindable()
+    /**
+     * @return MorphTo<Model, $this>
+     */
+    public function remindable(): MorphTo
     {
         return $this->morphTo();
     }

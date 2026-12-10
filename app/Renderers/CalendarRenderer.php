@@ -20,6 +20,7 @@ use App\Traits\CampaignAware;
 use App\Traits\RequestAware;
 use App\ValueObjects\Calendars\CalendarDate;
 use App\ValueObjects\Calendars\RecurrenceRule;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -705,11 +706,10 @@ class CalendarRenderer
      */
     protected function getReminders(Calendar $calendar)
     {
-        // @phpstan-ignore-next-line
         return $calendar->calendarEvents()
             ->whereHasMorph('remindable', [Entity::class, Post::class])
             ->with([
-                'remindable' => function ($morphTo) {
+                'remindable' => function (MorphTo $morphTo) {
                     $morphTo->morphWith([
                         Entity::class => ['entityType', 'tags', 'image'],
                         Post::class => ['tags', 'entity'],
