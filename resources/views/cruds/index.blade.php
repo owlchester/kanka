@@ -33,27 +33,19 @@
     @else
         @if (isset($route))
             <div class="flex flex-stretch gap-2 items-center">
-                    @includeWhen(isset($model) && $model->hasSearchableFields(), 'layouts.datagrid.search', ['route' => [$route . '.index', $campaign]])
-                    @includeWhen(isset($filter) && $filter !== false, 'cruds.datagrids.filters.datagrid-filter', ['route' => $route . '.index', $campaign])
+                @includeWhen(isset($filter) && $filter !== false, 'cruds.datagrids.filters.datagrid-filter', ['route' => $route . '.index', $campaign])
             </div>
         @endif
     @endif
 
-    @if (isset($entityType))
-        <x-form class="flex flex-col gap-5" :action="['bulk.print', [$campaign, 'entity_type' => $entityType]]" direct>
-            @include('cruds._table')
-            <input type="hidden" name="page" value="{{ request()->get('page') }}" />
-        </x-form>
-        <input type="hidden" class="list-treeview" value="1" data-url="{{ route($route . '.index', $campaign) }}">
-    @else
-        @include('cruds._table')
-    @endif
+    @include('cruds._table')
     </div>
 @endsection
 
 @section('modals')
     @parent
     @includeWhen(auth()->check(), 'cruds.datagrids.bulks.modals')
+    @includeWhen(auth()->check(), 'layouts.datagrid.delete-forms', ['models' => \App\Facades\Datagrid::deleteForms(), 'params' => []])
 @endsection
 
 @section('og')

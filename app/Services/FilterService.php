@@ -195,7 +195,7 @@ class FilterService
             ! isset($this->data['tags'])
         ) {
             // Not calling from a page or order result, we can junk the filters
-            if (empty($this->data['page']) && empty($this->data['order'])) {
+            if (empty($this->data['page']) && empty($this->data['order']) && empty($this->data['k'])) {
                 unset($this->data['tags']);
             }
         }
@@ -206,7 +206,7 @@ class FilterService
             ! isset($this->data['locations'])
         ) {
             // Not calling from a page or order result, we can junk the filters
-            if (empty($this->data['page']) && empty($this->data['order'])) {
+            if (empty($this->data['page']) && empty($this->data['order']) && empty($this->data['k'])) {
                 unset($this->data['locations']);
             }
         }
@@ -218,7 +218,7 @@ class FilterService
             ! isset($this->data['organisations'])
         ) {
             // Not calling from a page or order result, we can junk the filters
-            if (empty($this->data['page']) && empty($this->data['order'])) {
+            if (empty($this->data['page']) && empty($this->data['order']) && empty($this->data['k'])) {
                 unset($this->data['organisations']);
             }
         }
@@ -230,7 +230,7 @@ class FilterService
             ! isset($this->data['races'])
         ) {
             // Not calling from a page or order result, we can junk the filters
-            if (empty($this->data['page']) && empty($this->data['order'])) {
+            if (empty($this->data['page']) && empty($this->data['order']) && empty($this->data['k'])) {
                 unset($this->data['races']);
             }
         }
@@ -242,7 +242,7 @@ class FilterService
             ! isset($this->data['families'])
         ) {
             // Not calling from a page or order result, we can junk the filters
-            if (empty($this->data['page']) && empty($this->data['order'])) {
+            if (empty($this->data['page']) && empty($this->data['order']) && empty($this->data['k'])) {
                 unset($this->data['families']);
             }
         }
@@ -295,6 +295,7 @@ class FilterService
             ! $isClean &&
             ! empty($this->data) &&
             ! array_key_exists('order', $this->data) &&
+            ! array_key_exists('k', $this->data) &&
             ! array_key_exists('page', $this->data)
         ) {
             foreach ($availableFilters as $filter) {
@@ -381,7 +382,7 @@ class FilterService
             ! isset($this->data[$key])
         ) {
             // Not calling from a page or order result, we can junk the filters
-            if (empty($this->data['page']) && empty($this->data['order'])) {
+            if (empty($this->data['page']) && empty($this->data['order']) && empty($this->data['k'])) {
                 unset($this->data[$key]);
             }
         }

@@ -4,11 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Datagrids\Filters\DatagridFilter;
 use App\Enums\EntityTypeCode;
+use App\Facades\Datagrid;
 use App\Models\Bookmark;
 use App\Models\Campaign;
 use App\Models\EntityType;
 use App\Models\Relation;
-use App\Renderers\DatagridRenderer;
 use App\Services\FilterService;
 use App\Traits\BulkControllerTrait;
 use App\Traits\CampaignAware;
@@ -30,11 +30,14 @@ abstract class CampaignTableController extends Controller
 
     protected string $datagridActions;
 
+    protected string $datagridLayout;
+
+    protected ?string $actionRoute = null;
+
     protected string $langKey;
 
     public function __construct(
         protected FilterService $filterService,
-        protected DatagridRenderer $datagrid,
     ) {}
 
     public function index(Request $request, Campaign $campaign)
@@ -54,8 +57,7 @@ abstract class CampaignTableController extends Controller
         }
 
         $base = $model->preparedSelect()->preparedWith()
-            ->search($this->filterService->search())
-            ->order($this->filterService->order())
+            ->sort($request->only(['o', 'k']))
             ->distinct();
 
         if ($this->filterService->hasFilters()) {
@@ -75,7 +77,8 @@ abstract class CampaignTableController extends Controller
             return redirect()->route($route . '.index', [
                 $campaign,
                 'page' => $models->lastPage(),
-                'order' => $request->query('order'),
+                'k' => $request->query('k'),
+                'o' => $request->query('o'),
             ]);
         }
 
@@ -85,14 +88,12 @@ abstract class CampaignTableController extends Controller
             $type = EntityType::findOrFail(EntityTypeCode::Bookmark->id());
             $data['entityType'] = $type;
             $data['templates'] = collect();
-            $this->datagrid->entityType($type);
 
             if ($campaign->boosted()) {
                 $data['titleKey'] = Arr::get($campaign->ui_settings, 'sidebar.labels.' . $langKey) ?: $type->plural();
                 if ($request->filled('bookmark')) {
                     $bookmark = Bookmark::where('campaign_id', $campaign->id)->find($request->query('bookmark'));
                     if ($bookmark) {
-                        $this->datagrid->bookmark($bookmark);
                         $data['bookmark'] = $bookmark;
                         $data['titleKey'] = $bookmark->name;
                     }
@@ -103,11 +104,25 @@ abstract class CampaignTableController extends Controller
             $data['titleKey'] = __('sidebar.relations');
         }
 
-        $this->datagrid->models($models)->campaign($campaign)->request($request)->service($this->filterService);
-        if ($request->user()) {
-            $this->datagrid->user($request->user());
+        Datagrid::campaign($campaign)
+            ->layout($this->datagridLayout)
+            ->route($route . '.index', [])
+            ->checkboxes(auth()->check());
+        if ($this->actionRoute !== null) {
+            Datagrid::actionRoute($this->actionRoute);
         }
 
-        return view('cruds.index', $data + ['datagrid' => $this->datagrid, 'filterService' => $this->filterService]);
+        if ($request->ajax()) {
+            $html = view('layouts.datagrid._table', ['rows' => $models, 'campaign' => $campaign])->render();
+            $deletes = view('layouts.datagrid.delete-forms', ['models' => Datagrid::deleteForms(), 'params' => [], 'campaign' => $campaign])->render();
+
+            return response()->json([
+                'success' => true,
+                'html' => $html,
+                'deletes' => $deletes,
+            ]);
+        }
+
+        return view('cruds.index', $data + ['filterService' => $this->filterService]);
     }
 }

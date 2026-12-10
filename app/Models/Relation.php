@@ -70,7 +70,14 @@ class Relation extends Model
         'relation',
         'target.name',
         'attitude',
+        'is_pinned',
+        'mirror_id',
         'visibility_id',
+    ];
+
+    protected array $defaultSort = [
+        ['relation' => 'asc'],
+        ['attitude' => 'asc'],
     ];
 
     /**

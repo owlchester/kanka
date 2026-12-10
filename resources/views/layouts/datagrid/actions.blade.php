@@ -9,8 +9,13 @@
     <div class="dropdown-menu hidden" role="menu" id="actions-submenu">
         @foreach ($actions as $action)
                 @if ($action === \App\Renderers\Layouts\Layout::ACTION_EDIT)
+                    @php
+                        $editUrl = ! empty($actionRoute)
+                            ? route($actionRoute . '.edit', [$campaign, $model])
+                            : route($model->url('edit'), method_exists($model, 'routeParams') ? $model->routeParams($params + ['campaign' => $campaign]) : [$campaign, $model]);
+                    @endphp
                     <x-dropdowns.item
-                        :link="route($model->url('edit'), method_exists($model, 'routeParams') ? $model->routeParams($params + ['campaign' => $campaign]) : [$campaign, $model])"
+                        :link="$editUrl"
                         icon="pencil">
                         {{ __('crud.edit') }}
                     </x-dropdowns.item>
@@ -28,10 +33,15 @@
                         {{ __('crud.edit') }}
                     </x-dropdowns.item>
                 @elseif ($action === \App\Renderers\Layouts\Layout::ACTION_DELETE)
+                    @php
+                        $destroyUrl = ! empty($actionRoute)
+                            ? route($actionRoute . '.destroy', [$campaign, $model])
+                            : route($model->url('destroy'), method_exists($model, 'routeParams') ? $model->routeParams(['campaign' => $campaign] + $params) : [$campaign, $model]);
+                    @endphp
                 <x-dropdowns.item
                     link="#"
                     css="text-error-content hover:bg-error"
-                    :dialog="route('confirm-delete', [$campaign, 'route' => route($model->url('destroy'), method_exists($model, 'routeParams') ? $model->routeParams(['campaign' => $campaign] + $params) : [$campaign, $model]), 'name' => (method_exists($model, 'deleteName') ? $model->deleteName() : $model->name), 'permanent' => true] + (method_exists($model, 'actionDeleteConfirmOptions') ? $model->actionDeleteConfirmOptions() : []))"
+                    :dialog="route('confirm-delete', [$campaign, 'route' => $destroyUrl, 'name' => (method_exists($model, 'deleteName') ? $model->deleteName() : $model->name), 'permanent' => true] + (method_exists($model, 'actionDeleteConfirmOptions') ? $model->actionDeleteConfirmOptions() : []))"
                     icon="trash">
                     {{ __('crud.remove') }}
                 </x-dropdowns.item>

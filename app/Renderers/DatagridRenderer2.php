@@ -26,6 +26,12 @@ class DatagridRenderer2
     use CampaignAware;
     use EntityTypeAware;
 
+    /** If checkboxes should be rendered even when layout bulks() is empty */
+    protected bool $showCheckboxes = false;
+
+    /** Optional route prefix override for row edit/destroy actions */
+    protected ?string $actionRoute = null;
+
     protected Layout $layout;
 
     protected array $deleteForms = [];
@@ -46,12 +52,40 @@ class DatagridRenderer2
 
     public function layout(string|Layout $layout): self
     {
+        $this->deleteForms = [];
+        $this->showCheckboxes = false;
+        $this->actionRoute = null;
+
         if (is_string($layout)) {
             $layout = (new $layout)->campaign($this->campaign);
         }
         $this->layout = $layout;
 
         return $this;
+    }
+
+    public function checkboxes(bool $enabled = true): self
+    {
+        $this->showCheckboxes = $enabled;
+
+        return $this;
+    }
+
+    public function actionRoute(?string $route): self
+    {
+        $this->actionRoute = $route;
+
+        return $this;
+    }
+
+    public function getActionRoute(): ?string
+    {
+        return $this->actionRoute;
+    }
+
+    public function hasCheckboxes(): bool
+    {
+        return $this->hasBulks() || $this->showCheckboxes;
     }
 
     public function route(string $route, ?array $options = null): self
@@ -92,7 +126,7 @@ class DatagridRenderer2
         $headers = [];
 
         $header = null;
-        if ($this->hasBulks()) {
+        if ($this->hasCheckboxes()) {
             $headers[] = (new Header('bulk'))->campaign($this->campaign);
         }
 
@@ -114,7 +148,7 @@ class DatagridRenderer2
     {
         $columns = [];
 
-        if ($this->hasBulks()) {
+        if ($this->hasCheckboxes()) {
             $columns[] = (new Checkbox($model, []))->campaign($this->campaign);
         }
         foreach ($this->layout->visibleColumns() as $key => $col) {
@@ -123,6 +157,7 @@ class DatagridRenderer2
         if ($this->hasActions() && auth()->check()) {
             $action = new Action($model, $this->layout->actions(), $this->permissions);
             $action->params($this->actionParams);
+            $action->actionRoute($this->actionRoute);
             $action->campaign($this->campaign);
             if ($action->hasDelete()) {
                 $this->deleteForms[] = $model;

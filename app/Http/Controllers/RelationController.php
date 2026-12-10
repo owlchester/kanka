@@ -8,7 +8,6 @@ use App\Http\Requests\StoreRelation;
 use App\Http\Resources\Web\EntityResource;
 use App\Models\Campaign;
 use App\Models\Relation;
-use App\Renderers\DatagridRenderer;
 use App\Services\Entity\RelationService;
 use App\Services\FilterService;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -32,11 +31,15 @@ class RelationController extends CampaignTableController
     /** @var string The datagrid controlling the bulk actions */
     protected string $datagridActions = RelationDatagridActions::class;
 
+    protected string $datagridLayout = \App\Renderers\Layouts\Campaign\Relation::class;
+
+    protected ?string $actionRoute = 'relations';
+
     protected string $filter = RelationFilter::class;
 
-    public function __construct(FilterService $filterService, DatagridRenderer $datagridRenderer, RelationService $relationService)
+    public function __construct(FilterService $filterService, RelationService $relationService)
     {
-        parent::__construct($filterService, $datagridRenderer);
+        parent::__construct($filterService);
         $this->relationService = $relationService;
     }
 
@@ -199,6 +202,21 @@ class RelationController extends CampaignTableController
     public function destroy(Campaign $campaign, Relation $relation)
     {
         $this->authorize('update', $relation->owner);
+
+        $deletedMirror = false;
+        if (request()->get('remove_mirrored') === '1' && $relation->isMirrored()) {
+            $mirror = $relation->mirror;
+            if (! empty($mirror) && auth()->user()->can('relation', [$relation->target, 'delete'])) {
+                $mirror->delete();
+                $deletedMirror = true;
+            }
+        }
+
+        if ($deletedMirror === false && $relation->isMirrored()) {
+            $relation->mirror?->update([
+                'mirror_id' => null,
+            ]);
+        }
 
         $relation->delete();
 

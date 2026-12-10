@@ -130,3 +130,106 @@ it('redirects relation creation to the edit route when requested', function () {
     $relation = Relation::query()->where('relation', 'Created relation')->sole();
     $response->assertRedirect(route('relations.edit', [$campaign, $relation]));
 });
+
+it('renders bookmarks with DatagridRenderer2 without search, supports AJAX k/o sorting, and deletes a bookmark', function () {
+    $this->asUser()->withCampaign();
+    $campaign = Campaign::findOrFail(1);
+    $target = Note::factory()->create(['campaign_id' => 1])->entity;
+
+    $first = Bookmark::create([
+        'campaign_id' => $campaign->id,
+        'name' => 'Alpha bookmark',
+        'entity_id' => $target->id,
+        'position' => 2,
+        'is_active' => true,
+        'is_private' => false,
+    ]);
+    $second = Bookmark::create([
+        'campaign_id' => $campaign->id,
+        'name' => 'Beta bookmark',
+        'entity_id' => $target->id,
+        'position' => 1,
+        'is_active' => false,
+        'is_private' => true,
+    ]);
+
+    $this->get(route('bookmarks.index', $campaign))
+        ->assertOk()
+        ->assertSee('data-render="datagrid2"', false)
+        ->assertDontSee('name="search"', false)
+        ->assertSee(route('bookmarks.edit', [$campaign, $first]))
+        ->assertSee(route('bookmarks.destroy', [$campaign, $first]));
+
+    foreach (['name', 'position', 'is_active', 'is_private'] as $sortField) {
+        $this->withHeader('X-Requested-With', 'XMLHttpRequest')
+            ->getJson(route('bookmarks.index', [$campaign, 'k' => $sortField, 'o' => 'desc']))
+            ->assertOk()
+            ->assertJsonStructure(['success', 'html', 'deletes'])
+            ->assertJsonPath('success', true);
+        $this->flushHeaders();
+    }
+
+    $this->delete(route('bookmarks.destroy', [$campaign, $second]))
+        ->assertRedirect(route('bookmarks.index', $campaign));
+    $this->assertModelMissing($second);
+});
+
+it('renders campaign relations with DatagridRenderer2, preserves filters on k/o sort, and deletes relations with mirror handling', function () {
+    $this->asUser()->withCampaign()->withCharacters();
+    $campaign = Campaign::findOrFail(1);
+    $characters = Character::query()->orderBy('id')->get();
+
+    $relA = Relation::factory()->create([
+        'campaign_id' => $campaign->id,
+        'owner_id' => $characters[0]->entity->id,
+        'target_id' => $characters[1]->entity->id,
+        'relation' => 'Ally',
+        'attitude' => 10,
+        'is_pinned' => true,
+    ]);
+    $relB = Relation::factory()->create([
+        'campaign_id' => $campaign->id,
+        'owner_id' => $characters[2]->entity->id,
+        'target_id' => $characters[3]->entity->id,
+        'relation' => 'Sworn Enemy',
+        'attitude' => -5,
+        'is_pinned' => false,
+    ]);
+
+    $this->get(route('relations.index', $campaign))
+        ->assertOk()
+        ->assertSee('data-render="datagrid2"', false)
+        ->assertSee(route('relations.edit', [$campaign, $relA]))
+        ->assertSee(route('relations.destroy', [$campaign, $relA]));
+
+    // Apply owner_id filter, then sort with k/o via AJAX and verify the filter is preserved
+    $this->get(route('relations.index', [$campaign, 'owner_id' => $characters[0]->entity->id]))
+        ->assertOk()
+        ->assertSee('Ally')
+        ->assertDontSee('Sworn Enemy');
+
+    foreach (['owner.name', 'target.name', 'relation', 'attitude', 'is_pinned', 'mirror_id', 'visibility_id'] as $sortField) {
+        $this->withHeader('X-Requested-With', 'XMLHttpRequest')
+            ->getJson(route('relations.index', [$campaign, 'k' => $sortField, 'o' => 'asc']))
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertSee('Ally')
+            ->assertDontSee('Sworn Enemy');
+        $this->flushHeaders();
+    }
+
+    // Test mirrored deletion
+    $mirror = Relation::factory()->create([
+        'campaign_id' => $campaign->id,
+        'owner_id' => $characters[1]->entity->id,
+        'target_id' => $characters[0]->entity->id,
+        'relation' => 'Ally back',
+        'mirror_id' => $relA->id,
+    ]);
+    $relA->update(['mirror_id' => $mirror->id]);
+
+    $this->delete(route('relations.destroy', [$campaign, $relA]), ['remove_mirrored' => '1'])
+        ->assertRedirect(route('relations.index', $campaign));
+    $this->assertModelMissing($relA);
+    $this->assertModelMissing($mirror);
+});
