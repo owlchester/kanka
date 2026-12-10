@@ -3,6 +3,7 @@
 namespace App\Services\Campaign;
 
 use App\Enums\CampaignExportStatus;
+use App\Enums\EntityTypeCode;
 use App\Facades\CampaignLocalization;
 use App\Facades\Mentions;
 use App\Models\CampaignExport;
@@ -129,7 +130,7 @@ class ExportService
         $modules = [];
         $settings = $this->campaign->setting->toArray();
         unset($settings['id'], $settings['campaign_id'], $settings['created_at'], $settings['updated_at']);
-        $entities = config('entities.ids');
+        $entities = EntityTypeCode::ids();
 
         foreach ($settings as $name => $active) {
             $module = ['enabled' => $active];
@@ -293,15 +294,13 @@ class ExportService
     {
         $modulesByType = [];
         $childRelations = [];
-        foreach (config('entities.classes') as $module => $class) {
-            $plural = Str::plural($module);
+        foreach (EntityTypeCode::cases() as $code) {
+            $class = $code->modelClass();
+            $plural = $code->pluralCode();
             if (! $this->campaign->enabled($plural) || ! method_exists($class, 'export')) {
                 continue;
             }
-            $typeId = config('entities.ids.' . $module);
-            if (! $typeId) {
-                continue;
-            }
+            $typeId = $code->id();
             $modulesByType[$typeId] = $plural;
             $childRelations[$class] = $this->childExportRelations($class);
         }

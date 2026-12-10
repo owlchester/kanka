@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EntityTypeCode;
 use App\Models\Campaign;
 use App\Models\CategoryStatus;
 use App\Models\Character;
@@ -53,7 +54,7 @@ it('GETS a specific entity')
 it('ignores entity ids during bulk creation', function () {
     $this->asUser()->withCampaign();
 
-    $entityType = EntityType::findOrFail(config('entities.ids.character'));
+    $entityType = EntityType::findOrFail(EntityTypeCode::Character->id());
 
     $this->postJson("/api/1.0/campaigns/1/entities/{$entityType->id}", [
         'entities' => [
@@ -155,7 +156,7 @@ it('Copies entities')
 it('only shows global and current campaign statuses in entity and bulk forms', function () {
     $this->asUser()->withCampaign()->withCampaigns()->withCharacters();
 
-    $entityType = EntityType::findOrFail(config('entities.ids.character'));
+    $entityType = EntityType::findOrFail(EntityTypeCode::Character->id());
     $globalStatus = CategoryStatus::create([
         'category_id' => $entityType->id,
         'key' => 'global',
@@ -193,7 +194,7 @@ it('only shows global and current campaign statuses in entity and bulk forms', f
 it('clears a custom status when moving an entity to another campaign', function () {
     $this->asUser()->withCampaign()->withCampaigns()->withCharacters();
 
-    $entityType = EntityType::findOrFail(config('entities.ids.character'));
+    $entityType = EntityType::findOrFail(EntityTypeCode::Character->id());
     $status = CategoryStatus::create([
         'campaign_id' => 1,
         'category_id' => $entityType->id,
@@ -214,7 +215,7 @@ it('clears a custom status when moving an entity to another campaign', function 
 it('clears a custom status when copying an entity to another campaign', function () {
     $this->asUser()->withCampaign()->withCampaigns()->withCharacters();
 
-    $entityType = EntityType::findOrFail(config('entities.ids.character'));
+    $entityType = EntityType::findOrFail(EntityTypeCode::Character->id());
     $status = CategoryStatus::create([
         'campaign_id' => 1,
         'category_id' => $entityType->id,
@@ -241,7 +242,7 @@ it('clears a custom status when copying an entity to another campaign', function
 it('preserves a global status when moving and copying an entity to another campaign', function () {
     $this->asUser()->withCampaign()->withCampaigns()->withCharacters();
 
-    $entityType = EntityType::findOrFail(config('entities.ids.character'));
+    $entityType = EntityType::findOrFail(EntityTypeCode::Character->id());
     $status = CategoryStatus::create([
         'category_id' => $entityType->id,
         'key' => 'global',

@@ -1,5 +1,5 @@
 @php
-    $isImpersonating = auth()->check() && \App\Facades\Identity::isImpersonating();
+    $isImpersonating = auth()->check() && Identity::isImpersonating();
 @endphp
 <div class="desktop-floating-nav fixed top-3 left-3 z-1001 items-center gap-1 rounded-full bg-base-100/90 backdrop-blur-md p-1 shadow-lg ring-1 ring-base-content/10 text-base-content">
     <button

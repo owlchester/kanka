@@ -2,6 +2,8 @@
 
 namespace App\Datagrids\Filters;
 
+use App\Enums\EntityTypeCode;
+
 class RaceFilter extends DatagridFilter
 {
     /**
@@ -12,7 +14,7 @@ class RaceFilter extends DatagridFilter
         $this
             ->add('name')
             ->add('type')
-            ->parent(config('entities.ids.race'))
+            ->parent(EntityTypeCode::Race->id())
             ->locations()
             ->add('status_id')
             ->standardFilters();

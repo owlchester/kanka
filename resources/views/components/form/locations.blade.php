@@ -29,7 +29,7 @@ elseif(!empty($model)) {
 
 <x-forms.field
     field="locations"
-    :label="\App\Facades\Module::plural(config('entities.ids.location'), __('entities.locations'))">
+    :label="module('location')->plural()">
 
 
 <select
@@ -37,7 +37,7 @@ elseif(!empty($model)) {
     name="locations[]"
     class="w-full select2 join-item"
     data-tags="true" style="width: 100%"
-    data-url="{{ route('search-list', [$campaign, config('entities.ids.location')]) }}"
+    data-url="{{ route('search-list', [$campaign, module('location')->id()]) }}"
     data-allow-clear="true"
     data-new-tag="{{ __('crud.actions.new') }}"
     data-allow-new="{{ $dynamicNew ? 'true' : 'false' }}"

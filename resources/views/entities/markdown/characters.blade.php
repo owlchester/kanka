@@ -18,13 +18,13 @@
 - {!! $entity->status->setRelation('entityType', $entity->entityType)->name() !!}
 @endif
 @if (!empty($entityData['characterFamilies']))
-- **{!! \App\Facades\Module::plural(config('entities.ids.family'), __('entities.families')) !!}** {!! implode(', ', $entityData['characterFamilies']) !!}
+- **{!! module('family')->plural() !!}** {!! implode(', ', $entityData['characterFamilies']) !!}
 @endif
 @if (!empty($entityData['characterRaces']))
-- **{!! \App\Facades\Module::plural(config('entities.ids.race'), __('entities.races')) !!}** {!! implode(', ', $entityData['characterRaces']) !!}
+- **{!! module('race')->plural() !!}** {!! implode(', ', $entityData['characterRaces']) !!}
 @endif
 @if (!empty($entityData['characterOrganisations']))
-- **{!! \App\Facades\Module::plural(config('entities.ids.organisation'), __('entities.organisations')) !!}** {!! implode(', ', $entityData['characterOrganisations']) !!}
+- **{!! module('organisation')->plural() !!}** {!! implode(', ', $entityData['characterOrganisations']) !!}
 @endif
 @if ($entity->child->characterTraits->count() > 0)
 

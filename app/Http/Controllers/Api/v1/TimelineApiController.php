@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\v1;
 
+use App\Enums\EntityTypeCode;
 use App\Http\Requests\StoreTimeline;
 use App\Http\Resources\TimelineResource;
 use App\Models\Campaign;
@@ -23,7 +24,7 @@ class TimelineApiController extends MiscApiController
 
     public function store(StoreTimeline $request, Campaign $campaign): TimelineResource
     {
-        return new TimelineResource($this->storeModel($request, $campaign, config('entities.ids.timeline')));
+        return new TimelineResource($this->storeModel($request, $campaign, EntityTypeCode::Timeline->id()));
     }
 
     public function update(StoreTimeline $request, Campaign $campaign, Timeline $timeline): TimelineResource

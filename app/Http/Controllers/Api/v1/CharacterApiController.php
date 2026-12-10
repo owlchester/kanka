@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\v1;
 
+use App\Enums\EntityTypeCode;
 use App\Http\Requests\StoreCharacter;
 use App\Http\Resources\CharacterResource;
 use App\Models\Campaign;
@@ -23,7 +24,7 @@ class CharacterApiController extends MiscApiController
 
     public function store(StoreCharacter $request, Campaign $campaign): CharacterResource
     {
-        return new CharacterResource($this->storeModel($request, $campaign, config('entities.ids.character')));
+        return new CharacterResource($this->storeModel($request, $campaign, EntityTypeCode::Character->id()));
     }
 
     public function update(StoreCharacter $request, Campaign $campaign, Character $character): CharacterResource

@@ -19,8 +19,8 @@ if (isset($model) && $model->parent) {
     :allowClear="$allowClear ?? true"
     :dynamicNew="$dynamicNew ?? false"
     :parent="$isParent ?? false"
-    :route="route('search-list', [$campaign, config('entities.ids.map')] + (isset($entity) ? ['exclude' => $entity->id] : []))"
+    :route="route('search-list', [$campaign, module('map')->id()] + (isset($entity) ? ['exclude' => $entity->id] : []))"
     :selected="$preset"
     :dropdownParent="$dropdownParent ?? null"
-    :entityTypeID="config('entities.ids.map')">
+    :entityTypeID="module('map')->id()">
 </x-forms.foreign>

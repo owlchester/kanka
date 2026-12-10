@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EntityTypeCode;
 use App\Enums\FilterOption;
 use App\Enums\OrganisationMemberPin;
 use App\Facades\CampaignLocalization;
@@ -135,7 +136,7 @@ class Organisation extends MiscModel
      */
     public function members(): HasMany
     {
-        return $this->hasMany('App\Models\OrganisationMember', 'organisation_id', 'id');
+        return $this->hasMany(OrganisationMember::class, 'organisation_id', 'id');
     }
 
     /**
@@ -189,7 +190,7 @@ class Organisation extends MiscModel
      */
     public function entityTypeId(): int
     {
-        return (int) config('entities.ids.organisation');
+        return (int) EntityTypeCode::Organisation->id();
     }
 
     /**

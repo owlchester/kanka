@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\EntityEventTypes;
+use App\Enums\EntityTypeCode;
 use App\Enums\Visibility;
 use App\Models\Calendar;
 use App\Models\Campaign;
@@ -26,7 +27,7 @@ function entryDatePayload(Calendar $calendar, int $year = 1000): array
 
 function entryDateCharacter(string $name): Character
 {
-    return Entity::where('type_id', config('entities.ids.character'))->where('name', $name)->firstOrFail()->child;
+    return Entity::where('type_id', EntityTypeCode::Character->id())->where('name', $name)->firstOrFail()->child;
 }
 
 it('creates birth and death reminders with the character form', function () {
@@ -186,7 +187,7 @@ it('rejects inline dates when calendars are disabled', function () {
 it('requires calendar editing permission even when the user can create a character', function () {
     $this->asPlayer();
     CampaignPermission::create([
-        'campaign_id' => 1, 'campaign_role_id' => 3, 'entity_type_id' => config('entities.ids.character'),
+        'campaign_id' => 1, 'campaign_role_id' => 3, 'entity_type_id' => EntityTypeCode::Character->id(),
         'action' => CampaignPermission::ACTION_ADD, 'access' => true,
     ]);
     $this->post(route('characters.store', [1]), [
@@ -223,7 +224,7 @@ it('does not expose private source dates when preparing a copy', function () {
     ]);
     $this->asPlayer();
     CampaignPermission::create([
-        'campaign_id' => 1, 'campaign_role_id' => 3, 'entity_type_id' => config('entities.ids.character'),
+        'campaign_id' => 1, 'campaign_role_id' => 3, 'entity_type_id' => EntityTypeCode::Character->id(),
         'action' => CampaignPermission::ACTION_ADD, 'access' => true,
     ]);
 

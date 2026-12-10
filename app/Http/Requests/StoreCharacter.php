@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\EntityTypeCode;
 use App\Models\Family;
 use App\Models\Race;
 use App\Rules\EntityField;
@@ -40,12 +41,12 @@ class StoreCharacter extends FormRequest
             'families' => [
                 'nullable',
                 'array',
-                new EntityField(config('entities.ids.family'), Family::class),
+                new EntityField(EntityTypeCode::Family->id(), Family::class),
             ],
             'races' => [
                 'nullable',
                 'array',
-                new EntityField(config('entities.ids.race'), Race::class),
+                new EntityField(EntityTypeCode::Race->id(), Race::class),
             ],
             'personality_name' => 'nullable|array',
             'personality_entry' => 'nullable|array',

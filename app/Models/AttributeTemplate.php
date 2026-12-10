@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EntityTypeCode;
 use App\Models\Concerns\Acl;
 use App\Models\Concerns\HasCampaign;
 use App\Services\Attributes\RandomService;
@@ -54,7 +55,7 @@ class AttributeTemplate extends MiscModel
      */
     public function entityType(): BelongsTo
     {
-        return $this->belongsTo('App\Models\EntityType', 'entity_type_id', 'id');
+        return $this->belongsTo(EntityType::class, 'entity_type_id', 'id');
     }
 
     /**
@@ -141,7 +142,7 @@ class AttributeTemplate extends MiscModel
      */
     public function entityTypeId(): int
     {
-        return (int) config('entities.ids.attribute_template');
+        return (int) EntityTypeCode::AttributeTemplate->id();
     }
 
     /**

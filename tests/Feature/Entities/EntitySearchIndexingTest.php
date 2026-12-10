@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EntityTypeCode;
 use App\Jobs\Search\MakeSearchable;
 use App\Models\Character;
 use App\Models\Creature;
@@ -11,7 +12,7 @@ it('restores a queued search update after the entity changes type', function () 
     $this->asUser()->withCampaign();
     $entity = Character::factory()->create(['campaign_id' => 1])->entity;
     $entity->load('child.characterRaces');
-    $destination = EntityType::findOrFail(config('entities.ids.creature'));
+    $destination = EntityType::findOrFail(EntityTypeCode::Creature->id());
 
     config(['scout.queue' => true]);
     Queue::fake([MakeSearchable::class]);

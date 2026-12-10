@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EntityTypeCode;
 use App\Models\EntityType;
 use App\Models\Location;
 use App\Models\Quest;
@@ -231,7 +232,7 @@ it('filters quests by locations', function () {
     $quest = Quest::first();
     $location = Location::first();
     $quest->entity->locations()->attach($location->id);
-    $entityType = EntityType::findOrFail(config('entities.ids.quest'));
+    $entityType = EntityType::findOrFail(EntityTypeCode::Quest->id());
 
     $response = $this->getJson(route('entities.index-api', [1, $entityType, 'locations' => [$location->id]]))
         ->assertSuccessful();
@@ -247,7 +248,7 @@ it('bulk adds and removes quest locations', function () {
     $location = Location::first();
     $payload = [
         'entity' => 'quests',
-        'entity_type' => config('entities.ids.quest'),
+        'entity_type' => EntityTypeCode::Quest->id(),
         'models' => (string) $quest->id,
         'datagrid-action' => 'batch',
         'locations' => [$location->id],

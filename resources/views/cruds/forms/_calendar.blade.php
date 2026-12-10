@@ -60,10 +60,10 @@ $opened = (isset($model) && $model->hasCalendar()) || !empty($oldCalendarID);
                         name="calendar_id"
                         key="calendar"
                         :allowClear="true"
-                        :route="route('search-list', [$campaign, config('entities.ids.calendar')])"
+                        :route="route('search-list', [$campaign, module('calendar')->id()])"
                         :selected="isset($model) && $model->calendarReminder() && $model->calendarReminder()->calendar ? $model->calendarReminder()->calendar : FormCopy::field('calendar')->select()"
                         :dropdownParent="$dropdownParent ?? null"
-                        :entityTypeID="config('entities.ids.calendar')">
+                        :entityTypeID="module('calendar')->id()">
                     </x-forms.foreign>
                 </div>
             </div>

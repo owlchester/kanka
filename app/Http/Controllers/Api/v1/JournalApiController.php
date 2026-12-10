@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\v1;
 
+use App\Enums\EntityTypeCode;
 use App\Http\Requests\StoreJournal;
 use App\Http\Resources\JournalResource;
 use App\Models\Campaign;
@@ -23,7 +24,7 @@ class JournalApiController extends MiscApiController
 
     public function store(StoreJournal $request, Campaign $campaign): JournalResource
     {
-        return new JournalResource($this->storeModel($request, $campaign, config('entities.ids.journal')));
+        return new JournalResource($this->storeModel($request, $campaign, EntityTypeCode::Journal->id()));
     }
 
     public function update(StoreJournal $request, Campaign $campaign, Journal $journal): JournalResource

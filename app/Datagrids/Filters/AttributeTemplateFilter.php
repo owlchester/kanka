@@ -2,6 +2,8 @@
 
 namespace App\Datagrids\Filters;
 
+use App\Enums\EntityTypeCode;
+
 class AttributeTemplateFilter extends DatagridFilter
 {
     /**
@@ -11,7 +13,7 @@ class AttributeTemplateFilter extends DatagridFilter
     {
         $this
             ->add('name')
-            ->parent(config('entities.ids.attribute_template'))
+            ->parent(EntityTypeCode::AttributeTemplate->id())
             ->add('is_enabled')
             ->isPrivate()
             ->template()

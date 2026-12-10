@@ -85,7 +85,7 @@
                 </div>
             </div>
             <div class="timeline-item-body entity-content overflow-hidden @if ($element->collapsed()) hidden @endif" id="timeline-element-body-{{ $element->id }}">
-                {!! \App\Facades\Mentions::mapAny($element) !!}
+                {!! Mentions::mapAny($element) !!}
 
                 @if ($element->use_entity_entry && $element->entity && $element->entity->hasEntry())
                     <div class="timeline-entity-content">

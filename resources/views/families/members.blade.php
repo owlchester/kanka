@@ -1,5 +1,5 @@
 @extends('layouts.app', [
-    'title' => $entity->name . ' - ' . \App\Facades\Module::plural(config('entities.ids.character'), __('entities.characters')),
+    'title' => $entity->name . ' - ' . module('character')->plural(),
     'breadcrumbs' => false,
     'mainTitle' => false,
 ])

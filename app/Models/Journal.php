@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EntityTypeCode;
 use App\Models\Concerns\Acl;
 use App\Models\Concerns\HasCampaign;
 use App\Models\Concerns\Sanitizable;
@@ -102,7 +103,7 @@ class Journal extends MiscModel
      */
     public function character(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Character', 'character_id');
+        return $this->belongsTo(Character::class, 'character_id');
     }
 
     /**
@@ -110,7 +111,7 @@ class Journal extends MiscModel
      */
     public function author(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Entity', 'author_id');
+        return $this->belongsTo(Entity::class, 'author_id');
     }
 
     /**
@@ -118,7 +119,7 @@ class Journal extends MiscModel
      */
     public function entityTypeId(): int
     {
-        return (int) config('entities.ids.journal');
+        return (int) EntityTypeCode::Journal->id();
     }
 
     /**

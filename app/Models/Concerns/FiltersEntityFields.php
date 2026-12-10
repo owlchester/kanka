@@ -4,6 +4,7 @@ namespace App\Models\Concerns;
 
 use App\Enums\AttributeType;
 use App\Enums\EntityAssetType;
+use App\Enums\EntityTypeCode;
 use App\Facades\CampaignLocalization;
 use App\Models\Entity;
 use Illuminate\Database\Eloquent\Builder;
@@ -34,7 +35,7 @@ trait FiltersEntityFields
         }
 
         return Entity::whereIn('entity_id', $ids)
-            ->where('type_id', config('entities.ids.' . $type))
+            ->where('type_id', EntityTypeCode::from($type)->id())
             ->with('descendantsAndSelf')
             ->get()
             ->flatMap(fn ($entity) => $entity->descendantsAndSelf->pluck('entity_id')->all())
@@ -54,7 +55,7 @@ trait FiltersEntityFields
             }
             $targets = Entity::query()->where('entities.campaign_id', $campaign->id);
             if ($type !== null) {
-                $targets->where('entities.type_id', config('entities.ids.' . $type));
+                $targets->where('entities.type_id', EntityTypeCode::from($type)->id());
             }
             $query->whereIn($foreignKey, $targets->select($type === null ? 'entities.id' : 'entities.entity_id'));
             if ($privatePivot && ! auth()->user()?->can('admin', $campaign)) {

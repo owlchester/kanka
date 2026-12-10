@@ -5,7 +5,7 @@
     data-api="{{ route('families.family-tree.api', [$campaign, $family]) }}"
     data-save-api="{{ route('families.family-tree.api-save', [$campaign, $family]) }}"
     data-entity-api="{{ route('families.family-tree.entity-api', [$campaign, 0]) }}"
-    data-search-api="{{ route('search.entities-with-relations', [$campaign, 'only' => config('entities.ids.character')]) }}"
+    data-search-api="{{ route('search.entities-with-relations', [$campaign, 'only' => module('character')->id()]) }}"
     data-subscribe-url="{{ route('settings.subscription', ['f' => 'cta', 'w' => $campaign->id]) }}"
 ></div>
 

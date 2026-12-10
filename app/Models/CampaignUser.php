@@ -41,7 +41,7 @@ class CampaignUser extends Pivot
      */
     public function campaign(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Campaign', 'campaign_id', 'id');
+        return $this->belongsTo(Campaign::class, 'campaign_id', 'id');
     }
 
     /**
@@ -52,7 +52,7 @@ class CampaignUser extends Pivot
     public function roles(): HasManyThrough
     {
         return $this->hasManyThrough(
-            'App\Models\CampaignRole',
+            CampaignRole::class,
             'App\Models\CampaignRoleUser',
             'user_id',
             'id',

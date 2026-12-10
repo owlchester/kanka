@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EntityTypeCode;
 use App\Enums\Widget;
 use App\Facades\Dashboard;
 use App\Models\Concerns\Blameable;
@@ -255,8 +256,8 @@ class CampaignDashboardWidget extends Model
             return false;
         }
         $types = [
-            config('entities.ids.family'),
-            config('entities.ids.organisation'),
+            EntityTypeCode::Family->id(),
+            EntityTypeCode::Organisation->id(),
         ];
 
         // Preview, check the linked entity
@@ -405,7 +406,7 @@ class CampaignDashboardWidget extends Model
 
         $query = $base
             ->inTags($this->tags->pluck('id')->toArray())
-            ->whereNotIn('type_id', [config('entities.ids.attribute_template'), config('entities.ids.conversation'), config('entities.ids.tag')])
+            ->whereNotIn('type_id', [EntityTypeCode::AttributeTemplate->id(), EntityTypeCode::Conversation->id(), EntityTypeCode::Tag->id()])
             ->whereNotIn('entities.id', Dashboard::excluding())
             ->inTypes($this->entityType?->id);
 

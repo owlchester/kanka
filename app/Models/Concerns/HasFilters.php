@@ -2,6 +2,7 @@
 
 namespace App\Models\Concerns;
 
+use App\Enums\EntityTypeCode;
 use App\Enums\FilterOption;
 use App\Facades\CampaignLocalization;
 use App\Models\Entity;
@@ -556,7 +557,7 @@ trait HasFilters
             return;
         } elseif ($this->filterOption('children')) {
             $ids = Entity::where('entity_id', $value)
-                ->where('type_id', config('entities.ids.race'))
+                ->where('type_id', EntityTypeCode::Race->id())
                 ->with('descendantsAndSelf')
                 ->get()
                 ->flatMap(fn ($e) => $e->descendantsAndSelf->pluck('entity_id')->toArray())
@@ -593,7 +594,7 @@ trait HasFilters
             return;
         } elseif ($this->filterOption('children')) {
             $ids = Entity::where('entity_id', $value)
-                ->where('type_id', config('entities.ids.family'))
+                ->where('type_id', EntityTypeCode::Family->id())
                 ->with('descendantsAndSelf')
                 ->get()
                 ->flatMap(fn ($e) => $e->descendantsAndSelf->pluck('entity_id')->toArray())

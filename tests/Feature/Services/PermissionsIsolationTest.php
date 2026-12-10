@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EntityTypeCode;
 use App\Enums\Permission;
 use App\Facades\CampaignLocalization;
 use App\Facades\Permissions;
@@ -46,7 +47,7 @@ it('does not leak entityType from canEntityType into a subsequent canEntity chec
     $this->asUser()->withCampaign();
     $campaign = Campaign::findOrFail(1);
     $character = Character::factory()->create(['campaign_id' => 1]);
-    $locationType = EntityType::findOrFail(config('entities.ids.location'));
+    $locationType = EntityType::findOrFail(EntityTypeCode::Location->id());
 
     // Give player role update permission on Locations, but NOT on Characters
     CampaignPermission::create([

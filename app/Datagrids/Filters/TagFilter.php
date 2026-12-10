@@ -2,6 +2,8 @@
 
 namespace App\Datagrids\Filters;
 
+use App\Enums\EntityTypeCode;
+
 class TagFilter extends DatagridFilter
 {
     /**
@@ -12,7 +14,7 @@ class TagFilter extends DatagridFilter
         $this
             ->add('name')
             ->add('type')
-            ->parent(config('entities.ids.tag'))
+            ->parent(EntityTypeCode::Tag->id())
             ->add('is_auto_applied')
             ->isPrivate()
             ->template()

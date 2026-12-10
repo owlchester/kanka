@@ -2,6 +2,7 @@
 
 namespace App\Services\Entity\Relations;
 
+use App\Enums\EntityTypeCode;
 use App\Facades\Domain;
 use App\Facades\EntityLogger;
 use App\Models\Location;
@@ -74,7 +75,7 @@ class LocationRelationsService implements RelationsServiceInterface
         $seen = [];
         foreach ($locations as $raw) {
             if (! is_numeric($raw)) {
-                foreach ($this->resolveNewModels([$raw], Location::class, config('entities.ids.location')) as $newId) {
+                foreach ($this->resolveNewModels([$raw], Location::class, EntityTypeCode::Location->id()) as $newId) {
                     $newId = (int) $newId;
                     if (! isset($seen[$newId])) {
                         $seen[$newId] = true;
@@ -155,7 +156,7 @@ class LocationRelationsService implements RelationsServiceInterface
             EntityLogger::dirty('locations', null);
         }
 
-        foreach ($this->resolveNewModels($newNames, Location::class, config('entities.ids.location')) as $newId) {
+        foreach ($this->resolveNewModels($newNames, Location::class, EntityTypeCode::Location->id()) as $newId) {
             $newLocations[] = $newId;
             EntityLogger::dirty('locations', null);
         }

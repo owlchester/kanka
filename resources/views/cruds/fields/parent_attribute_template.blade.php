@@ -14,8 +14,8 @@
     :allowClear="$allowClear ?? true"
     :parent="$isParent ?? true"
     :selected="$preset"
-    :route="route('search-list', [$campaign, config('entities.ids.attribute_template')] + (isset($entity) ? ['exclude' => $entity->id] : []))"
+    :route="route('search-list', [$campaign, module('attribute_template')->id()] + (isset($entity) ? ['exclude' => $entity->id] : []))"
     :dropdownParent="$dropdownParent ?? null"
-    :entityTypeID="config('entities.ids.attribute_template')"
+    :entityTypeID="module('attribute_template')->id()"
     :helper="__('attribute_templates.hints.parent_attribute_template')">
 </x-forms.foreign>

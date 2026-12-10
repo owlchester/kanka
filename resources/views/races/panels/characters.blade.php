@@ -19,7 +19,7 @@ $datagridOptions = Datagrid::initOptions($datagridOptions);
 
 <div class="flex gap-2 items-center justify-between">
     <h3 class="text-xl">
-        {!! \App\Facades\Module::plural(config('entities.ids.character'), __('entities.characters')) !!}
+        {!! module('character')->plural() !!}
     </h3>
     <div class="gap-2 flex-wrap overflow-auto">
         @if (!$allMembers)

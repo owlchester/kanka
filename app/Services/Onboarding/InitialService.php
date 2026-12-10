@@ -2,6 +2,7 @@
 
 namespace App\Services\Onboarding;
 
+use App\Enums\EntityTypeCode;
 use App\Enums\Widget;
 use App\Facades\CampaignCache;
 use App\Facades\UserLogger;
@@ -116,7 +117,7 @@ class InitialService
         $playerRole = $this->playerRole();
         $playerRole->update(['name' => __('dashboards/onboarding.roles.contributor')]);
 
-        $entityTypes = config('entities.ids');
+        $entityTypes = EntityTypeCode::ids();
         foreach ($entityTypes as $entityType => $entityTypeId) {
             foreach ([CampaignPermission::ACTION_READ, CampaignPermission::ACTION_ADD] as $action) {
                 CampaignPermission::create([
@@ -140,7 +141,7 @@ class InitialService
 
         $family = app(StandardEntityCreationService::class)
             ->campaign($this->campaign)
-            ->entityType(EntityType::findOrFail(config('entities.ids.family')))
+            ->entityType(EntityType::findOrFail(EntityTypeCode::Family->id()))
             ->create(['name' => __('starter.name', ['name' => __('dashboards/onboarding.families.varren.title')])]);
         $family->entity->update(['source' => 'onboarding']);
     }
@@ -155,27 +156,27 @@ class InitialService
 
         $tag = app(StandardEntityCreationService::class)
             ->campaign($this->campaign)
-            ->entityType(EntityType::findOrFail(config('entities.ids.tag')))
+            ->entityType(EntityType::findOrFail(EntityTypeCode::Tag->id()))
             ->create(['name' => __('onboarding/tags.npcs')]);
         $tag->entity->update(['source' => 'onboarding']);
 
         // Give players some basic permissions to view/edit characters
         $playerRole = $this->playerRole();
         $permissions = [
-            config('entities.ids.character') => [
+            EntityTypeCode::Character->id() => [
                 CampaignPermission::ACTION_READ,
                 CampaignPermission::ACTION_ADD,
             ],
-            config('entities.ids.location') => [
+            EntityTypeCode::Location->id() => [
                 CampaignPermission::ACTION_READ,
             ],
-            config('entities.ids.family') => [
+            EntityTypeCode::Family->id() => [
                 CampaignPermission::ACTION_READ,
             ],
-            config('entities.ids.quest') => [
+            EntityTypeCode::Quest->id() => [
                 CampaignPermission::ACTION_READ,
             ],
-            config('entities.ids.journal') => [
+            EntityTypeCode::Journal->id() => [
                 CampaignPermission::ACTION_READ,
                 CampaignPermission::ACTION_ADD,
             ],
@@ -204,12 +205,12 @@ class InitialService
             ],
             'position' => 3,
             'widget' => Widget::Recent,
-            'entity_type_id' => config('entities.ids.quest'),
+            'entity_type_id' => EntityTypeCode::Quest->id(),
         ]);
 
         $quest = app(StandardEntityCreationService::class)
             ->campaign($this->campaign)
-            ->entityType(EntityType::findOrFail(config('entities.ids.quest')))
+            ->entityType(EntityType::findOrFail(EntityTypeCode::Quest->id()))
             ->create(['name' => __('starter.name', ['name' => __('dashboards/onboarding.quests.crown.title')])]);
         $quest->entity->update(['source' => 'onboarding']);
 

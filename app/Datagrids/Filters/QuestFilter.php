@@ -2,6 +2,7 @@
 
 namespace App\Datagrids\Filters;
 
+use App\Enums\EntityTypeCode;
 use App\Models\Entity;
 
 class QuestFilter extends DatagridFilter
@@ -25,7 +26,7 @@ class QuestFilter extends DatagridFilter
                 'model' => Entity::class,
             ])
             ->locations()
-            ->parent(config('entities.ids.quest'))
+            ->parent(EntityTypeCode::Quest->id())
             ->add([
                 'field' => 'quest_element_id',
                 'label' => __('fields.entry.label'),

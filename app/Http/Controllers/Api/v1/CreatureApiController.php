@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\v1;
 
+use App\Enums\EntityTypeCode;
 use App\Http\Requests\StoreCreature;
 use App\Http\Resources\CreatureResource;
 use App\Models\Campaign;
@@ -23,7 +24,7 @@ class CreatureApiController extends MiscApiController
 
     public function store(StoreCreature $request, Campaign $campaign): CreatureResource
     {
-        return new CreatureResource($this->storeModel($request, $campaign, config('entities.ids.creature')));
+        return new CreatureResource($this->storeModel($request, $campaign, EntityTypeCode::Creature->id()));
     }
 
     public function update(StoreCreature $request, Campaign $campaign, Creature $creature): CreatureResource

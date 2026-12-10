@@ -2,6 +2,7 @@
 
 namespace App\Services\Bookmarks;
 
+use App\Enums\EntityTypeCode;
 use App\Facades\Dashboard;
 use App\Models\Bookmark;
 use App\Models\Entity;
@@ -22,7 +23,7 @@ class RandomEntityService
         $entityType = $this->bookmark->random_entity_type != 'any' ? $this->bookmark->random_entity_type : null;
         $entityTypeID = null;
         if (! empty($entityType)) {
-            $entityTypeID = config('entities.ids.' . $entityType);
+            $entityTypeID = EntityTypeCode::tryFromAny($entityType)?->id();
         }
 
         /** @var ?Entity $entity */

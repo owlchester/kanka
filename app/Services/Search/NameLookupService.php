@@ -164,7 +164,7 @@ class NameLookupService
         return $this;
     }
 
-    public function only(null|array|string $types = null): self
+    public function only(null|array|string|int $types = null): self
     {
         if (empty($types)) {
             $this->onlyTypes = [];

@@ -25,7 +25,7 @@ elseif(!empty($model)) {
 ?>
 <x-forms.field
     field="races"
-    :label="\App\Facades\Module::plural(config('entities.ids.race'), __('entities.races'))">
+    :label="module('race')->plural()">
 
     <select
         id="{{ $fieldUniqIdentifier }}"
@@ -34,7 +34,7 @@ elseif(!empty($model)) {
         class=" select2 join-item"
         data-tags="true"
         style="width: 100%"
-        data-url="{{ route('search-list', [$campaign, config('entities.ids.race')]) }}"
+        data-url="{{ route('search-list', [$campaign, module('race')->id()]) }}"
         data-placeholder="{{ __('crud.placeholders.search') }}"
         data-allow-clear="true"
         data-allow-new="{{ $dynamicNew ? 'true' : 'false' }}"

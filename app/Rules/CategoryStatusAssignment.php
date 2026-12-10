@@ -2,13 +2,13 @@
 
 namespace App\Rules;
 
+use App\Enums\EntityTypeCode;
 use App\Models\Campaign;
 use App\Models\CategoryStatus;
 use App\Models\Entity;
 use App\Models\EntityType;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Support\Str;
 
 class CategoryStatusAssignment implements ValidationRule
 {
@@ -21,9 +21,9 @@ class CategoryStatusAssignment implements ValidationRule
         $category = $this->category ?? ($entity instanceof Entity ? $entity->entityType : (request()->route('entity_type') ?? request()->route('entityType')));
         if (! $category instanceof EntityType) {
             $route = request()->route()?->getName() ?? '';
-            foreach (config('entities.ids') as $code => $id) {
-                if (str_contains($route, Str::plural($code) . '.')) {
-                    $category = EntityType::find($id);
+            foreach (EntityTypeCode::cases() as $code) {
+                if (str_contains($route, $code->pluralCode() . '.')) {
+                    $category = $code->entityType();
                     break;
                 }
             }

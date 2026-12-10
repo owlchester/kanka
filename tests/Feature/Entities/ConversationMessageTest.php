@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EntityTypeCode;
 use App\Models\Creature;
 use App\Models\Entity;
 
@@ -112,7 +113,7 @@ it('can GET a conversation as a player')
 it('allows an entity other than a character to author a message', function () {
     $this->asUser()->withCampaign()->withConversations(['target_id' => 2]);
     $creature = Creature::factory()->create(['campaign_id' => 1]);
-    $entityId = Entity::where('type_id', config('entities.ids.creature'))
+    $entityId = Entity::where('type_id', EntityTypeCode::Creature->id())
         ->where('entity_id', $creature->id)
         ->value('id');
 

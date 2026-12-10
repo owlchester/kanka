@@ -66,7 +66,7 @@ class DiceRollResult extends Model
      */
     public function diceRoll(): BelongsTo
     {
-        return $this->belongsTo('App\Models\DiceRoll', 'dice_roll_id');
+        return $this->belongsTo(DiceRoll::class, 'dice_roll_id');
     }
 
     public function character()

@@ -1,10 +1,10 @@
 @php
-    $impersonation = auth()->check() && \App\Facades\Identity::isImpersonating() ? [
+    $impersonation = auth()->check() && Identity::isImpersonating() ? [
         'label' => __('campaigns.members.impersonating.acting_as', ['name' => auth()->user()->name]),
         'shortLabel' => __('campaigns.members.impersonating.acting_as_short'),
         'returnLabel' => __('campaigns.members.actions.switch-back'),
-        'returnUrl' => route('identity.back', $campaign ?? \App\Facades\Identity::getCampaignId()),
-        'roles' => \App\Facades\Identity::campaignRoleNames(auth()->user()),
+        'returnUrl' => route('identity.back', $campaign ?? Identity::getCampaignId()),
+        'roles' => Identity::campaignRoleNames(auth()->user()),
         'rolesLabel' => __('campaigns.members.fields.roles'),
         'noRolesLabel' => __('campaigns.members.impersonating.no_roles'),
     ] : null;
@@ -44,8 +44,8 @@
 
             <div class="flex justify-end items-center gap-2">
                 @guest
-                    @if (\App\Facades\Domain::isCustom())
-                        <a href="{{ \App\Facades\Domain::currentAppUrl($campaign ?? null) }}" class="text-link text-sm">
+                    @if (Domain::isCustom())
+                        <a href="{{ Domain::currentAppUrl($campaign ?? null) }}" class="text-link text-sm">
                             {{ __('campaigns/custom-domain.ui.open_in_app', ['app' => config('app.name')]) }}
                         </a>
                     @else
@@ -167,9 +167,9 @@
             world-url="{{ route('dashboard', $campaign) }}"
             back-label="{{ __('crud.actions.back') }}"
             close-label="{{ __('crud.actions.close') }}"
-            @if (\App\Facades\Domain::isCustom())
+            @if (Domain::isCustom())
                 login-label="{{ __('campaigns/custom-domain.ui.open_in_app', ['app' => config('app.name')]) }}"
-                login-url="{{ \App\Facades\Domain::currentAppUrl($campaign) }}"
+                login-url="{{ Domain::currentAppUrl($campaign) }}"
             @else
                 login-label="{{ __('front.menu.login') }}"
                 login-url="{{ \Illuminate\Support\Facades\URL::signedRoute('login', ['return_to' => request()->getRequestUri()]) }}"

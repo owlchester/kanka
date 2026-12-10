@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\EntityTypeCode;
 use App\Facades\Attributes;
 use App\Facades\CampaignLocalization;
 use App\Facades\Domain;
@@ -801,7 +802,7 @@ class MentionsService
             return $this->validEntityTypes;
         }
 
-        $validEntityTypes = array_keys(config('entities.ids'));
+        $validEntityTypes = EntityTypeCode::codes();
 
         return $this->validEntityTypes = $validEntityTypes;
     }

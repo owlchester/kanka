@@ -3,7 +3,7 @@
     @include('entities.creator.selection._main', [
         'singular' => 'family',
         'plural' => 'families',
-        'id' => config('entities.ids.family'),
+        'id' => module('family')->id(),
     ])
 
     @include('entities.creator.selection._full', ['key' => 'families'])

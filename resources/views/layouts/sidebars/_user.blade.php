@@ -1,5 +1,5 @@
 @php
-    $isImpersonating = auth()->check() && \App\Facades\Identity::isImpersonating();
+    $isImpersonating = auth()->check() && Identity::isImpersonating();
 @endphp
 <div class="hidden md:block flex-none">
     @auth

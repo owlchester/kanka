@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\v1;
 
+use App\Enums\EntityTypeCode;
 use App\Http\Requests\StoreLocation;
 use App\Http\Resources\LocationResource;
 use App\Models\Campaign;
@@ -23,7 +24,7 @@ class LocationApiController extends MiscApiController
 
     public function store(StoreLocation $request, Campaign $campaign): LocationResource
     {
-        return new LocationResource($this->storeModel($request, $campaign, config('entities.ids.location')));
+        return new LocationResource($this->storeModel($request, $campaign, EntityTypeCode::Location->id()));
     }
 
     public function update(StoreLocation $request, Campaign $campaign, Location $location): LocationResource

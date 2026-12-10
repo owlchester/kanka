@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EntityTypeCode;
 use App\Models\Concerns\Acl;
 use App\Models\Concerns\HasCampaign;
 use App\Models\Concerns\Sanitizable;
@@ -66,7 +67,7 @@ class Location extends MiscModel
      */
     public function entities(): BelongsToMany
     {
-        return $this->belongsToMany('App\Models\Entity', 'entity_locations');
+        return $this->belongsToMany(Entity::class, 'entity_locations');
     }
 
     /**
@@ -84,7 +85,7 @@ class Location extends MiscModel
      */
     public function maps(): HasMany
     {
-        return $this->hasMany('App\Models\Map', 'location_id', 'id')
+        return $this->hasMany(Map::class, 'location_id', 'id')
             ->with('entity')
             ->with('entity.image')
             ->has('entity')
@@ -105,7 +106,7 @@ class Location extends MiscModel
             ->join('entities', function ($join) {
                 $join
                     ->on('entities.entity_id', '=', 'events.id')
-                    ->where('entities.type_id', config('entities.ids.event'));
+                    ->where('entities.type_id', EntityTypeCode::Event->id());
             })
             ->join('entity_locations as all_el', 'all_el.entity_id', '=', 'entities.id')
             ->whereIn('all_el.location_id', $locationIds);
@@ -127,7 +128,7 @@ class Location extends MiscModel
             ->join('entities', function ($join) {
                 $join
                     ->on('entities.entity_id', '=', 'characters.id')
-                    ->where('entities.type_id', config('entities.ids.character'));
+                    ->where('entities.type_id', EntityTypeCode::Character->id());
             })
             ->join('entity_locations', 'entity_locations.entity_id', '=', 'entities.id')
             ->whereIn('entity_locations.location_id', $locationIds);
@@ -149,7 +150,7 @@ class Location extends MiscModel
             ->join('entities', function ($join) {
                 $join
                     ->on('entities.entity_id', '=', 'quests.id')
-                    ->where('entities.type_id', config('entities.ids.quest'));
+                    ->where('entities.type_id', EntityTypeCode::Quest->id());
             })
             ->join('entity_locations', 'entity_locations.entity_id', '=', 'entities.id')
             ->whereIn('entity_locations.location_id', $locationIds)
@@ -171,7 +172,7 @@ class Location extends MiscModel
      */
     public function entityTypeId(): int
     {
-        return (int) config('entities.ids.location');
+        return (int) EntityTypeCode::Location->id();
     }
 
     /**

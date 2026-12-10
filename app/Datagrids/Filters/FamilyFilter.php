@@ -2,6 +2,8 @@
 
 namespace App\Datagrids\Filters;
 
+use App\Enums\EntityTypeCode;
+
 class FamilyFilter extends DatagridFilter
 {
     /**
@@ -12,7 +14,7 @@ class FamilyFilter extends DatagridFilter
         $this
             ->add('name')
             ->add('type')
-            ->parent(config('entities.ids.family'))
+            ->parent(EntityTypeCode::Family->id())
             ->locations()
             ->character('member_id')
             ->add('status_id')

@@ -25,10 +25,10 @@ if (!isset($posts)) {
 $first = $posts->first();
 $postCount = 0;
 $isExcludedEntityType = $entity && $entity->isType([
-    config('entities.ids.map'),
-    config('entities.ids.timeline'),
-    config('entities.ids.calendar'),
-    config('entities.ids.whiteboard'),
+    module('map')->id(),
+    module('timeline')->id(),
+    module('calendar')->id(),
+    module('whiteboard')->id(),
 ]);
 $showEmptyState = !request()->ajax()
     && empty($printing)
@@ -96,7 +96,7 @@ $showEmptyState = !request()->ajax()
     @include('entities.components.empty-state')
 @endif
 
-@if (!request()->ajax() && !$showEmptyState && $entity && !$entity->isType([config('entities.ids.map'), config('entities.ids.timeline'), config('entities.ids.calendar')]))
+@if (!request()->ajax() && !$showEmptyState && $entity && !$entity->isType([module('map')->id(), module('timeline')->id(), module('calendar')->id()]))
 @can('post', [$entity])
     <div class="text-center row-add-note-button">
         <a href="{{ route('entities.posts.create', [$campaign, $entity]) }}" class="btn2 btn-sm btn-new-post  btn-block"

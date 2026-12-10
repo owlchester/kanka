@@ -42,11 +42,15 @@ return new class extends Migration
     public function down(): void
     {
         foreach ($this->tables as $tableName => $entityType) {
-            DB::table($tableName)->whereNull('name')->orderBy('id')->chunkById(500, function ($children) use ($tableName, $entityType) {
+            $typeId = DB::table('entity_types')
+                ->whereNull('campaign_id')
+                ->where('code', $entityType)
+                ->value('id');
+            DB::table($tableName)->whereNull('name')->orderBy('id')->chunkById(500, function ($children) use ($tableName, $typeId) {
                 foreach ($children as $child) {
                     $name = DB::table('entities')
                         ->where('entity_id', $child->id)
-                        ->where('type_id', config('entities.ids.' . $entityType))
+                        ->where('type_id', $typeId)
                         ->value('name');
                     if ($name === null) {
                         throw new RuntimeException("Cannot restore {$tableName}.name for child {$child->id}: entity name is missing.");

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EntityTypeCode;
 use App\Enums\FilterOption;
 use App\Models\Concerns\Acl;
 use App\Models\Concerns\HasCampaign;
@@ -195,7 +196,7 @@ class Quest extends MiscModel
      */
     public function entityTypeId(): int
     {
-        return (int) config('entities.ids.quest');
+        return (int) EntityTypeCode::Quest->id();
     }
 
     /**

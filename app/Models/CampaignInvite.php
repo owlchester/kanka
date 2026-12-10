@@ -47,6 +47,6 @@ class CampaignInvite extends Model
      */
     public function role(): BelongsTo
     {
-        return $this->belongsTo('App\Models\CampaignRole', 'role_id', 'id');
+        return $this->belongsTo(CampaignRole::class, 'role_id', 'id');
     }
 }

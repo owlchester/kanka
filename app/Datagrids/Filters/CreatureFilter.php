@@ -2,6 +2,8 @@
 
 namespace App\Datagrids\Filters;
 
+use App\Enums\EntityTypeCode;
+
 class CreatureFilter extends DatagridFilter
 {
     /**
@@ -12,7 +14,7 @@ class CreatureFilter extends DatagridFilter
         $this
             ->add('name')
             ->add('type')
-            ->parent(config('entities.ids.creature'))
+            ->parent(EntityTypeCode::Creature->id())
             ->locations()
             ->add('status_id')
             ->standardFilters();

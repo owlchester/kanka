@@ -2,6 +2,7 @@
 
 namespace App\Renderers\Layouts\Quest;
 
+use App\Enums\EntityTypeCode;
 use App\Facades\Module;
 use App\Renderers\Layouts\Columns\Standard;
 use App\Renderers\Layouts\Layout;
@@ -21,7 +22,7 @@ class Quest extends Layout
             ],
             'name' => [
                 'key' => 'name',
-                'label' => Module::singular(config('entities.ids.quest'), __('entities.quest')),
+                'label' => Module::for(EntityTypeCode::Quest)->singular(),
                 'render' => Standard::ENTITYLINK,
             ],
             'type' => [
@@ -49,7 +50,7 @@ class Quest extends Layout
             ],
             'location' => [
                 'key' => 'locations',
-                'label' => Module::plural(config('entities.ids.location'), __('entities.locations')),
+                'label' => Module::for(EntityTypeCode::Location)->plural(),
                 'render' => Standard::ENTITY_LOCATIONS,
                 'disableSort' => true,
             ],

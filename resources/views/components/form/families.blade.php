@@ -26,7 +26,7 @@ elseif(!empty($model)) {
 
 <x-forms.field
     field="families"
-    :label="\App\Facades\Module::plural(config('entities.ids.family'), __('entities.families'))">
+    :label="module('family')->plural()">
 
 
 <select
@@ -35,7 +35,7 @@ elseif(!empty($model)) {
     class="w-full select2 join-item"
     data-tags="true"
     style="width: 100%"
-    data-url="{{ route('search-list', [$campaign, config('entities.ids.family')]) }}"
+    data-url="{{ route('search-list', [$campaign, module('family')->id()]) }}"
     data-new-tag="{{ __('crud.actions.new') }}"
     data-allow-clear="true"
     data-placeholder="{{ __('crud.placeholders.search') }}"

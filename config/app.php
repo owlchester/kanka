@@ -6,12 +6,16 @@ use App\Facades\Attributes;
 use App\Facades\Breadcrumb;
 use App\Facades\CampaignCache;
 use App\Facades\CampaignLocalization;
+use App\Facades\Dashboard;
 use App\Facades\Datagrid;
+use App\Facades\DataLayer;
 use App\Facades\Domain;
 use App\Facades\FormCopy;
+use App\Facades\Identity;
 use App\Facades\ImportIdMapper;
 use App\Facades\Limit;
 use App\Facades\Mentions;
+use App\Facades\Module;
 use App\Facades\UserCache;
 use App\Providers\AppServiceProvider;
 use App\Providers\CampaignLocalizationServiceProvider;
@@ -405,6 +409,10 @@ return [
         'Domain' => Domain::class,
         'Limit' => Limit::class,
         'ImportIdMapper' => ImportIdMapper::class,
+        'Dashboard' => Dashboard::class,
+        'DataLayer' => DataLayer::class,
+        'Identity' => Identity::class,
+        'Module' => Module::class,
     ],
 
 ];

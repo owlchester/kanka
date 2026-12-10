@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ConversationTarget;
+use App\Enums\EntityTypeCode;
 use App\Models\Concerns\Acl;
 use App\Models\Concerns\HasCampaign;
 use App\Models\Concerns\Sanitizable;
@@ -77,7 +78,7 @@ class Conversation extends MiscModel
      */
     public function messages(): HasMany
     {
-        return $this->hasMany('App\Models\ConversationMessage', 'conversation_id');
+        return $this->hasMany(ConversationMessage::class, 'conversation_id');
     }
 
     /**
@@ -85,7 +86,7 @@ class Conversation extends MiscModel
      */
     public function participants(): HasMany
     {
-        return $this->hasMany('App\Models\ConversationParticipant', 'conversation_id')
+        return $this->hasMany(ConversationParticipant::class, 'conversation_id')
             ->with('participant');
     }
 
@@ -147,7 +148,7 @@ class Conversation extends MiscModel
      */
     public function entityTypeId(): int
     {
-        return (int) config('entities.ids.conversation');
+        return (int) EntityTypeCode::Conversation->id();
     }
 
     public function forEntities(): bool

@@ -2,6 +2,7 @@
 
 namespace App\Services\QuickCreator;
 
+use App\Enums\EntityTypeCode;
 use App\Http\Requests\StoreCharacter;
 use App\Http\Requests\StoreCustomEntity;
 use App\Http\Requests\StorePost;
@@ -66,7 +67,7 @@ class ProcessService
         // Remove target as we need that for something else
         if (! empty($values['entry'])) {
             $values['entry'] = nl2br($values['entry']);
-        } elseif ($this->entityType->id == config('entities.ids.note')) {
+        } elseif ($this->entityType->id == EntityTypeCode::Note->id()) {
             $values['entry'] = '';
         }
 
@@ -234,7 +235,7 @@ class ProcessService
         $resolved = $this->resolveNewModels(
             [$this->request->get('location_id')],
             Location::class,
-            config('entities.ids.location'),
+            EntityTypeCode::Location->id(),
         );
 
         $this->inputFields['location_id'] = Arr::first($resolved);
@@ -251,7 +252,7 @@ class ProcessService
         $this->inputFields['tags'] = $this->resolveNewModels(
             $this->request->get('tags', []),
             Tag::class,
-            config('entities.ids.tag'),
+            EntityTypeCode::Tag->id(),
         );
 
         return $this;
@@ -266,7 +267,7 @@ class ProcessService
         $this->inputFields['locations'] = $this->resolveNewModels(
             $this->request->get('locations', []),
             Location::class,
-            config('entities.ids.location'),
+            EntityTypeCode::Location->id(),
         );
 
         return $this;
@@ -281,7 +282,7 @@ class ProcessService
         $this->inputFields['races'] = $this->resolveNewModels(
             $this->request->get('races', []),
             Race::class,
-            config('entities.ids.race'),
+            EntityTypeCode::Race->id(),
         );
 
         return $this;
@@ -296,7 +297,7 @@ class ProcessService
         $this->inputFields['families'] = $this->resolveNewModels(
             $this->request->get('families', []),
             Family::class,
-            config('entities.ids.family'),
+            EntityTypeCode::Family->id(),
         );
 
         return $this;

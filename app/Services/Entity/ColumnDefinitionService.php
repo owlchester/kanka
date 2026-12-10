@@ -2,6 +2,7 @@
 
 namespace App\Services\Entity;
 
+use App\Enums\EntityTypeCode;
 use App\Models\Campaign;
 use App\Models\CategoryStatus;
 use App\Models\EntityType;
@@ -151,7 +152,7 @@ class ColumnDefinitionService
                     $needed[$relation] = fn (Builder $query) => $query->where(fn (Builder $element) => $element
                         ->whereNull('entity_id')
                         ->orHas('entity'));
-                } elseif ($relation === 'participants' && (int) $entityType->id === (int) config('entities.ids.event')) {
+                } elseif ($relation === 'participants' && (int) $entityType->id === (int) EntityTypeCode::Event->id()) {
                     $needed[$relation] = fn (Builder $query) => $query->has('entity');
                 } else {
                     $needed[] = $relation;

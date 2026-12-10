@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EntityTypeCode;
 use App\Models\EntityType;
 use App\Models\Family;
 use App\Models\Location;
@@ -206,7 +207,7 @@ it('bulk adds and removes family locations', function () {
 
     $this->post(route('bulk.process', [1]), [
         'entity' => 'families',
-        'entity_type' => config('entities.ids.family'),
+        'entity_type' => EntityTypeCode::Family->id(),
         'models' => (string) $family->id,
         'datagrid-action' => 'batch',
         'locations' => [$locations[0]->id],
@@ -218,7 +219,7 @@ it('bulk adds and removes family locations', function () {
 
     $this->post(route('bulk.process', [1]), [
         'entity' => 'families',
-        'entity_type' => config('entities.ids.family'),
+        'entity_type' => EntityTypeCode::Family->id(),
         'models' => (string) $family->id,
         'datagrid-action' => 'batch',
         'locations' => [$locations[0]->id],
@@ -237,7 +238,7 @@ it('filters families by locations', function () {
 
     $families[0]->entity->locations()->attach($locations[0]->id);
 
-    $entityType = EntityType::findOrFail(config('entities.ids.family'));
+    $entityType = EntityType::findOrFail(EntityTypeCode::Family->id());
 
     $response = $this->getJson(route('entities.index-api', [1, $entityType, 'locations' => [$locations[0]->id]]));
     $response->assertSuccessful();

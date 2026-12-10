@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\CampaignImportStatus;
+use App\Enums\EntityTypeCode;
 use App\Enums\UserAction;
 use App\Facades\CampaignCache;
 use App\Facades\CampaignLocalization;
@@ -307,7 +308,7 @@ class CsvImportService
         if (filled($this->data['entry'] ?? null)) {
             $entry = Purify::clean((string) $this->data['entry']);
             $this->data['entry'] = '<p>' . nl2br($entry) . '</p>';
-        } elseif ($this->entityType->id == config('entities.ids.note')) {
+        } elseif ($this->entityType->id == EntityTypeCode::Note->id()) {
             $this->data['entry'] = '';
         }
 

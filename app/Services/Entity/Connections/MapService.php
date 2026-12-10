@@ -2,6 +2,7 @@
 
 namespace App\Services\Entity\Connections;
 
+use App\Enums\EntityTypeCode;
 use App\Facades\Module;
 use App\Models\Character;
 use App\Models\Conversation;
@@ -289,7 +290,7 @@ class MapService
             $this->relations[] = [
                 'source' => $this->entity->id,
                 'target' => $race->entity->id,
-                'text' => Module::singular(config('entities.ids.race'), __('entities.race')),
+                'text' => Module::for(EntityTypeCode::Race)->singular(),
                 'colour' => '#ccc',
                 'attitude' => null,
                 'type' => 'character-race',
@@ -524,7 +525,7 @@ class MapService
             $this->relations[] = [
                 'source' => $family->id,
                 'target' => $this->entity->id,
-                'text' => Module::singular(config('entities.ids.family'), __('entities.family')),
+                'text' => Module::for(EntityTypeCode::Family)->singular(),
                 'colour' => '#ccc',
                 'attitude' => null,
                 'type' => 'sub-family',
@@ -572,7 +573,7 @@ class MapService
             $this->relations[] = [
                 'source' => $this->entity->id,
                 'target' => $item->entity->id,
-                'text' => Module::singular(config('entities.ids.item'), __('entities.item')),
+                'text' => Module::for(EntityTypeCode::Item)->singular(),
                 'colour' => '#ccc',
                 'attitude' => null,
                 'type' => 'entity-item',
@@ -592,7 +593,7 @@ class MapService
             $this->relations[] = [
                 'source' => $this->entity->id,
                 'target' => $journal->id,
-                'text' => Module::singular(config('entities.ids.journal'), __('entities.journal')),
+                'text' => Module::for(EntityTypeCode::Journal)->singular(),
                 'colour' => '#ccc',
                 'attitude' => null,
                 'type' => 'journal-location',
@@ -612,7 +613,7 @@ class MapService
             $this->relations[] = [
                 'source' => $this->entity->id,
                 'target' => $quest->id,
-                'text' => Module::singular(config('entities.ids.quest'), __('entities.quest')),
+                'text' => Module::for(EntityTypeCode::Quest)->singular(),
                 'colour' => '#ccc',
                 'attitude' => null,
                 'type' => 'quest-location',
@@ -660,7 +661,7 @@ class MapService
         $this->relations[] = [
             'source' => $this->entity->id,
             'target' => $child->location->entity->id,
-            'text' => Module::singular(config('entities.ids.location'), __('entities.location')),
+            'text' => Module::for(EntityTypeCode::Location)->singular(),
             'colour' => '#ccc',
             'attitude' => null,
             'type' => 'entity-location',
@@ -792,7 +793,7 @@ class MapService
             $this->relations[] = [
                 'source' => $this->entity->id,
                 'target' => $related->entity->id,
-                'text' => Module::singular(config('entities.ids.map'), __('entities.maps')),
+                'text' => Module::for(EntityTypeCode::Map)->singular(),
                 'colour' => '#ccc',
                 'attitude' => null,
                 'type' => 'location-map',
@@ -890,7 +891,7 @@ class MapService
             $this->relations[] = [
                 'source' => $subrace->entity->id,
                 'target' => $this->entity->id,
-                'text' => Module::singular(config('entities.ids.race'), __('entities.race')),
+                'text' => Module::for(EntityTypeCode::Race)->singular(),
                 'colour' => '#ccc',
                 'attitude' => null,
                 'type' => 'sub-race',

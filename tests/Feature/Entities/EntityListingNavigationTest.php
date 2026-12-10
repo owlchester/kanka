@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EntityTypeCode;
 use App\Models\EntityType;
 use App\Models\Organisation;
 use Illuminate\Support\Arr;
@@ -33,7 +34,7 @@ it('keeps nested sibling navigation separate from persisted filters', function (
     $firstGrandchild->entity->update(['parent_id' => $firstChild->entity->id]);
     $secondGrandchild->entity->update(['parent_id' => $secondChild->entity->id]);
 
-    $entityType = EntityType::findOrFail(config('entities.ids.organisation'));
+    $entityType = EntityType::findOrFail(EntityTypeCode::Organisation->id());
     $listingUrl = fn (?int $parentId = null, bool $children = true): string => route(
         'entities.index-api',
         array_filter([
@@ -93,7 +94,7 @@ it('lists accessible nested entities when their parent is not visible', function
     ]);
     $visibleChild->entity->update(['parent_id' => 999999]);
 
-    $entityType = EntityType::findOrFail(config('entities.ids.organisation'));
+    $entityType = EntityType::findOrFail(EntityTypeCode::Organisation->id());
     $response = $this->getJson(route('entities.index-api', [1, $entityType]));
 
     $response->assertSuccessful();

@@ -41,9 +41,9 @@
         <div class="blame flex flex-col gap-0.5 text-xs items-end">
             <span class="author block">
                 @if (empty($entity->updated_by) && !empty($entity->created_by))
-                    {{ \App\Facades\UserCache::name($entity->created_by) }}
+                    {{ UserCache::name($entity->created_by) }}
                 @elseif (!empty($entity->updated_by))
-                    {{ \App\Facades\UserCache::name($entity->updated_by) }}
+                    {{ UserCache::name($entity->updated_by) }}
                 @else
                     {{ __('crud.history.unknown') }}
                 @endif

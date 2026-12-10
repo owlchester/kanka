@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EntityTypeCode;
 use App\Facades\Module;
 use App\Models\Concerns\Sanitizable;
 use App\Observers\EntityTypeObserver;
@@ -133,7 +134,8 @@ class EntityType extends Model
      */
     public function getClass(): MiscModel|Model
     {
-        $className = 'App\Models\\' . Str::studly($this->code);
+        $className = EntityTypeCode::tryFrom($this->code)?->modelClass()
+            ?? 'App\Models\\' . Str::studly($this->code);
 
         return app()->make($className);
     }
@@ -143,7 +145,7 @@ class EntityType extends Model
      */
     public function getMiscClass(): MiscModel
     {
-        $className = 'App\Models\\' . Str::studly($this->code);
+        $className = EntityTypeCode::from($this->code)->modelClass();
 
         return app()->make($className);
     }
@@ -153,11 +155,7 @@ class EntityType extends Model
      */
     public function name(): string
     {
-        if (! empty($this->singular)) {
-            return $this->singular;
-        }
-
-        return Module::singular($this->id, __('entities.' . $this->code));
+        return Module::for($this)->singular();
     }
 
     /**
@@ -165,12 +163,7 @@ class EntityType extends Model
      */
     public function plural(): string
     {
-        // Custom module always uses the defined plural
-        if (! empty($this->plural)) {
-            return $this->plural;
-        }
-
-        return Module::plural($this->id, $this->defaultPluralKey());
+        return Module::for($this)->plural();
     }
 
     public function defaultPluralKey(): string
@@ -183,12 +176,7 @@ class EntityType extends Model
      */
     public function icon(): string
     {
-        // Custom module? Always use the icon
-        if (! empty($this->campaign_id)) {
-            return $this->icon;
-        }
-
-        return Module::duoIcon($this);
+        return Module::for($this)->icon();
     }
 
     /**

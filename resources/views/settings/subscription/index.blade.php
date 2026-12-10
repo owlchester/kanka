@@ -87,7 +87,7 @@
         </h2>
 
             <p>
-                {!! __('tiers.why', ['tiny' => '<a href="' . \App\Facades\Domain::toFront('about') . '" class="text-link" target="_blank" rel="noopener noreferrer">' . __('tiers.tiny') . '</a>']) !!}
+                {!! __('tiers.why', ['tiny' => '<a href="' . Domain::toFront('about') . '" class="text-link" target="_blank" rel="noopener noreferrer">' . __('tiers.tiny') . '</a>']) !!}
             </p>
 
         @if (!$hasManual)

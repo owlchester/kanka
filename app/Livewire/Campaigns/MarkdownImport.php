@@ -3,6 +3,7 @@
 namespace App\Livewire\Campaigns;
 
 use App\Enums\CampaignImportStatus;
+use App\Enums\EntityTypeCode;
 use App\Facades\Module;
 use App\Jobs\Campaigns\ImportMarkdown;
 use App\Models\Campaign;
@@ -42,16 +43,16 @@ class MarkdownImport extends Component
     {
         $this->campaign = $campaign;
         $this->import = $campaignImport;
-        $this->tagLabel = Module::plural(config('entities.ids.tag'), __('entities.tags'));
+        $this->tagLabel = Module::for(EntityTypeCode::Tag)->plural();
         $this->isPrivate = (bool) $campaign->entity_visibility;
 
         $excluded = [
-            config('entities.ids.bookmark'),
-            config('entities.ids.whiteboard'),
-            config('entities.ids.dice_roll'),
-            config('entities.ids.attribute_template'),
-            config('entities.ids.conversation'),
-            config('entities.ids.calendar'),
+            EntityTypeCode::Bookmark->id(),
+            EntityTypeCode::Whiteboard->id(),
+            EntityTypeCode::DiceRoll->id(),
+            EntityTypeCode::AttributeTemplate->id(),
+            EntityTypeCode::Conversation->id(),
+            EntityTypeCode::Calendar->id(),
         ];
 
         $this->entityTypes = app(EntityTypeService::class)

@@ -2,6 +2,7 @@
 
 namespace App\Observers;
 
+use App\Enums\EntityTypeCode;
 use App\Models\EntityAbility;
 use Illuminate\Database\Query\JoinClause;
 
@@ -26,7 +27,7 @@ class EntityAbilityObserver
                 ->leftJoin('entities as ae', function (JoinClause $join) {
                     $join
                         ->on('ae.entity_id', '=', 'a.id')
-                        ->where('ae.type_id', '=', config('entities.ids.ability'));
+                        ->where('ae.type_id', '=', EntityTypeCode::Ability->id());
                 })
                 ->where(function ($query) use ($entityAbility) {
                     $query->where('ae.id', $entityAbility->entity_id)

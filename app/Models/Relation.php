@@ -109,7 +109,7 @@ class Relation extends Model
      */
     public function owner(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Entity', 'owner_id', 'id');
+        return $this->belongsTo(Entity::class, 'owner_id', 'id');
     }
 
     /**
@@ -117,7 +117,7 @@ class Relation extends Model
      */
     public function target(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Entity', 'target_id', 'id');
+        return $this->belongsTo(Entity::class, 'target_id', 'id');
     }
 
     /**
@@ -125,7 +125,7 @@ class Relation extends Model
      */
     public function mirror(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Relation', 'mirror_id', 'id');
+        return $this->belongsTo(Relation::class, 'mirror_id', 'id');
     }
 
     /**

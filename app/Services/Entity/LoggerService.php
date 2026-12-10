@@ -3,6 +3,7 @@
 namespace App\Services\Entity;
 
 use App\Enums\ConversationTarget;
+use App\Enums\EntityTypeCode;
 use App\Facades\Identity;
 use App\Models\Conversation;
 use App\Models\Entity;
@@ -248,7 +249,7 @@ class LoggerService
         try {
             if ($attribute == 'location_id') {
                 $originalLocation = Entity::where('entity_id', $original)
-                    ->where('type_id', config('entities.ids.location'))
+                    ->where('type_id', EntityTypeCode::Location->id())
                     ->first();
                 if (! empty($originalLocation)) {
                     return (string) $originalLocation->name;

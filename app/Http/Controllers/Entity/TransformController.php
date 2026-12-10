@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Entity;
 
+use App\Enums\EntityTypeCode;
 use App\Exceptions\TranslatableException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\TransformEntityRequest;
@@ -28,7 +29,7 @@ class TransformController extends Controller
 
         $entities = $this->entityTypeService
             ->campaign($campaign)
-            ->exclude([$entity->entityType->id, config('entities.ids.bookmark')])
+            ->exclude([$entity->entityType->id, EntityTypeCode::Bookmark->id()])
             ->prepend(['' => __('entities/transform.fields.select_one')])
             ->toSelect();
 

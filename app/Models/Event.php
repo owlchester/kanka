@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\EntityEventTypes;
+use App\Enums\EntityTypeCode;
 use App\Models\Concerns\Acl;
 use App\Models\Concerns\HasCampaign;
 use App\Models\Concerns\Sanitizable;
@@ -53,7 +54,7 @@ class Event extends MiscModel
             ->select('events.*')
             ->leftJoin('entities as event_entity_order', function ($join) {
                 $join->on('event_entity_order.entity_id', '=', 'events.id')
-                    ->where('event_entity_order.type_id', config('entities.ids.event'));
+                    ->where('event_entity_order.type_id', EntityTypeCode::Event->id());
             })
             ->leftJoin('reminders as event_calendar_order', function ($join) {
                 $join->on('event_calendar_order.remindable_id', '=', 'event_entity_order.id')
@@ -126,7 +127,7 @@ class Event extends MiscModel
      */
     public function entityTypeId(): int
     {
-        return (int) config('entities.ids.event');
+        return (int) EntityTypeCode::Event->id();
     }
 
     /**

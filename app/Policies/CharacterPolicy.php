@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\EntityTypeCode;
 use App\Models\Character;
 use App\Models\User;
 
@@ -9,7 +10,7 @@ class CharacterPolicy extends MiscPolicy
 {
     public function entityTypeID(): int
     {
-        return config('entities.ids.character');
+        return EntityTypeCode::Character->id();
     }
 
     public function personality(User $user, Character $character): bool

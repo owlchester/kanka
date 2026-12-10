@@ -3,7 +3,7 @@
     'breadcrumbs' => [
         Breadcrumb::campaign($campaign)->entity($model->entity)->list(),
         Breadcrumb::show(),
-        \App\Facades\Module::plural(config('entities.ids.organisation'), __('entities.organisations'))
+        module('organisation')->plural()
     ],
     'centered' => true,
 ])

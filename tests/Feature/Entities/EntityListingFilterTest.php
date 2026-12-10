@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EntityTypeCode;
 use App\Models\Ability;
 use App\Models\Character;
 use App\Models\EntityType;
@@ -20,7 +21,7 @@ it('filters abilities by type and parent without treating the filter as navigati
     $root->entity->update(['type' => 'Spell']);
     $wrongType->entity->update(['type' => 'Feat']);
 
-    $entityType = EntityType::findOrFail(config('entities.ids.ability'));
+    $entityType = EntityType::findOrFail(EntityTypeCode::Ability->id());
     $filters = [
         'type' => 'Spell',
         'parent_id' => $parent->entity->id,
@@ -58,7 +59,7 @@ it('filters abilities without parents when no parent is selected', function () {
     $child = Ability::factory()->create(['campaign_id' => 1]);
     $child->entity->update(['parent_id' => $parent->entity->id]);
 
-    $entityType = EntityType::findOrFail(config('entities.ids.ability'));
+    $entityType = EntityType::findOrFail(EntityTypeCode::Ability->id());
     $response = $this->getJson(route('entities.index-api', [
         1,
         $entityType,
@@ -80,7 +81,7 @@ it('includes nested entities in search results and marks the listing criteria ac
         'parent_id' => $parent->entity->id,
     ]);
 
-    $entityType = EntityType::findOrFail(config('entities.ids.ability'));
+    $entityType = EntityType::findOrFail(EntityTypeCode::Ability->id());
     $response = $this->getJson(route('entities.index-api', [
         1,
         $entityType,
@@ -106,7 +107,7 @@ it('filters entity listings by gallery and legacy image fields', function () {
     $galleryEntity->entity->updateQuietly(['image_uuid' => $galleryImage->id]);
     $legacyEntity->entity->forceFill(['image_path' => 'legacy/character.png'])->saveQuietly();
 
-    $entityType = EntityType::findOrFail(config('entities.ids.character'));
+    $entityType = EntityType::findOrFail(EntityTypeCode::Character->id());
     $listingUrl = fn (int $hasImage): string => route('entities.index-api', [
         1,
         $entityType,
@@ -146,7 +147,7 @@ it('orders entity listings by entity timestamps without exposing them as columns
         'updated_at' => '2021-01-01 00:00:00',
     ])->saveQuietly();
 
-    $entityType = EntityType::findOrFail(config('entities.ids.character'));
+    $entityType = EntityType::findOrFail(EntityTypeCode::Character->id());
     $response = $this->getJson(route('entities.index-api', [
         1,
         $entityType,

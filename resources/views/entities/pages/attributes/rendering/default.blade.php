@@ -4,7 +4,7 @@ $inSection = false;
 if ($attributes->count() === 0) {
     return;
 }
-$sections = \App\Facades\Attributes::organise($attributes);
+$sections = Attributes::organise($attributes);
 $uid = 1;
 ?>
 
@@ -66,7 +66,7 @@ $uid = 1;
                                 {!! $attribute->mappedValue() !!}
                             @endif
 
-                            @if(\App\Facades\Attributes::isLoop($attribute->name))
+                            @if(Attributes::isLoop($attribute->name))
                                 <x-icon class="fa-regular fa-warning" title="{{ __('entities/attributes.errors.loop') }}" tooltip />
                             @endif
                         </div>

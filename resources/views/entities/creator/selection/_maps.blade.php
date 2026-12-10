@@ -3,7 +3,7 @@
     @include('entities.creator.selection._main', [
         'singular' => 'map',
         'plural' => 'maps',
-        'id' => config('entities.ids.map'),
+        'id' => module('map')->id(),
     ])
     @include('entities.creator.selection._full', ['key' => 'maps'])
 </div>

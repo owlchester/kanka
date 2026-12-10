@@ -32,7 +32,7 @@ class FaqTranslation extends Model
      */
     public function faq(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Faq', 'faq_id', 'id');
+        return $this->belongsTo(Faq::class, 'faq_id', 'id');
     }
 
     public function scopeLocale(Builder $query, string $locale = 'en'): Builder

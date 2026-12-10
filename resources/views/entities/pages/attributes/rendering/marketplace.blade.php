@@ -46,7 +46,7 @@ if (!isset($entity)) {
             type: {
                 id: {{ \Illuminate\Support\Js::from($entity->type_id) }},
                 code: {{ \Illuminate\Support\Js::from($entity->entityType->code) }},
-                custom: {{ \Illuminate\Support\Js::from(\App\Facades\Module::singular($entity->type_id)) }},
+                custom: {{ \Illuminate\Support\Js::from(module($entity->type_id)->customSingular()) }},
             },
             type_field: {{ \Illuminate\Support\Js::from($entity->type) }},
             attributes: {

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EntityTypeCode;
 use App\Enums\FilterOption;
 use App\Facades\CampaignLocalization;
 use App\Models\Concerns\Acl;
@@ -127,7 +128,7 @@ class Family extends MiscModel
 
     public function members(): BelongsToMany
     {
-        $query = $this->belongsToMany('App\Models\Character', 'character_family');
+        $query = $this->belongsToMany(Character::class, 'character_family');
         $campaign = CampaignLocalization::getCampaign();
         if (auth()->guest() || ! auth()->user()->can('admin', $campaign)) {
             $query->wherePivot('is_private', false);
@@ -159,7 +160,7 @@ class Family extends MiscModel
             ->distinct('characters.id')
             ->join('entities', function ($join) {
                 $join->on('entities.entity_id', '=', 'characters.id')
-                    ->where('entities.type_id', config('entities.ids.character'));
+                    ->where('entities.type_id', EntityTypeCode::Character->id());
             })
             ->leftJoin('character_family as cf', function ($join) {
                 $join->on('cf.character_id', '=', 'characters.id');
@@ -205,7 +206,7 @@ class Family extends MiscModel
      */
     public function entityTypeId(): int
     {
-        return (int) config('entities.ids.family');
+        return (int) EntityTypeCode::Family->id();
     }
 
     /**

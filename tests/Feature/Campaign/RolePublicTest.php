@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\CampaignVisibility;
+use App\Enums\EntityTypeCode;
 use App\Enums\Permission;
 use App\Models\Campaign;
 use App\Models\CampaignRoleUser;
@@ -109,7 +110,7 @@ it('bulk toggles public categories for active modules only when enabling and all
         $publicRole->permissions()
             ->where('action', Permission::View->value)
             ->whereNull('entity_id')
-            ->where('entity_type_id', '!=', config('entities.ids.bookmark'))
+            ->where('entity_type_id', '!=', EntityTypeCode::Bookmark->id())
             ->count()
     )->toBe(0);
 

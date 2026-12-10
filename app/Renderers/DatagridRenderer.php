@@ -2,6 +2,7 @@
 
 namespace App\Renderers;
 
+use App\Enums\EntityTypeCode;
 use App\Facades\Module;
 use App\Models\Bookmark;
 use App\Models\Entity;
@@ -170,19 +171,19 @@ class DatagridRenderer
                 $class = (! empty($column['parent']) ? $this->hidden : $class) . ' w-14';
             } elseif ($type == 'location') {
                 $class .= ' ' . $this->hidden;
-                $label = Arr::get($column, 'label', Module::singular(config('entities.ids.location'), __('entities.location')));
+                $label = Arr::get($column, 'label', Module::for(EntityTypeCode::Location)->singular());
                 $html = $this->route('location.name', $label);
             } elseif ($type == 'entityLocations') {
                 $class .= ' ' . $this->hidden;
-                $label = Arr::get($column, 'label', Module::plural(config('entities.ids.location'), __('entities.locations')));
+                $label = Arr::get($column, 'label', Module::for(EntityTypeCode::Location)->plural());
                 $html = $this->route('locations', $label);
             } elseif ($type == 'organisation') {
                 $class .= ' ' . $this->hidden;
-                $label = Arr::get($column, 'label', Module::singular(config('entities.ids.organisation'), __('entities.organisation')));
+                $label = Arr::get($column, 'label', Module::for(EntityTypeCode::Organisation)->singular());
                 $html = $this->route('organisation.name', $label);
             } elseif ($type == 'character') {
                 $class .= ' ' . $this->hidden;
-                $label = Arr::get($column, 'label', Module::singular(config('entities.ids.character'), __('entities.character')));
+                $label = Arr::get($column, 'label', Module::for(EntityTypeCode::Character)->singular());
                 $html = $this->route(
                     'character.name',
                     $label

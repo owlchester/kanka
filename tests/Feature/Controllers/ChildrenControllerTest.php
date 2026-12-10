@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\CampaignVisibility;
+use App\Enums\EntityTypeCode;
 use App\Http\Middleware\ReplicationSwitcher;
 use App\Models\Campaign;
 use App\Models\Character;
@@ -17,8 +18,8 @@ it('redirects legacy children routes from the child id to the entity id', functi
     $this->asUser()->withCampaign();
     $campaign = Campaign::findOrFail(1);
     $creation = app(StandardEntityCreationService::class)->campaign($campaign);
-    $creation->entityType(EntityType::findOrFail(config('entities.ids.character')))->create(['name' => 'Unrelated']);
-    $child = $creation->entityType(EntityType::findOrFail(config("entities.ids.$type")))->create(['name' => 'Parent']);
+    $creation->entityType(EntityType::findOrFail(EntityTypeCode::Character->id()))->create(['name' => 'Unrelated']);
+    $child = $creation->entityType(EntityTypeCode::from($type)->entityType())->create(['name' => 'Parent']);
     $module = $child->entity->entityType->pluralCode();
 
     expect($child->id)->not->toBe($child->entity->id);
@@ -33,7 +34,7 @@ it('checks guest visibility before redirecting legacy children routes', function
     $this->asUser()->withCampaign(['visibility_id' => CampaignVisibility::public->value]);
     $campaign = Campaign::findOrFail(1);
     $child = app(StandardEntityCreationService::class)->campaign($campaign)
-        ->entityType(EntityType::findOrFail(config('entities.ids.note')))
+        ->entityType(EntityType::findOrFail(EntityTypeCode::Note->id()))
         ->create(['name' => 'Parent', 'is_private' => $private]);
 
     Auth::forgetGuards();
@@ -51,7 +52,7 @@ it('checks guest visibility before redirecting legacy children routes', function
 it('does not resolve deleted or foreign children through a legacy route', function () {
     $this->asUser()->withCampaign()->withCampaigns();
     $creation = app(StandardEntityCreationService::class)
-        ->entityType(EntityType::findOrFail(config('entities.ids.note')));
+        ->entityType(EntityType::findOrFail(EntityTypeCode::Note->id()));
     $local = $creation->campaign(Campaign::findOrFail(1))->create(['name' => 'Deleted parent']);
     $foreign = $creation->campaign(Campaign::findOrFail(2))->create(['name' => 'Foreign parent']);
     $local->entity->delete();

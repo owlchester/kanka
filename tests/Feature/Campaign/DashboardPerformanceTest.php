@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EntityTypeCode;
 use App\Enums\Widget;
 use App\Livewire\Widgets\GalleryCarousel;
 use App\Livewire\Widgets\RandomEntity;
@@ -23,7 +24,7 @@ it('does not query entities or mentions on initial dashboard load for recent lis
     $widget = CampaignDashboardWidget::factory()->create([
         'campaign_id' => 1,
         'widget' => Widget::Recent,
-        'entity_type_id' => config('entities.ids.character'),
+        'entity_type_id' => EntityTypeCode::Character->id(),
         'config' => ['text' => 'Recent Characters'],
     ]);
     $widget->tags()->attach($tag->id);
@@ -136,7 +137,7 @@ it('picks a random entity without ORDER BY RAND and handles empty results', func
     $widget = CampaignDashboardWidget::factory()->create([
         'campaign_id' => 1,
         'widget' => Widget::Random,
-        'entity_type_id' => config('entities.ids.character'),
+        'entity_type_id' => EntityTypeCode::Character->id(),
     ]);
 
     expect($widget->randomEntity())->toBeNull();

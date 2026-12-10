@@ -2,6 +2,7 @@
 
 namespace App\Renderers\Layouts\Family;
 
+use App\Enums\EntityTypeCode;
 use App\Facades\Module;
 use App\Renderers\Layouts\Columns\Standard;
 use App\Renderers\Layouts\Layout;
@@ -21,7 +22,7 @@ class Character extends Layout
             ],
             'character_id' => [
                 'key' => 'name',
-                'label' => Module::singular(config('entities.ids.character'), __('entities.character')),
+                'label' => Module::for(EntityTypeCode::Character)->singular(),
                 'render' => Standard::CHARACTER,
             ],
             'type' => [
@@ -33,12 +34,12 @@ class Character extends Layout
             ],
             'locations' => [
                 'key' => 'locations',
-                'label' => Module::plural(config('entities.ids.location'), __('entities.locations')),
+                'label' => Module::for(EntityTypeCode::Location)->plural(),
                 'render' => Standard::ENTITY_LOCATIONS,
             ],
             'families' => [
                 'key' => 'families',
-                'label' => Module::plural(config('entities.ids.family'), __('entities.families')),
+                'label' => Module::for(EntityTypeCode::Family)->plural(),
                 'render' => Standard::ENTITYLIST,
                 'with' => ['characterFamilies', 'family'],
                 'visible' => function () {

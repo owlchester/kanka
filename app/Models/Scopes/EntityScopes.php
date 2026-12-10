@@ -3,6 +3,7 @@
 namespace App\Models\Scopes;
 
 use App\Enums\EntityEventTypes;
+use App\Enums\EntityTypeCode;
 use App\Models\Campaign;
 use App\Models\Concerns\FiltersEntityFields;
 use App\Models\Entity;
@@ -122,8 +123,8 @@ trait EntityScopes
             $typeNames = explode(',', $types);
             $typeIds = [];
             foreach ($typeNames as $type) {
-                $id = config('entities.ids.' . $type);
-                if (empty($id)) {
+                $id = EntityTypeCode::tryFromAny($type)?->id();
+                if ($id === null) {
                     continue;
                 }
                 $typeIds[] = $id;
@@ -257,7 +258,7 @@ trait EntityScopes
                     ->orderBy('cd.year', $order)
                     ->orderBy('cd.month', $order)
                     ->orderBy('cd.day', $order);
-            } elseif ($field === 'participants_count' && (int) $entityType?->id === (int) config('entities.ids.event')) {
+            } elseif ($field === 'participants_count' && (int) $entityType?->id === (int) EntityTypeCode::Event->id()) {
                 $participant = new EventParticipant;
                 $query->orderBy(
                     $participant->newQuery()
@@ -270,7 +271,7 @@ trait EntityScopes
                 $query->leftJoin('entity_tags as tags_order', 'tags_order.entity_id', '=', $entityTable . '.id')
                     ->leftJoin('entities as tag_order', function ($join) {
                         $join->on('tag_order.entity_id', '=', 'tags_order.tag_id')
-                            ->where('tag_order.type_id', config('entities.ids.tag'));
+                            ->where('tag_order.type_id', EntityTypeCode::Tag->id());
                     })
                     ->orderBy('tag_order.name', $order);
             } elseif (! in_array($field, $entityFields) && $entityType?->isStandard()) {
@@ -348,7 +349,7 @@ trait EntityScopes
                 } elseif ($field !== 'locations') {
                     $visible = $this->visibleRelationshipTargets($table . '.' . $targetKey, $type, privatePivot: true);
                     $constraint = static function ($subquery) use ($visible): void {
-                        $subquery->where('entities.type_id', config('entities.ids.character'));
+                        $subquery->where('entities.type_id', EntityTypeCode::Character->id());
                         $visible($subquery);
                     };
                 }
@@ -473,7 +474,7 @@ trait EntityScopes
                     }
                 } elseif ($name === 'member_id') {
                     // @phpstan-ignore-next-line
-                    $memberTable = $entityType?->id == config('entities.ids.family')
+                    $memberTable = $entityType?->id == EntityTypeCode::Family->id()
                         ? ['table' => 'character_family', 'fk' => 'family_id']
                         : ['table' => 'organisation_member', 'fk' => 'organisation_id'];
                     if ($option === 'exclude') {
@@ -503,7 +504,7 @@ trait EntityScopes
         }
 
         if (Arr::get($filters, 'member_id_option') === 'none') {
-            $memberTable = $entityType?->id == config('entities.ids.family')
+            $memberTable = $entityType?->id == EntityTypeCode::Family->id()
                 ? ['table' => 'character_family', 'fk' => 'family_id']
                 : ['table' => 'organisation_member', 'fk' => 'organisation_id'];
             $query->whereNotExists(

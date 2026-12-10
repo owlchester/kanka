@@ -38,7 +38,7 @@
         </ul>
 
         <div class="pt-1">
-            <a href="{{ \App\Facades\Domain::appBaseUrl() }}" class="btn2 btn-primary">
+            <a href="{{ Domain::appBaseUrl() }}" class="btn2 btn-primary">
                 {{ __('campaigns/custom-domain.inactive.back_to_app', ['app' => config('app.name')]) }}
             </a>
         </div>

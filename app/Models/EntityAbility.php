@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EntityTypeCode;
 use App\Enums\Visibility;
 use App\Models\Concerns\Blameable;
 use App\Models\Concerns\HasVisibility;
@@ -69,7 +70,7 @@ class EntityAbility extends Model
      */
     public function entity(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Entity');
+        return $this->belongsTo(Entity::class);
     }
 
     /**
@@ -77,7 +78,7 @@ class EntityAbility extends Model
      */
     public function ability(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Ability');
+        return $this->belongsTo(Ability::class);
     }
 
     public function scopeDefaultOrder(Builder $query): Builder
@@ -87,7 +88,7 @@ class EntityAbility extends Model
             ->leftJoin('entities as default_e', 'default_e.id', '=', 'entity_abilities.entity_id')
             ->leftJoin('entities as default_a', function ($join) {
                 $join->on('default_a.entity_id', '=', 'entity_abilities.ability_id')
-                    ->where('default_a.type_id', config('entities.ids.ability'));
+                    ->where('default_a.type_id', EntityTypeCode::Ability->id());
             })
             ->orderBy('position')
             ->orderBy('default_e.type')

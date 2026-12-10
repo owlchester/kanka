@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Campaign;
 
+use App\Enums\EntityTypeCode;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\Campaigns\Boosted;
 use App\Http\Requests\Campaigns\DefaultImageDestroy;
@@ -61,7 +62,7 @@ class DefaultImageController extends Controller
 
         $entityTypes = $this->entityTypeService
             ->campaign($campaign)
-            ->exclude(config('entities.ids.bookmark'))
+            ->exclude(EntityTypeCode::Bookmark->id())
             ->skip($ignore)
             ->toSelect();
 

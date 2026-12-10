@@ -310,7 +310,7 @@ class User extends \Illuminate\Foundation\Auth\User implements OAuthenticatable
      */
     public function passwordSecurity(): HasOne
     {
-        return $this->hasOne('App\Models\PasswordSecurity');
+        return $this->hasOne(PasswordSecurity::class);
     }
 
     /**

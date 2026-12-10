@@ -2,6 +2,7 @@
 
 namespace App\Services\Campaign;
 
+use App\Enums\EntityTypeCode;
 use App\Enums\SpotlightStatus;
 use App\Models\CampaignPlugin;
 use App\Models\Entity;
@@ -40,14 +41,14 @@ class AchievementService
             return Cache::get($cacheKey);
         }
 
-        $characters = $this->entityCount(config('entities.ids.character')) + $this->random();
-        $locations = $this->entityCount(config('entities.ids.location')) + $this->random();
-        $creatures = $this->entityCount(config('entities.ids.creature')) + $this->random();
-        $families = $this->entityCount(config('entities.ids.family')) + $this->random();
-        $organisations = $this->entityCount(config('entities.ids.organisation')) + $this->random();
-        $dead = $this->entityCount(config('entities.ids.character'), 3) + $this->random(10, 30);
-        $calendars = $this->entityCount(config('entities.ids.calendar')) + $this->random(5, 15);
-        $events = $this->entityCount(config('entities.ids.event')) + $this->random();
+        $characters = $this->entityCount(EntityTypeCode::Character->id()) + $this->random();
+        $locations = $this->entityCount(EntityTypeCode::Location->id()) + $this->random();
+        $creatures = $this->entityCount(EntityTypeCode::Creature->id()) + $this->random();
+        $families = $this->entityCount(EntityTypeCode::Family->id()) + $this->random();
+        $organisations = $this->entityCount(EntityTypeCode::Organisation->id()) + $this->random();
+        $dead = $this->entityCount(EntityTypeCode::Character->id(), 3) + $this->random(10, 30);
+        $calendars = $this->entityCount(EntityTypeCode::Calendar->id()) + $this->random(5, 15);
+        $events = $this->entityCount(EntityTypeCode::Event->id()) + $this->random();
 
         $tags = $this->taggedEntities() + $this->random();
         $plugins = $this->plugins() + $this->random(2, 9);
@@ -286,7 +287,7 @@ class AchievementService
         return MapMarker::leftJoin('maps as m', 'm.id', 'map_markers.map_id')
             ->join('entities as e', function ($join) {
                 $join->on('e.entity_id', '=', 'm.id')
-                    ->where('e.type_id', config('entities.ids.map'));
+                    ->where('e.type_id', EntityTypeCode::Map->id());
             })
             ->where('m.campaign_id', $this->campaign->id)
             ->whereNull('e.deleted_at')

@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EntityTypeCode;
 use App\Models\CampaignDashboardWidget;
 use App\Models\Character;
 
@@ -37,7 +38,7 @@ it('applies child field filters through the canonical dashboard entity query', f
 
     $widget = CampaignDashboardWidget::factory()->create([
         'campaign_id' => 1,
-        'entity_type_id' => config('entities.ids.character'),
+        'entity_type_id' => EntityTypeCode::Character->id(),
         'config' => ['filters' => 'title=Dashboard match'],
     ]);
 

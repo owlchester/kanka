@@ -3,6 +3,7 @@
 namespace App\Services\Entity;
 
 use App\Enums\EntityEventTypes;
+use App\Enums\EntityTypeCode;
 use App\Enums\Visibility;
 use App\Models\Entity;
 use App\Models\Scopes\VisibilityIDScope;
@@ -15,11 +16,11 @@ class EntryDateService
 {
     public static function types(int $typeId): array
     {
-        if ($typeId === (int) config('entities.ids.character')) {
+        if ($typeId === (int) EntityTypeCode::Character->id()) {
             return ['birth' => EntityEventTypes::birth, 'death' => EntityEventTypes::death];
         }
 
-        if (in_array($typeId, [config('entities.ids.family'), config('entities.ids.location'), config('entities.ids.organisation')])) {
+        if (in_array($typeId, [EntityTypeCode::Family->id(), EntityTypeCode::Location->id(), EntityTypeCode::Organisation->id()])) {
             return ['founded' => EntityEventTypes::founded];
         }
 

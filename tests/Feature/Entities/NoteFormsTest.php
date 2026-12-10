@@ -1,12 +1,13 @@
 <?php
 
+use App\Enums\EntityTypeCode;
 use App\Models\Campaign;
 use App\Models\EntityType;
 
 it('uses the note-specific parent field in the filter and bulk edit forms', function () {
     $this->asUser()->withCampaign();
     $campaign = Campaign::findOrFail(1);
-    $type = EntityType::findOrFail(config('entities.ids.note'));
+    $type = EntityType::findOrFail(EntityTypeCode::Note->id());
 
     $this->get(route('filters.form', [$campaign, $type]))->assertOk()
         ->assertViewHas('filters', fn (array $filters) => collect($filters)->contains(

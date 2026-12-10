@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Entities;
 
+use App\Enums\EntityTypeCode;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreCustomEntity;
 use App\Models\Campaign;
@@ -21,7 +22,6 @@ use App\Traits\CampaignAware;
 use App\Traits\GuestAuthTrait;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 
 class EditController extends Controller
 {
@@ -82,7 +82,7 @@ class EditController extends Controller
 
         if (! $request instanceof FormRequest) {
             $validationClass = $entity->entityType->isStandard()
-                ? 'App\Http\Requests\Store' . Str::studly($entity->entityType->code)
+                ? EntityTypeCode::from($entity->entityType->code)->storeRequestClass()
                 : StoreCustomEntity::class;
             $request = app($validationClass);
         }

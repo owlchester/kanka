@@ -2,6 +2,7 @@
 
 namespace App\Traits;
 
+use App\Enums\EntityTypeCode;
 use App\Facades\CampaignLocalization;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -22,7 +23,8 @@ trait ResolvesNewForeignEntities
         $fields = [];
         foreach ($this->foreignEntityFields ?? [] as $field) {
             $key = str_replace('_id', '', $field);
-            $fields[$field] = ['App\\Models\\' . Str::studly($key), config("entities.ids.{$key}")];
+            $code = EntityTypeCode::from($key);
+            $fields[$field] = [$code->modelClass(), $code->id()];
         }
 
         return $fields;
@@ -41,14 +43,14 @@ trait ResolvesNewForeignEntities
         }
 
         $typeCode = Str::snake(Str::after(class_basename($this), 'Store'));
-        $entityTypeId = config("entities.ids.{$typeCode}");
+        $code = EntityTypeCode::tryFrom($typeCode);
 
-        if (empty($entityTypeId)) {
+        if ($code === null) {
             return [];
         }
 
         return [
-            'parent_id' => ['App\\Models\\' . Str::studly($typeCode), $entityTypeId],
+            'parent_id' => [$code->modelClass(), $code->id()],
         ];
     }
 

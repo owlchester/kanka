@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Campaign;
 
+use App\Enums\EntityTypeCode;
 use App\Facades\Datagrid;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreCampaignRole;
@@ -147,7 +148,7 @@ class RoleController extends Controller
 
         $entityTypeService = $this->entityTypeService
             ->campaign($campaign)
-            ->exclude([config('entities.ids.bookmark')]);
+            ->exclude([EntityTypeCode::Bookmark->id()]);
 
         if ($campaignRole->isPublic()) {
             $entityTypeService->withDisabled();
@@ -326,7 +327,7 @@ class RoleController extends Controller
 
         $entityTypeService = $this->entityTypeService
             ->campaign($campaign)
-            ->exclude([config('entities.ids.bookmark')]);
+            ->exclude([EntityTypeCode::Bookmark->id()]);
 
         if ($campaignRole->isPublic()) {
             $entityTypeService->withDisabled();

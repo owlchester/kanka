@@ -48,7 +48,7 @@ $loadedElements = [];
             </div>
         </div>
         <div class="timeline-era-body entity-content">
-            {!! \App\Facades\Mentions::mapAny($era)  !!}
+            {!! Mentions::mapAny($era)  !!}
             <x-word-count :count="$era->words" />
         </div>
     </x-box>

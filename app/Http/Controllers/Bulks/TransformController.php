@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Bulks;
 
+use App\Enums\EntityTypeCode;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Bulks\Transform;
 use App\Models\Campaign;
@@ -23,7 +24,7 @@ class TransformController extends Controller
     {
         $entityTypes = $this->entityTypeService
             ->campaign($campaign)
-            ->exclude([$entityType->id, config('entities.ids.bookmark')])
+            ->exclude([$entityType->id, EntityTypeCode::Bookmark->id()])
             ->prepend(['' => __('entities/transform.fields.select_one')])
             ->toSelect();
         $entities = $request->get('entities');

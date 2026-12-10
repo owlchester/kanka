@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EntityTypeCode;
 use App\Models\Campaign;
 use App\Models\Character;
 use App\Models\Entity;
@@ -44,7 +45,7 @@ it('quick creates abbreviated entities without a client flag', function (string 
         $entityType->icon = 'fa-solid fa-gear';
         $entityType->save();
     } else {
-        $entityType = EntityType::findOrFail(config('entities.ids.' . $type));
+        $entityType = EntityTypeCode::from($type)->entityType();
     }
     $tag = Tag::factory()->create(['campaign_id' => $campaign->id]);
     $request = Request::create('/', 'POST', [
