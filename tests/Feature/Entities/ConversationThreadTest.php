@@ -4,6 +4,7 @@ use App\Enums\CampaignVisibility;
 use App\Enums\ConversationTarget;
 use App\Enums\Permission;
 use App\Http\Middleware\ReplicationSwitcher;
+use App\Models\Campaign;
 use App\Models\CampaignPermission;
 use App\Models\Character;
 use App\Models\Conversation;
@@ -171,4 +172,76 @@ it('enables conversations by default on newly created campaigns', function () {
         ->create();
 
     expect((bool) $campaign->setting->conversations)->toBeTrue();
+});
+
+it('lists, adds, and removes participants via JSON', function () {
+    $this->conversation->update(['target_id' => ConversationTarget::entities]);
+    $speaker = Character::factory()->create(['campaign_id' => 1])->entity;
+    $participantsUrl = route('conversations.conversation_participants.index', [1, $this->conversation]);
+
+    $this->getJson($participantsUrl)->assertOk()
+        ->assertJsonPath('participants', [])
+        ->assertJsonPath('speakers', []);
+
+    $response = $this->postJson($participantsUrl, [
+        'entity_ids' => [$speaker->id],
+    ])->assertCreated()
+        ->assertJsonPath('participants.0.participant_id', $speaker->id)
+        ->assertJsonPath('speakers.0.id', $speaker->id);
+
+    $deleteUrl = $response->json('participants.0.delete_url');
+    $this->deleteJson($deleteUrl)->assertOk()
+        ->assertJsonPath('participants', [])
+        ->assertJsonPath('speakers', []);
+});
+
+it('rejects participants from another campaign', function () {
+    $this->conversation->update(['target_id' => ConversationTarget::entities]);
+    $otherCampaign = Campaign::factory()->create();
+    $foreignEntity = Character::factory()->create(['campaign_id' => $otherCampaign->id])->entity;
+    $foreignUser = User::factory()->create();
+    $participantsUrl = route('conversations.conversation_participants.store', [1, $this->conversation]);
+
+    $this->postJson($participantsUrl, ['entity_ids' => [$foreignEntity->id]])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('entity_ids');
+
+    $this->conversation->update(['target_id' => ConversationTarget::users]);
+    $this->postJson($participantsUrl, ['user_ids' => [$foreignUser->id]])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('user_ids');
+});
+
+it('lets authors edit and delete messages older than one hour', function () {
+    $author = User::firstOrFail();
+    $message = ConversationMessage::factory()->for($this->conversation)->for($author, 'participant')->create();
+    $this->travel(3)->hours();
+
+    $this->putJson($this->thread . '/' . $message->id, ['message' => 'Edited much later'])
+        ->assertOk()
+        ->assertJsonPath('data.message', 'Edited much later');
+
+    $this->deleteJson($this->thread . '/' . $message->id)
+        ->assertOk()
+        ->assertJsonPath('success', true);
+});
+
+it('lets campaign admins delete another member message but not non-admin players', function () {
+    $admin = User::firstOrFail();
+    $message = ConversationMessage::factory()->for($this->conversation)->for($admin, 'participant')->create();
+
+    $playerRole = $this->conversation->campaign->roles()->where('is_public', false)->where('is_admin', false)->firstOrFail();
+    CampaignPermission::create([
+        'campaign_role_id' => $playerRole->id,
+        'action' => Permission::Update->value,
+        'entity_type_id' => $this->conversation->entity->type_id,
+        'access' => true,
+    ]);
+
+    $this->asPlayer();
+    $this->deleteJson($this->thread . '/' . $message->id)->assertForbidden();
+
+    $playerMessage = ConversationMessage::factory()->for($this->conversation)->for(auth()->user(), 'participant')->create();
+    $this->actingAs($admin);
+    $this->deleteJson($this->thread . '/' . $playerMessage->id)->assertOk();
 });

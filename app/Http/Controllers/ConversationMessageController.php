@@ -82,7 +82,7 @@ class ConversationMessageController extends Controller
             abort(500);
         }
 
-        if (request()->ajax()) {
+        if (request()->expectsJson()) {
             return response()->json([
                 'success' => true,
             ]);
