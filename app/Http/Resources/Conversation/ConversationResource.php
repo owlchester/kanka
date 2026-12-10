@@ -3,6 +3,8 @@
 namespace App\Http\Resources\Conversation;
 
 use App\Models\Conversation;
+use App\Models\Entity;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class ConversationResource extends JsonResource
@@ -13,7 +15,11 @@ class ConversationResource extends JsonResource
     {
         /** @var Conversation $resource */
         $resource = $this->resource;
-        $query = $resource->messages()->with('participant')->limit(self::PAGE_SIZE + 1);
+        $query = $resource->messages()
+            ->with(['participant' => fn (MorphTo $morph) => $morph->morphWith([
+                Entity::class => ['image', 'entityType'],
+            ])])
+            ->limit(self::PAGE_SIZE + 1);
         $forward = $request->filled('newest');
         if ($forward) {
             $query->where('id', '>', $request->integer('newest'))->oldest('id');

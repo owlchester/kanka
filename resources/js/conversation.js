@@ -4,7 +4,7 @@ import Conversation from './components/conversation/Conversation.vue'
 const element = document.getElementById('conversation')
 
 if (element) {
-    const { api, target, speakers, closed, canManage, participants, send, trans } = element.dataset
+    const { api, target, speakers, closed, canManage, participants, participantsStore, mentionUrl, title, send, trans } = element.dataset
 
     createApp(Conversation, {
         api,
@@ -13,6 +13,9 @@ if (element) {
         closed: closed === '1',
         canManage: canManage === '1',
         participants,
+        participantsStore,
+        mentionUrl,
+        title,
         send,
         trans: JSON.parse(trans),
     }).mount(element)

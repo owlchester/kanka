@@ -6,6 +6,7 @@ use App\Facades\CampaignLocalization;
 use App\Models\ConversationMessage;
 use App\Models\Entity;
 use App\Models\User;
+use App\Services\Images\Avatar;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class ConversationMessageResource extends JsonResource
@@ -16,6 +17,13 @@ class ConversationMessageResource extends JsonResource
         /** @var ConversationMessage $resource */
         $resource = $this->resource;
 
+        $avatar = null;
+        if ($resource->participant instanceof Entity) {
+            $avatar = Avatar::for($resource->participant)->fallback()->size(40)->thumbnail();
+        } elseif ($resource->participant instanceof User && $resource->participant->hasAvatar()) {
+            $avatar = $resource->participant->getAvatarUrl(40);
+        }
+
         return [
             'id' => $resource->id,
             'from_id' => $resource->participant_id,
@@ -23,6 +31,7 @@ class ConversationMessageResource extends JsonResource
             'entity' => $resource->participant instanceof Entity ? $resource->participant->name : null,
             'entity_url' => $resource->participant instanceof Entity ? $resource->participant->url() : null,
             'entity_id' => $resource->participant instanceof Entity ? $resource->participant_id : null,
+            'avatar' => $avatar,
             'message' => $resource->message,
             'created_at' => $resource->created_at->diffForHumans(),
             'created_at_iso' => $resource->created_at->toISOString(),

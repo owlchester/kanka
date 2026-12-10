@@ -1,15 +1,26 @@
 <?php /** @var \App\Models\Conversation $model */ ?>
 @php
 $conversation = $entity->child;
+$conversation->loadMissing([
+    'participants.participant' => fn (\Illuminate\Database\Eloquent\Relations\MorphTo $morph) => $morph->morphWith([
+        \App\Models\Entity::class => ['image', 'entityType'],
+    ]),
+]);
 $viewer = auth()->user();
 $canManage = $viewer?->can('update', $entity) ?? false;
 $speakers = [];
 if ($canManage && ! $conversation->is_closed) {
     foreach ($conversation->postingParticipants($viewer) as $speaker) {
-        $speakers[] = ['id' => $speaker->id, 'name' => $speaker->name];
+        $speakers[] = [
+            'id' => $speaker->id,
+            'name' => $speaker->name,
+            'avatar' => \App\Services\Images\Avatar::for($speaker)->fallback()->size(40)->thumbnail(),
+        ];
     }
 }
-$participantUrl = $canManage ? route('conversations.conversation_participants.index', [$campaign, $conversation]) : null;
+$participantUrl = route('conversations.conversation_participants.index', [$campaign, $conversation]);
+$participantsStoreUrl = $canManage ? route('conversations.conversation_participants.store', [$campaign, $conversation]) : '';
+$mentionUrl = $canManage ? route('search.mention', $campaign) : '';
 $translations = json_encode([
  'edit' => __('crud.edit'),
  'copy' => __('crud.actions.copy'),
@@ -40,6 +51,10 @@ $translations = json_encode([
  'saving' => __('conversations.messages.saving'),
  'editing' => __('conversations.messages.editing'),
  'actions' => __('conversations.messages.actions'),
+ 'add_participant' => __('conversations.participants.add'),
+ 'search_entity' => __('conversations.participants.search_placeholder'),
+ 'no_results' => __('conversations.participants.no_results'),
+ 'no_participants' => __('conversations.hints.empty'),
 ]);
 @endphp
 
@@ -80,6 +95,9 @@ $translations = json_encode([
                 data-closed="{{ $conversation->is_closed ? '1' : '0' }}"
                 data-can-manage="{{ $canManage ? '1' : '0' }}"
                 data-participants="{{ $participantUrl }}"
+                data-participants-store="{{ $participantsStoreUrl }}"
+                data-mention-url="{{ $mentionUrl }}"
+                data-title="{{ $entity->name }}"
                 data-send="{{ $canManage && ! $conversation->is_closed ? route('conversations.conversation_messages.store', [$campaign, $conversation]) : '' }}"
                 data-trans="{{ $translations }}"
             >

@@ -45,15 +45,18 @@ return [
         'speaking_as'       => 'Speaking as',
     ],
     'participants'  => [
+        'add'                   => 'Add participant',
         'create'    => [
             'success'   => 'Participant :entity added to the conversation.',
         ],
         'destroy'   => [
             'success'   => 'Participant :entity removed from the conversation.',
         ],
-        'helper'    => 'Add and remove participants from :name.',
-        'modal'     => 'Participants',
-        'title'     => 'Participants of :name',
+        'helper'                => 'Add and remove participants from :name.',
+        'modal'                 => 'Participants',
+        'no_results'            => 'No matching entities found.',
+        'search_placeholder'    => 'Search entities to add…',
+        'title'                 => 'Participants of :name',
     ],
     'placeholders'  => [
         'name'  => 'Name of the conversation',

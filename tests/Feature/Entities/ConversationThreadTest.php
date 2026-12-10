@@ -12,6 +12,7 @@ use App\Models\ConversationMessage;
 use App\Models\EntityType;
 use App\Models\User;
 use App\Services\Campaign\CreateService;
+use App\Services\Images\Avatar;
 
 beforeEach(function () {
     $this->asUser()->withCampaign(['visibility_id' => CampaignVisibility::public]);
@@ -41,7 +42,8 @@ it('lets guests and read-only members read but not post', function (bool $guest)
     $this->getJson($this->thread)->assertOk()
         ->assertJsonPath('data.messages.0.message', 'We meet at dawn.')
         ->assertJsonPath('data.messages.0.can_edit', false)
-        ->assertJsonPath('data.messages.0.can_delete', false);
+        ->assertJsonPath('data.messages.0.can_delete', false)
+        ->assertJsonStructure(['data' => ['messages' => [['avatar']]]]);
     $this->postJson($this->thread, ['message' => 'Hello'])->assertForbidden();
 })->with([true, false]);
 
@@ -69,8 +71,16 @@ it('offers registered entity speakers in participant order and only accepts thos
     }
     $this->get($this->page)->assertOk()
         ->assertSee('data-speakers="' . e(json_encode([
-            ['id' => $first->id, 'name' => $first->name],
-            ['id' => $second->id, 'name' => $second->name],
+            [
+                'id' => $first->id,
+                'name' => $first->name,
+                'avatar' => Avatar::for($first)->fallback()->size(40)->thumbnail(),
+            ],
+            [
+                'id' => $second->id,
+                'name' => $second->name,
+                'avatar' => Avatar::for($second)->fallback()->size(40)->thumbnail(),
+            ],
         ])) . '"', false);
 
     $this->postJson($this->thread, ['entity_id' => $unlisted->id, 'message' => 'Not a participant'])

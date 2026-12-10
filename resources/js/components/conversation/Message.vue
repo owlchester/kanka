@@ -9,21 +9,40 @@
             editing ? 'bg-base-300' : 'bg-base-200',
         ]"
     >
-        <div :class="grouped ? 'sr-only' : 'flex flex-wrap items-baseline gap-x-2 gap-y-0.5'">
-            <strong class="min-w-0 wrap-anywhere text-sm">
-                <a v-if="!grouped && message.entity_url" class="text-link" :href="message.entity_url">{{ message.entity }}</a>
-                <template v-else>{{ message.user ?? message.entity ?? trans.user_unknown }}</template>
-            </strong>
-            <time class="text-xs text-base-content/75" :datetime="message.created_at_iso" :title="timestamp">
-                {{ message.created_at }}
-            </time>
-        </div>
-        <div class="flex min-w-0 items-start gap-2">
-            <p class="comment-text min-w-0 grow whitespace-pre-wrap wrap-anywhere py-1">{{ message.message }}</p>
-            <span v-if="message.is_updated" class="mt-1.5 shrink-0 text-xs text-base-content/75" :title="message.updated_at">
-                {{ trans.is_updated }}
-            </span>
-            <div class="shrink-0">
+        <div class="flex min-w-0 items-start gap-3">
+            <div v-if="!grouped" class="mt-0.5 w-9 shrink-0">
+                <img
+                    v-if="message.avatar"
+                    :src="message.avatar"
+                    :alt="speakerName"
+                    class="h-9 w-9 rounded-full object-cover"
+                >
+                <span
+                    v-else
+                    class="flex h-9 w-9 items-center justify-center rounded-full bg-base-300 text-xs font-semibold uppercase text-base-content"
+                    aria-hidden="true"
+                >
+                    {{ speakerInitial }}
+                </span>
+            </div>
+            <div v-else class="w-9 shrink-0" aria-hidden="true"></div>
+
+            <div class="min-w-0 grow">
+                <div :class="grouped ? 'sr-only' : 'flex flex-wrap items-baseline gap-x-2 gap-y-0.5'">
+                    <strong class="min-w-0 wrap-anywhere text-sm">
+                        <a v-if="!grouped && message.entity_url" class="text-link" :href="message.entity_url">{{ message.entity }}</a>
+                        <template v-else>{{ speakerName }}</template>
+                    </strong>
+                    <time class="text-xs text-base-content/75" :datetime="message.created_at_iso" :title="timestamp">
+                        {{ message.created_at }}
+                    </time>
+                </div>
+                <div class="flex min-w-0 items-start gap-2">
+                    <p class="comment-text min-w-0 grow whitespace-pre-wrap wrap-anywhere py-1">{{ message.message }}</p>
+                    <span v-if="message.is_updated" class="mt-1.5 shrink-0 text-xs text-base-content/75" :title="message.updated_at">
+                        {{ trans.is_updated }}
+                    </span>
+                    <div class="shrink-0">
                 <button
                     :id="`conversation-actions-${message.id}`"
                     ref="trigger"
@@ -69,6 +88,8 @@
                         </template>
                     </div>
                 </div>
+                    </div>
+                </div>
             </div>
         </div>
         <p v-if="failed" class="pb-2 text-right text-sm" role="alert">{{ trans.request_failed }}</p>
@@ -97,6 +118,8 @@ const trigger = ref(null)
 const menu = ref(null)
 const actionClass = 'flex min-h-8 w-full items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-base-200 focus-visible:bg-base-200 disabled:opacity-50'
 const timestamp = computed(() => new Date(props.message.created_at_iso).toLocaleString(document.documentElement.lang || undefined))
+const speakerName = computed(() => props.message.user ?? props.message.entity ?? props.trans.user_unknown)
+const speakerInitial = computed(() => speakerName.value.slice(0, 1))
 
 const popover = {
     content: () => menu.value,
