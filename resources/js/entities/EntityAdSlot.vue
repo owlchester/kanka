@@ -1,7 +1,15 @@
 <template>
-    <div class="w-full flex items-center justify-center py-2">
-        <div :id="desktopAdId"></div>
-        <div :id="mobileAdId"></div>
+    <div :class="containerClass">
+        <span
+            aria-hidden="true"
+            class="pointer-events-none select-none absolute inset-0 flex items-center justify-center text-xs uppercase tracking-widest text-neutral-content/70"
+        >
+            {{ label }}
+        </span>
+        <div class="relative z-10 flex items-center justify-center">
+            <div :id="desktopAdId"></div>
+            <div :id="mobileAdId"></div>
+        </div>
     </div>
 </template>
 
@@ -12,10 +20,18 @@ const props = withDefaults(
     defineProps<{
         idx: number
         variant?: 'grid' | 'table'
+        label?: string
     }>(),
     {
         variant: 'grid',
+        label: 'Advertisement',
     },
+)
+
+const containerClass = computed(() =>
+    props.variant === 'grid'
+        ? 'relative overflow-hidden rounded border border-dashed border-base-300 bg-base-100/60 flex items-center justify-center w-full min-h-[116px] sm:w-[396px] lg:w-[404px] sm:min-h-[250px]'
+        : 'relative overflow-hidden rounded border border-dashed border-base-300 bg-base-100/60 flex items-center justify-center w-full min-h-[106px] py-2',
 )
 
 const desktopAdId = computed(() => `nitro-${props.variant}-${props.idx}`)
@@ -36,11 +52,16 @@ onMounted(() => {
         return
     }
 
+    const desktopSizes: [string, string][] =
+        props.variant === 'grid'
+            ? [['300', '250']]
+            : [
+                  ['728', '90'],
+                  ['300', '250'],
+              ]
+
     nitroAds.createAd(desktopAdId.value, {
-        sizes: [
-            ['728', '90'],
-            ['300', '250'],
-        ],
+        sizes: desktopSizes,
         report: reportConfig,
         mediaQuery: '(min-width: 768px)',
         renderVisibleOnly: true,

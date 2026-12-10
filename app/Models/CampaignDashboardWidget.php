@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
-use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
@@ -71,7 +71,7 @@ class CampaignDashboardWidget extends Model
         'widget' => Widget::class,
     ];
 
-    protected LengthAwarePaginator $cachedEntities;
+    protected Paginator $cachedEntities;
 
     /**
      * @return BelongsTo<Entity, $this>
@@ -168,17 +168,7 @@ class CampaignDashboardWidget extends Model
 
     public function scopePositioned(Builder $query): Builder
     {
-        return $query->with([
-            'entity', 'entity.image', 'entity.entityType', 'entity.header',
-            'entity.child' => fn ($child) => $child
-                ->morphWith($this->previewChildRelations())
-                ->morphWithCount([Conversation::class => ['participants']]),
-            //            'tags',
-            'entity.mentions', 'entity.mentions.target', 'entity.mentions.target.tags:id,name,slug',
-            'entity.mentions.target.entityType:id,code,is_special',
-            'entityType',
-        ])
-            ->orderBy('position');
+        return $query->orderBy('position');
     }
 
     public function scopeOnDashboard(Builder $query, ?CampaignDashboard $dashboard = null): Builder
@@ -327,12 +317,8 @@ class CampaignDashboardWidget extends Model
         }
         $relations = [
             'image:campaign_id,id,ext,focus_x,focus_y,version',
-            'entityType:id,code,is_special',
+            'entityType:id,code,is_special,icon,campaign_id',
             'status',
-            'mentions',
-            'mentions.target',
-            'mentions.target.tags',
-            'mentions.target.entityType:id,code,is_special',
         ];
 
         // Use the same canonical filter path as entity lists and saved bookmarks.
@@ -356,14 +342,27 @@ class CampaignDashboardWidget extends Model
             ->inTags($this->tags->pluck('id')->toArray())
             ->inTypes($this->entityType?->id)
             ->with($relations)
-            ->paginate(10, ['*'], 'page', $page);
+            ->simplePaginate(10, ['*'], 'page', $page);
 
         if ($this->conf('singular')) {
-            $this->cachedEntities->getCollection()->take(1)->loadMissing([
+            $singularRelations = [
+                'header',
+                'mentions',
+                'mentions.target',
+                'mentions.target.tags:id,name,slug',
+                'mentions.target.entityType:id,code,is_special,icon,campaign_id',
                 'child' => fn ($child) => $child
-                    ->morphWith($this->previewChildRelations())
+                    ->morphWith(self::previewChildRelations())
                     ->morphWithCount([Conversation::class => ['participants']]),
-            ]);
+            ];
+            if ($this->showAttributes()) {
+                $singularRelations[] = 'pinnedAttributes';
+            }
+            if ($this->showRelations()) {
+                $singularRelations[] = 'pinnedRelations';
+            }
+
+            $this->cachedEntities->getCollection()->take(1)->loadMissing($singularRelations);
         }
 
         return $this->cachedEntities;
@@ -381,15 +380,13 @@ class CampaignDashboardWidget extends Model
 
         if ($this->entityType) {
             if ($this->entityType->isCustom()) {
-                return $base
+                $query = $base
                     ->filter($this->filterOptions())
                     ->inTags($this->tags->pluck('id')->toArray())
                     ->whereNotIn('entities.id', Dashboard::excluding())
-                    ->inTypes($this->entityType->id)
-                    ->with(['image', 'entityType', 'header', 'tags'])
-                    // We cannot use inRandomOrder, because for some reason, when copled with livewire, it always returns RAND(0)
-                    ->orderByRaw('RAND()')
-                    ->first();
+                    ->inTypes($this->entityType->id);
+
+                return $this->pickRandomEntity($query, ['image', 'entityType', 'header', 'status', 'tags']);
             }
             $model = $this->entityType->getClass();
 
@@ -406,21 +403,45 @@ class CampaignDashboardWidget extends Model
             $base = $base->filter($filterService->filters(), $this->entityType);
         }
 
-        return $base
+        $query = $base
             ->inTags($this->tags->pluck('id')->toArray())
             ->whereNotIn('type_id', [config('entities.ids.attribute_template'), config('entities.ids.conversation'), config('entities.ids.tag')])
             ->whereNotIn('entities.id', Dashboard::excluding())
-            ->inTypes($this->entityType?->id)
-            ->with(['image', 'entityType', 'header', 'tags',
-                'child' => fn ($child) => $child
-                    ->morphWith($this->previewChildRelations())
-                    ->morphWithCount([Conversation::class => ['participants']]),
-            ])
-            ->orderByRaw('RAND()')
-            ->first();
+            ->inTypes($this->entityType?->id);
+
+        return $this->pickRandomEntity($query, [
+            'image',
+            'entityType',
+            'header',
+            'status',
+            'tags',
+            'child' => fn ($child) => $child
+                ->morphWith(self::previewChildRelations())
+                ->morphWithCount([Conversation::class => ['participants']]),
+        ]);
     }
 
-    protected function previewChildRelations(): array
+    /**
+     * Pick a single random entity using count + offset to avoid ORDER BY RAND() filesorts.
+     */
+    protected function pickRandomEntity(Builder $query, array $relations): ?Entity
+    {
+        $count = (clone $query)->count();
+        if ($count === 0) {
+            return null;
+        }
+
+        /** @var ?Entity $entity */
+        $entity = $query
+            ->with($relations)
+            ->offset(random_int(0, $count - 1))
+            ->limit(1)
+            ->first();
+
+        return $entity;
+    }
+
+    public static function previewChildRelations(): array
     {
         return [
             Quest::class => ['instigator'],

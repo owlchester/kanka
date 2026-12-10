@@ -31,6 +31,9 @@ return [
         'remove'                => 'Remove override',
         'roles_title'           => 'Roles',
         'view'                  => 'Can view',
+        'view_as_empty'         => 'No matching members.',
+        'view_as_filter'        => 'Filter members…',
+        'view_as_truncated'     => 'Showing :shown of :total members. Type to filter.',
     ],
     'toggle'    => [
         'current'   => 'Current',

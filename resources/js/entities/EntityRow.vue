@@ -28,8 +28,13 @@
         <td v-for="col in visibleColumns" :key="col.key" :class="[cellClass(col), 'entity-cell-' + col.type]">
             <!-- Avatar -->
             <template v-if="col.type === 'avatar'">
-                <a :href="entity.urls.show" class="block avatar w-8 h-8 rounded-full cover-background"
+                <a v-if="entity.images.thumb" :href="entity.urls.show" class="block avatar w-8 h-8 rounded-full cover-background"
                    :style="{ backgroundImage: `url('${entity.images.thumb}')` }" :title="entity.name" />
+                <a v-else :href="entity.urls.show"
+                   class="flex items-center justify-center avatar w-8 h-8 rounded-full bg-base-200 text-base-content/50"
+                   :title="entity.name">
+                    <i :class="entity.images.icon || 'fa-regular fa-cube'" class="text-sm" aria-hidden="true" />
+                </a>
             </template>
 
             <!-- Name -->

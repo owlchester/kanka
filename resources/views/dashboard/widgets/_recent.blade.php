@@ -8,8 +8,8 @@ use Illuminate\Support\Str;
  * @var \App\Models\Tag $tag
  */
 $entityType = $widget->conf('entity');
-$entities = $widget->entities();
 if (($widget->conf('singular'))) {
+    $entities = $widget->entities();
     $entityString = !empty($entityType) ? (!$widget->conf('singular') ? $entityType : $moduleService->singular($entityType, 'entities.' . Str::plural($entityType))) : null;
 
     if ($entities->count() > 0) {

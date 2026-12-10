@@ -11,6 +11,7 @@ use App\Jobs\SubscriptionEndJob;
 use App\Models\SubscriptionCancellation;
 use App\Traits\UserAware;
 use Carbon\Carbon;
+use Laravel\Cashier\Subscription;
 
 class CancellationService
 {
@@ -33,15 +34,21 @@ class CancellationService
             throw new TranslatableException('subscription/cancellation.errors.not_subscribed');
         }
 
+        /** @var Subscription $subscription */
+        $subscription = $this->user->subscription('kanka');
+
         try {
-            $subscription = $this->user->subscription('kanka');
+            $this->cancelSubscription($subscription);
             if ($subscription->getAttribute('paused_until') !== null) {
                 $subscription->forceFill(['paused_until' => null])->save();
             }
-            $subscription->cancel();
         } catch (\Exception $e) {
-            // On local machines, subs get dropped from stripe and it causes issues
-            $this->user->subscription('kanka')->delete();
+            if (app()->isLocal()) {
+                // On local machines, subs get dropped from stripe and it causes issues
+                $subscription->delete();
+            } else {
+                throw $e;
+            }
         }
 
         app(YearlyNudgeService::class)->user($this->user)->forgetCache();
@@ -56,7 +63,7 @@ class CancellationService
             'secondary' => $this->request->reason_secondary,
             'custom' => $this->request->reason_custom,
             'tier' => $this->user->pledge ?? 'Owlbear',
-            'duration' => $this->user->subscription('kanka')->created_at->diffInDays(Carbon::now()),
+            'duration' => $subscription->created_at->diffInDays(Carbon::now()),
         ]);
 
         // Anything that can fail, send to a queue
@@ -65,7 +72,12 @@ class CancellationService
         // Dispatch the job when the subscription actually ends
         SubscriptionEndJob::dispatch($this->user)
             ->delay(
-                $this->user->subscription('kanka')->ends_at
+                $subscription->ends_at
             );
+    }
+
+    protected function cancelSubscription(Subscription $subscription): void
+    {
+        $subscription->cancel();
     }
 }

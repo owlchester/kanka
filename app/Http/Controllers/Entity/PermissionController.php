@@ -6,6 +6,7 @@ use App\Enums\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StorePermission;
 use App\Models\Campaign;
+use App\Models\CampaignRoleUser;
 use App\Models\Entity;
 use App\Services\PermissionService;
 use Illuminate\Http\Request;
@@ -45,32 +46,22 @@ class PermissionController extends Controller
             Permission::Posts,
         ];
 
-        $rolesData = [];
-        foreach ($campaign->roles()->withoutAdmin()->get() as $role) {
-            $this->permissionService->reset()->role($role);
-            $perms = [];
-            $inherited = [];
-            foreach ($actions as $action) {
-                $this->permissionService->action($action);
-                $perms[$action->value] = $this->permissionService->selected('role');
-                $inherited[$action->value] = $this->permissionService->inherited();
-            }
-
-            $rolesData[] = [
-                'id' => $role->id,
-                'name' => $role->name,
-                'is_public' => $role->isPublic(),
-                'role_url' => $user->can('update', $role) ? route('campaign_roles.show', [$campaign, $role]) : null,
-                'public_warning' => $role->isPublic() && ! $campaign->isPublic(),
-                'perms' => $perms,
-                'inherited' => $inherited,
-            ];
-        }
+        $roles = $campaign->roles()->withoutAdmin()->get();
 
         $membersCatalog = [];
+        $switchableMemberNames = [];
         foreach ($campaign->nonAdminMembers()->with('user')->get() as $member) {
             if (! $member->user) {
                 continue;
+            }
+
+            $member->setRelation('campaign', $campaign);
+            $switchUrl = ($isAdmin && $user->can('switch', $member))
+                ? route('identity.switch-entity', [$campaign, $member, $entity])
+                : null;
+
+            if ($switchUrl !== null) {
+                $switchableMemberNames[$member->user_id] = $member->user->name;
             }
 
             $this->permissionService->reset()->user($member->user);
@@ -90,13 +81,53 @@ class PermissionController extends Controller
                 'name' => $member->user->name,
                 'initials' => $member->user->initials(),
                 'avatar' => $member->user->hasAvatar() ? $member->user->getAvatarUrl(40) : null,
-                'switch_url' => ($isAdmin && $user->can('switch', $member))
-                    ? route('identity.switch-entity', [$campaign, $member, $entity])
-                    : null,
+                'switch_url' => $switchUrl,
                 'perms' => $perms,
                 'inherited' => $inherited,
                 'inherited_access' => $inheritedAccess,
                 'has_override' => isset($entityPermissions['user'][$member->user_id]),
+            ];
+        }
+
+        $roleMemberMap = $switchableMemberNames !== []
+            ? CampaignRoleUser::query()
+                ->whereIn('campaign_role_id', $roles->pluck('id'))
+                ->get(['campaign_role_id', 'user_id'])
+                ->groupBy('campaign_role_id')
+            : collect();
+
+        $rolesData = [];
+        foreach ($roles as $role) {
+            $this->permissionService->reset()->role($role);
+            $perms = [];
+            $inherited = [];
+            foreach ($actions as $action) {
+                $this->permissionService->action($action);
+                $perms[$action->value] = $this->permissionService->selected('role');
+                $inherited[$action->value] = $this->permissionService->inherited();
+            }
+
+            $memberIds = [];
+            if (! $role->isPublic() && $switchableMemberNames !== []) {
+                $memberIds = $roleMemberMap->get($role->id, collect())
+                    ->pluck('user_id')
+                    ->unique()
+                    ->filter(fn (int $userId) => isset($switchableMemberNames[$userId]))
+                    ->values()
+                    ->all();
+
+                usort($memberIds, fn (int $a, int $b) => strnatcasecmp($switchableMemberNames[$a], $switchableMemberNames[$b]));
+            }
+
+            $rolesData[] = [
+                'id' => $role->id,
+                'name' => $role->name,
+                'is_public' => $role->isPublic(),
+                'role_url' => $user->can('update', $role) ? route('campaign_roles.show', [$campaign, $role]) : null,
+                'public_warning' => $role->isPublic() && ! $campaign->isPublic(),
+                'perms' => $perms,
+                'inherited' => $inherited,
+                'member_ids' => $memberIds,
             ];
         }
 
