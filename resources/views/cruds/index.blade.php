@@ -45,7 +45,6 @@
 @section('modals')
     @parent
     @includeWhen(auth()->check(), 'cruds.datagrids.bulks.modals')
-    @includeWhen(auth()->check(), 'layouts.datagrid.delete-forms', ['models' => \App\Facades\Datagrid::deleteForms(), 'params' => []])
 @endsection
 
 @section('og')

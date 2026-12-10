@@ -1,5 +1,5 @@
 let datagrid2DeleteConfirm = false;
-let form;
+let pendingDeleteForm = null;
 
 const datagridObserver = new IntersectionObserver(function(entries) {
     entries.forEach(entry => {
@@ -94,10 +94,6 @@ const loadDatagrid = (element, datagrid) => {
             if (res.data.html) {
                 target.innerHTML = res.data.html;
             }
-            if (res.data.deletes) {
-                const forms = document.querySelector('#datagrid-delete-forms');
-                if (forms) forms.innerHTML = res.data.deletes;
-            }
             if (res.data.url) {
                 window.history.pushState({}, "", res.data.url);
             }
@@ -105,9 +101,10 @@ const loadDatagrid = (element, datagrid) => {
             initDatagrid(newDatagrid);
             window.triggerEvent();
         })
-        .catch(err => {
-            //console.error('datagrid2 error', datagrid, datagrid.parentNode);
-            //datagrid.querySelector('tfoot')?.classList.add('bg-danger');
+        .catch(() => {
+            datagrid.querySelector('thead')?.classList.remove('hidden');
+            datagrid.querySelector('tbody')?.classList.remove('hidden');
+            datagrid.querySelector('tfoot')?.classList.add('hidden');
         });
 };
 
@@ -139,10 +136,18 @@ const registerBulk = (datagrid) => {
         }
     });
 
-    document.querySelector('#datagrid-action-confirm')?.addEventListener('click', function () {
-        window.closeDialog('datagrid-bulk-delete');
-        form.submit();
-    });
+    const confirmBtn = document.querySelector('#datagrid-action-confirm');
+    if (confirmBtn && confirmBtn.dataset.loaded !== '1') {
+        confirmBtn.dataset.loaded = '1';
+        confirmBtn.addEventListener('click', function () {
+            window.closeDialog('datagrid-bulk-delete');
+            if (pendingDeleteForm) {
+                const formToSubmit = pendingDeleteForm;
+                pendingDeleteForm = null;
+                formToSubmit.submit();
+            }
+        });
+    }
 };
 
 const registerBulkSubmit = (datagrid, submit) => {
@@ -157,13 +162,14 @@ const registerBulkSubmit = (datagrid, submit) => {
     submit.addEventListener('click', function (e) {
         e.preventDefault();
         datagrid.parentNode.querySelector('.datagrid-bulk-actions [data-dropdown]')?._tippy?.hide();
-        form = submit.closest('form') || datagrid.closest('form');
+        const targetForm = submit.closest('form') || datagrid.closest('form');
 
-        const action = form.querySelector('input[name="action"]');
+        const action = targetForm.querySelector('input[name="action"]');
         action.value = submit.dataset.action;
 
         if (submit.dataset.action === 'delete') {
             if (datagrid2DeleteConfirm === false) {
+                pendingDeleteForm = targetForm;
                 window.openDialog('datagrid-bulk-delete');
                 return false;
             }
@@ -172,7 +178,7 @@ const registerBulkSubmit = (datagrid, submit) => {
         // Disable the whole dropdown and replace it with a spinning wheel
         datagrid.parentNode.querySelectorAll('.datagrid-bulk-actions .btn2')?.forEach(ele => ele.classList.add('btn-disabled'));
         datagrid.parentNode.querySelector('.datagrid-bulk-actions .btn2').classList.add('loading');
-        form.submit();
+        targetForm.submit();
     });
 };
 
@@ -189,10 +195,10 @@ const registerBulkClick = (datagrid, element) => {
     element.addEventListener('click', function (e) {
         e.preventDefault();
         datagrid.parentNode.querySelector('.datagrid-bulk-actions [data-dropdown]')?._tippy?.hide();
-        form = datagrid.closest('form');
+        const targetForm = datagrid.closest('form');
 
         axios.post(
-            form.getAttribute('action') + '?action=edit',
+            targetForm.getAttribute('action') + '?action=edit',
             {model: checkedModels(datagrid)}
         )
         .then(res => {

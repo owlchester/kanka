@@ -180,6 +180,10 @@
     "file": "assets/tippy.esm-CnBRltuW.js",
     "name": "tippy.esm"
   },
+  "_tomSelectPagination-BytW0iV0.js": {
+    "file": "assets/tomSelectPagination-BytW0iV0.js",
+    "name": "tomSelectPagination"
+  },
   "_uploadRequest-BwrLJcjN.js": {
     "file": "assets/uploadRequest-BwrLJcjN.js",
     "name": "uploadRequest"
@@ -318,7 +322,7 @@
     "isDynamicEntry": true
   },
   "resources/css/app.css": {
-    "file": "assets/app-CPRJXFrn.css",
+    "file": "assets/app-lf4jdTJn.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -327,7 +331,7 @@
     ]
   },
   "resources/css/auth.css": {
-    "file": "assets/auth-CzxqqDnm.css",
+    "file": "assets/auth-C3fQkvWz.css",
     "src": "resources/css/auth.css",
     "isEntry": true,
     "name": "auth",
@@ -354,7 +358,7 @@
     ]
   },
   "resources/css/front.css": {
-    "file": "assets/front-Cp3baDcY.css",
+    "file": "assets/front-DZambQaP.css",
     "src": "resources/css/front.css",
     "isEntry": true,
     "name": "front",
@@ -426,7 +430,7 @@
     ]
   },
   "resources/css/vendor.css": {
-    "file": "assets/vendor-Bene2Tm8.css",
+    "file": "assets/vendor-DR5gE8cU.css",
     "src": "resources/css/vendor.css",
     "isEntry": true,
     "name": "vendor",
@@ -461,7 +465,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-BDuTFUtw.js",
+    "file": "assets/app-j_H5wUh_.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -469,6 +473,7 @@
       "_preload-helper-oofcKs94.js",
       "_index-BCn5QfZZ.js",
       "_coloris-CzWPJjQD.js",
+      "_tomSelectPagination-BytW0iV0.js",
       "_sortable.esm-DdTU3J9A.js",
       "_dialog-BQ1OI-Hf.js",
       "_coloris-DsKOFKq5.js",
@@ -557,7 +562,7 @@
     ]
   },
   "resources/js/components/maps/MarkerPanel.vue": {
-    "file": "assets/MarkerPanel-C1NWLVGF.js",
+    "file": "assets/MarkerPanel-DsdYiNUx.js",
     "name": "MarkerPanel",
     "src": "resources/js/components/maps/MarkerPanel.vue",
     "isDynamicEntry": true,
@@ -567,6 +572,7 @@
       "resources/js/maps/explore.js",
       "_preload-helper-oofcKs94.js",
       "_coloris-CzWPJjQD.js",
+      "_tomSelectPagination-BytW0iV0.js",
       "__commonjsHelpers-Cpj98o6Y.js",
       "_vue-tippy.esm-browser-DXp02vn2.js",
       "_tippy.esm-CnBRltuW.js",
@@ -741,7 +747,7 @@
     ]
   },
   "resources/js/entities/reader.js": {
-    "file": "assets/reader-DZTdiXAT.js",
+    "file": "assets/reader-CI4aw8LH.js",
     "name": "reader",
     "src": "resources/js/entities/reader.js",
     "isDynamicEntry": true,
@@ -751,6 +757,7 @@
       "_preload-helper-oofcKs94.js",
       "_index-BCn5QfZZ.js",
       "_coloris-CzWPJjQD.js",
+      "_tomSelectPagination-BytW0iV0.js",
       "_sortable.esm-DdTU3J9A.js",
       "_dialog-BQ1OI-Hf.js",
       "_coloris-DsKOFKq5.js",
@@ -861,7 +868,7 @@
     "isEntry": true
   },
   "resources/js/maps/explore.js": {
-    "file": "assets/explore-BQzCYvkI.js",
+    "file": "assets/explore-CKKNW8gm.js",
     "name": "explore",
     "src": "resources/js/maps/explore.js",
     "isEntry": true,

@@ -2,7 +2,7 @@
 
 namespace App\Renderers;
 
-use App\Models\Entity;
+use App\Models\Campaign;
 use App\Renderers\Layouts\Columns\Action;
 use App\Renderers\Layouts\Columns\Checkbox;
 use App\Renderers\Layouts\Columns\Column;
@@ -11,17 +11,17 @@ use App\Renderers\Layouts\Header;
 use App\Renderers\Layouts\Layout;
 use App\Traits\CampaignAware;
 use App\Traits\EntityTypeAware;
-use App\View\Components\EntityLink;
 use Closure;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Route;
-use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Str;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use UnitEnum;
 
-class DatagridRenderer2
+class DatagridRenderer
 {
     use CampaignAware;
     use EntityTypeAware;
@@ -34,25 +34,28 @@ class DatagridRenderer2
 
     protected Layout $layout;
 
-    protected array $deleteForms = [];
-
     /** Action params for the edit/delete */
     protected array $actionParams = [];
 
     /** If permissions are checked or not. If false, assume we are admin. */
     protected bool $permissions = true;
 
-    protected $routeName = null;
+    protected ?string $routeName = null;
 
     protected array $routeOptions = [];
 
-    protected array $bulks;
+    protected ?array $bulks = null;
 
-    protected Closure $highlight;
+    protected ?Closure $highlight = null;
 
     public function layout(string|Layout $layout): self
     {
-        $this->deleteForms = [];
+        $this->bulks = null;
+        $this->routeName = null;
+        $this->routeOptions = [];
+        $this->actionParams = [];
+        $this->permissions = true;
+        $this->highlight = null;
         $this->showCheckboxes = false;
         $this->actionRoute = null;
 
@@ -91,7 +94,7 @@ class DatagridRenderer2
     public function route(string $route, ?array $options = null): self
     {
         $this->routeName = $route;
-        $this->routeOptions = $options;
+        $this->routeOptions = $options ?? [];
 
         return $this;
     }
@@ -154,14 +157,11 @@ class DatagridRenderer2
         foreach ($this->layout->visibleColumns() as $key => $col) {
             $columns[] = (new Standard($model, $col))->campaign($this->campaign);
         }
-        if ($this->hasActions() && auth()->check()) {
+        if ($this->hasActions()) {
             $action = new Action($model, $this->layout->actions(), $this->permissions);
             $action->params($this->actionParams);
             $action->actionRoute($this->actionRoute);
             $action->campaign($this->campaign);
-            if ($action->hasDelete()) {
-                $this->deleteForms[] = $model;
-            }
             $columns[] = $action;
         }
 
@@ -218,12 +218,7 @@ class DatagridRenderer2
 
     public function hasActions(): bool
     {
-        return ! empty($this->layout->actions());
-    }
-
-    public function deleteForms(): array
-    {
-        return $this->deleteForms;
+        return ! empty($this->layout->actions()) && auth()->check();
     }
 
     public function permissions(bool $permissions): self
@@ -304,7 +299,7 @@ class DatagridRenderer2
      */
     public function isHighlighted(mixed $row): bool
     {
-        if (! isset($this->highlight)) {
+        if ($this->highlight === null) {
             return false;
         }
 
@@ -322,20 +317,22 @@ class DatagridRenderer2
                 // @phpstan-ignore-next-line
                 $val = $val->value;
             }
-            $attributes[] = 'data-' . $attr . '="' . $val . '"';
+            $attributes[] = 'data-' . $attr . '="' . e((string) $val) . '"';
         }
 
         return implode(' ', $attributes);
     }
 
-    protected function entityLink(Model $model): string
+    public function ajaxResponse(LengthAwarePaginator $rows, ?Campaign $campaign = null): JsonResponse
     {
-        if ($model instanceof Entity) {
-            return Blade::renderComponent(
-                new EntityLink($model, $this->campaign)
-            );
-        }
+        $html = view('layouts.datagrid._table', [
+            'rows' => $rows,
+            'campaign' => $campaign ?? $this->campaign,
+        ])->render();
 
-        return '__unknown__';
+        return response()->json([
+            'success' => true,
+            'html' => $html,
+        ]);
     }
 }

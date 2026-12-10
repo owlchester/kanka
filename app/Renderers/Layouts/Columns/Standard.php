@@ -38,11 +38,8 @@ class Standard extends Column
 
     public function __toString(): string
     {
-        if (! isset($this->config['render']) && isset($this->config['renter'])) {
-            return 'Misspelled _render_';
-        }
         if (! isset($this->config['render'])) {
-            return (string) $this->model->{$this->config['key']};
+            return e((string) $this->model->{$this->config['key']});
         }
 
         $render = $this->config['render'];

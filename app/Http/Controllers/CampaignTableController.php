@@ -113,14 +113,7 @@ abstract class CampaignTableController extends Controller
         }
 
         if ($request->ajax()) {
-            $html = view('layouts.datagrid._table', ['rows' => $models, 'campaign' => $campaign])->render();
-            $deletes = view('layouts.datagrid.delete-forms', ['models' => Datagrid::deleteForms(), 'params' => [], 'campaign' => $campaign])->render();
-
-            return response()->json([
-                'success' => true,
-                'html' => $html,
-                'deletes' => $deletes,
-            ]);
+            return Datagrid::ajaxResponse($models, $campaign);
         }
 
         return view('cruds.index', $data + ['filterService' => $this->filterService]);

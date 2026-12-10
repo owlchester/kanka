@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\EntityTypeCode;
+use App\Facades\Datagrid;
 use App\Models\Bookmark;
 use App\Models\Campaign;
 use App\Models\Character;
@@ -8,6 +9,7 @@ use App\Models\Entity;
 use App\Models\EntityType;
 use App\Models\Note;
 use App\Models\Relation;
+use Illuminate\Support\Facades\Auth;
 
 it('redirects bookmark entity listings to the bookmarks page', function () {
     $this->asUser()->withCampaign();
@@ -131,7 +133,7 @@ it('redirects relation creation to the edit route when requested', function () {
     $response->assertRedirect(route('relations.edit', [$campaign, $relation]));
 });
 
-it('renders bookmarks with DatagridRenderer2 without search, supports AJAX k/o sorting, and deletes a bookmark', function () {
+it('renders bookmarks with DatagridRenderer without search, supports AJAX k/o sorting, and deletes a bookmark', function () {
     $this->asUser()->withCampaign();
     $campaign = Campaign::findOrFail(1);
     $target = Note::factory()->create(['campaign_id' => 1])->entity;
@@ -164,7 +166,7 @@ it('renders bookmarks with DatagridRenderer2 without search, supports AJAX k/o s
         $this->withHeader('X-Requested-With', 'XMLHttpRequest')
             ->getJson(route('bookmarks.index', [$campaign, 'k' => $sortField, 'o' => 'desc']))
             ->assertOk()
-            ->assertJsonStructure(['success', 'html', 'deletes'])
+            ->assertJsonStructure(['success', 'html'])
             ->assertJsonPath('success', true);
         $this->flushHeaders();
     }
@@ -174,7 +176,7 @@ it('renders bookmarks with DatagridRenderer2 without search, supports AJAX k/o s
     $this->assertModelMissing($second);
 });
 
-it('renders campaign relations with DatagridRenderer2, preserves filters on k/o sort, and deletes relations with mirror handling', function () {
+it('renders campaign relations with DatagridRenderer, preserves filters on k/o sort, escapes plain-key columns, and deletes relations with mirror handling', function () {
     $this->asUser()->withCampaign()->withCharacters();
     $campaign = Campaign::findOrFail(1);
     $characters = Character::query()->orderBy('id')->get();
@@ -202,6 +204,24 @@ it('renders campaign relations with DatagridRenderer2, preserves filters on k/o 
         ->assertSee(route('relations.edit', [$campaign, $relA]))
         ->assertSee(route('relations.destroy', [$campaign, $relA]));
 
+    // Plain-key column escaping & guest header/body column parity
+    Datagrid::campaign($campaign)->layout(App\Renderers\Layouts\Campaign\Bookmark::class);
+    $xssBookmark = Bookmark::create([
+        'campaign_id' => $campaign->id,
+        'name' => 'Escaped check',
+        'position' => 1,
+    ]);
+    $xssBookmark->setAttribute('position', '<script>alert(1)</script>');
+    $renderedCols = collect(Datagrid::columns($xssBookmark))->map(fn ($col) => (string) $col)->implode('');
+    expect($renderedCols)->not->toContain('<script>alert(1)</script>')
+        ->toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
+
+    $user = auth()->user();
+    Auth::forgetGuards();
+    Datagrid::campaign($campaign)->layout(App\Renderers\Layouts\Campaign\Relation::class);
+    expect(count(Datagrid::headers()))->toBe(count(Datagrid::columns($relA)));
+    $this->actingAs($user);
+
     // Apply owner_id filter, then sort with k/o via AJAX and verify the filter is preserved
     $this->get(route('relations.index', [$campaign, 'owner_id' => $characters[0]->entity->id]))
         ->assertOk()
@@ -212,6 +232,7 @@ it('renders campaign relations with DatagridRenderer2, preserves filters on k/o 
         $this->withHeader('X-Requested-With', 'XMLHttpRequest')
             ->getJson(route('relations.index', [$campaign, 'k' => $sortField, 'o' => 'asc']))
             ->assertOk()
+            ->assertJsonStructure(['success', 'html'])
             ->assertJsonPath('success', true)
             ->assertSee('Ally')
             ->assertDontSee('Sworn Enemy');

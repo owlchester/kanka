@@ -85,8 +85,3 @@ $all = \Illuminate\Support\Number::format($model->allMembersCount());
     @endif
 
 </div>
-
-@section('modals')
-    @parent
-    <div id="datagrid-delete-forms"></div>
-@endsection

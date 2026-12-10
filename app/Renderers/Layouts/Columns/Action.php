@@ -76,11 +76,6 @@ class Action extends Column
         return 'text-center table-actions w-8 h-8';
     }
 
-    public function hasDelete(): bool
-    {
-        return in_array(Layout::ACTION_DELETE, $this->actions);
-    }
-
     protected function import(array $action): self
     {
         // No auth check? We good.

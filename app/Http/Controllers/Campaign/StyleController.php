@@ -51,14 +51,7 @@ class StyleController extends Controller
 
         // Ajax Datagrid
         if (request()->ajax()) {
-            $html = view('layouts.datagrid._table')->with('rows', $styles)->with('campaign', $campaign)->render();
-            $deletes = view('layouts.datagrid.delete-forms')->with('models', Datagrid::deleteForms())->with('campaign', $campaign)->render();
-
-            return response()->json([
-                'success' => true,
-                'html' => $html,
-                'deletes' => $deletes,
-            ]);
+            return Datagrid::ajaxResponse($styles, $campaign);
         }
 
         $theme = $campaign->theme;
