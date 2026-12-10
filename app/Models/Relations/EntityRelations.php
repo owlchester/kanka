@@ -110,8 +110,10 @@ trait EntityRelations
 
     /**
      * Call $entity->entityAttributes to avoid multiple calls to the db
+     *
+     * @return HasMany<Attribute, $this>
      */
-    public function entityAttributes()
+    public function entityAttributes(): HasMany
     {
         return $this->attributes()
             ->with(['entity' => function ($sub) {
@@ -210,7 +212,10 @@ trait EntityRelations
         return $this->hasMany('App\Models\Relation', 'owner_id', 'id');
     }
 
-    public function allRelationships()
+    /**
+     * @return HasMany<Relation, $this>
+     */
+    public function allRelationships(): HasMany
     {
         return
             $this
@@ -371,7 +376,10 @@ trait EntityRelations
             ->with('image');
     }
 
-    public function pinnedAttributes()
+    /**
+     * @return HasMany<Attribute, $this>
+     */
+    public function pinnedAttributes(): HasMany
     {
         return $this->entityAttributes()->where('is_pinned', 1);
     }
