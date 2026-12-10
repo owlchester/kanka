@@ -43,6 +43,13 @@ return [
         'send'              => 'Send',
         'sending'           => 'Sending…',
         'speaking_as'       => 'Speaking as',
+        'toolbar'           => [
+            'action'    => 'Action (/me)',
+            'bold'      => 'Bold',
+            'italic'    => 'Italic',
+            'mention'   => 'Mention entity (@)',
+            'quote'     => 'Quote',
+        ],
     ],
     'participants'  => [
         'add'                   => 'Add participant',

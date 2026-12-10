@@ -6,6 +6,7 @@ use App\Facades\CampaignLocalization;
 use App\Models\ConversationMessage;
 use App\Models\Entity;
 use App\Models\User;
+use App\Services\Conversation\MessageFormatterService;
 use App\Services\Images\Avatar;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -24,6 +25,12 @@ class ConversationMessageResource extends JsonResource
             $avatar = $resource->participant->getAvatarUrl(40);
         }
 
+        $formatter = app(MessageFormatterService::class);
+        if ($campaign !== null) {
+            $formatter->campaign($campaign);
+        }
+        $rawMessage = (string) $resource->message;
+
         return [
             'id' => $resource->id,
             'from_id' => $resource->participant_id,
@@ -32,7 +39,9 @@ class ConversationMessageResource extends JsonResource
             'entity_url' => $resource->participant instanceof Entity ? $resource->participant->url() : null,
             'entity_id' => $resource->participant instanceof Entity ? $resource->participant_id : null,
             'avatar' => $avatar,
-            'message' => $resource->message,
+            'message' => $rawMessage,
+            'message_html' => $formatter->toHtml($rawMessage),
+            'is_action' => $formatter->isAction($rawMessage),
             'created_at' => $resource->created_at->diffForHumans(),
             'created_at_iso' => $resource->created_at->toISOString(),
             'updated_at' => $resource->updated_at->diffForHumans(),

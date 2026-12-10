@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Services\Conversation;
+
+use App\Services\MentionsService;
+use App\Traits\CampaignAware;
+use App\Traits\MentionTrait;
+use Illuminate\Support\Str;
+
+class MessageFormatterService
+{
+    use CampaignAware;
+    use MentionTrait;
+
+    public function isAction(string $raw): bool
+    {
+        return str_starts_with(ltrim($raw), '/me ');
+    }
+
+    public function toHtml(string $raw): string
+    {
+        $text = $this->isAction($raw)
+            ? mb_substr(ltrim($raw), 4)
+            : $raw;
+
+        if (trim($text) === '') {
+            return '';
+        }
+
+        $placeholders = [];
+        $protected = (string) preg_replace_callback(
+            self::MENTION_PATTERN,
+            function (array $matches) use (&$placeholders): string {
+                $token = 'KANKAMENTION' . count($placeholders) . 'TOKEN';
+                $placeholders[$token] = e($matches[0]);
+
+                return $token;
+            },
+            $text
+        );
+
+        $html = Str::markdown($protected, [
+            'html_input' => 'escape',
+            'allow_unsafe_links' => false,
+            'renderer' => [
+                'soft_break' => "<br>\n",
+            ],
+        ]);
+
+        if ($placeholders !== []) {
+            $html = strtr($html, $placeholders);
+        }
+
+        if (isset($this->campaign)) {
+            $html = app(MentionsService::class)
+                ->campaign($this->campaign)
+                ->mapText($html);
+        }
+
+        return trim($html);
+    }
+}

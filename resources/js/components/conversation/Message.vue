@@ -38,7 +38,19 @@
                     </time>
                 </div>
                 <div class="flex min-w-0 items-start gap-2">
-                    <p class="comment-text min-w-0 grow whitespace-pre-wrap wrap-anywhere py-1">{{ message.message }}</p>
+                    <div
+                        v-if="message.message_html"
+                        class="conversation-markdown comment-text min-w-0 grow wrap-anywhere py-1 [&_p]:my-1 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0 [&_blockquote]:border-l-2 [&_blockquote]:border-base-content/30 [&_blockquote]:pl-3 [&_blockquote]:italic [&_code]:rounded [&_code]:bg-base-300 [&_code]:px-1 [&_a]:text-link [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5"
+                        :class="message.is_action ? 'italic text-base-content/90' : ''"
+                        v-html="message.message_html"
+                    ></div>
+                    <p
+                        v-else
+                        class="comment-text min-w-0 grow whitespace-pre-wrap wrap-anywhere py-1"
+                        :class="message.is_action ? 'italic text-base-content/90' : ''"
+                    >
+                        {{ message.message }}
+                    </p>
                     <span v-if="message.is_updated" class="mt-1.5 shrink-0 text-xs text-base-content/75" :title="message.updated_at">
                         {{ trans.is_updated }}
                     </span>

@@ -5,6 +5,7 @@
  * @var \App\Models\ConversationMessage $message
  */
 $conversation = $entity->child;
+$formatter = app(\App\Services\Conversation\MessageFormatterService::class)->campaign($campaign);
 $messages = $conversation->messages()
     ->with(['participant' => fn ($morph) => $morph->morphWith([\App\Models\Entity::class => ['image', 'entityType']])])
     ->latest('id')
@@ -56,7 +57,9 @@ $messages = $conversation->messages()
                             </strong>
                             <span class="text-base-content/75">{{ $message->created_at->diffForHumans() }}</span>
                         </div>
-                        <p class="mt-0.5 whitespace-pre-wrap wrap-anywhere text-sm">{{ $message->message }}</p>
+                        <div class="conversation-markdown mt-0.5 wrap-anywhere text-sm [&_p]:my-1 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0 [&_a]:text-link {{ $formatter->isAction((string) $message->message) ? 'italic text-base-content/90' : '' }}">
+                            {!! $formatter->toHtml((string) $message->message) !!}
+                        </div>
                     </div>
                 </div>
             @empty

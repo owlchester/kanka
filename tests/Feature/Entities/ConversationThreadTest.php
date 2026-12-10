@@ -112,7 +112,7 @@ it('does not let members speak as a listed entity they cannot edit', function ()
 });
 
 it('validates the composer message length', function () {
-    $this->postJson($this->thread, ['message' => str_repeat('a', 1001)])
+    $this->postJson($this->thread, ['message' => str_repeat('a', 4001)])
         ->assertUnprocessable()->assertJsonValidationErrors('message');
 });
 
@@ -254,4 +254,40 @@ it('lets campaign admins delete another member message but not non-admin players
     $playerMessage = ConversationMessage::factory()->for($this->conversation)->for(auth()->user(), 'participant')->create();
     $this->actingAs($admin);
     $this->deleteJson($this->thread . '/' . $playerMessage->id)->assertOk();
+});
+
+it('formats markdown, kanka mentions, and /me actions while escaping XSS', function () {
+    $character = Character::factory()->create(['campaign_id' => 1, 'name' => 'Lyra']);
+    $entityId = $character->entity->id;
+
+    $response = $this->postJson($this->thread, [
+        'message' => "**Hello** *world*\n> Quote\n[character:{$entityId}]",
+    ])->assertCreated()
+        ->assertJsonPath('data.is_action', false);
+
+    $html = $response->json('data.message_html');
+    expect($html)
+        ->toContain('<strong>Hello</strong>')
+        ->toContain('<em>world</em>')
+        ->toContain('<blockquote>')
+        ->toContain('entity-mention')
+        ->toContain('Lyra');
+
+    $actionResponse = $this->postJson($this->thread, [
+        'message' => '/me draws a blade',
+    ])->assertCreated()
+        ->assertJsonPath('data.is_action', true);
+
+    expect($actionResponse->json('data.message_html'))
+        ->toContain('draws a blade')
+        ->not->toContain('/me ');
+
+    $xssResponse = $this->postJson($this->thread, [
+        'message' => "<script>alert(1)</script> [character:{$entityId}|<script>alert(2)</script>] [click](javascript:alert(3))",
+    ])->assertCreated();
+
+    expect($xssResponse->json('data.message_html'))
+        ->not->toContain('<script>')
+        ->not->toContain('href="javascript:')
+        ->toContain('&lt;script&gt;');
 });

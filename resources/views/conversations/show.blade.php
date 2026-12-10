@@ -55,6 +55,11 @@ $translations = json_encode([
  'search_entity' => __('conversations.participants.search_placeholder'),
  'no_results' => __('conversations.participants.no_results'),
  'no_participants' => __('conversations.hints.empty'),
+ 'toolbar_bold' => __('conversations.messages.toolbar.bold'),
+ 'toolbar_italic' => __('conversations.messages.toolbar.italic'),
+ 'toolbar_quote' => __('conversations.messages.toolbar.quote'),
+ 'toolbar_action' => __('conversations.messages.toolbar.action'),
+ 'toolbar_mention' => __('conversations.messages.toolbar.mention'),
 ]);
 @endphp
 

@@ -177,6 +177,7 @@
             v-model="body"
             v-model:speaker="speaker"
             :speakers="localSpeakers"
+            :mention-url="mentionUrl"
             :editing="editing"
             :busy="saving"
             :blocked="busy || loadingEarlier"
@@ -199,7 +200,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import Form from './Form.vue'
 import Message from './Message.vue'
 import { groupsWith, mergeMessages, readNewerMessages } from './thread.js'
@@ -490,6 +491,11 @@ async function removeMessage(message) {
         deleting.value = false
     }
 }
+
+watch(messages, async () => {
+    await nextTick()
+    window.ajaxTooltip?.()
+})
 
 onMounted(() => {
     loadThread()
