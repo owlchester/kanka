@@ -26,7 +26,7 @@ if (!empty($onload)) {
     @endphp
 <div class="flex gap-2 items-center">
     <h3 class="text-xl grow">
-        {!! \App\Facades\Module::plural(config('entities.ids.ability'), __('entities.abilities')) !!}
+        {!! module('ability')->plural() !!}
     </h3>
     <div class="flex gap-2 flex-wrap overflow-auto">
         @if (!$allChildren)

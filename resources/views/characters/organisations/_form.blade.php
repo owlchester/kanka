@@ -1,14 +1,8 @@
 @php
 $options = [
     '' => __('organisations.members.pinned.none'),
-    App\Enums\OrganisationMemberPin::character->value => App\Facades\Module::singular(
-        config('entities.ids.character'),
-        __('entities.character')
-    ),
-    App\Enums\OrganisationMemberPin::organisation->value => App\Facades\Module::singular(
-        config('entities.ids.organisation'),
-        __('entities.organisation')
-    ),
+    App\Enums\OrganisationMemberPin::character->value => module('character')->singular(),
+    App\Enums\OrganisationMemberPin::organisation->value => module('organisation')->singular(),
     App\Enums\OrganisationMemberPin::both->value => __('organisations.members.pinned.both'),
 ];
 $statuses = [

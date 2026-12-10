@@ -1,10 +1,10 @@
 <?php
 
+use App\Enums\EntityTypeCode;
 use App\Facades\CampaignLocalization;
 use App\Models\Campaign;
 use App\Models\Character;
 use App\Models\Entity;
-use App\Models\EntityType;
 use App\Models\Family;
 use App\Models\MiscModel;
 use App\Models\Post;
@@ -28,13 +28,12 @@ function createDeletionAuthorityChild(string $type): MiscModel
 {
     return app(StandardEntityCreationService::class)
         ->campaign(Campaign::findOrFail(1))
-        ->entityType(EntityType::findOrFail(config('entities.ids.' . $type)))
+        ->entityType(EntityTypeCode::from($type)->entityType())
         ->create(['name' => 'Deletion authority']);
 }
 
 beforeEach(function () {
     $this->asUser()->withCampaign();
-    config(['entities.ids.whiteboard' => EntityType::where('code', 'whiteboard')->value('id')]);
 });
 
 it('hides deleted entities from child queries without deleting child data', function (string $type) {

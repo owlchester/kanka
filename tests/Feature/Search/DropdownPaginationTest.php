@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EntityTypeCode;
 use App\Models\Campaign;
 use App\Models\Character;
 use App\Models\Image;
@@ -15,7 +16,7 @@ it('keeps search-list backwards-compatible without a page parameter', function (
         ]);
     }
 
-    $response = $this->getJson(route('search-list', [$campaign, config('entities.ids.character'), 'q' => 'Elf']))
+    $response = $this->getJson(route('search-list', [$campaign, EntityTypeCode::Character->id(), 'q' => 'Elf']))
         ->assertOk();
 
     $data = $response->json();
@@ -38,7 +39,7 @@ it('paginates search-list results when page is requested', function () {
         'name' => 'Dwarf Guard',
     ]);
 
-    $page1 = $this->getJson(route('search-list', [$campaign, config('entities.ids.character'), 'q' => 'Elf', 'page' => 1]))
+    $page1 = $this->getJson(route('search-list', [$campaign, EntityTypeCode::Character->id(), 'q' => 'Elf', 'page' => 1]))
         ->assertOk()
         ->assertJsonPath('pagination.page', 1)
         ->assertJsonPath('pagination.per_page', 15)
@@ -48,7 +49,7 @@ it('paginates search-list results when page is requested', function () {
 
     expect($page1['results'])->toHaveCount(15);
 
-    $page2 = $this->getJson(route('search-list', [$campaign, config('entities.ids.character'), 'q' => 'Elf', 'page' => 2]))
+    $page2 = $this->getJson(route('search-list', [$campaign, EntityTypeCode::Character->id(), 'q' => 'Elf', 'page' => 2]))
         ->assertOk()
         ->assertJsonPath('pagination.page', 2)
         ->assertJsonPath('pagination.per_page', 15)
@@ -143,7 +144,7 @@ it('paginates search.templates when page is requested', function () {
         $character->entity->update(['is_template' => true]);
     }
 
-    $page1 = $this->getJson(route('search.templates', [$campaign, config('entities.ids.character'), 'q' => 'Elf', 'page' => 1]))
+    $page1 = $this->getJson(route('search.templates', [$campaign, EntityTypeCode::Character->id(), 'q' => 'Elf', 'page' => 1]))
         ->assertOk()
         ->assertJsonPath('pagination.total', 17)
         ->assertJsonPath('pagination.more', true)
@@ -151,7 +152,7 @@ it('paginates search.templates when page is requested', function () {
 
     expect($page1['results'])->toHaveCount(15);
 
-    $page2 = $this->getJson(route('search.templates', [$campaign, config('entities.ids.character'), 'q' => 'Elf', 'page' => 2]))
+    $page2 = $this->getJson(route('search.templates', [$campaign, EntityTypeCode::Character->id(), 'q' => 'Elf', 'page' => 2]))
         ->assertOk()
         ->assertJsonPath('pagination.total', 17)
         ->assertJsonPath('pagination.more', false)

@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EntityTypeCode;
 use App\Models\CampaignPermission;
 use App\Models\Organisation;
 
@@ -28,7 +29,7 @@ it('ignores private visibility when a non-admin creates an organisation', functi
     CampaignPermission::create([
         'campaign_id' => 1,
         'campaign_role_id' => 3,
-        'entity_type_id' => config('entities.ids.organisation'),
+        'entity_type_id' => EntityTypeCode::Organisation->id(),
         'action' => CampaignPermission::ACTION_ADD,
         'access' => true,
     ]);

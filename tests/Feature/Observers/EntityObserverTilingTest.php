@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EntityTypeCode;
 use App\Jobs\TileImageJob;
 use App\Models\Campaign;
 use App\Models\Character;
@@ -20,7 +21,7 @@ it('triggers tiling when a brand-new map\'s entity is created with an oversized 
 
     $map = app(StandardEntityCreationService::class)
         ->campaign(Campaign::findOrFail(1))
-        ->entityType(EntityType::findOrFail(config('entities.ids.map')))
+        ->entityType(EntityType::findOrFail(EntityTypeCode::Map->id()))
         ->create(['name' => 'Oversized map', 'image_uuid' => $image->id]);
     $entity = $map->entity;
 

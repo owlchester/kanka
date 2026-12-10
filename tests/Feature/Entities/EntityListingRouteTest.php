@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EntityTypeCode;
 use App\Models\Bookmark;
 use App\Models\Campaign;
 use App\Models\Character;
@@ -12,7 +13,7 @@ it('redirects bookmark entity listings to the bookmarks page', function () {
     $this->asUser()->withCampaign();
 
     $campaign = Campaign::firstOrFail();
-    $entityType = EntityType::findOrFail(config('entities.ids.bookmark'));
+    $entityType = EntityType::findOrFail(EntityTypeCode::Bookmark->id());
     $bookmarksUrl = route('bookmarks.index', $campaign);
 
     $this->get(route('entities.index', [$campaign, $entityType]))
@@ -53,7 +54,7 @@ it('preserves legacy listing and child URLs and delegates legacy updates', funct
 it('creates a standard entity and its child through the unified form', function () {
     $this->asUser()->withCampaign();
     $campaign = Campaign::findOrFail(1);
-    $type = EntityType::findOrFail(config('entities.ids.note'));
+    $type = EntityType::findOrFail(EntityTypeCode::Note->id());
 
     $this->get(route('entities.create', [1, $type]))
         ->assertOk()

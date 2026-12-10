@@ -66,16 +66,16 @@ class Foreign extends Component
             if (empty($this->label)) {
                 $this->label = ! empty($this->entityTypeID) ? __('entities.' . $this->key) : __('crud.fields.' . $this->key);
                 if (! empty($this->entityTypeID)) {
-                    $this->label = Module::singular($this->entityTypeID, $this->label);
+                    $this->label = Module::for($this->entityTypeID)->singular($this->label);
                 }
             }
             if (empty($this->placeholder)) {
                 $key = 'crud.placeholders.' . $this->key;
                 $this->placeholder = __($key);
                 if (! empty($this->entityTypeID)) {
-                    $mod = Module::singular($this->entityTypeID);
+                    $mod = Module::for($this->entityTypeID)->customSingular();
                     if (! empty($mod)) {
-                        $this->placeholder = __('crud.placeholders.fallback', ['module' => Module::singular($this->entityTypeID, $this->label)]);
+                        $this->placeholder = __('crud.placeholders.fallback', ['module' => $mod]);
                     }
                 }
                 if ($this->placeholder === $key) {

@@ -2,6 +2,7 @@
 
 namespace App\Services\Entity\Relations;
 
+use App\Enums\EntityTypeCode;
 use App\Enums\OrganisationMemberPin;
 use App\Enums\OrganisationMemberStatus;
 use App\Facades\EntityLogger;
@@ -203,7 +204,7 @@ class CharacterRelationsService implements RelationsServiceInterface
         $races = $this->resolveNewModels(
             $data['races'] ?? [],
             Race::class,
-            config('entities.ids.race'),
+            EntityTypeCode::Race->id(),
         );
         $this->saveMany(
             $character,
@@ -230,7 +231,7 @@ class CharacterRelationsService implements RelationsServiceInterface
         $families = $this->resolveNewModels(
             $data['families'] ?? [],
             Family::class,
-            config('entities.ids.family'),
+            EntityTypeCode::Family->id(),
         );
         $this->saveMany(
             $character,

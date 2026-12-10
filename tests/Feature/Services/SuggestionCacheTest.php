@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EntityTypeCode;
 use App\Facades\CampaignLocalization;
 use App\Models\Bookmark;
 use App\Models\Campaign;
@@ -22,7 +23,7 @@ it('isolates suggestions by campaign without global campaign priming', function 
     CampaignLocalization::clearCampaign();
 
     $cache = app(SuggestionCache::class);
-    $characterType = EntityType::findOrFail(config('entities.ids.character'));
+    $characterType = EntityType::findOrFail(EntityTypeCode::Character->id());
 
     expect($cache->characterGenders(1))->toBe(['Female'])
         ->and($cache->characterGenders($campaign2))->toBe(['Non-binary'])

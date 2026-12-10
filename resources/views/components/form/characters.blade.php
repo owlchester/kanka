@@ -30,9 +30,9 @@ elseif(!empty($model) ) {
 <x-forms.field
     field="characters"
     :required="$required"
-    :label="\App\Facades\Module::plural(config('entities.ids.character'), __('entities.characters'))">
+    :label="module('character')->plural()">
 
-<select multiple="multiple" name="characters[]" class="w-full select2 join-item" data-tags="true" style="width: 100%" data-url="{{ route('search-list', [$campaign, config('entities.ids.character')]) }}" data-new-tag="{{ __('crud.actions.new') }}" data-allow-clear="true" data-allow-new="{{ $dynamicNew ? 'true' : 'false' }}" data-placeholder="" id="{{ $fieldUniqIdentifier }}">
+<select multiple="multiple" name="characters[]" class="w-full select2 join-item" data-tags="true" style="width: 100%" data-url="{{ route('search-list', [$campaign, module('character')->id()]) }}" data-new-tag="{{ __('crud.actions.new') }}" data-allow-clear="true" data-allow-new="{{ $dynamicNew ? 'true' : 'false' }}" data-placeholder="" id="{{ $fieldUniqIdentifier }}">
     @foreach ($selectedOption as $key => $val)
         <option value="{{ $key }}" selected="selected">{{ $val }}</option>
     @endforeach

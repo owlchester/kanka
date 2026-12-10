@@ -27,7 +27,7 @@
                     @include('cruds.datagrids.filters._type', ['field' => 'type'])
                 </div>
                 <div class="field flex flex-col gap-1 field-type">
-                    <label>{{ \App\Facades\Module::singular(config('entities.ids.location'), __('entities.location')) }}</label>
+                    <label>{{ module('location')->singular() }}</label>
                     @include('cruds.datagrids.filters._array', ['field' => ['id' => uniqid('locations_'), 'field' => 'locations', 'data' => []], 'value' => $filterService->filterValue('locations')])
                 </div>
 

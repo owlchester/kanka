@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EntityTypeCode;
 use App\Enums\FilterOption;
 use App\Enums\OrganisationMemberPin;
 use App\Facades\CampaignLocalization;
@@ -360,7 +361,7 @@ class Character extends MiscModel
      */
     public function entityTypeId(): int
     {
-        return (int) config('entities.ids.character');
+        return (int) EntityTypeCode::Character->id();
     }
 
     /**
@@ -435,11 +436,11 @@ class Character extends MiscModel
             ->join('entity_locations', 'entity_locations.location_id', '=', 'locations.id')
             ->join('entities as character_sort_entities', function ($join) {
                 $join->on('character_sort_entities.id', '=', 'entity_locations.entity_id')
-                    ->where('character_sort_entities.type_id', config('entities.ids.character'));
+                    ->where('character_sort_entities.type_id', EntityTypeCode::Character->id());
             })
             ->join('entities as location_sort_entities', function ($join) {
                 $join->on('location_sort_entities.entity_id', '=', 'locations.id')
-                    ->where('location_sort_entities.type_id', config('entities.ids.location'));
+                    ->where('location_sort_entities.type_id', EntityTypeCode::Location->id());
             })
             ->whereColumn('character_sort_entities.entity_id', 'characters.id');
 
@@ -453,7 +454,7 @@ class Character extends MiscModel
             ->join('character_family', 'character_family.family_id', '=', 'families.id')
             ->join('entities as family_sort_entities', function ($join) {
                 $join->on('family_sort_entities.entity_id', '=', 'families.id')
-                    ->where('family_sort_entities.type_id', config('entities.ids.family'));
+                    ->where('family_sort_entities.type_id', EntityTypeCode::Family->id());
             })
             ->whereColumn('character_family.character_id', 'characters.id');
 
@@ -466,7 +467,7 @@ class Character extends MiscModel
             ->selectRaw('MIN(race_sort_entities.name)')
             ->join('entities as race_sort_entities', function ($join) {
                 $join->on('race_sort_entities.entity_id', '=', 'races.id')
-                    ->where('race_sort_entities.type_id', config('entities.ids.race'));
+                    ->where('race_sort_entities.type_id', EntityTypeCode::Race->id());
             })
             ->join('character_race', 'character_race.race_id', '=', 'races.id')
             ->whereColumn('character_race.character_id', 'characters.id');
@@ -480,12 +481,12 @@ class Character extends MiscModel
             ->selectRaw('MIN(tag_name_entities.name)')
             ->join('entities as tag_name_entities', function ($join) {
                 $join->on('tag_name_entities.entity_id', '=', 'tags.id')
-                    ->where('tag_name_entities.type_id', config('entities.ids.tag'));
+                    ->where('tag_name_entities.type_id', EntityTypeCode::Tag->id());
             })
             ->join('entity_tags', 'entity_tags.tag_id', '=', 'tags.id')
             ->join('entities as tag_sort_entities', 'tag_sort_entities.id', '=', 'entity_tags.entity_id')
             ->whereColumn('tag_sort_entities.entity_id', 'characters.id')
-            ->where('tag_sort_entities.type_id', config('entities.ids.character'));
+            ->where('tag_sort_entities.type_id', EntityTypeCode::Character->id());
 
         return $query->orderBy($name, $order);
     }

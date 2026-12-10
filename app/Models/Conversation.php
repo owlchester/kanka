@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ConversationTarget;
+use App\Enums\EntityTypeCode;
 use App\Models\Concerns\Acl;
 use App\Models\Concerns\HasCampaign;
 use App\Models\Concerns\Sanitizable;
@@ -147,7 +148,7 @@ class Conversation extends MiscModel
      */
     public function entityTypeId(): int
     {
-        return (int) config('entities.ids.conversation');
+        return (int) EntityTypeCode::Conversation->id();
     }
 
     public function forEntities(): bool

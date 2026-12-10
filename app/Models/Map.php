@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EntityTypeCode;
 use App\Models\Concerns\Acl;
 use App\Models\Concerns\HasCampaign;
 use App\Models\Concerns\HasLocation;
@@ -168,7 +169,7 @@ class Map extends MiscModel
      */
     public function entityTypeId(): int
     {
-        return (int) config('entities.ids.map');
+        return (int) EntityTypeCode::Map->id();
     }
 
     public function grids(): array

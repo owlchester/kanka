@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\v1;
 
+use App\Enums\EntityTypeCode;
 use App\Http\Requests\StoreFamily;
 use App\Http\Resources\FamilyResource;
 use App\Models\Campaign;
@@ -23,7 +24,7 @@ class FamilyApiController extends MiscApiController
 
     public function store(StoreFamily $request, Campaign $campaign): FamilyResource
     {
-        return new FamilyResource($this->storeModel($request, $campaign, config('entities.ids.family')));
+        return new FamilyResource($this->storeModel($request, $campaign, EntityTypeCode::Family->id()));
     }
 
     public function update(StoreFamily $request, Campaign $campaign, Family $family): FamilyResource

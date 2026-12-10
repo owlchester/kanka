@@ -72,7 +72,7 @@
                                             :campaign="$campaign" />
                                     </div>
                                     <div class="text-neutral-content">
-                                        {{ \App\Facades\Module::singular(config('entities.ids.location'), __('entities.location'))  }}
+                                        {{ module('location')->singular()  }}
                                     </div>
                                 </div>
                             </div>

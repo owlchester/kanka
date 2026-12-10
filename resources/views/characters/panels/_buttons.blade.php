@@ -5,7 +5,7 @@
             class="btn2 btn-sm" data-toggle="dialog"
             data-url="{{ route('characters.character_organisations.create', [$campaign, $model]) }}">
             <x-icon class="plus" />
-            <span class="hidden lg:inline">{!! \App\Facades\Module::singular(config('entities.ids.organisation'), __('entities.organisation')) !!}</span>
+            <span class="hidden lg:inline">{!! module('organisation')->singular() !!}</span>
         </a>
     @endcan
     @include('entities.headers.actions', ['edit' => false])

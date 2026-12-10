@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\EntityTypeCode;
 use App\Models\ConversationMessage;
 use App\Models\Entity;
 use App\Models\User;
@@ -24,7 +25,7 @@ class ConversationMessageResource extends ModelResource
             'conversation_id' => $resource->conversation_id,
             'created_by' => $resource->created_by,
             'entity_id' => $resource->participant instanceof Entity ? $resource->participant_id : null,
-            'character_id' => $resource->participant instanceof Entity && $resource->participant->type_id == config('entities.ids.character') ? $resource->participant->entity_id : null,
+            'character_id' => $resource->participant instanceof Entity && $resource->participant->type_id == EntityTypeCode::Character->id() ? $resource->participant->entity_id : null,
             'user_id' => $resource->participant instanceof User ? $resource->participant_id : null,
             'message' => $resource->message,
         ];

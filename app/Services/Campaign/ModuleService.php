@@ -2,11 +2,12 @@
 
 namespace App\Services\Campaign;
 
+use App\Enums\EntityTypeCode;
 use App\Facades\CampaignLocalization;
 use App\Models\Campaign;
 use App\Models\EntityType;
 use Exception;
-use Illuminate\Support\Str;
+use InvalidArgumentException;
 
 /**
  * Easily get access to a campaign's modules custom name and icon
@@ -18,6 +19,10 @@ class ModuleService
     protected array $cache = [];
 
     protected bool $fallback = false;
+
+    public function __construct(
+        protected EntityTypeRegistry $registry,
+    ) {}
 
     public function campaign(Campaign $campaign): self
     {
@@ -33,6 +38,32 @@ class ModuleService
         $scoped->fallback = true;
 
         return $scoped;
+    }
+
+    public function for(EntityTypeCode|EntityType|string|int $module): ResolvedModule
+    {
+        $campaign = $this->activeCampaign();
+
+        if ($module instanceof EntityType) {
+            $code = $module->isStandard() ? EntityTypeCode::tryFrom($module->code) : null;
+
+            return new ResolvedModule($this, $campaign, $module->id, $code, $module);
+        }
+
+        if ($module instanceof EntityTypeCode) {
+            return new ResolvedModule($this, $campaign, $this->registry->id($module), $module);
+        }
+
+        if (is_int($module)) {
+            return new ResolvedModule($this, $campaign, $module, $this->registry->codeForId($module));
+        }
+
+        $code = EntityTypeCode::tryFromAny($module);
+        if ($code === null) {
+            throw new InvalidArgumentException('Invalid entity type id key ' . $module);
+        }
+
+        return new ResolvedModule($this, $campaign, $this->registry->id($code), $code);
     }
 
     protected function activeCampaign(): Campaign
@@ -92,11 +123,16 @@ class ModuleService
 
     public function defaultIcon(EntityType $entityType): string
     {
+        return $this->formatDefaultIcon((string) $entityType->icon);
+    }
+
+    public function formatDefaultIcon(string $icon): string
+    {
         if (config('fontawesome.pro_url') || config('fontawesome.kit')) {
-            return 'fa-duotone ' . $entityType->icon;
+            return 'fa-duotone ' . $icon;
         }
 
-        return 'fa-regular ' . $entityType->icon;
+        return 'fa-regular ' . $icon;
     }
 
     /**
@@ -104,32 +140,29 @@ class ModuleService
      */
     protected function id(mixed $key): int
     {
-        // Ints are easy and what we hope for
         if (is_int($key)) {
             return $key;
         }
 
-        // Already cached in this page execution? Easy!
         if (isset($this->cache[$key])) {
             return $this->cache[$key];
         }
-        // If it's a plural, and this is a bit bonkers, but we want to figure out the singular
-        if (Str::endsWith($key, 's')) {
-            $key = Str::singular($key);
-        }
 
-        $id = config('entities.ids.' . $key);
-        if (empty($id)) {
+        $id = $this->registry->tryId((string) $key);
+        if ($id === null) {
             throw new Exception('Invalid entity type id key ' . $key);
         }
 
-        return $this->cache[$key] = (int) $id;
+        return $this->cache[$key] = $id;
     }
 
-    protected function pluralFallback(int $key)
+    protected function pluralFallback(int $key): string
     {
-        $flipped = array_flip(config('entities.ids'));
+        $code = $this->registry->codeForId($key);
+        if ($code === null) {
+            return '';
+        }
 
-        return __('entities.' . Str::plural($flipped[$key]));
+        return (string) __($code->pluralKey());
     }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Datagrids\Filters;
 
+use App\Enums\EntityTypeCode;
+
 class ItemFilter extends DatagridFilter
 {
     /**
@@ -12,7 +14,7 @@ class ItemFilter extends DatagridFilter
         $this
             ->add('name')
             ->add('type')
-            ->parent(config('entities.ids.item'))
+            ->parent(EntityTypeCode::Item->id())
             ->add('price')
             ->add('size')
             ->add('weight')

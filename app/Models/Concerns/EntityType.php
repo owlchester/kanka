@@ -2,6 +2,8 @@
 
 namespace App\Models\Concerns;
 
+use App\Enums\EntityTypeCode;
+
 /**
  * @property ?int $type_id
  */
@@ -9,76 +11,76 @@ trait EntityType
 {
     public function isAbility(): bool
     {
-        return $this->type_id === config('entities.ids.ability');
+        return $this->type_id === EntityTypeCode::Ability->id();
     }
 
     public function isCharacter(): bool
     {
-        return $this->type_id === config('entities.ids.character');
+        return $this->type_id === EntityTypeCode::Character->id();
     }
 
     public function isLocation(): bool
     {
-        return $this->type_id === config('entities.ids.location');
+        return $this->type_id === EntityTypeCode::Location->id();
     }
 
     public function isFamily(): bool
     {
-        return $this->type_id === config('entities.ids.family');
+        return $this->type_id === EntityTypeCode::Family->id();
     }
 
     public function isMap(): bool
     {
-        return $this->type_id === config('entities.ids.map');
+        return $this->type_id === EntityTypeCode::Map->id();
     }
 
     public function isQuest(): bool
     {
-        return $this->type_id === config('entities.ids.quest');
+        return $this->type_id === EntityTypeCode::Quest->id();
     }
 
     public function isOrganisation(): bool
     {
-        return $this->type_id === config('entities.ids.organisation');
+        return $this->type_id === EntityTypeCode::Organisation->id();
     }
 
     public function isRace(): bool
     {
-        return $this->type_id === config('entities.ids.race');
+        return $this->type_id === EntityTypeCode::Race->id();
     }
 
     public function isTimeline(): bool
     {
-        return $this->type_id === config('entities.ids.timeline');
+        return $this->type_id === EntityTypeCode::Timeline->id();
     }
 
     public function isCreature(): bool
     {
-        return $this->type_id === config('entities.ids.creature');
+        return $this->type_id === EntityTypeCode::Creature->id();
     }
 
     public function isEvent(): bool
     {
-        return $this->type_id === config('entities.ids.event');
+        return $this->type_id === EntityTypeCode::Event->id();
     }
 
     public function isDiceRoll(): bool
     {
-        return $this->type_id === config('entities.ids.dice_roll');
+        return $this->type_id === EntityTypeCode::DiceRoll->id();
     }
 
     public function isAttributeTemplate(): bool
     {
-        return $this->type_id === config('entities.ids.attribute_template');
+        return $this->type_id === EntityTypeCode::AttributeTemplate->id();
     }
 
     public function isTag(): bool
     {
-        return $this->type_id === config('entities.ids.tag');
+        return $this->type_id === EntityTypeCode::Tag->id();
     }
 
     public function isItem(): bool
     {
-        return $this->type_id === config('entities.ids.item');
+        return $this->type_id === EntityTypeCode::Item->id();
     }
 }

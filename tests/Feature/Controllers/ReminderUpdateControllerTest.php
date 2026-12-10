@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\EntityEventTypes;
+use App\Enums\EntityTypeCode;
 use App\Enums\Visibility;
 use App\Facades\Permissions;
 use App\Models\Calendar;
@@ -50,7 +51,7 @@ test('player cannot edit, update, or delete a post reminder whose calendar is pr
     CampaignPermission::create([
         'campaign_id' => 1,
         'campaign_role_id' => 3,
-        'entity_type_id' => config('entities.ids.character'),
+        'entity_type_id' => EntityTypeCode::Character->id(),
         'action' => CampaignPermission::ACTION_EDIT,
         'access' => true,
     ]);
@@ -166,7 +167,7 @@ test('player with only view access to a calendar cannot edit, update, or delete 
     CampaignPermission::create([
         'campaign_id' => 1,
         'campaign_role_id' => 3,
-        'entity_type_id' => config('entities.ids.character'),
+        'entity_type_id' => EntityTypeCode::Character->id(),
         'action' => CampaignPermission::ACTION_EDIT,
         'access' => true,
     ]);
@@ -245,14 +246,14 @@ test('player with edit access to both the entity and calendar can edit, update, 
     CampaignPermission::create([
         'campaign_id' => 1,
         'campaign_role_id' => 3,
-        'entity_type_id' => config('entities.ids.character'),
+        'entity_type_id' => EntityTypeCode::Character->id(),
         'action' => CampaignPermission::ACTION_EDIT,
         'access' => true,
     ]);
     CampaignPermission::create([
         'campaign_id' => 1,
         'campaign_role_id' => 3,
-        'entity_type_id' => config('entities.ids.calendar'),
+        'entity_type_id' => EntityTypeCode::Calendar->id(),
         'action' => CampaignPermission::ACTION_EDIT,
         'access' => true,
     ]);

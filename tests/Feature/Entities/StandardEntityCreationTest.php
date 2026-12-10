@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EntityTypeCode;
 use App\Events\Entities\EntityCreationCompleted;
 use App\Models\Campaign;
 use App\Models\Character;
@@ -14,7 +15,6 @@ use Illuminate\Support\Facades\Event;
 
 beforeEach(function () {
     $this->asUser()->withCampaign();
-    config(['entities.ids.whiteboard' => EntityType::where('code', 'whiteboard')->value('id')]);
 });
 
 it('creates and links a child without model observers', function (string $modelClass) {
@@ -119,7 +119,7 @@ it('only backfills supported standard categories including incomplete child poin
     unset($attributes['id']);
     $attributes['type_id'] = $customType->id;
     $customId = DB::table('entities')->insertGetId($attributes);
-    $attributes['type_id'] = config('entities.ids.bookmark');
+    $attributes['type_id'] = EntityTypeCode::Bookmark->id();
     $bookmarkId = DB::table('entities')->insertGetId($attributes);
 
     $migration = require database_path('migrations/2026_10_27_231450_backfill_entity_child_types.php');
@@ -168,7 +168,7 @@ it('rolls back the entity if saving its child fails', function () {
 
     expect(fn () => app(StandardEntityCreationService::class)
         ->campaign(Campaign::findOrFail(1))
-        ->entityType(EntityType::findOrFail(config('entities.ids.character')))
+        ->entityType(EntityType::findOrFail(EntityTypeCode::Character->id()))
         ->create(['name' => 'Failed child'], $child))
         ->toThrow(RuntimeException::class, 'Child save failed');
 

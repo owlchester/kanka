@@ -14,7 +14,7 @@
     @if (empty($reminder))
         <div class="flex gap-2 md:gap-4 items-center">
             <div class="grow calendar-existing-event-field">
-                @php $eventModule = \App\Models\EntityType::find(config('entities.ids.event')) @endphp
+                @php $eventModule = \App\Models\EntityType::find(module('event')->id()) @endphp
                 @include('cruds.fields.entity', [
                     'dropdownParent' => $dropdownParent ?? (request()->ajax() ? '#primary-dialog' : null),
                     'required' => true,

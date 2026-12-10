@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EntityTypeCode;
 use App\Http\Requests\API\PatchEntity;
 use App\Models\Campaign;
 use App\Models\CampaignPermission;
@@ -63,7 +64,7 @@ it('uses the privacy rule on web entity creation', function (bool $admin) {
         CampaignPermission::create([
             'campaign_id' => 1,
             'campaign_role_id' => 3,
-            'entity_type_id' => config('entities.ids.character'),
+            'entity_type_id' => EntityTypeCode::Character->id(),
             'action' => CampaignPermission::ACTION_ADD,
             'access' => true,
         ]);
@@ -98,7 +99,7 @@ it('uses validated privacy when quick creating entities', function (bool $admin)
 
     app(ProcessService::class)
         ->campaign($campaign)
-        ->entityType(EntityType::findOrFail(config('entities.ids.character')))
+        ->entityType(EntityType::findOrFail(EntityTypeCode::Character->id()))
         ->user(auth()->user())
         ->request($request)
         ->entity();
@@ -113,7 +114,7 @@ it('ignores private visibility and unvalidated model fields on web entity update
     CampaignPermission::create([
         'campaign_id' => 1,
         'campaign_role_id' => 3,
-        'entity_type_id' => config('entities.ids.character'),
+        'entity_type_id' => EntityTypeCode::Character->id(),
         'action' => CampaignPermission::ACTION_EDIT,
         'access' => true,
     ]);

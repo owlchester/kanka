@@ -2,6 +2,7 @@
 
 namespace App\Services\Entity;
 
+use App\Enums\EntityTypeCode;
 use App\Exceptions\TranslatableException;
 use App\Facades\CampaignLocalization;
 use App\Models\Campaign;
@@ -133,7 +134,7 @@ class MoveService
                 $entityType = $this->entity->entityType;
             } else {
                 $newModel = null;
-                $entityType = EntityType::findOrFail(config('entities.ids.note'));
+                $entityType = EntityType::findOrFail(EntityTypeCode::Note->id());
             }
 
             $image = $this->entity->image; // Load the image before switching campaigns

@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EntityTypeCode;
 use App\Enums\Widget;
 use App\Jobs\EntityWebhookJob;
 use App\Livewire\Widgets\EntityListing;
@@ -32,7 +33,6 @@ use Livewire\Livewire;
 
 beforeEach(function () {
     $this->asUser()->withCampaign();
-    config(['entities.ids.whiteboard' => EntityType::where('code', 'whiteboard')->value('id')]);
 });
 
 it('keeps polymorphic pointers in grid projections for every child type', function (string $modelClass) {
@@ -65,7 +65,7 @@ it('loads the datagrid child graph without typed aliases or per-row queries', fu
     foreach ($characters as $character) {
         $character->characterFamilies()->create(['family_id' => $family->id]);
     }
-    $type = EntityType::findOrFail(config('entities.ids.character'));
+    $type = EntityType::findOrFail(EntityTypeCode::Character->id());
     $relations = app(ColumnDefinitionService::class)->relationMap($type, Campaign::findOrFail(1));
     $entities = Entity::inTypes($type->id)->grid()->with($relations)->get();
 
@@ -214,7 +214,7 @@ it('audits physical missing children without flagging retained deleted children'
 });
 
 it('resolves lookup and template search through the child for underscored category codes', function () {
-    $type = EntityType::findOrFail(config('entities.ids.attribute_template'));
+    $type = EntityType::findOrFail(EntityTypeCode::AttributeTemplate->id());
     $child = app(StandardEntityCreationService::class)
         ->campaign(Campaign::findOrFail(1))
         ->entityType($type)
@@ -239,7 +239,7 @@ it('resolves lookup and template search through the child for underscored catego
 });
 
 it('filters childless entities before limiting template search results', function () {
-    $type = EntityType::findOrFail(config('entities.ids.character'));
+    $type = EntityType::findOrFail(EntityTypeCode::Character->id());
     $ghosts = Character::factory()->count(12)->create(['campaign_id' => 1]);
     foreach ($ghosts as $ghost) {
         $ghost->entity->updateQuietly(['is_template' => true]);
@@ -305,7 +305,7 @@ it('restores a missing or transformed morph child from a queued entity', functio
     DB::table('entities')->where('id', $entity->id)->update([
         'entity_id' => $replacement->id,
         'child_type' => Location::class,
-        'type_id' => config('entities.ids.location'),
+        'type_id' => EntityTypeCode::Location->id(),
     ]);
     $transformed = unserialize($queuedPayload);
 

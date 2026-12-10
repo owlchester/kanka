@@ -2,6 +2,7 @@
 
 namespace App\Renderers\Layouts\Race;
 
+use App\Enums\EntityTypeCode;
 use App\Facades\Module;
 use App\Renderers\Layouts\Columns\Standard;
 use App\Renderers\Layouts\Layout;
@@ -21,7 +22,7 @@ class Character extends Layout
             ],
             'character_id' => [
                 'key' => 'name',
-                'label' => Module::singular(config('entities.ids.character'), __('entities.character')),
+                'label' => Module::for(EntityTypeCode::Character)->singular(),
                 'render' => Standard::CHARACTER,
             ],
             'type' => [
@@ -33,12 +34,12 @@ class Character extends Layout
             ],
             'locations' => [
                 'key' => 'locations',
-                'label' => Module::plural(config('entities.ids.location'), __('entities.locations')),
+                'label' => Module::for(EntityTypeCode::Location)->plural(),
                 'render' => Standard::ENTITY_LOCATIONS,
             ],
             'races' => [
                 'key' => 'races',
-                'label' => Module::plural(config('entities.ids.race'), __('entities.races')),
+                'label' => Module::for(EntityTypeCode::Race)->plural(),
                 'class' => self::ONLY_DESKTOP,
                 'render' => Standard::ENTITYLIST,
                 'with' => ['characterRaces', 'race'],

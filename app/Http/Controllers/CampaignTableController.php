@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Datagrids\Filters\DatagridFilter;
+use App\Enums\EntityTypeCode;
 use App\Models\Bookmark;
 use App\Models\Campaign;
 use App\Models\EntityType;
@@ -81,7 +82,7 @@ abstract class CampaignTableController extends Controller
         $data = compact('campaign', 'models', 'name', 'langKey', 'model', 'filter', 'filteredCount', 'unfilteredCount', 'route', 'bulk', 'datagridActions');
         $data['mode'] = 'table';
         if ($model instanceof Bookmark) {
-            $type = EntityType::findOrFail(config('entities.ids.bookmark'));
+            $type = EntityType::findOrFail(EntityTypeCode::Bookmark->id());
             $data['entityType'] = $type;
             $data['templates'] = collect();
             $this->datagrid->entityType($type);

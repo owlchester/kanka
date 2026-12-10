@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\v1;
 
+use App\Enums\EntityTypeCode;
 use App\Http\Requests\StoreConversation;
 use App\Http\Resources\ConversationResource;
 use App\Models\Campaign;
@@ -23,7 +24,7 @@ class ConversationApiController extends MiscApiController
 
     public function store(StoreConversation $request, Campaign $campaign): ConversationResource
     {
-        return new ConversationResource($this->storeModel($request, $campaign, config('entities.ids.conversation')));
+        return new ConversationResource($this->storeModel($request, $campaign, EntityTypeCode::Conversation->id()));
     }
 
     public function update(StoreConversation $request, Campaign $campaign, Conversation $conversation): ConversationResource

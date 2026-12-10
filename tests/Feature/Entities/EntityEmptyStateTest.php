@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\CampaignVisibility;
+use App\Enums\EntityTypeCode;
 use App\Http\Middleware\ReplicationSwitcher;
 use App\Models\Campaign;
 use App\Models\CampaignPermission;
@@ -35,14 +36,14 @@ it('shows both entry and post actions when a player can edit', function () {
     CampaignPermission::create([
         'campaign_id' => 1,
         'campaign_role_id' => 3,
-        'entity_type_id' => config('entities.ids.character'),
+        'entity_type_id' => EntityTypeCode::Character->id(),
         'action' => CampaignPermission::ACTION_READ,
         'access' => true,
     ]);
     CampaignPermission::create([
         'campaign_id' => 1,
         'campaign_role_id' => 3,
-        'entity_type_id' => config('entities.ids.character'),
+        'entity_type_id' => EntityTypeCode::Character->id(),
         'action' => CampaignPermission::ACTION_EDIT,
         'access' => true,
     ]);
@@ -65,14 +66,14 @@ it('shows only the add article action when a player can post but cannot edit', f
     CampaignPermission::create([
         'campaign_id' => 1,
         'campaign_role_id' => 3,
-        'entity_type_id' => config('entities.ids.character'),
+        'entity_type_id' => EntityTypeCode::Character->id(),
         'action' => CampaignPermission::ACTION_READ,
         'access' => true,
     ]);
     CampaignPermission::create([
         'campaign_id' => 1,
         'campaign_role_id' => 3,
-        'entity_type_id' => config('entities.ids.character'),
+        'entity_type_id' => EntityTypeCode::Character->id(),
         'action' => CampaignPermission::ACTION_POSTS,
         'access' => true,
     ]);
@@ -95,7 +96,7 @@ it('shows the read-only empty state for a player without edit or post permission
     CampaignPermission::create([
         'campaign_id' => 1,
         'campaign_role_id' => 3,
-        'entity_type_id' => config('entities.ids.character'),
+        'entity_type_id' => EntityTypeCode::Character->id(),
         'action' => CampaignPermission::ACTION_READ,
         'access' => true,
     ]);
@@ -120,7 +121,7 @@ it('shows the read-only empty state for a guest on a public campaign', function 
     CampaignPermission::create([
         'campaign_id' => $campaign->id,
         'campaign_role_id' => $publicRole->id,
-        'entity_type_id' => config('entities.ids.character'),
+        'entity_type_id' => EntityTypeCode::Character->id(),
         'action' => CampaignPermission::ACTION_READ,
         'access' => true,
     ]);

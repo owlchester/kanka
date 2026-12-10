@@ -2,6 +2,7 @@
 
 namespace App\Datagrids\Filters;
 
+use App\Enums\EntityTypeCode;
 use App\Models\Entity;
 
 class EventFilter extends DatagridFilter
@@ -14,7 +15,7 @@ class EventFilter extends DatagridFilter
         $this
             ->add('name')
             ->add('type')
-            ->parent(config('entities.ids.event'))
+            ->parent(EntityTypeCode::Event->id())
             ->add('date')
             ->locations()
             ->add([

@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\EntityTypeCode;
 use App\Models\Campaign;
 use App\Models\Map;
 use App\Models\User;
@@ -10,7 +11,7 @@ class MapPolicy extends MiscPolicy
 {
     public function entityTypeID(): int
     {
-        return config('entities.ids.map');
+        return EntityTypeCode::Map->id();
     }
 
     public function addGroup(User $user, Map $map, Campaign $campaign): bool

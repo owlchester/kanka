@@ -11,6 +11,7 @@ use App\Services\BreadcrumbService;
 use App\Services\Caches\AdCacheService;
 use App\Services\Caches\CampaignCacheService;
 use App\Services\Caches\UserCacheService;
+use App\Services\Campaign\EntityTypeRegistry;
 use App\Services\Campaign\Import\ImportIdMapper;
 use App\Services\Campaign\ModuleService;
 use App\Services\DashboardService;
@@ -50,6 +51,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(CampaignCacheService::class);
         $this->app->scoped(DashboardService::class);
         $this->app->scoped(DomainService::class);
+        $this->app->scoped(EntityTypeRegistry::class);
         $this->app->scoped(ImportIdMapper::class);
         $this->app->scoped(LimitService::class);
         $this->app->scoped(ModuleService::class);

@@ -20,7 +20,7 @@ $child = $entity->child;
     @if ($child->character)
         <div class="element profile-parameters">
             <div class="title text-uppercase text-xs">
-                {!! \App\Facades\Module::singular(config('entities.ids.character'), __('entities.character')) !!}
+                {!! module('character')->singular() !!}
             </div>
             <x-entity-link
                 :entity="$child->character->entity"

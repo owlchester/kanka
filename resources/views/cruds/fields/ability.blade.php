@@ -21,10 +21,10 @@ if (isset($model) && $model->ability) {
     :dynamicNew="$dynamicNew ?? false"
     :allowClear="$allowClear ?? true"
     :parent="$isParent ?? false"
-    :route="route('search-list', [$campaign, config('entities.ids.ability')] + (isset($entity) ? ['exclude' => $entity->id] : []))"
+    :route="route('search-list', [$campaign, module('ability')->id()] + (isset($entity) ? ['exclude' => $entity->id] : []))"
     :selected="$preset"
     :helper="$helper ?? null"
     :dropdownParent="$dropdownParent ?? null"
-    :entityTypeID="config('entities.ids.ability')">
+    :entityTypeID="module('ability')->id()">
 </x-forms.foreign>
 

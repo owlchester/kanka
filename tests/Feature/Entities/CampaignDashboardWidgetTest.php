@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EntityTypeCode;
 use App\Models\CampaignDashboardWidget;
 use App\Models\Quest;
 use App\Models\Tag;
@@ -97,7 +98,7 @@ it('filters dashboard quest widgets by multiple statuses', function () {
     $widget = CampaignDashboardWidget::factory()->create([
         'campaign_id' => 1,
         'widget' => 'recent',
-        'entity_type_id' => config('entities.ids.quest'),
+        'entity_type_id' => EntityTypeCode::Quest->id(),
         'config' => ['filters' => 'status_id[]=9&status_id[]=10'],
     ]);
 

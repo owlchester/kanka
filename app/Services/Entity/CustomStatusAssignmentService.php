@@ -2,6 +2,7 @@
 
 namespace App\Services\Entity;
 
+use App\Enums\EntityTypeCode;
 use App\Models\Campaign;
 use App\Models\Entity;
 use App\Models\EntityType;
@@ -22,7 +23,7 @@ class CustomStatusAssignmentService
         }
 
         $typeId = $entity->type_id;
-        if (! $typeId || ! $entity->campaign_id || in_array((int) $typeId, config('entities.ids'), true)) {
+        if (! $typeId || ! $entity->campaign_id || EntityTypeCode::isStandardId((int) $typeId)) {
             return $persist();
         }
 

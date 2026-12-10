@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EntityTypeCode;
 use App\Enums\Visibility;
 use App\Models\Concerns\Acl;
 use App\Models\Concerns\HasCampaign;
@@ -89,7 +90,7 @@ class Ability extends MiscModel
      */
     public function entityTypeId(): int
     {
-        return (int) config('entities.ids.ability');
+        return (int) EntityTypeCode::Ability->id();
     }
 
     /**

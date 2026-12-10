@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\CampaignImportStatus;
+use App\Enums\EntityTypeCode;
 use App\Jobs\Campaigns\ImportMarkdown;
 use App\Jobs\EntityMappingJob;
 use App\Livewire\Campaigns\MarkdownImport;
@@ -88,9 +89,9 @@ it('validates a markdown zip, ignores dotfiles/macos files, strips notion uuids,
 
     $byPath = collect($files)->keyBy('path');
     expect($byPath['Characters/Arya Stark.md']['name'])->toBe('Arya Stark')
-        ->and($byPath['Characters/Arya Stark.md']['suggested_type_id'])->toBe(config('entities.ids.character'))
+        ->and($byPath['Characters/Arya Stark.md']['suggested_type_id'])->toBe(EntityTypeCode::Character->id())
         ->and($byPath['Characters/North/Jon Snow.md']['name'])->toBe('Jon Snow')
-        ->and($byPath['Characters/North/Jon Snow.md']['suggested_type_id'])->toBe(config('entities.ids.character'))
+        ->and($byPath['Characters/North/Jon Snow.md']['suggested_type_id'])->toBe(EntityTypeCode::Character->id())
         ->and($byPath['Deities/Pelor 1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d.md']['name'])->toBe('Pelor')
         ->and($byPath['Deities/Pelor 1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d.md']['suggested_type_id'])->toBe($customType->id);
 });
@@ -198,12 +199,12 @@ it('imports markdown files into standard and custom categories and resolves wiki
         [
             'path' => 'Characters/Arya Stark.md',
             'name' => 'Arya Stark',
-            'entity_type_id' => config('entities.ids.character'),
+            'entity_type_id' => EntityTypeCode::Character->id(),
         ],
         [
             'path' => 'Characters/Jon Snow.md',
             'name' => 'Jon Snow',
-            'entity_type_id' => config('entities.ids.character'),
+            'entity_type_id' => EntityTypeCode::Character->id(),
         ],
         [
             'path' => 'Deities/Pelor 1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d.md',
@@ -284,7 +285,7 @@ it('livewire markdown import component supports folder bulk assign, skip, and di
 
     Livewire::actingAs($user)
         ->test(MarkdownImport::class, ['campaign' => $campaign, 'campaignImport' => $import])
-        ->set('folderDefaults.Places', config('entities.ids.location'))
+        ->set('folderDefaults.Places', EntityTypeCode::Location->id())
         ->call('applyFolderCategory', 'Places')
         ->set('files.1.entity_type_id', '')
         ->call('submit')

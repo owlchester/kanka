@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\v1;
 
+use App\Enums\EntityTypeCode;
 use App\Http\Requests\StoreItem;
 use App\Http\Resources\ItemResource;
 use App\Models\Campaign;
@@ -23,7 +24,7 @@ class ItemApiController extends MiscApiController
 
     public function store(StoreItem $request, Campaign $campaign): ItemResource
     {
-        return new ItemResource($this->storeModel($request, $campaign, config('entities.ids.item')));
+        return new ItemResource($this->storeModel($request, $campaign, EntityTypeCode::Item->id()));
     }
 
     public function update(StoreItem $request, Campaign $campaign, Item $item): ItemResource

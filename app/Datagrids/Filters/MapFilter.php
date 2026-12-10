@@ -2,6 +2,8 @@
 
 namespace App\Datagrids\Filters;
 
+use App\Enums\EntityTypeCode;
+
 class MapFilter extends DatagridFilter
 {
     /**
@@ -12,7 +14,7 @@ class MapFilter extends DatagridFilter
         $this
             ->add('name')
             ->add('type')
-            ->parent(config('entities.ids.map'))
+            ->parent(EntityTypeCode::Map->id())
             ->location()
             ->standardFilters();
     }

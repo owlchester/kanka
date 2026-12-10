@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Search;
 
+use App\Enums\EntityTypeCode;
 use App\Http\Controllers\Controller;
 use App\Models\Campaign;
 use App\Services\Search\DropdownPaginator;
@@ -21,7 +22,7 @@ class CalendarController extends Controller
                 ->term($term)
                 ->campaign($campaign)
                 ->page(DropdownPaginator::requestedPage($request))
-                ->only(config('entities.ids.calendar'))
+                ->only(EntityTypeCode::Calendar->id())
                 ->find()
         );
     }

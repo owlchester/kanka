@@ -2,6 +2,7 @@
 
 namespace App\Services\Families;
 
+use App\Enums\EntityTypeCode;
 use App\Enums\Visibility;
 use App\Models\Entity;
 use App\Models\Family;
@@ -140,7 +141,7 @@ class FamilyTreeService
         // dump($this->entityIds);
 
         // Prepare entities
-        $entities = Entity::inTypes([config('entities.ids.character')])
+        $entities = Entity::inTypes([EntityTypeCode::Character->id()])
             ->with([
                 'status',
                 'entityType',

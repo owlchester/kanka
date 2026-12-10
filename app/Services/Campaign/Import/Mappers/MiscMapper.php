@@ -2,6 +2,7 @@
 
 namespace App\Services\Campaign\Import\Mappers;
 
+use App\Enums\EntityTypeCode;
 use App\Services\Campaign\Import\ImportMentions;
 use App\Traits\CampaignAware;
 use App\Traits\UserAware;
@@ -54,7 +55,7 @@ abstract class MiscMapper
             return;
         }
 
-        $entityTypeId = config('entities.ids.' . $entityTypeCode);
+        $entityTypeId = EntityTypeCode::from($entityTypeCode)->id();
         $status = DB::table('category_statuses')
             ->where('category_id', $entityTypeId)
             ->where('key', $statusKey)

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Entities;
 
+use App\Enums\EntityTypeCode;
 use App\Facades\FormCopy;
 use App\Facades\Module;
 use App\Http\Controllers\Controller;
@@ -86,7 +87,7 @@ class StandardController extends Controller
         }
 
         $name = $entityType->pluralCode();
-        $singular = Module::singular($entityType->id);
+        $singular = Module::for($entityType)->customSingular();
         $view = $name . '.forms.create';
 
         return view(view()->exists($view) ? $view : 'cruds.forms.create', [
@@ -100,7 +101,7 @@ class StandardController extends Controller
             'tabCopy' => true,
             'tabBoosted' => true,
             'title' => empty($singular) ? __($name . '.create.title') : __('crud.titles.new', ['module' => $singular]),
-            'plural' => Module::plural($entityType->id, __('entities.' . $name)),
+            'plural' => Module::for($entityType)->plural(),
         ]);
     }
 
@@ -236,9 +237,8 @@ class StandardController extends Controller
 
     private function type(Request $request): EntityType
     {
-        return EntityType::findOrFail(
-            config('entities.ids.' . Str::singular(Str::before($request->route()->getName(), '.')))
-        );
+        return EntityTypeCode::tryFromAny(Str::before($request->route()->getName(), '.'))?->entityType()
+            ?? abort(404);
     }
 
     private function whiteboardRestricted(Campaign $campaign, EntityType $type): bool

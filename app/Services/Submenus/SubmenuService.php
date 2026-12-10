@@ -2,6 +2,7 @@
 
 namespace App\Services\Submenus;
 
+use App\Enums\EntityTypeCode;
 use App\Facades\Module;
 use App\Traits\CampaignAware;
 use App\Traits\EntityAware;
@@ -55,7 +56,7 @@ class SubmenuService
         // Each entity can have abilities
         if ($this->campaign->enabled('abilities') && ! $this->entity->isAbility()) {
             $this->items['third']['abilities'] = [
-                'name' => Module::plural(config('entities.ids.ability'), 'crud.tabs.abilities'),
+                'name' => Module::for(EntityTypeCode::Ability)->plural((string) __('crud.tabs.abilities')),
                 'route' => 'entities.entity_abilities.index',
                 'count' => 0, // $this->entity->abilities()->has('ability')->count(),
                 'entity' => true,

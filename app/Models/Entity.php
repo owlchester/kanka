@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EntityTypeCode;
 use App\Facades\CampaignLocalization;
 use App\Models\Concerns\Acl;
 use App\Models\Concerns\Blameable;
@@ -271,7 +272,7 @@ class Entity extends Model
      */
     public function hasFiles(): bool
     {
-        return $this->type_id != config('entities.ids.bookmark');
+        return $this->type_id != EntityTypeCode::Bookmark->id();
     }
 
     public function hasHeaderImage(): bool

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\v1;
 
+use App\Enums\EntityTypeCode;
 use App\Http\Requests\StoreOrganisation;
 use App\Http\Resources\OrganisationResource;
 use App\Models\Campaign;
@@ -23,7 +24,7 @@ class OrganisationApiController extends MiscApiController
 
     public function store(StoreOrganisation $request, Campaign $campaign): OrganisationResource
     {
-        return new OrganisationResource($this->storeModel($request, $campaign, config('entities.ids.organisation')));
+        return new OrganisationResource($this->storeModel($request, $campaign, EntityTypeCode::Organisation->id()));
     }
 
     public function update(StoreOrganisation $request, Campaign $campaign, Organisation $organisation): OrganisationResource

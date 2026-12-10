@@ -3,7 +3,7 @@
     @include('entities.creator.selection._main', [
         'singular' => 'journal',
         'plural' => 'journals',
-        'id' => config('entities.ids.journal'),
+        'id' => module('journal')->id(),
     ])
     @include('entities.creator.selection._full', ['key' => 'journals'])
 </div>

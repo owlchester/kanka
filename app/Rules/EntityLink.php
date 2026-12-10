@@ -2,6 +2,7 @@
 
 namespace App\Rules;
 
+use App\Enums\EntityTypeCode;
 use App\Enums\Permission;
 use App\Models\Campaign;
 use App\Models\Entity;
@@ -58,7 +59,7 @@ class EntityLink implements ValidationRule
                 ->withInvisible() // @phpstan-ignore method.notFound
                 ->first();
         } else {
-            $entityTypeID = config('entities.ids.' . Str::singular($segments[3]));
+            $entityTypeID = EntityTypeCode::tryFromAny($segments[3])?->id();
             if (empty($entityTypeID)) {
                 $fail(__('validation.entity_link'));
             }

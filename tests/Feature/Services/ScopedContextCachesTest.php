@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EntityTypeCode;
 use App\Facades\CampaignCache;
 use App\Facades\CampaignLocalization;
 use App\Facades\Module;
@@ -81,4 +82,22 @@ it('does not leak fallback flag across Module calls', function () {
 
     expect($withFallback)->toBe(__('entities.characters'))
         ->and($withoutFallback)->toBe('custom.key');
+});
+
+it('scopes Module::campaign()->for() without leaking to default campaign', function () {
+    $this->asUser()->withCampaign();
+    $campaign2 = Campaign::factory()->create(['slug' => 'module-scope-campaign-2']);
+    $characterId = EntityTypeCode::Character->id();
+    $campaign2->settings = [
+        'modules' => [
+            $characterId => [
+                's' => 'Hero',
+                'p' => 'Heroes',
+            ],
+        ],
+    ];
+    $campaign2->save();
+
+    expect(Module::campaign($campaign2)->for('character')->plural())->toBe('Heroes')
+        ->and(Module::for('character')->plural())->toBe(__('entities.characters'));
 });

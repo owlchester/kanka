@@ -15,7 +15,7 @@ $child = $entity->child;
     @if (!empty($entity->parent))
         <div class="element profile-family">
             <div class="title text-uppercase text-xs">
-                {!! \App\Facades\Module::singular(config('entities.ids.family'), __('entities.family')) !!}
+                {!! module('family')->singular() !!}
             </div>
             <x-entity-link
                 :entity="$entity->parent"

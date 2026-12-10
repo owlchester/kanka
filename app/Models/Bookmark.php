@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EntityTypeCode;
 use App\Facades\Dashboard;
 use App\Models\Concerns\Blameable;
 use App\Models\Concerns\HasCampaign;
@@ -240,7 +241,7 @@ class Bookmark extends Model
      */
     public function entityTypeId(): int
     {
-        return (int) config('entities.ids.bookmark');
+        return (int) EntityTypeCode::Bookmark->id();
     }
 
     public function isRandom(): bool

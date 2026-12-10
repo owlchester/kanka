@@ -2,6 +2,7 @@
 
 namespace App\Traits;
 
+use App\Enums\EntityTypeCode;
 use App\Http\Requests\StoreCharacter;
 use App\Http\Requests\StoreFamily;
 use App\Http\Requests\StoreLocation;
@@ -44,8 +45,8 @@ trait EntityRequestRules
             'entity_header_uuid' => 'nullable|exists:images,id',
             'status_id' => ['nullable', 'integer', new CategoryStatusAssignment],
             'parent_id' => $parentRules,
-            'locations' => ['nullable', 'array', new EntityField(config('entities.ids.location'), Location::class)],
-            'tags' => ['nullable', 'array', new EntityField(config('entities.ids.tag'), Tag::class)],
+            'locations' => ['nullable', 'array', new EntityField(EntityTypeCode::Location->id(), Location::class)],
+            'tags' => ['nullable', 'array', new EntityField(EntityTypeCode::Tag->id(), Tag::class)],
             'save-tags' => 'nullable|boolean',
             'save_locations' => 'nullable|boolean',
             'remove-image' => 'nullable|boolean',
@@ -70,10 +71,10 @@ trait EntityRequestRules
         $campaign = $this->route('campaign') ?? request()->route('campaign');
         if ($campaign instanceof Campaign && auth()->user()) {
             $typeId = $entity->type_id ?? match (static::class) {
-                StoreCharacter::class => config('entities.ids.character'),
-                StoreFamily::class => config('entities.ids.family'),
-                StoreLocation::class => config('entities.ids.location'),
-                StoreOrganisation::class => config('entities.ids.organisation'),
+                StoreCharacter::class => EntityTypeCode::Character->id(),
+                StoreFamily::class => EntityTypeCode::Family->id(),
+                StoreLocation::class => EntityTypeCode::Location->id(),
+                StoreOrganisation::class => EntityTypeCode::Organisation->id(),
                 default => 0,
             };
             $rules['entry_dates'] = ['sometimes', 'array', new EntryDates($campaign, $typeId, $entity instanceof Entity ? $entity : null, auth()->user())];

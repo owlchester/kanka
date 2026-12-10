@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Search;
 
+use App\Enums\EntityTypeCode;
 use App\Http\Controllers\Controller;
 use App\Models\Ability;
 use App\Models\Campaign;
@@ -64,10 +65,10 @@ class LiveController extends Controller
                 ->campaign($campaign)
                 ->page(DropdownPaginator::requestedPage($request))
                 ->exclude([
-                    config('entities.ids.calendar'),
-                    config('entities.ids.tag'),
-                    config('entities.ids.map'),
-                    config('entities.ids.timeline'),
+                    EntityTypeCode::Calendar->id(),
+                    EntityTypeCode::Tag->id(),
+                    EntityTypeCode::Map->id(),
+                    EntityTypeCode::Timeline->id(),
                 ])
                 ->find()
         );
@@ -90,7 +91,7 @@ class LiveController extends Controller
                 ->term($term)
                 ->campaign($campaign)
                 ->page(DropdownPaginator::requestedPage($request))
-                ->exclude([config('entities.ids.bookmark')])
+                ->exclude([EntityTypeCode::Bookmark->id()])
                 ->excludeIds($exclude)
                 ->only($request->get('only'))
                 ->find()
@@ -141,7 +142,7 @@ class LiveController extends Controller
                 ->term($term)
                 ->campaign($campaign)
                 ->page(DropdownPaginator::requestedPage($request))
-                ->exclude([config('entities.ids.tag')])
+                ->exclude([EntityTypeCode::Tag->id()])
                 ->excludeIds($exclude)
                 ->find()
         );

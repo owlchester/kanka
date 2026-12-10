@@ -153,11 +153,7 @@ class EntityType extends Model
      */
     public function name(): string
     {
-        if (! empty($this->singular)) {
-            return $this->singular;
-        }
-
-        return Module::singular($this->id, __('entities.' . $this->code));
+        return Module::for($this)->singular();
     }
 
     /**
@@ -165,12 +161,7 @@ class EntityType extends Model
      */
     public function plural(): string
     {
-        // Custom module always uses the defined plural
-        if (! empty($this->plural)) {
-            return $this->plural;
-        }
-
-        return Module::plural($this->id, $this->defaultPluralKey());
+        return Module::for($this)->plural();
     }
 
     public function defaultPluralKey(): string
@@ -183,12 +174,7 @@ class EntityType extends Model
      */
     public function icon(): string
     {
-        // Custom module? Always use the icon
-        if (! empty($this->campaign_id)) {
-            return $this->icon;
-        }
-
-        return Module::duoIcon($this);
+        return Module::for($this)->icon();
     }
 
     /**

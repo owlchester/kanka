@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\CampaignImportStatus;
+use App\Enums\EntityTypeCode;
 use App\Facades\CampaignLocalization;
 use App\Models\CampaignImport;
 use App\Models\EntityType;
@@ -212,12 +213,12 @@ class MarkdownValidatorService
     protected function buildFolderTypeMap(): array
     {
         $excluded = [
-            config('entities.ids.bookmark'),
-            config('entities.ids.whiteboard'),
-            config('entities.ids.dice_roll'),
-            config('entities.ids.attribute_template'),
-            config('entities.ids.conversation'),
-            config('entities.ids.calendar'),
+            EntityTypeCode::Bookmark->id(),
+            EntityTypeCode::Whiteboard->id(),
+            EntityTypeCode::DiceRoll->id(),
+            EntityTypeCode::AttributeTemplate->id(),
+            EntityTypeCode::Conversation->id(),
+            EntityTypeCode::Calendar->id(),
         ];
 
         $types = app(EntityTypeService::class)

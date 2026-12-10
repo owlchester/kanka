@@ -1,14 +1,14 @@
 <?php
 
+use App\Enums\EntityTypeCode;
 use App\Models\Campaign;
 use App\Models\Character;
-use App\Models\EntityType;
 use App\Services\Entity\StandardEntityCreationService;
 
 it('only resolves standard API resources in the requested campaign', function (string $type) {
     $this->asUser()->withCampaign()->withCampaigns();
     $child = app(StandardEntityCreationService::class)->campaign(Campaign::findOrFail(2))
-        ->entityType(EntityType::findOrFail(config("entities.ids.$type")))
+        ->entityType(EntityTypeCode::from($type)->entityType())
         ->create(['name' => 'Unchanged']);
     $plural = $child->entity->entityType->pluralCode();
     $foreignUrl = "/api/1.0/campaigns/1/$plural/{$child->id}";

@@ -2,6 +2,7 @@
 
 namespace App\Renderers\Layouts\Location;
 
+use App\Enums\EntityTypeCode;
 use App\Facades\Module;
 use App\Renderers\Layouts\Columns\Standard;
 use App\Renderers\Layouts\Layout;
@@ -21,10 +22,7 @@ class Event extends Layout
             ],
             'name' => [
                 'key' => 'name',
-                'label' => Module::singular(
-                    config('entities.ids.event'),
-                    __('entities.event')
-                ),
+                'label' => Module::for(EntityTypeCode::Event)->singular(),
                 'render' => Standard::ENTITYLINK,
             ],
             'type' => [

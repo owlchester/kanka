@@ -2,6 +2,7 @@
 
 namespace App\Services\Search;
 
+use App\Enums\EntityTypeCode;
 use App\Models\Character;
 use App\Models\Entity;
 use App\Models\Tag;
@@ -27,11 +28,11 @@ class LiveSearchService
         $excludes = $this->request->has('exclude') ? $this->request->get('exclude') : null;
 
         $with = ['image', 'entityType'];
-        $withParent = $this->request->filled('with-parent') && $this->entityType->id === config('entities.ids.ability');
+        $withParent = $this->request->filled('with-parent') && $this->entityType->id === EntityTypeCode::Ability->id();
         if ($withParent) {
             $with[] = 'parent';
         }
-        $withFamily = $this->request->filled('with-family') && $this->entityType->id === config('entities.ids.character');
+        $withFamily = $this->request->filled('with-family') && $this->entityType->id === EntityTypeCode::Character->id();
         $withChild = $withFamily || $this->entityType->code === 'tag';
         if ($withFamily) {
             $with['child'] = fn ($child) => $child->morphWith([

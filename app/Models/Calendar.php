@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EntityTypeCode;
 use App\Models\Concerns\Acl;
 use App\Models\Concerns\HasCampaign;
 use App\Models\Relations\CalendarRelations;
@@ -342,7 +343,7 @@ class Calendar extends MiscModel
      */
     public function entityTypeId(): int
     {
-        return (int) config('entities.ids.calendar');
+        return (int) EntityTypeCode::Calendar->id();
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace App\Rules;
 
+use App\Enums\EntityTypeCode;
 use App\Facades\CampaignLocalization;
 use App\Models\EntityType;
 use Closure;
@@ -18,7 +19,7 @@ class Location implements ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         /** @var EntityType $module */
-        $module = EntityType::find(config('entities.ids.location'));
+        $module = EntityType::find(EntityTypeCode::Location->id());
 
         if (is_numeric($value)) {
             if (\App\Models\Location::find($value)) {

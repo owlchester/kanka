@@ -2,6 +2,8 @@
 
 namespace App\Datagrids\Filters;
 
+use App\Enums\EntityTypeCode;
+
 class LocationFilter extends DatagridFilter
 {
     /**
@@ -14,7 +16,7 @@ class LocationFilter extends DatagridFilter
             ->add('title')
             ->add('type')
             ->add('status_id')
-            ->parent(config('entities.ids.location'))
+            ->parent(EntityTypeCode::Location->id())
             ->standardFilters();
     }
 }

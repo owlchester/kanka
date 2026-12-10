@@ -2,6 +2,7 @@
 
 namespace App\View\Components\Widgets\Previews;
 
+use App\Enums\EntityTypeCode;
 use App\Models\Campaign;
 use App\Models\CampaignDashboardWidget;
 use App\Models\Entity;
@@ -53,7 +54,7 @@ class Body extends Component
             return $child->members()->select('characters.*')->with('entity')
                 ->leftJoin('entities as member_entities', function ($join): void {
                     $join->on('member_entities.entity_id', '=', 'characters.id')
-                        ->where('member_entities.type_id', config('entities.ids.character'));
+                        ->where('member_entities.type_id', EntityTypeCode::Character->id());
                 })
                 ->orderBy('member_entities.name')->get();
         }
@@ -62,7 +63,7 @@ class Body extends Component
                 ->leftJoin('characters', 'characters.id', '=', 'organisation_member.character_id')
                 ->leftJoin('entities as member_entities', function ($join): void {
                     $join->on('member_entities.entity_id', '=', 'characters.id')
-                        ->where('member_entities.type_id', config('entities.ids.character'));
+                        ->where('member_entities.type_id', EntityTypeCode::Character->id());
                 })
                 ->orderBy('member_entities.name')->get();
         }

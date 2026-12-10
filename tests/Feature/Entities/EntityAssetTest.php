@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\EntityAssetType;
+use App\Enums\EntityTypeCode;
 use App\Enums\Visibility;
 use App\Facades\CampaignLocalization;
 use App\Models\Campaign;
@@ -276,7 +277,7 @@ it('shows the read-only empty state on the assets subpage for non-editors', func
     CampaignPermission::create([
         'campaign_id' => $campaign->id,
         'campaign_role_id' => 3,
-        'entity_type_id' => config('entities.ids.character'),
+        'entity_type_id' => EntityTypeCode::Character->id(),
         'action' => CampaignPermission::ACTION_READ,
         'access' => true,
     ]);
@@ -413,7 +414,7 @@ it('excludes assets with hidden or missing gallery images from the media submenu
     CampaignPermission::create([
         'campaign_id' => $campaign->id,
         'campaign_role_id' => 3,
-        'entity_type_id' => config('entities.ids.character'),
+        'entity_type_id' => EntityTypeCode::Character->id(),
         'action' => CampaignPermission::ACTION_READ,
         'access' => true,
     ]);

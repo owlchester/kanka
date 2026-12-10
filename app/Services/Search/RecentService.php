@@ -2,6 +2,7 @@
 
 namespace App\Services\Search;
 
+use App\Enums\EntityTypeCode;
 use App\Facades\Breadcrumb;
 use App\Models\Bookmark;
 use App\Models\Entity;
@@ -140,7 +141,7 @@ class RecentService
     {
         return $this->entityTypeService
             ->campaign($this->campaign)
-            ->exclude(config('entities.ids.bookmark'))
+            ->exclude(EntityTypeCode::Bookmark->id())
             ->ordered();
     }
 }

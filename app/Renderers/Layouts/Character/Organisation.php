@@ -2,6 +2,7 @@
 
 namespace App\Renderers\Layouts\Character;
 
+use App\Enums\EntityTypeCode;
 use App\Facades\Module;
 use App\Renderers\Layouts\Columns\Standard;
 use App\Renderers\Layouts\Layout;
@@ -22,10 +23,7 @@ class Organisation extends Layout
             ],
             'organisation' => [
                 'key' => 'organisation.name',
-                'label' => Module::singular(
-                    config('entities.ids.organisation'),
-                    __('entities.organisation'),
-                ),
+                'label' => Module::for(EntityTypeCode::Organisation)->singular(),
                 'render' => Standard::ENTITYLINK,
                 'with' => 'organisation',
             ],
@@ -56,10 +54,7 @@ class Organisation extends Layout
             ],
             'locations' => [
                 'key' => 'locations.name',
-                'label' => Module::plural(
-                    config('entities.ids.location'),
-                    __('entities.locations'),
-                ),
+                'label' => Module::for(EntityTypeCode::Location)->plural(),
                 'render' => function ($model) {
                     $locations = [];
                     if (
