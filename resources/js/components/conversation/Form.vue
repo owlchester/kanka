@@ -3,20 +3,20 @@
         <div v-if="editing" class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
             <i class="fa-solid fa-pen text-base-content/75" aria-hidden="true"></i>
             <strong>{{ trans.editing }}</strong>
-            <span class="wrap-anywhere text-base-content/75">{{ editing.entity ?? editing.user ?? trans.user_unknown }}</span>
+            <span class="wrap-anywhere text-base-content/75">{{ editing.kind === 'narrator' ? trans.narrator : (editing.entity ?? editing.user ?? trans.user_unknown) }}</span>
         </div>
-        <div v-else-if="speakers.length" class="flex min-w-0 flex-col gap-1.5 text-sm">
-            <div v-if="speakers.length > 1 && speakers.length <= 8" class="flex flex-wrap items-center gap-1.5" role="radiogroup" :aria-label="trans.speaking_as">
+        <div v-else class="flex min-w-0 flex-col gap-1.5 text-sm">
+            <div v-if="speakers.length <= 8" class="flex flex-wrap items-center gap-1.5" role="radiogroup" :aria-label="trans.speaking_as">
                 <span class="mr-1 shrink-0 font-medium text-base-content/80">{{ trans.speaking_as }}:</span>
                 <button
                     v-for="option in speakers"
                     :key="option.id"
                     type="button"
                     role="radio"
-                    :aria-checked="speaker === option.id"
+                    :aria-checked="kind === 'message' && speaker === option.id"
                     :disabled="busy"
                     class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors"
-                    :class="speaker === option.id
+                    :class="kind === 'message' && speaker === option.id
                         ? 'border-primary bg-primary text-primary-content'
                         : 'border-base-300 bg-base-100 text-base-content hover:bg-base-300'"
                     @click="selectSpeaker(option.id)"
@@ -29,27 +29,55 @@
                     >
                     <span class="max-w-36 truncate">{{ option.name }}</span>
                 </button>
+                <button
+                    type="button"
+                    role="radio"
+                    :aria-checked="kind === 'narrator'"
+                    :disabled="busy"
+                    class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors"
+                    :class="kind === 'narrator'
+                        ? 'border-primary bg-primary text-primary-content'
+                        : 'border-base-300 bg-base-100 text-base-content hover:bg-base-300'"
+                    @click="selectNarrator"
+                >
+                    <i class="fa-solid fa-feather-pointed text-[11px]" aria-hidden="true"></i>
+                    <span>{{ trans.narrator }}</span>
+                </button>
             </div>
-            <div v-else-if="speakers.length > 8" class="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
+            <div v-else class="flex min-w-0 flex-wrap items-center gap-2">
                 <label for="conversation-speaker" class="shrink-0 font-medium">{{ trans.speaking_as }}</label>
                 <select
                     id="conversation-speaker"
                     v-model="speaker"
                     class="w-full min-w-0 sm:max-w-64"
-                    :disabled="busy"
+                    :disabled="busy || kind !== 'message'"
+                    @change="kind = 'message'"
                 >
                     <option v-for="option in speakers" :key="option.id" :value="option.id">{{ option.name }}</option>
                 </select>
-            </div>
-            <p v-else class="flex items-center gap-1.5 wrap-anywhere">
-                <img
-                    v-if="speakers[0].avatar"
-                    :src="speakers[0].avatar"
-                    alt=""
-                    class="h-5 w-5 rounded-full object-cover"
+                <button
+                    type="button"
+                    class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors"
+                    :class="kind === 'narrator'
+                        ? 'border-primary bg-primary text-primary-content'
+                        : 'border-base-300 bg-base-100 text-base-content hover:bg-base-300'"
+                    @click="selectNarrator"
                 >
-                <span><strong>{{ trans.speaking_as }}:</strong> {{ speakers[0].name }}</span>
-            </p>
+                    <i class="fa-solid fa-feather-pointed text-[11px]" aria-hidden="true"></i>
+                    <span>{{ trans.narrator }}</span>
+                </button>
+            </div>
+        </div>
+
+        <div v-if="kind === 'scene' || showDateInput" class="flex flex-wrap items-center gap-2">
+            <input
+                v-model="inGameDate"
+                type="text"
+                maxlength="191"
+                class="w-full max-w-xs rounded-lg text-xs"
+                :placeholder="trans.in_game_date"
+                :readonly="busy"
+            >
         </div>
 
         <label for="conversation-message" class="sr-only">{{ trans.message }}</label>
@@ -61,7 +89,7 @@
                 class="field-sizing-content min-h-18 max-h-40 w-full resize-y rounded-lg"
                 rows="2"
                 maxlength="4000"
-                :placeholder="trans.message"
+                :placeholder="kind === 'scene' ? trans.scene_title : trans.message"
                 :readonly="busy"
                 :enterkeyhint="useEnterForNewline ? 'enter' : undefined"
                 :aria-describedby="showKeyboardHint ? 'conversation-keyboard-hint' : undefined"
@@ -109,6 +137,30 @@
                 <button v-if="mentionUrl" type="button" class="btn2 btn-xs btn-ghost" :title="trans.toolbar_mention" :aria-label="trans.toolbar_mention" :disabled="busy" @click="triggerMention">
                     <i class="fa-solid fa-at" aria-hidden="true"></i>
                 </button>
+                <button
+                    v-if="!editing"
+                    type="button"
+                    class="btn2 btn-xs"
+                    :class="kind === 'scene' ? 'btn-primary' : 'btn-ghost'"
+                    :title="trans.scene_break"
+                    :aria-pressed="kind === 'scene'"
+                    :disabled="busy"
+                    @click="toggleSceneMode"
+                >
+                    <i class="fa-solid fa-clapperboard" aria-hidden="true"></i>
+                    <span class="hidden sm:inline">{{ trans.scene_break }}</span>
+                </button>
+                <button
+                    type="button"
+                    class="btn2 btn-xs"
+                    :class="showDateInput ? 'btn-primary' : 'btn-ghost'"
+                    :title="trans.in_game_date"
+                    :aria-pressed="showDateInput"
+                    :disabled="busy"
+                    @click="showDateInput = !showDateInput"
+                >
+                    <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                </button>
             </div>
             <div class="flex flex-wrap items-center justify-end gap-2">
                 <p v-if="showKeyboardHint" id="conversation-keyboard-hint" class="text-xs text-base-content/75">
@@ -142,7 +194,10 @@ const props = defineProps({
 const emit = defineEmits(['submit', 'cancel'])
 const body = defineModel({ type: String, required: true })
 const speaker = defineModel('speaker', { type: Number })
+const kind = defineModel('kind', { type: String, default: 'message' })
+const inGameDate = defineModel('inGameDate', { type: String, default: '' })
 const input = ref(null)
+const showDateInput = ref(false)
 const mobile = window.matchMedia('(width < 48rem), (pointer: coarse)')
 const useEnterForNewline = ref(mobile.matches)
 const showKeyboardHint = computed(() => !props.editing && !useEnterForNewline.value)
@@ -160,7 +215,18 @@ onMounted(() => mobile.addEventListener('change', updateKeyboardMode))
 onUnmounted(() => mobile.removeEventListener('change', updateKeyboardMode))
 
 function selectSpeaker(id) {
+    kind.value = 'message'
     speaker.value = id
+    input.value?.focus({ preventScroll: true })
+}
+
+function selectNarrator() {
+    kind.value = 'narrator'
+    input.value?.focus({ preventScroll: true })
+}
+
+function toggleSceneMode() {
+    kind.value = kind.value === 'scene' ? 'message' : 'scene'
     input.value?.focus({ preventScroll: true })
 }
 

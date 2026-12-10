@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Conversation;
 
+use App\Enums\ConversationMessageKind;
 use App\Facades\CampaignLocalization;
 use App\Models\ConversationMessage;
 use App\Models\Entity;
@@ -42,6 +43,8 @@ class ConversationMessageResource extends JsonResource
             'message' => $rawMessage,
             'message_html' => $formatter->toHtml($rawMessage),
             'is_action' => $formatter->isAction($rawMessage),
+            'kind' => ($resource->kind ?? ConversationMessageKind::Message)->value,
+            'in_game_date' => $resource->in_game_date,
             'created_at' => $resource->created_at->diffForHumans(),
             'created_at_iso' => $resource->created_at->toISOString(),
             'updated_at' => $resource->updated_at->diffForHumans(),

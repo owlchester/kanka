@@ -5,7 +5,9 @@ export function mergeMessages(existing, incoming) {
 }
 
 export function groupsWith(message, previous) {
-    if (!message || !previous || (!message.user && !message.entity) || (!previous.user && !previous.entity)) return false
+    if (!message || !previous) return false
+    if ((message.kind && message.kind !== 'message') || (previous.kind && previous.kind !== 'message')) return false
+    if ((!message.user && !message.entity) || (!previous.user && !previous.entity)) return false
     if (message.from_id !== previous.from_id || message.entity_id !== previous.entity_id) return false
     return Math.abs(Date.parse(message.created_at_iso) - Date.parse(previous.created_at_iso)) < 60_000
 }

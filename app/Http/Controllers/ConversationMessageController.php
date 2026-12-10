@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ConversationMessageKind;
 use App\Http\Requests\StoreConversationMessage;
 use App\Http\Resources\Conversation\ConversationMessageResource;
 use App\Http\Resources\Conversation\ConversationResource;
@@ -38,18 +39,30 @@ class ConversationMessageController extends Controller
         $this->authorize('update', $conversation->entity);
         abort_if($conversation->is_closed, 403, __('conversations.show.is_closed'));
 
-        $participant = $request->user();
-        if ($conversation->forEntities()) {
-            $participant = $conversation->postingParticipants($participant)[$request->validated('entity_id')] ?? null;
-            if (! $participant) {
-                throw ValidationException::withMessages([
-                    'entity_id' => __('conversations.messages.invalid_speaker'),
-                ]);
+        $kind = ConversationMessageKind::tryFrom((string) $request->validated('kind')) ?? ConversationMessageKind::Message;
+
+        $participant = null;
+        if ($kind === ConversationMessageKind::Message) {
+            $participant = $request->user();
+            if ($conversation->forEntities()) {
+                $participant = $conversation->postingParticipants($participant)[$request->validated('entity_id')] ?? null;
+                if (! $participant) {
+                    throw ValidationException::withMessages([
+                        'entity_id' => __('conversations.messages.invalid_speaker'),
+                    ]);
+                }
             }
         }
-        $message = new ConversationMessage(['message' => $request->validated('message')]);
+
+        $message = new ConversationMessage([
+            'message' => $request->validated('message'),
+            'kind' => $kind,
+            'in_game_date' => $request->validated('in_game_date'),
+        ]);
         $message->conversation()->associate($conversation);
-        $message->participant()->associate($participant);
+        if ($participant !== null) {
+            $message->participant()->associate($participant);
+        }
         $message->save();
 
         return new ConversationMessageResource($message);
@@ -62,7 +75,11 @@ class ConversationMessageController extends Controller
         $this->authorize('edit', $conversationMessage);
         abort_if($conversation->is_closed, 403, __('conversations.show.is_closed'));
 
-        $conversationMessage->update(['message' => $request->validated('message')]);
+        $payload = ['message' => $request->validated('message')];
+        if ($request->exists('in_game_date')) {
+            $payload['in_game_date'] = $request->validated('in_game_date');
+        }
+        $conversationMessage->update($payload);
 
         return new ConversationMessageResource($conversationMessage);
     }

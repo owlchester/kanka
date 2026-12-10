@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ConversationMessageKind;
 use App\Enums\ConversationTarget;
 use App\Models\Concerns\Blameable;
 use App\Models\Concerns\LastSync;
@@ -21,6 +22,8 @@ use Illuminate\Support\Facades\Auth;
  * @property int $conversation_id
  * @property int $participant_id
  * @property string $message
+ * @property ConversationMessageKind|null $kind
+ * @property string|null $in_game_date
  * @property Entity|User|null $participant
  * @property string|null $participant_type
  * @property Conversation $conversation
@@ -38,7 +41,13 @@ class ConversationMessage extends Model
         'created_by',
         'participant_id',
         'participant_type',
+        'kind',
+        'in_game_date',
         'message',
+    ];
+
+    protected $casts = [
+        'kind' => ConversationMessageKind::class,
     ];
 
     /**

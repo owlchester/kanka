@@ -4,12 +4,85 @@
         :class="[
             `message-author-${message.from_id}`,
             `message-real-author-${message.created_by}`,
-            grouped ? 'message-followup' : 'message-first mt-3 rounded-t-lg pt-2 first:mt-0',
-            endsGroup && 'rounded-b-lg pb-2',
-            editing ? 'bg-base-300' : 'bg-base-200',
+            message.kind === 'scene'
+                ? 'mt-3 bg-transparent px-0 py-2 first:mt-0'
+                : [
+                    grouped ? 'message-followup' : 'message-first mt-3 rounded-t-lg pt-2 first:mt-0',
+                    endsGroup && 'rounded-b-lg pb-2',
+                    editing ? 'bg-base-300' : (message.kind === 'narrator' ? 'border-l-4 border-primary/50 bg-base-200/70' : 'bg-base-200'),
+                ],
         ]"
     >
-        <div class="flex min-w-0 items-start gap-3">
+        <div v-if="message.kind === 'scene'" class="flex items-center gap-3">
+            <div class="h-px grow bg-base-300"></div>
+            <div class="flex flex-col items-center gap-0.5 text-center">
+                <span class="text-xs font-semibold uppercase tracking-wider text-base-content/80">{{ message.message }}</span>
+                <span v-if="message.in_game_date" class="rounded-full bg-base-300 px-2 py-0.5 text-[11px] text-base-content/75">
+                    {{ message.in_game_date }}
+                </span>
+            </div>
+            <div class="h-px grow bg-base-300"></div>
+            <div class="shrink-0">
+                <button
+                    :id="`conversation-actions-${message.id}`"
+                    ref="trigger"
+                    v-tippy="popover"
+                    type="button"
+                    class="btn2 btn-sm btn-ghost min-h-8 min-w-8 shrink-0 justify-center"
+                    :aria-expanded="expanded"
+                    :aria-controls="expanded ? `conversation-options-${message.id}` : undefined"
+                    :aria-label="trans.actions"
+                >
+                    <i class="fa-solid fa-ellipsis" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+
+        <div v-else-if="message.kind === 'narrator'" class="flex min-w-0 items-start gap-3">
+            <div class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary" aria-hidden="true">
+                <i class="fa-solid fa-feather-pointed text-xs"></i>
+            </div>
+            <div class="min-w-0 grow">
+                <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                    <strong class="text-xs uppercase tracking-wide text-primary">{{ trans.narrator }}</strong>
+                    <span v-if="message.in_game_date" class="rounded-full bg-base-300 px-2 py-0.5 text-[11px] text-base-content/75">
+                        {{ message.in_game_date }}
+                    </span>
+                    <time class="text-xs text-base-content/75" :datetime="message.created_at_iso" :title="timestamp">
+                        {{ message.created_at }}
+                    </time>
+                </div>
+                <div class="flex min-w-0 items-start gap-2">
+                    <div
+                        v-if="message.message_html"
+                        class="conversation-markdown comment-text min-w-0 grow wrap-anywhere py-1 italic text-base-content/90 [&_p]:my-1 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0 [&_a]:text-link"
+                        v-html="message.message_html"
+                    ></div>
+                    <p v-else class="comment-text min-w-0 grow whitespace-pre-wrap wrap-anywhere py-1 italic text-base-content/90">
+                        {{ message.message }}
+                    </p>
+                    <span v-if="message.is_updated" class="mt-1.5 shrink-0 text-xs text-base-content/75" :title="message.updated_at">
+                        {{ trans.is_updated }}
+                    </span>
+                    <div class="shrink-0">
+                        <button
+                            :id="`conversation-actions-${message.id}`"
+                            ref="trigger"
+                            v-tippy="popover"
+                            type="button"
+                            class="btn2 btn-sm btn-ghost min-h-8 min-w-8 shrink-0 justify-center"
+                            :aria-expanded="expanded"
+                            :aria-controls="expanded ? `conversation-options-${message.id}` : undefined"
+                            :aria-label="trans.actions"
+                        >
+                            <i class="fa-solid fa-ellipsis" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div v-else class="flex min-w-0 items-start gap-3">
             <div v-if="!grouped" class="mt-0.5 w-9 shrink-0">
                 <img
                     v-if="message.avatar"
@@ -33,6 +106,9 @@
                         <a v-if="!grouped && message.entity_url" class="text-link" :href="message.entity_url">{{ message.entity }}</a>
                         <template v-else>{{ speakerName }}</template>
                     </strong>
+                    <span v-if="message.in_game_date" class="rounded-full bg-base-300 px-2 py-0.5 text-[11px] text-base-content/75">
+                        {{ message.in_game_date }}
+                    </span>
                     <time class="text-xs text-base-content/75" :datetime="message.created_at_iso" :title="timestamp">
                         {{ message.created_at }}
                     </time>
@@ -55,53 +131,54 @@
                         {{ trans.is_updated }}
                     </span>
                     <div class="shrink-0">
-                <button
-                    :id="`conversation-actions-${message.id}`"
-                    ref="trigger"
-                    v-tippy="popover"
-                    type="button"
-                    class="btn2 btn-sm btn-ghost min-h-8 min-w-8 shrink-0 justify-center"
-                    :aria-expanded="expanded"
-                    :aria-controls="expanded ? `conversation-options-${message.id}` : undefined"
-                    :aria-label="trans.actions"
-                >
-                    <i class="fa-solid fa-ellipsis" aria-hidden="true"></i>
-                </button>
-                <div hidden>
-                    <div
-                        :id="`conversation-options-${message.id}`"
-                        ref="menu"
-                        class="flex min-w-44 max-w-[calc(100vw-2rem)] flex-col gap-1"
-                        role="group"
-                        :aria-label="trans.actions"
-                        @keydown.esc.stop.prevent="close"
-                        @keydown.tab="leaveMenu"
-                    >
-                        <template v-if="confirming">
-                            <p class="px-2 pt-1 text-sm">{{ trans.confirm_delete }}</p>
-                            <div class="flex justify-end gap-1">
-                                <button type="button" class="btn2 btn-sm btn-default" @click="cancelDelete">{{ trans.cancel }}</button>
-                                <button type="button" class="btn2 btn-sm btn-error" :disabled="busy" @click="remove">{{ trans.remove }}</button>
-                            </div>
-                        </template>
-                        <template v-else>
-                            <button v-if="canEdit" type="button" :class="actionClass" :disabled="busy || editing" @click="edit">
-                                <i class="fa-solid fa-pen w-4 shrink-0 text-center" aria-hidden="true"></i>
-                                {{ trans.edit }}
-                            </button>
-                            <button type="button" :class="actionClass" @click="copy">
-                                <i class="fa-regular fa-copy w-4 shrink-0 text-center" aria-hidden="true"></i>
-                                {{ trans.copy }}
-                            </button>
-                            <button v-if="canDelete" type="button" :class="actionClass" :disabled="busy" @click="confirmDelete">
-                                <i class="fa-solid fa-trash w-4 shrink-0 text-center" aria-hidden="true"></i>
-                                {{ trans.remove }}
-                            </button>
-                        </template>
+                        <button
+                            :id="`conversation-actions-${message.id}`"
+                            ref="trigger"
+                            v-tippy="popover"
+                            type="button"
+                            class="btn2 btn-sm btn-ghost min-h-8 min-w-8 shrink-0 justify-center"
+                            :aria-expanded="expanded"
+                            :aria-controls="expanded ? `conversation-options-${message.id}` : undefined"
+                            :aria-label="trans.actions"
+                        >
+                            <i class="fa-solid fa-ellipsis" aria-hidden="true"></i>
+                        </button>
                     </div>
                 </div>
+            </div>
+        </div>
+
+        <div hidden>
+            <div
+                :id="`conversation-options-${message.id}`"
+                ref="menu"
+                class="flex min-w-44 max-w-[calc(100vw-2rem)] flex-col gap-1"
+                role="group"
+                :aria-label="trans.actions"
+                @keydown.esc.stop.prevent="close"
+                @keydown.tab="leaveMenu"
+            >
+                <template v-if="confirming">
+                    <p class="px-2 pt-1 text-sm">{{ trans.confirm_delete }}</p>
+                    <div class="flex justify-end gap-1">
+                        <button type="button" class="btn2 btn-sm btn-default" @click="cancelDelete">{{ trans.cancel }}</button>
+                        <button type="button" class="btn2 btn-sm btn-error" :disabled="busy" @click="remove">{{ trans.remove }}</button>
                     </div>
-                </div>
+                </template>
+                <template v-else>
+                    <button v-if="canEdit" type="button" :class="actionClass" :disabled="busy || editing" @click="edit">
+                        <i class="fa-solid fa-pen w-4 shrink-0 text-center" aria-hidden="true"></i>
+                        {{ trans.edit }}
+                    </button>
+                    <button type="button" :class="actionClass" @click="copy">
+                        <i class="fa-regular fa-copy w-4 shrink-0 text-center" aria-hidden="true"></i>
+                        {{ trans.copy }}
+                    </button>
+                    <button v-if="canDelete" type="button" :class="actionClass" :disabled="busy" @click="confirmDelete">
+                        <i class="fa-solid fa-trash w-4 shrink-0 text-center" aria-hidden="true"></i>
+                        {{ trans.remove }}
+                    </button>
+                </template>
             </div>
         </div>
         <p v-if="failed" class="pb-2 text-right text-sm" role="alert">{{ trans.request_failed }}</p>

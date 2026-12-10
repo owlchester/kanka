@@ -291,3 +291,31 @@ it('formats markdown, kanka mentions, and /me actions while escaping XSS', funct
         ->not->toContain('href="javascript:')
         ->toContain('&lt;script&gt;');
 });
+
+it('creates and edits scene dividers and narrator messages with optional in-game dates', function () {
+    $this->conversation->update(['target_id' => ConversationTarget::entities]);
+
+    $scene = $this->postJson($this->thread, [
+        'kind' => 'scene',
+        'message' => 'Arrival at Daggerford',
+        'in_game_date' => '14 Mirtul, 1492 DR',
+    ])->assertCreated()
+        ->assertJsonPath('data.kind', 'scene')
+        ->assertJsonPath('data.message', 'Arrival at Daggerford')
+        ->assertJsonPath('data.in_game_date', '14 Mirtul, 1492 DR')
+        ->assertJsonPath('data.entity_id', null);
+
+    $this->putJson($this->thread . '/' . $scene->json('data.id'), [
+        'message' => 'Midnight at Daggerford',
+        'in_game_date' => '15 Mirtul, 1492 DR',
+    ])->assertOk()
+        ->assertJsonPath('data.message', 'Midnight at Daggerford')
+        ->assertJsonPath('data.in_game_date', '15 Mirtul, 1492 DR');
+
+    $this->postJson($this->thread, [
+        'kind' => 'narrator',
+        'message' => 'A cold mist rolls across the cobblestones.',
+    ])->assertCreated()
+        ->assertJsonPath('data.kind', 'narrator')
+        ->assertJsonPath('data.entity_id', null);
+});

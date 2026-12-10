@@ -60,6 +60,10 @@ $translations = json_encode([
  'toolbar_quote' => __('conversations.messages.toolbar.quote'),
  'toolbar_action' => __('conversations.messages.toolbar.action'),
  'toolbar_mention' => __('conversations.messages.toolbar.mention'),
+ 'narrator' => __('conversations.messages.narrator'),
+ 'scene_break' => __('conversations.messages.scene_break'),
+ 'scene_title' => __('conversations.messages.placeholders.scene_title'),
+ 'in_game_date' => __('conversations.messages.placeholders.in_game_date'),
 ]);
 @endphp
 

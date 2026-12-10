@@ -176,6 +176,8 @@
             ref="composer"
             v-model="body"
             v-model:speaker="speaker"
+            v-model:kind="composeKind"
+            v-model:in-game-date="composeDate"
             :speakers="localSpeakers"
             :mention-url="mentionUrl"
             :editing="editing"
@@ -186,15 +188,9 @@
             @submit="submitMessage"
             @cancel="cancelEdit"
         />
-        <div v-else-if="closed || (canManage && !canPost)" class="flex flex-wrap items-center gap-2 bg-base-200 px-4 py-3 text-sm sm:px-6">
-            <i :class="closed ? 'fa-solid fa-lock' : 'fa-solid fa-users'" aria-hidden="true"></i>
-            <p>{{ closed ? trans.is_closed : trans.no_speaker }}</p>
-            <button
-                v-if="!closed && participants"
-                type="button"
-                class="btn2 btn-sm btn-default"
-                @click="toggleParticipantsDrawer"
-            >{{ trans.participants }}</button>
+        <div v-else-if="closed" class="flex flex-wrap items-center gap-2 bg-base-200 px-4 py-3 text-sm sm:px-6">
+            <i class="fa-solid fa-lock" aria-hidden="true"></i>
+            <p>{{ trans.is_closed }}</p>
         </div>
     </div>
 </template>
@@ -247,16 +243,26 @@ const writeError = ref('')
 const editing = ref(null)
 const draft = ref('')
 const editBody = ref('')
+const draftDate = ref('')
+const editDate = ref('')
 const speaker = ref(localSpeakers.value[0]?.id ?? null)
+const composeKind = ref(props.target === 'entity' && !localSpeakers.value.length ? 'narrator' : 'message')
 let newest = 0
 
-const canPost = computed(() => props.canManage && !props.closed && (props.target === 'user' || localSpeakers.value.length > 0))
+const canPost = computed(() => props.canManage && !props.closed)
 const busy = computed(() => saving.value || deleting.value || refreshing.value)
 const body = computed({
     get: () => editing.value ? editBody.value : draft.value,
     set: value => {
         if (editing.value) editBody.value = value
         else draft.value = value
+    },
+})
+const composeDate = computed({
+    get: () => editing.value ? editDate.value : draftDate.value,
+    set: value => {
+        if (editing.value) editDate.value = value
+        else draftDate.value = value
     },
 })
 
@@ -416,6 +422,7 @@ async function startEdit(message) {
     if (busy.value || loadingEarlier.value || editing.value?.id === message.id) return
     editing.value = message
     editBody.value = message.message
+    editDate.value = message.in_game_date ?? ''
     writeError.value = ''
     await nextTick()
     composer.value?.focus()
@@ -424,6 +431,7 @@ async function startEdit(message) {
 async function cancelEdit() {
     const id = editing.value?.id
     editing.value = null
+    editDate.value = ''
     writeError.value = ''
     await nextTick()
     document.getElementById(`conversation-actions-${id}`)?.focus({ preventScroll: true })
@@ -433,21 +441,33 @@ async function submitMessage() {
     const text = body.value.trim()
     if (busy.value || loadingEarlier.value || !text) return
     const original = editing.value
-    if (!original && (!canPost.value || (props.target === 'entity' && speaker.value === null))) return
+    const isStandard = composeKind.value === 'message'
+    if (!original && (!canPost.value || (isStandard && props.target === 'entity' && speaker.value === null))) return
     saving.value = true
     writeError.value = ''
     let sent = false
     try {
         if (original) {
-            const { data } = await window.axios.put(original.delete_url, { message: text })
+            const { data } = await window.axios.put(original.delete_url, {
+                message: text,
+                in_game_date: editDate.value.trim() || null,
+            })
             messages.value = mergeMessages(messages.value, [data.data])
             await cancelEdit()
         } else {
-            const payload = { message: text }
-            if (props.target === 'entity') payload.entity_id = speaker.value
+            const payload = {
+                message: text,
+                kind: composeKind.value,
+                in_game_date: draftDate.value.trim() || null,
+            }
+            if (props.target === 'entity' && isStandard) payload.entity_id = speaker.value
             const { data } = await window.axios.post(props.send, payload)
             messages.value = mergeMessages(messages.value, [data.data])
             draft.value = ''
+            draftDate.value = ''
+            if (composeKind.value === 'scene') {
+                composeKind.value = props.target === 'entity' && !localSpeakers.value.length ? 'narrator' : 'message'
+            }
             sent = true
         }
     } catch (error) {

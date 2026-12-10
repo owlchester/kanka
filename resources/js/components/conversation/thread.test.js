@@ -26,6 +26,8 @@ test('groups adjacent messages by the same known speaker within a minute', () =>
     assert.equal(groupsWith(message(2, 60), message(1)), false)
     assert.equal(groupsWith(message(2, 59, { entity_id: null, entity: null, user: 'Member' }), message(1)), false)
     assert.equal(groupsWith(message(2, 59, { entity: null }), message(1)), false)
+    assert.equal(groupsWith(message(2, 59, { kind: 'narrator' }), message(1)), false)
+    assert.equal(groupsWith(message(2, 59), message(1, 0, { kind: 'scene' })), false)
     assert.equal(groupsWith(message(2, 59), undefined), false)
 })
 
