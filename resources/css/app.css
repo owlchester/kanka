@@ -241,7 +241,6 @@ button.loading {
     display: flow-root;
 }
 
-/** Old DatagridRenderer **/
 .table-entities {
     td {
         vertical-align: middle !important;

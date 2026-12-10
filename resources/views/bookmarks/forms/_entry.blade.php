@@ -1,6 +1,5 @@
 <?php /**
  * @var \App\Models\Bookmark $model
- * @var \App\Services\EntityService $entityService
  * @var \App\Services\Campaign\Sidebar\SetupService $sidebar
  */
 

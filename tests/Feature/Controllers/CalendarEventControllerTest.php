@@ -5,7 +5,7 @@ use App\Models\Campaign;
 use App\Models\Character;
 use App\Models\Post;
 use App\Models\Reminder;
-use App\Renderers\DatagridRenderer2;
+use App\Renderers\DatagridRenderer;
 use App\Services\Campaign\LocalisationService;
 use Illuminate\Support\Facades\Facade;
 
@@ -40,7 +40,7 @@ test('calendar events exclude post reminders without an accessible entity', func
     $deletedEntity->delete();
 
     app()->forgetInstance(LocalisationService::class);
-    app()->forgetInstance(DatagridRenderer2::class);
+    app()->forgetInstance(DatagridRenderer::class);
     Facade::clearResolvedInstance('campaignlocalization');
     Facade::clearResolvedInstance('datagrid');
 

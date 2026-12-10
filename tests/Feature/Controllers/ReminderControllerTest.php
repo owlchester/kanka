@@ -5,7 +5,7 @@ use App\Models\Campaign;
 use App\Models\Character;
 use App\Models\Entity;
 use App\Models\Reminder;
-use App\Renderers\DatagridRenderer2;
+use App\Renderers\DatagridRenderer;
 use App\Services\Campaign\LocalisationService;
 use Illuminate\Support\Facades\Facade;
 
@@ -31,7 +31,7 @@ test('the entity reminders datagrid renders and does not load the heavy entities
     // singleton cache, so app()->forgetInstance() alone doesn't invalidate it. Clear both caches so the
     // Datagrid-backed reminders tab sees the real routed request/campaign below.
     app()->forgetInstance(LocalisationService::class);
-    app()->forgetInstance(DatagridRenderer2::class);
+    app()->forgetInstance(DatagridRenderer::class);
     Facade::clearResolvedInstance('campaignlocalization');
     Facade::clearResolvedInstance('datagrid');
 

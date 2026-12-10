@@ -14,6 +14,9 @@ class Action extends Column
     /** @var array Params passed to the individual action routes, ie ['from' => 'calendar'] for workflow */
     protected array $params = [];
 
+    /** Optional route prefix override for edit/destroy actions */
+    protected ?string $actionRoute = null;
+
     public function __construct(Model $model, array $config, bool $permissions)
     {
         parent::__construct($model, $config);
@@ -48,12 +51,20 @@ class Action extends Column
         return $this;
     }
 
+    public function actionRoute(?string $route): self
+    {
+        $this->actionRoute = $route;
+
+        return $this;
+    }
+
     public function __toString(): string
     {
         $html = view('layouts.datagrid.actions')
             ->with('actions', $this->actions)
             ->with('model', $this->model)
             ->with('params', $this->params)
+            ->with('actionRoute', $this->actionRoute)
             ->with('campaign', $this->campaign)
             ->render();
 
@@ -63,11 +74,6 @@ class Action extends Column
     public function css(): ?string
     {
         return 'text-center table-actions w-8 h-8';
-    }
-
-    public function hasDelete(): bool
-    {
-        return in_array(Layout::ACTION_DELETE, $this->actions);
     }
 
     protected function import(array $action): self

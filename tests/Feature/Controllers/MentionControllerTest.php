@@ -5,7 +5,7 @@ use App\Models\CampaignDescription;
 use App\Models\Character;
 use App\Models\EntityMention;
 use App\Models\Post;
-use App\Renderers\DatagridRenderer2;
+use App\Renderers\DatagridRenderer;
 use App\Services\Campaign\LocalisationService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Facade;
@@ -36,7 +36,7 @@ test('the entity Mentions tab renders a mention for each owner type', function (
     // container's own singleton cache, so app()->forgetInstance() alone doesn't invalidate it. Clear
     // both caches so the Datagrid-backed Mentions tab sees the real routed request/campaign below.
     app()->forgetInstance(LocalisationService::class);
-    app()->forgetInstance(DatagridRenderer2::class);
+    app()->forgetInstance(DatagridRenderer::class);
     Facade::clearResolvedInstance('campaignlocalization');
     Facade::clearResolvedInstance('datagrid');
 

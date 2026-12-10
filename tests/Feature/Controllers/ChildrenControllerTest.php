@@ -7,7 +7,7 @@ use App\Models\Campaign;
 use App\Models\Character;
 use App\Models\Entity;
 use App\Models\EntityType;
-use App\Renderers\DatagridRenderer2;
+use App\Renderers\DatagridRenderer;
 use App\Services\Campaign\LocalisationService;
 use App\Services\Entity\ColumnDefinitionService;
 use App\Services\Entity\StandardEntityCreationService;
@@ -70,7 +70,7 @@ test('the entity children datagrid renders and does not load the heavy entities.
     $campaign = Campaign::find(1);
 
     app()->forgetInstance(LocalisationService::class);
-    app()->forgetInstance(DatagridRenderer2::class);
+    app()->forgetInstance(DatagridRenderer::class);
     Facade::clearResolvedInstance('campaignlocalization');
     Facade::clearResolvedInstance('datagrid');
 

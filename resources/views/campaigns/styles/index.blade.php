@@ -106,8 +106,6 @@ use App\Facades\Datagrid ?>
 
 @section('modals')
 
-    @include('layouts.datagrid.delete-forms', ['models' => Datagrid::deleteForms()])
-
     @include('partials.helper-modal', [
         'id' => 'theming-help',
         'title' => __('campaigns.show.tabs.styles'),

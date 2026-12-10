@@ -2,12 +2,8 @@
 @if (isset($entityType) && $models->isEmpty() && !$filterService->hasFilters())
     <x-lists.empty-state :entityType="$entityType" :campaign="$campaign" />
 @else
-<div class="flex gap-1 items-start">
-    <x-box :padding="false" >
-        <div class="table-responsive">
-            @include($name . '.datagrid')
-        </div>
-    </x-box>
+<div id="datagrid-parent" class="table-responsive">
+    @include('layouts.datagrid._table', ['rows' => $models])
 </div>
 @include('ads.inline')
 
@@ -22,12 +18,4 @@
     </x-helper>
 @endif
 
-@if($models->hasPages())
-        {{ $models
-            ->appends(isset($filterService) ? $filterService->pagination() : null)
-            ->onEachSide(0)
-            ->links(null, [
-                'settingsLink' => base64_encode(route($route . '.index', $campaign))
-]) }}
-@endif
 @endif

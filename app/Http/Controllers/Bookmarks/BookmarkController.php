@@ -23,6 +23,8 @@ class BookmarkController extends CampaignTableController
 
     protected string $datagridActions = BookmarkDatagridActions::class;
 
+    protected string $datagridLayout = \App\Renderers\Layouts\Campaign\Bookmark::class;
+
     public function index(Request $request, Campaign $campaign)
     {
         // Check that the user has permission to actually be here
@@ -163,9 +165,16 @@ class BookmarkController extends CampaignTableController
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(): never
+    public function destroy(Campaign $campaign, Bookmark $bookmark)
     {
-        abort(404);
+        $this->authorize('delete', $bookmark);
+
+        $name = $bookmark->name;
+        $bookmark->delete();
+
+        return redirect()
+            ->route('bookmarks.index', $campaign)
+            ->with('success', __('general.success.deleted', ['name' => $name]));
     }
 
     protected function getEntityType(): EntityType

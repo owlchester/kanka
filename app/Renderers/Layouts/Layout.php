@@ -49,6 +49,9 @@ abstract class Layout
 
         $this->visibleColumns = [];
         foreach ($this->columns() as $key => $column) {
+            if ($column instanceof Column) {
+                $column = $column->toArray();
+            }
             if (! isset($column['visible'])) {
                 $this->visibleColumns[] = $column;
 

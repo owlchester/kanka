@@ -36,12 +36,7 @@ class ImportController extends Controller
 
         // Ajax Datagrid
         if (request()->ajax()) {
-            $html = view('layouts.datagrid._table')->with('rows', $rows)->render();
-
-            return response()->json([
-                'success' => true,
-                'html' => $html,
-            ]);
+            return Datagrid::ajaxResponse($rows, $campaign);
         }
 
         $token = $this->service
