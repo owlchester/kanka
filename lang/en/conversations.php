@@ -14,7 +14,7 @@ return [
         'participants'  => 'Please add participants to the conversation by pressing on the :icon icon on the upper-right.',
     ],
     'lists'         => [
-        'empty' => 'Record dialogues, letters, or exchanges between entities.',
+        'empty' => 'Record dialogues, letters, or exchanges between entries.',
     ],
     'messages'      => [
         'actions'           => 'Message actions',
@@ -56,7 +56,7 @@ return [
             'action'    => 'Action (/me)',
             'bold'      => 'Bold',
             'italic'    => 'Italic',
-            'mention'   => 'Mention entity (@)',
+            'mention'   => 'Mention entry (@)',
             'quote'     => 'Quote',
         ],
     ],
@@ -70,8 +70,8 @@ return [
         ],
         'helper'                => 'Add and remove participants from :name.',
         'modal'                 => 'Participants',
-        'no_results'            => 'No matching entities found.',
-        'search_placeholder'    => 'Search entities to add…',
+        'no_results'            => 'No matching entries found.',
+        'search_placeholder'    => 'Search entries to add…',
         'title'                 => 'Participants of :name',
     ],
     'placeholders'  => [
@@ -85,7 +85,7 @@ return [
         'participants'  => 'Participants',
     ],
     'targets'       => [
-        'entities'  => 'Entities',
+        'entities'  => 'Entries',
         'members'   => 'Members',
     ],
 ];
