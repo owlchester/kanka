@@ -9,7 +9,7 @@
                 : [
                     grouped ? 'message-followup' : 'message-first mt-3 rounded-t-lg pt-2 first:mt-0',
                     endsGroup && 'rounded-b-lg pb-2',
-                    editing ? 'bg-base-300' : (message.kind === 'narrator' ? 'border-l-4 border-primary/50 bg-base-200/70' : 'bg-base-200'),
+                    editing ? 'bg-base-300' : (message.kind === 'narrator' ? 'border border-primary/50 bg-base-200/70' : 'bg-base-200'),
                 ],
         ]"
     >

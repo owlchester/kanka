@@ -55,6 +55,14 @@ class MessageFormatterService
             $html = app(MentionsService::class)
                 ->campaign($this->campaign)
                 ->mapText($html);
+
+            $html = (string) preg_replace_callback(
+                '/class="([^"]*\bentity-mention\b[^"]*)"/',
+                fn (array $matches): string => str_contains($matches[1], 'text-link')
+                    ? $matches[0]
+                    : 'class="' . $matches[1] . ' text-link"',
+                $html
+            );
         }
 
         return trim($html);

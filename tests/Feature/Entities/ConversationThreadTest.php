@@ -274,6 +274,7 @@ it('formats markdown, kanka mentions, and /me actions while escaping XSS', funct
         ->toContain('<em>world</em>')
         ->toContain('<blockquote>')
         ->toContain('entity-mention')
+        ->toContain('text-link')
         ->toContain('Lyra');
 
     $actionResponse = $this->postJson($this->thread, [
