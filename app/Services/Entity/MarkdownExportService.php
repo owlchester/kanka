@@ -2,19 +2,25 @@
 
 namespace App\Services\Entity;
 
+use App\Enums\ConversationMessageKind;
 use App\Models\Character;
+use App\Models\Conversation;
+use App\Models\ConversationMessage;
 use App\Models\Entity;
 use App\Models\Post;
 use App\Models\Quest;
 use App\Models\QuestElement;
 use App\Models\Relation;
 use App\Models\Timeline;
+use App\Models\User;
 use App\Services\Abilities\AbilityService;
 use App\Services\MarkdownMentionsService;
 use App\Traits\CampaignAware;
 use App\Traits\EntityAware;
 use App\Traits\UserAware;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use League\HTMLToMarkdown\Converter\LinkConverter;
 use League\HTMLToMarkdown\Converter\TableConverter;
@@ -121,6 +127,8 @@ class MarkdownExportService
         $entityData['characterOrganisations'] = [];
         $entityData['questElements'] = [];
         $entityData['timelineEras'] = [];
+        $entityData['conversationParticipants'] = [];
+        $entityData['conversationMessages'] = [];
         $entityData['source'] = $this->isSingle
             ? $this->entity->url()
             : rtrim((string) config('app.url'), '/') . route('entities.show', [$this->campaign, $this->entity], false);
@@ -261,6 +269,83 @@ class MarkdownExportService
                     $organisation .= ' (' . html_entity_decode($membership->role, ENT_QUOTES, 'UTF-8') . ')';
                 }
                 $entityData['characterOrganisations'][] = $organisation;
+            }
+        }
+
+        if ($this->entity->isConversation() && $this->entity->child instanceof Conversation) {
+            $viewer = isset($this->user) ? $this->user : auth()->user();
+            if ($viewer !== null) {
+                $this->markdownMentionsService->user($viewer);
+            }
+            $conversation = $this->entity->child;
+            $conversation->loadMissing([
+                'participants.participant' => fn (MorphTo $morph) => $morph->morphWith([
+                    Entity::class => ['entityType'],
+                ]),
+            ]);
+
+            foreach ($conversation->participants as $row) {
+                $participant = $row->participant;
+                if ($participant instanceof Entity) {
+                    if (Gate::forUser($viewer)->allows('view', $participant)) {
+                        $entityData['conversationParticipants'][] = $this->entityLink($participant);
+                    }
+                } elseif ($participant instanceof User) {
+                    $entityData['conversationParticipants'][] = html_entity_decode($participant->name, ENT_QUOTES, 'UTF-8');
+                }
+            }
+
+            $messages = $conversation->messages()
+                ->visibleTo($viewer)
+                ->with([
+                    'participant' => fn (MorphTo $morph) => $morph->morphWith([
+                        Entity::class => ['entityType'],
+                    ]),
+                    'locationEntity.entityType',
+                    'recipients:id,name',
+                ])
+                ->oldest('id')
+                ->get();
+
+            /** @var ConversationMessage $msg */
+            foreach ($messages as $msg) {
+                $kind = ($msg->kind ?? ConversationMessageKind::Message)->value;
+                $speaker = match (true) {
+                    $msg->participant instanceof Entity => $this->entityLink($msg->participant),
+                    $msg->participant instanceof User => html_entity_decode($msg->participant->name, ENT_QUOTES, 'UTF-8'),
+                    default => __('crud.users.unknown'),
+                };
+                $location = $msg->locationEntity && Gate::forUser($viewer)->allows('view', $msg->locationEntity)
+                    ? $this->entityLink($msg->locationEntity)
+                    : null;
+                $rawMessage = (string) $msg->message;
+                $isAction = $kind === 'message' && str_starts_with(ltrim($rawMessage), '/me ');
+                $body = match ($kind) {
+                    'scene' => html_entity_decode($rawMessage, ENT_QUOTES, 'UTF-8'),
+                    'roll' => $rawMessage,
+                    default => (string) preg_replace(
+                        '/<a href="([^"]+)">([^<]+)<\/a>/',
+                        '[$2]($1)',
+                        $this->markdownMentionsService->single($this->isSingle)->parseForMarkdown(
+                            $isAction ? new ConversationMessage(['message' => mb_substr(ltrim($rawMessage), 4)]) : $msg,
+                            'message'
+                        )
+                    ),
+                };
+
+                $entityData['conversationMessages'][] = [
+                    'kind' => $kind,
+                    'speaker' => $speaker,
+                    'body' => trim($body),
+                    'is_action' => $isAction,
+                    'in_game_date' => $msg->in_game_date,
+                    'location' => $location,
+                    'is_whisper' => (bool) $msg->is_whisper,
+                    'whisper_recipients' => $msg->is_whisper
+                        ? $msg->recipients->pluck('name')->implode(', ')
+                        : null,
+                    'metadata' => $msg->metadata,
+                ];
             }
         }
 

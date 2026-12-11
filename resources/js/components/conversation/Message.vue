@@ -57,6 +57,111 @@
             </div>
         </div>
 
+        <!-- Roll Card (all modes) -->
+        <div v-else-if="message.kind === 'roll'" class="flex min-w-0 items-start gap-3">
+            <div class="mt-0.5 w-9 shrink-0">
+                <img
+                    v-if="message.avatar"
+                    :src="message.avatar"
+                    :alt="speakerName"
+                    class="h-9 w-9 rounded-full object-cover"
+                >
+                <span
+                    v-else
+                    class="flex h-9 w-9 items-center justify-center rounded-full bg-primary/15 text-primary"
+                    aria-hidden="true"
+                >
+                    <i class="fa-solid fa-dice-d20 text-sm"></i>
+                </span>
+            </div>
+            <div class="min-w-0 grow">
+                <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                    <strong class="min-w-0 wrap-anywhere text-sm">
+                        <a v-if="message.entity_url" class="text-link" :href="message.entity_url">{{ message.entity }}</a>
+                        <template v-else>{{ speakerName }}</template>
+                    </strong>
+                    <span
+                        v-if="message.is_whisper"
+                        class="inline-flex items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5 text-[11px] font-medium text-warning-content"
+                    >
+                        <i class="fa-solid fa-eye-slash text-[10px]" aria-hidden="true"></i>
+                        <span>{{ whisperBadgeLabel }}</span>
+                    </span>
+                    <span v-if="message.in_game_date" class="rounded-full bg-base-300 px-2 py-0.5 text-[11px] text-base-content/75">
+                        {{ message.in_game_date }}
+                    </span>
+                    <time class="text-xs text-base-content/75" :datetime="message.created_at_iso" :title="timestamp">
+                        {{ message.created_at }}
+                    </time>
+                </div>
+
+                <div class="mt-1.5 flex items-center justify-between gap-3 rounded-lg border border-base-300/80 bg-base-200/50 px-3 py-2">
+                    <div class="min-w-0 grow">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span v-if="rollMeta?.label" class="text-sm font-semibold text-base-content">
+                                {{ rollMeta.label }}
+                            </span>
+                            <code class="rounded bg-base-300 px-1.5 py-0.5 font-mono text-xs text-base-content/85">
+                                {{ rollMeta?.expression ?? message.message }}
+                            </code>
+                            <span
+                                v-if="rollMeta?.highlight === 'crit'"
+                                class="rounded-full bg-success/20 px-2 py-0.5 text-[11px] font-semibold text-success-content"
+                            >
+                                {{ trans.roll_crit || 'Nat 20' }}
+                            </span>
+                            <span
+                                v-else-if="rollMeta?.highlight === 'fumble'"
+                                class="rounded-full bg-error/20 px-2 py-0.5 text-[11px] font-semibold text-error-content"
+                            >
+                                {{ trans.roll_fumble || 'Nat 1' }}
+                            </span>
+                        </div>
+                        <div v-if="rollMeta?.rolls?.length" class="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
+                            <template v-for="(term, termIdx) in rollMeta.rolls" :key="termIdx">
+                                <span
+                                    v-for="(val, dieIdx) in term.kept"
+                                    :key="`k-${termIdx}-${dieIdx}`"
+                                    class="inline-flex min-w-6 items-center justify-center rounded border border-base-300 bg-base-100 px-1.5 py-0.5 font-mono text-[11px] font-semibold"
+                                >
+                                    {{ val }}
+                                </span>
+                                <span
+                                    v-for="(val, dieIdx) in term.dropped"
+                                    :key="`d-${termIdx}-${dieIdx}`"
+                                    class="inline-flex min-w-6 items-center justify-center rounded border border-base-300/60 bg-base-200 px-1.5 py-0.5 font-mono text-[11px] text-base-content/45 line-through"
+                                >
+                                    {{ val }}
+                                </span>
+                            </template>
+                        </div>
+                    </div>
+                    <div class="flex shrink-0 items-center gap-2">
+                        <span
+                            class="text-2xl font-bold tabular-nums"
+                            :class="rollMeta?.highlight === 'crit' ? 'text-success-content' : (rollMeta?.highlight === 'fumble' ? 'text-error-content' : 'text-base-content')"
+                        >
+                            {{ rollMeta?.total ?? '' }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div :class="actionsContainerClass">
+                <button
+                    :id="`conversation-actions-${message.id}`"
+                    ref="trigger"
+                    v-tippy="popover"
+                    type="button"
+                    class="btn2 btn-sm btn-ghost min-h-8 min-w-8 shrink-0 justify-center"
+                    :aria-expanded="expanded"
+                    :aria-controls="expanded ? `conversation-options-${message.id}` : undefined"
+                    :aria-label="trans.actions"
+                >
+                    <i class="fa-solid fa-ellipsis" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+
         <!-- Letter Mode -->
         <div v-else-if="styleMode === 'letter'" class="flex flex-col gap-3">
             <div class="flex items-start justify-between gap-3 border-b border-base-300/60 pb-2.5">
@@ -90,6 +195,13 @@
                                 <a v-if="message.entity_url" class="text-link" :href="message.entity_url">{{ message.entity }}</a>
                                 <template v-else>{{ speakerName }}</template>
                             </strong>
+                            <span
+                                v-if="message.is_whisper"
+                                class="inline-flex items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5 text-[11px] font-medium text-warning-content"
+                            >
+                                <i class="fa-solid fa-eye-slash text-[10px]" aria-hidden="true"></i>
+                                <span>{{ whisperBadgeLabel }}</span>
+                            </span>
                             <span v-if="message.in_game_date" class="rounded-full bg-base-300 px-2 py-0.5 text-[11px] font-medium text-base-content/80">
                                 {{ message.in_game_date }}
                             </span>
@@ -144,6 +256,13 @@
                         <a v-if="message.entity_url" class="text-link" :href="message.entity_url">{{ message.entity }}</a>
                         <template v-else>{{ speakerName }}</template>
                     </strong>
+                    <span
+                        v-if="message.is_whisper"
+                        class="inline-flex items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5 text-[11px] font-medium text-warning-content"
+                    >
+                        <i class="fa-solid fa-eye-slash text-[10px]" aria-hidden="true"></i>
+                        <span>{{ whisperBadgeLabel }}</span>
+                    </span>
                     <span v-if="message.in_game_date" class="rounded-full bg-base-300 px-2 py-0.5 text-[11px] text-base-content/75">
                         {{ message.in_game_date }}
                     </span>
@@ -192,6 +311,13 @@
             <div class="min-w-0 grow">
                 <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                     <strong class="text-xs uppercase tracking-wide text-primary">{{ trans.narrator }}</strong>
+                    <span
+                        v-if="message.is_whisper"
+                        class="inline-flex items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5 text-[11px] font-medium text-warning-content"
+                    >
+                        <i class="fa-solid fa-eye-slash text-[10px]" aria-hidden="true"></i>
+                        <span>{{ whisperBadgeLabel }}</span>
+                    </span>
                     <span v-if="message.in_game_date" class="rounded-full bg-base-300 px-2 py-0.5 text-[11px] text-base-content/75">
                         {{ message.in_game_date }}
                     </span>
@@ -255,6 +381,13 @@
                         <a v-if="!grouped && message.entity_url" class="text-link" :href="message.entity_url">{{ message.entity }}</a>
                         <template v-else>{{ speakerName }}</template>
                     </strong>
+                    <span
+                        v-if="message.is_whisper"
+                        class="inline-flex items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5 text-[11px] font-medium text-warning-content"
+                    >
+                        <i class="fa-solid fa-eye-slash text-[10px]" aria-hidden="true"></i>
+                        <span>{{ whisperBadgeLabel }}</span>
+                    </span>
                     <span v-if="message.in_game_date" class="rounded-full bg-base-300 px-2 py-0.5 text-[11px] text-base-content/75">
                         {{ message.in_game_date }}
                     </span>
@@ -364,6 +497,17 @@ const markdownProseClass = '[&_p]:my-1 [&_p:first-child]:mt-0 [&_p:last-child]:m
 const timestamp = computed(() => new Date(props.message.created_at_iso).toLocaleString(document.documentElement.lang || undefined))
 const speakerName = computed(() => props.message.user ?? props.message.entity ?? props.trans.user_unknown)
 const speakerInitial = computed(() => speakerName.value.slice(0, 1))
+const rollMeta = computed(() => (props.message.kind === 'roll' ? props.message.metadata : null))
+const whisperBadgeLabel = computed(() => {
+    const names = (props.message.whisper_recipients ?? []).map(recipient => recipient.name).filter(Boolean).join(', ')
+    if (!names) {
+        return props.trans.whisper_toggle || 'Whisper'
+    }
+    if (props.message.kind === 'roll') {
+        return (props.trans.whisper_secret_roll || 'Secret roll · :names').replace(':names', names)
+    }
+    return (props.trans.whisper_to_names || 'Whisper to :names').replace(':names', names)
+})
 
 const rowClasses = computed(() => {
     const base = [
@@ -371,6 +515,7 @@ const rowClasses = computed(() => {
         `message-author-${props.message.from_id}`,
         `message-real-author-${props.message.created_by}`,
     ]
+    const whisperBorder = props.message.is_whisper ? 'border border-dashed border-warning/60' : ''
     if (props.message.kind === 'scene') {
         return [...base, 'mt-3 bg-transparent px-0 py-2 first:mt-0']
     }
@@ -378,20 +523,29 @@ const rowClasses = computed(() => {
         return [
             ...base,
             'mt-4 rounded-xl border p-5 first:mt-0 sm:p-6',
-            props.editing ? 'border-primary bg-base-300' : (props.message.kind === 'narrator' ? 'border-primary/50 bg-base-100' : 'border-base-300/80 bg-base-100'),
+            props.editing ? 'border-primary bg-base-300' : (props.message.is_whisper ? 'border-dashed border-warning/60 bg-base-100' : (props.message.kind === 'narrator' ? 'border-primary/50 bg-base-100' : 'border-base-300/80 bg-base-100')),
         ]
     }
     if (props.styleMode === 'script') {
         return [
             ...base,
             'mt-2 border-l-2 py-1.5 pl-3 pr-2 first:mt-0',
-            props.editing ? 'border-primary bg-base-300' : (props.message.kind === 'narrator' ? 'border-primary/40 bg-base-100' : 'border-base-300 bg-base-100'),
+            props.editing ? 'border-primary bg-base-300' : (props.message.is_whisper ? 'border-warning/70 bg-base-100' : (props.message.kind === 'narrator' ? 'border-primary/40 bg-base-100' : 'border-base-300 bg-base-100')),
+        ]
+    }
+    if (props.message.kind === 'roll') {
+        return [
+            ...base,
+            'mt-3 rounded-lg py-2 first:mt-0',
+            whisperBorder,
+            props.editing ? 'bg-base-300' : 'bg-base-100',
         ]
     }
     return [
         ...base,
         props.grouped ? 'message-followup' : 'message-first mt-3 rounded-t-lg pt-2 first:mt-0',
         props.endsGroup && 'rounded-b-lg pb-2',
+        whisperBorder,
         props.editing ? 'bg-base-300' : (props.message.kind === 'narrator' ? 'border border-primary/50 bg-base-100' : 'bg-base-100'),
     ]
 })
@@ -463,8 +617,11 @@ function edit() {
 }
 
 async function copy() {
+    const text = props.message.kind === 'roll' && rollMeta.value
+        ? `${rollMeta.value.label ? `${rollMeta.value.label}: ` : ''}${rollMeta.value.expression} = ${rollMeta.value.total}`
+        : props.message.message
     try {
-        await navigator.clipboard.writeText(props.message.message)
+        await navigator.clipboard.writeText(text)
     } catch {
         window.showToast(props.trans.copy_failed, 'error')
         return

@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\ConversationMessageKind;
 use App\Models\ConversationMessage;
 use App\Models\User;
 
@@ -9,7 +10,7 @@ class ConversationMessagePolicy
 {
     public function delete(?User $user, ConversationMessage $message): bool
     {
-        if (! $user) {
+        if (! $user || ! $message->isVisibleTo($user)) {
             return false;
         }
 
@@ -24,7 +25,11 @@ class ConversationMessagePolicy
 
     public function edit(?User $user, ConversationMessage $message): bool
     {
-        if (! $user) {
+        if (! $user || ! $message->isVisibleTo($user)) {
+            return false;
+        }
+
+        if ($message->kind === ConversationMessageKind::Roll) {
             return false;
         }
 

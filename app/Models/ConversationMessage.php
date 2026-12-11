@@ -9,9 +9,12 @@ use App\Models\Concerns\LastSync;
 use App\Observers\ConversationMessageObserver;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Facades\Auth;
 
@@ -25,7 +28,10 @@ use Illuminate\Support\Facades\Auth;
  * @property ConversationMessageKind|null $kind
  * @property string|null $in_game_date
  * @property int|null $location_entity_id
+ * @property bool $is_whisper
+ * @property array<string, mixed>|null $metadata
  * @property Entity|null $locationEntity
+ * @property Collection<int, User> $recipients
  * @property Entity|User|null $participant
  * @property string|null $participant_type
  * @property Conversation $conversation
@@ -46,11 +52,15 @@ class ConversationMessage extends Model
         'kind',
         'in_game_date',
         'location_entity_id',
+        'is_whisper',
+        'metadata',
         'message',
     ];
 
     protected $casts = [
         'kind' => ConversationMessageKind::class,
+        'is_whisper' => 'boolean',
+        'metadata' => 'array',
     ];
 
     /**
@@ -84,6 +94,55 @@ class ConversationMessage extends Model
     public function locationEntity(): BelongsTo
     {
         return $this->belongsTo(Entity::class, 'location_entity_id');
+    }
+
+    /**
+     * @return BelongsToMany<User, $this>
+     */
+    public function recipients(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            User::class,
+            'conversation_message_recipients',
+            'conversation_message_id',
+            'user_id'
+        );
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeVisibleTo(Builder $query, ?User $user): Builder
+    {
+        if (! $user) {
+            return $query->where('is_whisper', false);
+        }
+
+        return $query->where(function (Builder $q) use ($user) {
+            $q->where('is_whisper', false)
+                ->orWhere('created_by', $user->id)
+                ->orWhereHas('recipients', fn (Builder $r) => $r->where('users.id', $user->id));
+        });
+    }
+
+    public function isVisibleTo(?User $user): bool
+    {
+        if (! $this->is_whisper) {
+            return true;
+        }
+
+        if (! $user) {
+            return false;
+        }
+
+        if ($this->created_by === $user->id) {
+            return true;
+        }
+
+        return $this->relationLoaded('recipients')
+            ? $this->recipients->contains('id', $user->id)
+            : $this->recipients()->where('users.id', $user->id)->exists();
     }
 
     /**

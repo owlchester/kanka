@@ -16,12 +16,14 @@ class ConversationResource extends JsonResource
         /** @var Conversation $resource */
         $resource = $this->resource;
         $query = $resource->messages()
+            ->visibleTo(auth()->user())
             ->with([
                 'participant' => fn (MorphTo $morph) => $morph->morphWith([
                     Entity::class => ['image', 'entityType'],
                 ]),
                 'locationEntity.image',
                 'locationEntity.entityType',
+                'recipients:id,name',
             ]);
 
         if ($request->filled('id')) {

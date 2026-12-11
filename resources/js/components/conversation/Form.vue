@@ -1,5 +1,9 @@
 <template>
-    <form class="flex min-w-0 flex-col gap-3 rounded-lg bg-base-100 px-4 py-4 sm:px-6" @submit.prevent="$emit('submit')">
+    <form
+        class="flex min-w-0 flex-col gap-3 rounded-lg bg-base-100 px-4 py-4 sm:px-6"
+        :class="whisperIds.length ? 'ring-1 ring-warning/60' : ''"
+        @submit.prevent="$emit('submit')"
+    >
         <div v-if="editing" class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
             <i class="fa-solid fa-pen text-base-content/75" aria-hidden="true"></i>
             <strong>{{ trans.editing }}</strong>
@@ -129,6 +133,89 @@
             </div>
         </div>
 
+        <div v-if="whisperIds.length && !editing && activeKind !== 'scene'" class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-dashed border-warning/60 bg-warning/10 px-3 py-1.5 text-xs">
+            <div class="flex items-center gap-1.5 text-base-content">
+                <i class="fa-solid fa-eye-slash text-warning-content" aria-hidden="true"></i>
+                <span>{{ (trans.whisper_to_names || 'Whisper to :names').replace(':names', whisperNamesLabel) }}</span>
+            </div>
+            <button type="button" class="text-base-content/70 hover:text-error" :aria-label="trans.whisper_clear" @click="clearWhispers">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <div v-if="showWhisperBar && whisperTargets.length && !editing && activeKind !== 'scene'" class="flex flex-wrap items-center gap-1.5 rounded-lg bg-base-200/70 p-2 text-xs">
+            <span class="mr-1 font-medium text-base-content/80">{{ trans.whisper_to }}:</span>
+            <button
+                v-if="adminTargetIds.length"
+                type="button"
+                class="inline-flex cursor-pointer items-center gap-1 rounded-full border px-2 py-0.5 font-medium transition-colors"
+                :class="allAdminsSelected ? 'border-warning bg-warning/20 text-base-content' : 'border-base-300 bg-base-100 text-base-content/80 hover:bg-base-300'"
+                @click="toggleAdminPreset"
+            >
+                <i class="fa-solid fa-shield-halved text-[10px]" aria-hidden="true"></i>
+                <span>{{ trans.whisper_gm_preset }}</span>
+            </button>
+            <button
+                v-for="target in whisperTargets"
+                :key="target.id"
+                type="button"
+                class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border py-0.5 pl-1 pr-2 font-medium transition-colors"
+                :class="whisperIds.includes(target.id) ? 'border-warning bg-warning/20 text-base-content' : 'border-base-300 bg-base-100 text-base-content/80 hover:bg-base-300'"
+                @click="toggleWhisperTarget(target.id)"
+            >
+                <img v-if="target.avatar" :src="target.avatar" alt="" class="h-4 w-4 rounded-full object-cover">
+                <span v-else class="flex h-4 w-4 items-center justify-center rounded-full bg-base-300 text-[9px] font-semibold uppercase">
+                    {{ target.name.slice(0, 1) }}
+                </span>
+                <span class="max-w-32 truncate">{{ target.name }}</span>
+            </button>
+        </div>
+
+        <div v-if="showRollStrip && !editing && activeKind !== 'scene'" class="flex flex-col gap-2 rounded-lg bg-base-200/70 p-2.5 text-xs">
+            <div class="flex flex-wrap items-center gap-1">
+                <button
+                    v-for="preset in rollPresets"
+                    :key="preset.formula"
+                    type="button"
+                    class="btn2 btn-xs btn-ghost border border-base-300 bg-base-100"
+                    :disabled="busy"
+                    @click="applyRollPreset(preset.formula)"
+                >
+                    {{ preset.label }}
+                </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <input
+                    ref="rollFormulaInput"
+                    v-model="rollFormula"
+                    type="text"
+                    maxlength="120"
+                    class="w-44 grow rounded-lg text-xs sm:max-w-56"
+                    :placeholder="trans.roll_formula_placeholder"
+                    :readonly="busy"
+                    @keydown.enter.prevent="submitQuickRoll"
+                >
+                <input
+                    v-model="rollLabel"
+                    type="text"
+                    maxlength="120"
+                    class="w-40 grow rounded-lg text-xs sm:max-w-56"
+                    :placeholder="trans.roll_label_placeholder"
+                    :readonly="busy"
+                    @keydown.enter.prevent="submitQuickRoll"
+                >
+                <button
+                    type="button"
+                    class="btn2 btn-xs btn-primary"
+                    :disabled="busy || blocked || !rollFormula.trim()"
+                    @click="submitQuickRoll"
+                >
+                    <i class="fa-solid fa-dice-d20" aria-hidden="true"></i>
+                    <span>{{ trans.roll_submit }}</span>
+                </button>
+            </div>
+        </div>
+
         <label for="conversation-message" class="sr-only">{{ trans.message }}</label>
         <input
             v-if="activeKind === 'scene'"
@@ -168,6 +255,32 @@
 
         <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-1">
+                <button
+                    v-if="!editing && activeKind !== 'scene'"
+                    type="button"
+                    class="btn2 btn-xs"
+                    :class="showRollStrip ? 'btn-primary' : 'btn-ghost'"
+                    :title="trans.roll_toggle"
+                    :aria-pressed="showRollStrip"
+                    :disabled="busy"
+                    @click="toggleRollStrip"
+                >
+                    <i class="fa-solid fa-dice-d20" aria-hidden="true"></i>
+                    <span class="hidden sm:inline">{{ trans.roll_toggle }}</span>
+                </button>
+                <button
+                    v-if="whisperTargets.length && !editing && activeKind !== 'scene'"
+                    type="button"
+                    class="btn2 btn-xs"
+                    :class="(showWhisperBar || whisperIds.length) ? 'btn-primary' : 'btn-ghost'"
+                    :title="trans.whisper_toggle"
+                    :aria-pressed="showWhisperBar || whisperIds.length > 0"
+                    :disabled="busy"
+                    @click="toggleWhisperBar"
+                >
+                    <i class="fa-solid fa-eye-slash" aria-hidden="true"></i>
+                    <span class="hidden sm:inline">{{ trans.whisper_toggle }}</span>
+                </button>
                 <button
                     v-if="!editing"
                     type="button"
@@ -213,11 +326,27 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import ConversationEditor from './ConversationEditor.vue'
+
+const rollPresets = [
+    { label: 'd20', formula: '1d20' },
+    { label: '2d20 Adv', formula: '2d20kh1' },
+    { label: '2d20 Dis', formula: '2d20kl1' },
+    { label: 'd100', formula: '1d100' },
+    { label: 'd12', formula: '1d12' },
+    { label: 'd10', formula: '1d10' },
+    { label: 'd8', formula: '1d8' },
+    { label: 'd6', formula: '1d6' },
+    { label: 'd4', formula: '1d4' },
+]
 
 const props = defineProps({
     speakers: Array,
+    whisperTargets: {
+        type: Array,
+        default: () => [],
+    },
     mentionUrl: String,
     locationSearchUrl: String,
     styleMode: {
@@ -234,17 +363,23 @@ const props = defineProps({
     error: String,
     trans: Object,
 })
-const emit = defineEmits(['submit', 'cancel', 'typing'])
+const emit = defineEmits(['submit', 'cancel', 'typing', 'roll'])
 const body = defineModel({ type: String, required: true })
 const speaker = defineModel('speaker', { type: Number })
 const kind = defineModel('kind', { type: String, default: 'message' })
 const inGameDate = defineModel('inGameDate', { type: String, default: '' })
 const location = defineModel('location', { type: Object, default: null })
+const whisperIds = defineModel('whisperIds', { type: Array, default: () => [] })
 
 const editorRef = ref(null)
 const sceneInput = ref(null)
 const dateInput = ref(null)
+const rollFormulaInput = ref(null)
 const showDateInput = ref(false)
+const showRollStrip = ref(false)
+const showWhisperBar = ref(false)
+const rollFormula = ref('1d20')
+const rollLabel = ref('')
 const locationQuery = ref('')
 const locationResults = ref([])
 const locationSearching = ref(false)
@@ -263,6 +398,21 @@ const keyboardHintText = computed(() => {
 const remainingChars = computed(() => props.maxLength - (body.value?.length ?? 0))
 const nearLimit = computed(() => (body.value?.length ?? 0) > Math.floor(props.maxLength * 0.85))
 const overLimit = computed(() => remainingChars.value < 0)
+
+const adminTargetIds = computed(() => props.whisperTargets.filter(target => target.is_admin).map(target => target.id))
+const allAdminsSelected = computed(() => adminTargetIds.value.length > 0 && adminTargetIds.value.every(id => whisperIds.value.includes(id)))
+const whisperNamesLabel = computed(() => {
+    const selected = props.whisperTargets.filter(target => whisperIds.value.includes(target.id)).map(target => target.name)
+    return selected.join(', ')
+})
+
+watch(body, (val) => {
+    if (!props.whisperTargets.length || props.editing || activeKind.value === 'scene') return
+    if (/^\/(?:whisper|w)\s+/i.test(val ?? '')) {
+        body.value = val.replace(/^\/(?:whisper|w)\s+/i, '')
+        showWhisperBar.value = true
+    }
+})
 
 function updateKeyboardMode(event) {
     useEnterForNewline.value = event.matches
@@ -305,6 +455,55 @@ function toggleDateInput() {
     if (showDateInput.value) {
         nextTick(() => dateInput.value?.focus())
     }
+}
+
+function toggleRollStrip() {
+    showRollStrip.value = !showRollStrip.value
+    if (showRollStrip.value) {
+        nextTick(() => rollFormulaInput.value?.focus())
+    }
+}
+
+function applyRollPreset(formula) {
+    rollFormula.value = formula
+    nextTick(() => rollFormulaInput.value?.focus())
+}
+
+function submitQuickRoll() {
+    const formula = rollFormula.value.trim()
+    if (!formula || props.busy || props.blocked) return
+    emit('roll', {
+        formula,
+        label: rollLabel.value.trim(),
+        whisper_user_ids: [...whisperIds.value],
+    })
+    rollLabel.value = ''
+    showRollStrip.value = false
+}
+
+function toggleWhisperBar() {
+    showWhisperBar.value = !showWhisperBar.value
+}
+
+function toggleWhisperTarget(userId) {
+    if (whisperIds.value.includes(userId)) {
+        whisperIds.value = whisperIds.value.filter(id => id !== userId)
+    } else {
+        whisperIds.value = [...whisperIds.value, userId]
+    }
+}
+
+function toggleAdminPreset() {
+    if (allAdminsSelected.value) {
+        whisperIds.value = whisperIds.value.filter(id => !adminTargetIds.value.includes(id))
+    } else {
+        whisperIds.value = [...new Set([...whisperIds.value, ...adminTargetIds.value])]
+    }
+}
+
+function clearWhispers() {
+    whisperIds.value = []
+    showWhisperBar.value = false
 }
 
 function onEditorSubmit() {

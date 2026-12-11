@@ -7,6 +7,7 @@ use App\Enums\EntityTypeCode;
 use App\Enums\Permission;
 use App\Events\Conversations\MessageChanged;
 use App\Http\Middleware\ReplicationSwitcher;
+use App\Models\Attribute;
 use App\Models\Campaign;
 use App\Models\CampaignPermission;
 use App\Models\CampaignUser;
@@ -494,4 +495,207 @@ it('authorizes campaign members with view access on the conversation presence ch
         'channel_name' => 'presence-conversation.' . $this->conversation->id,
         'socket_id' => '1234.1234',
     ])->assertForbidden();
+});
+
+it('evaluates inline /roll and kind=roll messages as immutable roll cards with entity attributes', function () {
+    $this->conversation->update(['target_id' => ConversationTarget::entities]);
+    $character = Character::factory()->create(['campaign_id' => 1]);
+    $entity = $character->entity;
+    $this->conversation->participants()->create(['participant_id' => $entity->id, 'participant_type' => $entity->getMorphClass()]);
+    Attribute::factory()->create(['entity_id' => $entity->id, 'name' => 'Persuasion', 'value' => '5', 'is_private' => false]);
+
+    $roll = $this->postJson($this->thread, [
+        'entity_id' => $entity->id,
+        'message' => '/roll 1d20+{Persuasion} Persuasion check',
+    ])->assertCreated()
+        ->assertJsonPath('data.kind', 'roll')
+        ->assertJsonPath('data.can_edit', false)
+        ->assertJsonPath('data.metadata.expression', '1d20+{Persuasion}')
+        ->assertJsonPath('data.metadata.resolved', '1d20+5')
+        ->assertJsonPath('data.metadata.label', 'Persuasion check');
+
+    expect($roll->json('data.metadata.total'))->toBeInt()->toBeBetween(6, 25);
+
+    $this->putJson($this->thread . '/' . $roll->json('data.id'), ['message' => '1d20+99'])
+        ->assertForbidden();
+
+    $this->postJson($this->thread, [
+        'kind' => 'roll',
+        'message' => 'not a valid roll',
+    ])->assertUnprocessable()->assertJsonValidationErrors('message');
+});
+
+it('keeps whispers and secret rolls private across queries, API, broadcasts, notifications, and channel auth', function () {
+    $sender = User::firstOrFail();
+    $recipient = User::factory()->create();
+    $bystander = User::factory()->create();
+
+    foreach ([$recipient, $bystander] as $member) {
+        CampaignUser::create(['campaign_id' => 1, 'user_id' => $member->id]);
+        $playerRole = $this->conversation->campaign->roles()->where('is_public', false)->where('is_admin', false)->firstOrFail();
+        $playerRole->users()->create(['user_id' => $member->id]);
+    }
+
+    $this->conversation->participants()->create(['participant_id' => $sender->id, 'participant_type' => User::class]);
+    $this->conversation->participants()->create(['participant_id' => $recipient->id, 'participant_type' => User::class]);
+    $this->conversation->participants()->create(['participant_id' => $bystander->id, 'participant_type' => User::class]);
+
+    Event::fake([MessageChanged::class]);
+    Notification::fake();
+
+    $whisper = $this->postJson($this->thread, [
+        'kind' => 'roll',
+        'message' => '1d20+4 Stealth',
+        'whisper_user_ids' => [$recipient->id],
+    ])->assertCreated()
+        ->assertJsonPath('data.is_whisper', true)
+        ->assertJsonPath('data.kind', 'roll')
+        ->assertJsonPath('data.whisper_recipients.0.id', $recipient->id);
+
+    $whisperId = $whisper->json('data.id');
+
+    Event::assertDispatched(MessageChanged::class, function (MessageChanged $event) use ($sender, $recipient, $whisperId): bool {
+        $channels = array_map(fn ($ch) => $ch->name, $event->broadcastOn());
+
+        return $event->messageId === $whisperId
+            && in_array('private-conversation.' . $this->conversation->id . '.user.' . $sender->id, $channels, true)
+            && in_array('private-conversation.' . $this->conversation->id . '.user.' . $recipient->id, $channels, true)
+            && ! in_array('presence-conversation.' . $this->conversation->id, $channels, true);
+    });
+
+    Notification::assertSentTo($recipient, Header::class, fn (Header $n) => $n->key === 'conversation.new_message');
+    Notification::assertNotSentTo($bystander, Header::class);
+    Notification::assertNotSentTo($sender, Header::class);
+
+    // Recipient can see the whisper
+    $this->actingAs($recipient);
+    $this->getJson($this->thread . '?id=' . $whisperId)->assertOk()->assertJsonCount(1, 'data.messages');
+
+    // Bystander cannot see the whisper in web thread or API v1
+    $this->actingAs($bystander);
+    $this->getJson($this->thread)->assertOk()->assertJsonCount(0, 'data.messages');
+    $this->getJson($this->thread . '?id=' . $whisperId)->assertOk()->assertJsonCount(0, 'data.messages');
+
+    // Private whisper channel auth only allows matching user
+    config([
+        'broadcasting.default' => 'pusher',
+        'broadcasting.connections.pusher.key' => 'test-key',
+        'broadcasting.connections.pusher.secret' => 'test-secret',
+        'broadcasting.connections.pusher.app_id' => 'test-app-id',
+    ]);
+    require base_path('routes/channels.php');
+
+    $this->postJson('/broadcasting/auth', [
+        'channel_name' => 'private-conversation.' . $this->conversation->id . '.user.' . $bystander->id,
+        'socket_id' => '1234.1234',
+    ])->assertOk();
+
+    $this->postJson('/broadcasting/auth', [
+        'channel_name' => 'private-conversation.' . $this->conversation->id . '.user.' . $recipient->id,
+        'socket_id' => '1234.1234',
+    ])->assertForbidden();
+});
+
+it('exports full conversation participants and visible messages in entity markdown export', function () {
+    $this->conversation->update(['target_id' => ConversationTarget::entities]);
+    $character = Character::factory()->create(['campaign_id' => 1, 'name' => 'Lyra']);
+    $location = Location::factory()->create(['campaign_id' => 1, 'name' => 'Rusty Anchor']);
+    $this->conversation->participants()->create([
+        'participant_id' => $character->entity->id,
+        'participant_type' => $character->entity->getMorphClass(),
+    ]);
+
+    $recipient = User::factory()->create();
+    $bystander = User::factory()->create();
+    $playerRole = $this->conversation->campaign->roles()->where('is_public', false)->where('is_admin', false)->firstOrFail();
+    foreach ([$recipient, $bystander] as $member) {
+        CampaignUser::create(['campaign_id' => 1, 'user_id' => $member->id]);
+        $playerRole->users()->create(['user_id' => $member->id]);
+    }
+
+    $this->postJson($this->thread, [
+        'kind' => 'scene',
+        'message' => 'Arrival',
+        'in_game_date' => '14 Mirtul',
+        'location_entity_id' => $location->entity->id,
+    ])->assertCreated();
+
+    $this->postJson($this->thread, [
+        'kind' => 'narrator',
+        'message' => 'Rain falls outside.',
+    ])->assertCreated();
+
+    $this->postJson($this->thread, [
+        'entity_id' => $character->entity->id,
+        'message' => '/me draws a blade',
+    ])->assertCreated();
+
+    $this->postJson($this->thread, [
+        'entity_id' => $character->entity->id,
+        'message' => 'I need [location:' . $location->entity->id . '].',
+    ])->assertCreated();
+
+    $this->postJson($this->thread, [
+        'entity_id' => $character->entity->id,
+        'message' => 'Secret GM note',
+        'whisper_user_ids' => [$recipient->id],
+    ])->assertCreated();
+
+    $exportUrl = route('entities.markdown.export', [$this->conversation->campaign, $this->conversation->entity]);
+
+    $adminMarkdown = $this->get($exportUrl)->assertOk()->getContent();
+    expect($adminMarkdown)
+        ->toContain('## Participants')
+        ->toContain('Lyra')
+        ->toContain('## Messages')
+        ->toContain('### Arrival — [Rusty Anchor]')
+        ->toContain('*(14 Mirtul)*')
+        ->toContain('> *Rain falls outside.*')
+        ->toContain('draws a blade*')
+        ->toContain('I need [Rusty Anchor]')
+        ->toContain('Secret GM note');
+
+    $this->actingAs($bystander);
+    $bystanderMarkdown = $this->get($exportUrl)->assertOk()->getContent();
+    expect($bystanderMarkdown)
+        ->toContain('### Arrival — [Rusty Anchor]')
+        ->not->toContain('Secret GM note');
+});
+
+it('deduplicates unread conversation notifications while keeping read and other-conversation notifications', function () {
+    $sender = User::firstOrFail();
+    $recipient = User::factory()->create();
+    CampaignUser::create(['campaign_id' => 1, 'user_id' => $recipient->id]);
+    $adminRole = $this->conversation->campaign->roles()->where('is_admin', true)->firstOrFail();
+    $adminRole->users()->create(['user_id' => $recipient->id]);
+    $recipient->notifications()->delete();
+
+    $otherConversation = Conversation::factory()->create([
+        'campaign_id' => 1,
+        'target_id' => ConversationTarget::users,
+    ]);
+
+    foreach ([$this->conversation, $otherConversation] as $conv) {
+        $conv->participants()->create(['participant_id' => $sender->id, 'participant_type' => User::class]);
+        $conv->participants()->create(['participant_id' => $recipient->id, 'participant_type' => User::class]);
+    }
+
+    // Send a message in another conversation (unread)
+    $this->postJson(route('conversations.conversation_messages.store', [1, $otherConversation]), [
+        'message' => 'Other thread',
+    ])->assertCreated();
+
+    // Send first message in main conversation and mark it read
+    $this->postJson($this->thread, ['message' => 'First'])->assertCreated();
+    $recipient->unreadNotifications()->where('data->params->conversation_id', $this->conversation->id)->update(['read_at' => now()]);
+
+    // Send two more messages in main conversation while unread
+    $this->postJson($this->thread, ['message' => 'Second'])->assertCreated();
+    $this->postJson($this->thread, ['message' => 'Third'])->assertCreated();
+
+    expect($recipient->readNotifications()->count())->toBe(1)
+        ->and($recipient->unreadNotifications()->count())->toBe(2)
+        ->and($recipient->unreadNotifications()->get()->filter(
+            fn ($n) => ($n->data['params']['conversation_id'] ?? null) === $this->conversation->id
+        ))->toHaveCount(1);
 });

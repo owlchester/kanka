@@ -27,6 +27,17 @@ Broadcast::channel('whiteboard.{id}', function (User $user, $id) {
     return false;
 });
 
+Broadcast::channel('conversation.{id}.user.{userId}', function (User $user, $id, $userId) {
+    if ((int) $user->id !== (int) $userId) {
+        return false;
+    }
+
+    $conversation = Conversation::withInvisible()->findOrFail($id);
+    $entity = $conversation->entity()->withInvisible()->firstOrFail();
+
+    return $user->can('member', $entity->campaign) && $user->can('view', $entity);
+});
+
 Broadcast::channel('map.{id}', function (User $user, $id) {
     $map = Map::withInvisible()->findOrFail($id);
     $entity = $map->entity()->withInvisible()->firstOrFail();
@@ -42,6 +53,17 @@ Broadcast::channel('map.{id}', function (User $user, $id) {
     }
 
     return false;
+});
+
+Broadcast::channel('conversation.{id}.user.{userId}', function (User $user, $id, $userId) {
+    if ((int) $user->id !== (int) $userId) {
+        return false;
+    }
+
+    $conversation = Conversation::withInvisible()->findOrFail($id);
+    $entity = $conversation->entity()->withInvisible()->firstOrFail();
+
+    return $user->can('member', $entity->campaign) && $user->can('view', $entity);
 });
 
 Broadcast::channel('map.{id}.admin', function (User $user, $id) {
@@ -65,4 +87,15 @@ Broadcast::channel('conversation.{id}', function (User $user, $id) {
     }
 
     return false;
+});
+
+Broadcast::channel('conversation.{id}.user.{userId}', function (User $user, $id, $userId) {
+    if ((int) $user->id !== (int) $userId) {
+        return false;
+    }
+
+    $conversation = Conversation::withInvisible()->findOrFail($id);
+    $entity = $conversation->entity()->withInvisible()->firstOrFail();
+
+    return $user->can('member', $entity->campaign) && $user->can('view', $entity);
 });

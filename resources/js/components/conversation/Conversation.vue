@@ -93,7 +93,7 @@
                 </div>
                 <span
                     v-if="realtimeError"
-                    class="inline-flex items-center px-1 text-xs text-warning"
+                    class="inline-flex items-center px-1 text-xs text-warning-content"
                     :title="trans.realtime_unavailable"
                     :aria-label="trans.realtime_unavailable"
                     role="status"
@@ -109,16 +109,6 @@
                     @click="refresh"
                 >
                     <i class="fa-solid fa-arrows-rotate" :class="refreshing ? 'fa-spin' : ''" aria-hidden="true"></i>
-                </button>
-                <button
-                    v-if="messages.length"
-                    type="button"
-                    class="btn2 btn-sm btn-ghost"
-                    :title="trans.export_markdown"
-                    :aria-label="trans.export_markdown"
-                    @click="exportTranscript"
-                >
-                    <i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i>
                 </button>
             </div>
         </div>
@@ -316,7 +306,9 @@
             v-model:kind="composeKind"
             v-model:in-game-date="composeDate"
             v-model:location="composeLocation"
+            v-model:whisper-ids="whisperUserIds"
             :speakers="localSpeakers"
+            :whisper-targets="whisperTargets"
             :mention-url="mentionUrl"
             :location-search-url="locationSearchUrl"
             :style-mode="activeStyle"
@@ -327,6 +319,7 @@
             :error="writeError"
             :trans="trans"
             @submit="submitMessage"
+            @roll="submitRoll"
             @cancel="cancelEdit"
             @typing="handleTyping"
         />
@@ -343,7 +336,7 @@ import { useConversationRealtime } from '../../composables/useConversationRealti
 import Form from './Form.vue'
 import Message from './Message.vue'
 import { formatTypingLabel } from './markdown.js'
-import { formatTranscript, groupsWith, mergeMessages, readNewerMessages } from './thread.js'
+import { groupsWith, mergeMessages, readNewerMessages } from './thread.js'
 
 const props = defineProps({
     api: String,
@@ -354,6 +347,10 @@ const props = defineProps({
         default: 'chat',
     },
     speakers: Array,
+    whisperTargets: {
+        type: Array,
+        default: () => [],
+    },
     closed: Boolean,
     canManage: Boolean,
     participants: String,
@@ -365,7 +362,6 @@ const props = defineProps({
         type: Number,
         default: 4000,
     },
-    title: String,
     trans: Object,
 })
 
@@ -401,6 +397,7 @@ const draftDate = ref('')
 const editDate = ref('')
 const draftLocation = ref(null)
 const editLocation = ref(null)
+const whisperUserIds = ref([])
 const activeStyle = ref(props.style || 'chat')
 const speaker = ref(localSpeakers.value[0]?.id ?? null)
 const composeKind = ref(props.target === 'entity' && !localSpeakers.value.length ? 'narrator' : 'message')
@@ -473,7 +470,7 @@ const composeLocation = computed({
 })
 
 function handleTyping() {
-    if (editing.value || composeKind.value === 'scene') return
+    if (editing.value || composeKind.value === 'scene' || whisperUserIds.value.length > 0) return
     let speakerName = props.realtime?.user?.name
     let speakerAvatar = props.realtime?.user?.avatar ?? null
     if (composeKind.value === 'narrator') {
@@ -611,23 +608,6 @@ function onTranscriptScroll() {
     }
 }
 
-function exportTranscript() {
-    const markdown = formatTranscript(props.title, messages.value)
-    const slug = (props.title || 'conversation')
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, '') || 'conversation'
-    const blob = new Blob([markdown], { type: 'text/markdown;charset=utf-8' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `${slug}.md`
-    document.body.appendChild(link)
-    link.click()
-    link.remove()
-    URL.revokeObjectURL(url)
-}
-
 async function loadThread() {
     loading.value = true
     try {
@@ -728,7 +708,8 @@ async function submitMessage() {
     if (busy.value || loadingEarlier.value || !text) return
     const original = editing.value
     const isStandard = composeKind.value === 'message'
-    if (!original && (!canPost.value || (isStandard && props.target === 'entity' && speaker.value === null))) return
+    const isSlashRoll = isStandard && /^\/(?:wroll|roll|r)\b/i.test(text)
+    if (!original && (!canPost.value || (isStandard && !isSlashRoll && props.target === 'entity' && speaker.value === null))) return
     saving.value = true
     writeError.value = ''
     stopTyping()
@@ -753,8 +734,10 @@ async function submitMessage() {
             }
             if (composeKind.value === 'scene') {
                 payload.location_entity_id = draftLocation.value?.id ?? null
+            } else if (whisperUserIds.value.length > 0) {
+                payload.whisper_user_ids = [...whisperUserIds.value]
             }
-            if (props.target === 'entity' && isStandard) payload.entity_id = speaker.value
+            if (props.target === 'entity' && isStandard && speaker.value !== null) payload.entity_id = speaker.value
             const { data } = await window.axios.post(props.send, payload)
             messages.value = mergeMessages(messages.value, [data.data])
             draft.value = ''
@@ -779,6 +762,41 @@ async function submitMessage() {
     } else if (writeError.value) {
         await nextTick()
         composer.value?.focus()
+    }
+}
+
+async function submitRoll({ formula, label, whisper_user_ids: rollWhispers }) {
+    if (busy.value || loadingEarlier.value || !canPost.value) return
+    const combined = label ? `${formula} ${label}` : formula
+    saving.value = true
+    writeError.value = ''
+    stopTyping()
+    let sent = false
+    try {
+        const payload = {
+            message: combined,
+            kind: 'roll',
+            in_game_date: draftDate.value.trim() || null,
+        }
+        if (props.target === 'entity' && composeKind.value === 'message' && speaker.value !== null) {
+            payload.entity_id = speaker.value
+        }
+        if (rollWhispers?.length) {
+            payload.whisper_user_ids = rollWhispers
+        }
+        const { data } = await window.axios.post(props.send, payload)
+        messages.value = mergeMessages(messages.value, [data.data])
+        sent = true
+    } catch (error) {
+        const response = error.response
+        writeError.value = response?.status === 422 ? (Object.values(response.data?.errors ?? {})[0]?.[0] ?? props.trans.request_failed) : props.trans.request_failed
+    } finally {
+        saving.value = false
+    }
+    if (sent) {
+        await nextTick()
+        scrollToLatest()
+        await refresh()
     }
 }
 

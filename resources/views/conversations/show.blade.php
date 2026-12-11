@@ -9,12 +9,30 @@ $conversation->loadMissing([
 $viewer = auth()->user();
 $canManage = $viewer?->can('update', $entity) ?? false;
 $speakers = [];
+$whisperTargets = [];
 if ($canManage && ! $conversation->is_closed) {
     foreach ($conversation->postingParticipants($viewer) as $speaker) {
         $speakers[] = [
             'id' => $speaker->id,
             'name' => $speaker->name,
             'avatar' => \App\Services\Images\Avatar::for($speaker)->fallback()->size(40)->thumbnail(),
+        ];
+    }
+
+    $adminIds = array_flip(array_keys($campaign->admins()));
+    foreach ($campaign->members()->with('user')->get() as $member) {
+        $memberUser = $member->user;
+        if (! $memberUser || $memberUser->id === $viewer->id) {
+            continue;
+        }
+        if (! $memberUser->can('view', $entity)) {
+            continue;
+        }
+        $whisperTargets[] = [
+            'id' => $memberUser->id,
+            'name' => $memberUser->name,
+            'avatar' => $memberUser->hasAvatar() ? $memberUser->getAvatarUrl(40) : null,
+            'is_admin' => isset($adminIds[$memberUser->id]),
         ];
     }
 }
@@ -98,7 +116,6 @@ $translations = json_encode([
  'new_messages' => __('conversations.messages.new_messages'),
  'filter_placeholder' => __('conversations.messages.filter_placeholder'),
  'filter_empty' => __('conversations.messages.filter_empty'),
- 'export_markdown' => __('conversations.messages.export_markdown'),
  'online_now' => __('conversations.messages.online_now'),
  'realtime_unavailable' => __('conversations.messages.realtime_unavailable'),
  'typing_one' => __('conversations.messages.typing_one'),
@@ -106,6 +123,18 @@ $translations = json_encode([
  'style_chat' => __('conversations.styles.chat'),
  'style_letter' => __('conversations.styles.letter'),
  'style_script' => __('conversations.styles.script'),
+ 'roll_toggle' => __('conversations.messages.roll_toggle'),
+ 'roll_formula_placeholder' => __('conversations.messages.roll_formula_placeholder'),
+ 'roll_label_placeholder' => __('conversations.messages.roll_label_placeholder'),
+ 'roll_submit' => __('conversations.messages.roll_submit'),
+ 'roll_crit' => __('conversations.messages.roll_crit'),
+ 'roll_fumble' => __('conversations.messages.roll_fumble'),
+ 'whisper_toggle' => __('conversations.messages.whisper_toggle'),
+ 'whisper_to' => __('conversations.messages.whisper_to'),
+ 'whisper_to_names' => __('conversations.messages.whisper_to_names'),
+ 'whisper_secret_roll' => __('conversations.messages.whisper_secret_roll'),
+ 'whisper_gm_preset' => __('conversations.messages.whisper_gm_preset'),
+ 'whisper_clear' => __('conversations.messages.whisper_clear'),
 ]);
 @endphp
 
@@ -136,6 +165,7 @@ $translations = json_encode([
                 data-target="{{ $conversation->forEntities() ? 'entity' : 'user' }}"
                 data-style="{{ $conversation->style()->value }}"
                 data-speakers="{{ json_encode($speakers) }}"
+                data-whisper-targets="{{ json_encode($whisperTargets) }}"
                 data-closed="{{ $conversation->is_closed ? '1' : '0' }}"
                 data-can-manage="{{ $canManage ? '1' : '0' }}"
                 data-participants="{{ $participantUrl }}"
@@ -144,7 +174,6 @@ $translations = json_encode([
                 data-location-search-url="{{ $locationSearchUrl }}"
                 data-realtime="{{ json_encode($realtime) }}"
                 data-max-length="{{ $campaign->conversationMessageLimit() }}"
-                data-title="{{ $entity->name }}"
                 data-send="{{ $canManage && ! $conversation->is_closed ? route('conversations.conversation_messages.store', [$campaign, $conversation]) : '' }}"
                 data-trans="{{ $translations }}"
             >

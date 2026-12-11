@@ -50,6 +50,14 @@ class ConversationMessageResource extends JsonResource
             'is_action' => $formatter->isAction($rawMessage),
             'kind' => ($resource->kind ?? ConversationMessageKind::Message)->value,
             'in_game_date' => $resource->in_game_date,
+            'is_whisper' => (bool) $resource->is_whisper,
+            'whisper_recipients' => $resource->is_whisper
+                ? $resource->recipients->map(fn (User $recipient): array => [
+                    'id' => $recipient->id,
+                    'name' => $recipient->name,
+                ])->values()->all()
+                : [],
+            'metadata' => $resource->metadata,
             'location' => $location ? [
                 'id' => $location->id,
                 'name' => $location->name,

@@ -32,13 +32,15 @@ class StoreConversationMessage extends FormRequest
         $creating = $this->isMethod('POST');
         $kind = $this->input('kind', ConversationMessageKind::Message->value);
         $isStandardMessage = $kind === ConversationMessageKind::Message->value || $kind === null;
+        $isRollInput = $kind === ConversationMessageKind::Roll->value
+            || ($isStandardMessage && preg_match('/^\s*\/(?:wroll|roll|r)\b/i', (string) $this->input('message', '')) === 1);
 
         $entityRules = ['nullable', 'integer', 'exists:entities,id'];
         $userRules = ['nullable', 'integer', 'exists:users,id'];
-        if ($creating && $entityConversation && $isStandardMessage) {
+        if ($creating && $entityConversation && $isStandardMessage && ! $isRollInput) {
             $entityRules[] = 'required';
             $userRules[] = 'prohibited';
-        } elseif ($creating && $this->is('api/*') && $isStandardMessage) {
+        } elseif ($creating && $this->is('api/*') && $isStandardMessage && ! $isRollInput) {
             $entityRules[] = 'prohibited';
             $userRules[] = 'required';
         }
@@ -57,6 +59,8 @@ class StoreConversationMessage extends FormRequest
             'kind' => ['nullable', Rule::enum(ConversationMessageKind::class)],
             'in_game_date' => ['nullable', 'string', 'max:191'],
             'location_entity_id' => ['nullable', 'integer', 'exists:entities,id'],
+            'whisper_user_ids' => ['nullable', 'array', 'max:50'],
+            'whisper_user_ids.*' => ['integer', 'exists:users,id'],
             'entity_id' => $entityRules,
             'user_id' => $userRules,
         ];

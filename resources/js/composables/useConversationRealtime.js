@@ -16,6 +16,7 @@ export function useConversationRealtime(realtimeConfig, { onMessageChanged, onCo
 
     let echo = null
     let channel = null
+    let privateChannel = null
     let lastTypingSentAt = 0
     let notifiedError = false
     const expiryTimers = new Map()
@@ -130,6 +131,13 @@ export function useConversationRealtime(realtimeConfig, { onMessageChanged, onCo
         channel.error(() => {
             markDisconnected(true)
         })
+
+        if (realtimeConfig.user?.id) {
+            privateChannel = echo.private(`${realtimeConfig.channel}.user.${realtimeConfig.user.id}`)
+            privateChannel.listen('.ConversationMessageChanged', (payload) => {
+                onMessageChanged?.(payload)
+            })
+        }
     }
 
     function sendTyping(name, avatar = null) {
@@ -166,7 +174,11 @@ export function useConversationRealtime(realtimeConfig, { onMessageChanged, onCo
         expiryTimers.clear()
         if (echo && realtimeConfig?.channel) {
             echo.leave(realtimeConfig.channel)
+            if (realtimeConfig.user?.id) {
+                echo.leave(`${realtimeConfig.channel}.user.${realtimeConfig.user.id}`)
+            }
         }
+        privateChannel = null
         echo?.disconnect()
     })
 

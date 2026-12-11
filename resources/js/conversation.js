@@ -9,6 +9,7 @@ if (element) {
         target,
         style,
         speakers,
+        whisperTargets,
         closed,
         canManage,
         participants,
@@ -17,7 +18,6 @@ if (element) {
         locationSearchUrl,
         realtime,
         maxLength,
-        title,
         send,
         trans,
     } = element.dataset
@@ -27,6 +27,7 @@ if (element) {
         target,
         style,
         speakers: JSON.parse(speakers),
+        whisperTargets: whisperTargets ? JSON.parse(whisperTargets) : [],
         closed: closed === '1',
         canManage: canManage === '1',
         participants,
@@ -35,7 +36,6 @@ if (element) {
         locationSearchUrl,
         realtime: realtime ? JSON.parse(realtime) : null,
         maxLength: Number(maxLength) || 4000,
-        title,
         send,
         trans: JSON.parse(trans),
     }).mount(element)
