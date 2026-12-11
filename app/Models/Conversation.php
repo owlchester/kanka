@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ConversationStyle;
 use App\Enums\ConversationTarget;
 use App\Enums\EntityTypeCode;
 use App\Models\Concerns\Acl;
@@ -20,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $image
  * @property string $type
  * @property ConversationTarget $target_id
+ * @property ConversationStyle|null $style
  * @property bool $is_private
  * @property bool $is_closed
  * @property ConversationParticipant[]|Collection $participants
@@ -36,12 +38,14 @@ class Conversation extends MiscModel
     protected $fillable = [
         'campaign_id',
         'target_id',
+        'style',
         'is_private',
         'is_closed',
     ];
 
     public $casts = [
         'target_id' => ConversationTarget::class,
+        'style' => ConversationStyle::class,
         'is_private' => 'boolean',
         'is_closed' => 'boolean',
     ];
@@ -154,6 +158,11 @@ class Conversation extends MiscModel
     public function forEntities(): bool
     {
         return $this->target_id === ConversationTarget::entities;
+    }
+
+    public function style(): ConversationStyle
+    {
+        return $this->style ?? ConversationStyle::Chat;
     }
 
     /**

@@ -24,6 +24,8 @@ use Illuminate\Support\Facades\Auth;
  * @property string $message
  * @property ConversationMessageKind|null $kind
  * @property string|null $in_game_date
+ * @property int|null $location_entity_id
+ * @property Entity|null $locationEntity
  * @property Entity|User|null $participant
  * @property string|null $participant_type
  * @property Conversation $conversation
@@ -43,6 +45,7 @@ class ConversationMessage extends Model
         'participant_type',
         'kind',
         'in_game_date',
+        'location_entity_id',
         'message',
     ];
 
@@ -73,6 +76,14 @@ class ConversationMessage extends Model
     public function conversation(): BelongsTo
     {
         return $this->belongsTo(Conversation::class, 'conversation_id');
+    }
+
+    /**
+     * @return BelongsTo<Entity, $this>
+     */
+    public function locationEntity(): BelongsTo
+    {
+        return $this->belongsTo(Entity::class, 'location_entity_id');
     }
 
     /**

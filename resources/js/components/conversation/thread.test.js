@@ -29,6 +29,8 @@ test('groups adjacent messages by the same known speaker within a minute', () =>
     assert.equal(groupsWith(message(2, 59, { kind: 'narrator' }), message(1)), false)
     assert.equal(groupsWith(message(2, 59), message(1, 0, { kind: 'scene' })), false)
     assert.equal(groupsWith(message(2, 59), undefined), false)
+    assert.equal(groupsWith(message(2, 59), message(1), 'letter'), false)
+    assert.equal(groupsWith(message(2, 59), message(1), 'script'), false)
 })
 
 test('continues from the last received message when refreshing after a partially loaded page sequence', async () => {
@@ -53,7 +55,7 @@ test('continues from the last received message when refreshing after a partially
 
 test('formats conversation messages into a clean Markdown transcript', () => {
     const transcript = formatTranscript('Tavern Talk', [
-        { id: 1, kind: 'scene', message: 'Arrival', in_game_date: '14 Mirtul' },
+        { id: 1, kind: 'scene', message: 'Arrival', in_game_date: '14 Mirtul', location: { name: 'Rusty Anchor' } },
         { id: 2, kind: 'narrator', message: 'Rain falls outside.' },
         { id: 3, kind: 'message', entity: 'Lyra', message: 'Two ales, please.' },
         { id: 4, kind: 'message', entity: 'Lyra', is_action: true, message: '/me sits by the fire' },
@@ -62,7 +64,7 @@ test('formats conversation messages into a clean Markdown transcript', () => {
     assert.equal(transcript, [
         '# Tavern Talk',
         '',
-        '## Arrival *(14 Mirtul)*',
+        '## Arrival — Rusty Anchor *(14 Mirtul)*',
         '',
         '> *Rain falls outside.*',
         '',

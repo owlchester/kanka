@@ -1,9 +1,11 @@
 <template>
-    <form class="flex min-w-0 flex-col gap-3 bg-base-200 px-4 py-4 sm:px-6" @submit.prevent="$emit('submit')">
+    <form class="flex min-w-0 flex-col gap-3 rounded-lg bg-base-100 px-4 py-4 sm:px-6" @submit.prevent="$emit('submit')">
         <div v-if="editing" class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
             <i class="fa-solid fa-pen text-base-content/75" aria-hidden="true"></i>
             <strong>{{ trans.editing }}</strong>
-            <span class="wrap-anywhere text-base-content/75">{{ editing.kind === 'narrator' ? trans.narrator : (editing.entity ?? editing.user ?? trans.user_unknown) }}</span>
+            <span class="wrap-anywhere text-base-content/75">
+                {{ editing.kind === 'narrator' ? trans.narrator : (editing.kind === 'scene' ? trans.scene_break : (editing.entity ?? editing.user ?? trans.user_unknown)) }}
+            </span>
         </div>
         <div v-else class="flex min-w-0 flex-col gap-1.5 text-sm">
             <div v-if="speakers.length <= 8" class="flex flex-wrap items-center gap-1.5" role="radiogroup" :aria-label="trans.speaking_as">
@@ -69,8 +71,9 @@
             </div>
         </div>
 
-        <div v-if="kind === 'scene' || showDateInput" class="flex flex-wrap items-center gap-2">
+        <div v-if="activeKind === 'scene' || showDateInput" class="flex flex-wrap items-center gap-2">
             <input
+                ref="dateInput"
                 v-model="inGameDate"
                 type="text"
                 maxlength="191"
@@ -78,65 +81,93 @@
                 :placeholder="trans.in_game_date"
                 :readonly="busy"
             >
+
+            <div v-if="activeKind === 'scene' && locationSearchUrl" class="relative flex min-w-0 flex-wrap items-center gap-2">
+                <div
+                    v-if="location"
+                    class="inline-flex items-center gap-1.5 rounded-full border border-base-300 bg-base-100 py-1 pl-1.5 pr-2 text-xs"
+                >
+                    <img v-if="location.image" :src="location.image" alt="" class="h-4 w-4 rounded-full object-cover">
+                    <i v-else class="fa-solid fa-location-dot text-[11px] text-primary" aria-hidden="true"></i>
+                    <span class="max-w-44 truncate font-medium">{{ location.name }}</span>
+                    <button
+                        type="button"
+                        class="text-base-content/60 hover:text-error"
+                        :aria-label="trans.clear_location"
+                        :disabled="busy"
+                        @click="clearLocation"
+                    >
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div v-else class="relative w-60 max-w-full">
+                    <input
+                        v-model="locationQuery"
+                        type="search"
+                        class="w-full rounded-lg text-xs"
+                        :placeholder="trans.location_placeholder"
+                        :readonly="busy"
+                        @input="onLocationSearch"
+                    >
+                    <div
+                        v-if="locationResults.length || (locationQuery.trim().length >= 2 && !locationSearching)"
+                        class="absolute left-0 top-full z-30 mt-1 max-h-48 w-full overflow-y-auto rounded-lg border border-base-300 bg-base-100 p-1 shadow-lg"
+                    >
+                        <button
+                            v-for="item in locationResults"
+                            :key="item.entity_id ?? item.id"
+                            type="button"
+                            class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs hover:bg-base-200"
+                            @click="selectLocation(item)"
+                        >
+                            <img v-if="item.image" :src="item.image" alt="" class="h-5 w-5 rounded-full object-cover">
+                            <span class="grow truncate font-medium">{{ item.name }}</span>
+                        </button>
+                        <p v-if="!locationResults.length" class="px-2 py-1.5 text-xs text-base-content/60">{{ trans.no_results }}</p>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <label for="conversation-message" class="sr-only">{{ trans.message }}</label>
-        <div class="relative">
-            <textarea
-                id="conversation-message"
-                ref="input"
-                v-model="body"
-                class="field-sizing-content min-h-18 max-h-40 w-full resize-y rounded-lg"
-                rows="2"
-                maxlength="4000"
-                :placeholder="kind === 'scene' ? trans.scene_title : trans.message"
-                :readonly="busy"
-                :enterkeyhint="useEnterForNewline ? 'enter' : undefined"
-                :aria-describedby="showKeyboardHint ? 'conversation-keyboard-hint' : undefined"
-                @input="onInput"
-                @keydown="onKeydown"
-            ></textarea>
+        <input
+            v-if="activeKind === 'scene'"
+            id="conversation-message"
+            ref="sceneInput"
+            v-model="body"
+            type="text"
+            maxlength="191"
+            class="w-full rounded-lg text-sm"
+            :placeholder="trans.scene_title"
+            :readonly="busy"
+        >
+        <ConversationEditor
+            v-else
+            ref="editorRef"
+            v-model="body"
+            :mention-url="mentionUrl"
+            :placeholder="trans.message"
+            :disabled="busy"
+            :enter-for-newline="enterForNewline"
+            :is-letter="styleMode === 'letter'"
+            :trans="trans"
+            @submit="onEditorSubmit"
+            @typing="$emit('typing')"
+        />
 
-            <div
-                v-if="mentionOpen && mentionResults.length"
-                class="absolute bottom-full left-0 z-30 mb-1 max-h-56 w-full max-w-sm overflow-y-auto rounded-lg border border-base-300 bg-base-100 p-1 shadow-lg"
-                role="listbox"
+        <div v-if="error || nearLimit" class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <p v-if="error" class="text-sm text-error-content" role="alert">{{ error }}</p>
+            <span v-else></span>
+            <span
+                v-if="nearLimit"
+                :class="overLimit ? 'font-semibold text-error-content' : 'text-base-content/70'"
             >
-                <button
-                    v-for="(item, idx) in mentionResults"
-                    :key="item.id"
-                    type="button"
-                    role="option"
-                    :aria-selected="idx === mentionIndex"
-                    class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs"
-                    :class="idx === mentionIndex ? 'bg-base-200 font-medium' : 'hover:bg-base-200/70'"
-                    @mousedown.prevent="insertMention(item)"
-                >
-                    <img v-if="item.image" :src="item.image" alt="" class="h-5 w-5 rounded-full object-cover">
-                    <span class="grow truncate">{{ item.name }}</span>
-                    <span class="shrink-0 text-base-content/60">{{ item.type }}</span>
-                </button>
-            </div>
+                {{ (trans.char_limit_warning || ':remaining characters remaining').replace(':remaining', String(remainingChars)) }}
+            </span>
         </div>
-        <p v-if="error" class="text-sm text-error-content" role="alert">{{ error }}</p>
 
         <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-1">
-                <button type="button" class="btn2 btn-xs btn-ghost" :title="trans.toolbar_bold" :aria-label="trans.toolbar_bold" :disabled="busy" @click="wrapSelection('**', '**')">
-                    <i class="fa-solid fa-bold" aria-hidden="true"></i>
-                </button>
-                <button type="button" class="btn2 btn-xs btn-ghost" :title="trans.toolbar_italic" :aria-label="trans.toolbar_italic" :disabled="busy" @click="wrapSelection('*', '*')">
-                    <i class="fa-solid fa-italic" aria-hidden="true"></i>
-                </button>
-                <button type="button" class="btn2 btn-xs btn-ghost" :title="trans.toolbar_quote" :aria-label="trans.toolbar_quote" :disabled="busy" @click="prefixLine('> ')">
-                    <i class="fa-solid fa-quote-left" aria-hidden="true"></i>
-                </button>
-                <button v-if="!editing" type="button" class="btn2 btn-xs btn-ghost" :title="trans.toolbar_action" :aria-label="trans.toolbar_action" :disabled="busy" @click="prefixLine('/me ')">
-                    <span class="font-mono text-[11px] font-semibold">/me</span>
-                </button>
-                <button v-if="mentionUrl" type="button" class="btn2 btn-xs btn-ghost" :title="trans.toolbar_mention" :aria-label="trans.toolbar_mention" :disabled="busy" @click="triggerMention">
-                    <i class="fa-solid fa-at" aria-hidden="true"></i>
-                </button>
+            <div class="flex flex-wrap items-center gap-1">
                 <button
                     v-if="!editing"
                     type="button"
@@ -151,25 +182,27 @@
                     <span class="hidden sm:inline">{{ trans.scene_break }}</span>
                 </button>
                 <button
+                    v-if="activeKind !== 'scene'"
                     type="button"
                     class="btn2 btn-xs"
                     :class="showDateInput ? 'btn-primary' : 'btn-ghost'"
                     :title="trans.in_game_date"
                     :aria-pressed="showDateInput"
                     :disabled="busy"
-                    @click="showDateInput = !showDateInput"
+                    @click="toggleDateInput"
                 >
-                    <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                    <i class="fa-solid fa-calendar-day" aria-hidden="true"></i>
+                    <span class="hidden sm:inline">{{ trans.date_toggle }}</span>
                 </button>
             </div>
             <div class="flex flex-wrap items-center justify-end gap-2">
-                <p v-if="showKeyboardHint" id="conversation-keyboard-hint" class="text-xs text-base-content/75">
-                    {{ trans.keyboard_hint }}
+                <p v-if="keyboardHintText" id="conversation-keyboard-hint" class="text-xs text-base-content/75">
+                    {{ keyboardHintText }}
                 </p>
                 <button v-if="editing" type="button" class="btn2 btn-sm btn-default" :disabled="busy" @click="$emit('cancel')">
                     {{ trans.cancel }}
                 </button>
-                <button type="submit" class="btn2 btn-sm btn-primary" :disabled="blocked || !body.trim()">
+                <button type="submit" class="btn2 btn-sm btn-primary" :disabled="blocked || overLimit || !body.trim()">
                     <i v-if="busy" class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                     <i v-else-if="!editing" class="fa-solid fa-paper-plane" aria-hidden="true"></i>
                     {{ editing ? (busy ? trans.saving : trans.save) : (busy ? trans.sending : trans.send) }}
@@ -181,183 +214,139 @@
 
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
+import ConversationEditor from './ConversationEditor.vue'
 
 const props = defineProps({
     speakers: Array,
     mentionUrl: String,
+    locationSearchUrl: String,
+    styleMode: {
+        type: String,
+        default: 'chat',
+    },
+    maxLength: {
+        type: Number,
+        default: 4000,
+    },
     editing: Object,
     busy: Boolean,
     blocked: Boolean,
     error: String,
     trans: Object,
 })
-const emit = defineEmits(['submit', 'cancel'])
+const emit = defineEmits(['submit', 'cancel', 'typing'])
 const body = defineModel({ type: String, required: true })
 const speaker = defineModel('speaker', { type: Number })
 const kind = defineModel('kind', { type: String, default: 'message' })
 const inGameDate = defineModel('inGameDate', { type: String, default: '' })
-const input = ref(null)
+const location = defineModel('location', { type: Object, default: null })
+
+const editorRef = ref(null)
+const sceneInput = ref(null)
+const dateInput = ref(null)
 const showDateInput = ref(false)
+const locationQuery = ref('')
+const locationResults = ref([])
+const locationSearching = ref(false)
+let locationSearchTimer = null
+
 const mobile = window.matchMedia('(width < 48rem), (pointer: coarse)')
 const useEnterForNewline = ref(mobile.matches)
-const showKeyboardHint = computed(() => !props.editing && !useEnterForNewline.value)
-const mentionOpen = ref(false)
-const mentionResults = ref([])
-const mentionIndex = ref(0)
-const mentionStart = ref(-1)
-let mentionTimer = null
+const activeKind = computed(() => props.editing?.kind ?? kind.value)
+const enterForNewline = computed(() => useEnterForNewline.value || props.styleMode === 'letter')
+const keyboardHintText = computed(() => {
+    if (props.editing || activeKind.value === 'scene') return ''
+    if (props.styleMode === 'letter') return props.trans.keyboard_hint_letter || ''
+    return useEnterForNewline.value ? '' : props.trans.keyboard_hint
+})
+
+const remainingChars = computed(() => props.maxLength - (body.value?.length ?? 0))
+const nearLimit = computed(() => (body.value?.length ?? 0) > Math.floor(props.maxLength * 0.85))
+const overLimit = computed(() => remainingChars.value < 0)
 
 function updateKeyboardMode(event) {
     useEnterForNewline.value = event.matches
 }
 
 onMounted(() => mobile.addEventListener('change', updateKeyboardMode))
-onUnmounted(() => mobile.removeEventListener('change', updateKeyboardMode))
+onUnmounted(() => {
+    mobile.removeEventListener('change', updateKeyboardMode)
+    clearTimeout(locationSearchTimer)
+})
+
+function focusActiveInput() {
+    nextTick(() => {
+        if (activeKind.value === 'scene') {
+            sceneInput.value?.focus({ preventScroll: !props.editing })
+        } else {
+            editorRef.value?.focus({ atEnd: Boolean(props.editing) })
+        }
+    })
+}
 
 function selectSpeaker(id) {
     kind.value = 'message'
     speaker.value = id
-    input.value?.focus({ preventScroll: true })
+    focusActiveInput()
 }
 
 function selectNarrator() {
     kind.value = 'narrator'
-    input.value?.focus({ preventScroll: true })
+    focusActiveInput()
 }
 
 function toggleSceneMode() {
     kind.value = kind.value === 'scene' ? 'message' : 'scene'
-    input.value?.focus({ preventScroll: true })
+    focusActiveInput()
 }
 
-function closeMentions() {
-    mentionOpen.value = false
-    mentionResults.value = []
-    mentionIndex.value = 0
-    mentionStart.value = -1
+function toggleDateInput() {
+    showDateInput.value = !showDateInput.value
+    if (showDateInput.value) {
+        nextTick(() => dateInput.value?.focus())
+    }
 }
 
-function onInput() {
-    if (!props.mentionUrl || !input.value) return
-    const pos = input.value.selectionStart ?? 0
-    const before = input.value.value.slice(0, pos)
-    const match = before.match(/(?:^|\s)@([^\s@\n]{1,40})$/)
-    if (!match) {
-        closeMentions()
+function onEditorSubmit() {
+    if (!props.blocked && !overLimit.value && body.value.trim()) {
+        emit('submit')
+    }
+}
+
+function onLocationSearch() {
+    clearTimeout(locationSearchTimer)
+    const q = locationQuery.value.trim()
+    if (q.length < 2) {
+        locationResults.value = []
         return
     }
-    const query = match[1]
-    mentionStart.value = pos - query.length - 1
-    clearTimeout(mentionTimer)
-    mentionTimer = setTimeout(async () => {
+    locationSearching.value = true
+    locationSearchTimer = setTimeout(async () => {
         try {
-            const { data } = await window.axios.get(props.mentionUrl, { params: { q: query } })
-            mentionResults.value = data.entities ?? []
-            mentionIndex.value = 0
-            mentionOpen.value = mentionResults.value.length > 0
+            const { data } = await window.axios.get(props.locationSearchUrl, { params: { q, entity: 1 } })
+            locationResults.value = Array.isArray(data) ? data : (data.data ?? [])
         } catch {
-            closeMentions()
+            locationResults.value = []
+        } finally {
+            locationSearching.value = false
         }
     }, 200)
 }
 
-function insertMention(item) {
-    if (!input.value || mentionStart.value < 0) return
-    const pos = input.value.selectionStart ?? body.value.length
-    const token = `${item.mention} `
-    body.value = body.value.slice(0, mentionStart.value) + token + body.value.slice(pos)
-    const nextPos = mentionStart.value + token.length
-    closeMentions()
-    nextTick(() => {
-        input.value?.focus()
-        input.value?.setSelectionRange(nextPos, nextPos)
-    })
-}
-
-async function wrapSelection(before, after) {
-    const el = input.value
-    if (!el) return
-    const start = el.selectionStart ?? 0
-    const end = el.selectionEnd ?? 0
-    const selected = body.value.slice(start, end)
-    body.value = body.value.slice(0, start) + before + selected + after + body.value.slice(end)
-    await nextTick()
-    el.focus()
-    const cursor = selected ? start + before.length + selected.length + after.length : start + before.length
-    el.setSelectionRange(cursor, cursor)
-}
-
-async function prefixLine(prefix) {
-    const el = input.value
-    if (!el) return
-    if (body.value.startsWith(prefix)) {
-        el.focus()
-        return
+function selectLocation(item) {
+    location.value = {
+        id: item.entity_id ?? item.id,
+        name: item.name,
+        image: item.image ?? null,
+        url: item.url ?? null,
     }
-    body.value = prefix + body.value
-    await nextTick()
-    el.focus()
+    locationQuery.value = ''
+    locationResults.value = []
 }
 
-async function triggerMention() {
-    const el = input.value
-    if (!el) return
-    const pos = el.selectionStart ?? body.value.length
-    const needsSpace = pos > 0 && !/\s/.test(body.value[pos - 1])
-    const insert = needsSpace ? ' @' : '@'
-    body.value = body.value.slice(0, pos) + insert + body.value.slice(pos)
-    await nextTick()
-    el.focus()
-    const nextPos = pos + insert.length
-    el.setSelectionRange(nextPos, nextPos)
+function clearLocation() {
+    location.value = null
 }
 
-function onKeydown(event) {
-    if (!props.busy && (event.metaKey || event.ctrlKey) && !event.altKey) {
-        const key = event.key.toLowerCase()
-        if (key === 'b') {
-            event.preventDefault()
-            wrapSelection('**', '**')
-            return
-        }
-        if (key === 'i') {
-            event.preventDefault()
-            wrapSelection('*', '*')
-            return
-        }
-    }
-    if (mentionOpen.value && mentionResults.value.length) {
-        if (event.key === 'ArrowDown') {
-            event.preventDefault()
-            mentionIndex.value = (mentionIndex.value + 1) % mentionResults.value.length
-            return
-        }
-        if (event.key === 'ArrowUp') {
-            event.preventDefault()
-            mentionIndex.value = (mentionIndex.value - 1 + mentionResults.value.length) % mentionResults.value.length
-            return
-        }
-        if (event.key === 'Enter' || event.key === 'Tab') {
-            event.preventDefault()
-            insertMention(mentionResults.value[mentionIndex.value])
-            return
-        }
-        if (event.key === 'Escape') {
-            event.preventDefault()
-            closeMentions()
-            return
-        }
-    }
-    if (event.key === 'Enter') {
-        onEnter(event)
-    }
-}
-
-function onEnter(event) {
-    if (useEnterForNewline.value || event.shiftKey || event.isComposing) return
-    event.preventDefault()
-    if (!props.blocked && !event.repeat) emit('submit')
-}
-
-defineExpose({ focus: () => input.value?.focus({ preventScroll: !props.editing }) })
+defineExpose({ focus: focusActiveInput })
 </script>

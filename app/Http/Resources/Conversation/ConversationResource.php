@@ -16,10 +16,23 @@ class ConversationResource extends JsonResource
         /** @var Conversation $resource */
         $resource = $this->resource;
         $query = $resource->messages()
-            ->with(['participant' => fn (MorphTo $morph) => $morph->morphWith([
-                Entity::class => ['image', 'entityType'],
-            ])])
-            ->limit(self::PAGE_SIZE + 1);
+            ->with([
+                'participant' => fn (MorphTo $morph) => $morph->morphWith([
+                    Entity::class => ['image', 'entityType'],
+                ]),
+                'locationEntity.image',
+                'locationEntity.entityType',
+            ]);
+
+        if ($request->filled('id')) {
+            $results = $query->where('id', $request->integer('id'))->limit(1)->get();
+
+            return [
+                'messages' => ConversationMessageResource::collection($results),
+            ];
+        }
+
+        $query->limit(self::PAGE_SIZE + 1);
         $forward = $request->filled('newest');
         if ($forward) {
             $query->where('id', '>', $request->integer('newest'))->oldest('id');

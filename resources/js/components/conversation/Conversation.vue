@@ -1,7 +1,7 @@
 <template>
-    <div class="box-conversation flex min-w-0 flex-col overflow-hidden rounded-lg bg-base-100">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-base-300/60 bg-base-200/50 px-4 py-2.5">
-            <div class="flex min-w-0 items-center gap-2">
+    <div class="box-conversation flex min-w-0 flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-base-100 px-4 py-2.5">
+            <div class="flex min-w-0 flex-wrap items-center gap-2">
                 <div v-if="participantsList.length" class="flex -space-x-2 overflow-hidden">
                     <template v-for="item in participantsList.slice(0, 6)" :key="item.id">
                         <img
@@ -30,28 +30,76 @@
                     v-if="canManage && participants"
                     type="button"
                     class="btn2 btn-sm btn-ghost gap-1.5 text-xs"
-                    :aria-expanded="showParticipants"
-                    @click="toggleParticipantsDrawer"
+                    @click="openParticipantsDialog"
                 >
                     <i class="fa-solid fa-users" aria-hidden="true"></i>
                     <span>{{ trans.participants }} ({{ participantsList.length }})</span>
-                    <i class="fa-solid text-[10px]" :class="showParticipants ? 'fa-chevron-up' : 'fa-chevron-down'" aria-hidden="true"></i>
                 </button>
                 <span v-else class="text-xs text-base-content/75">
                     {{ trans.participants }} ({{ participantsList.length }})
                 </span>
+
+                <div
+                    v-if="otherActiveUsers.length"
+                    class="flex items-center gap-1.5 border-l border-base-300 pl-2"
+                    :title="`${trans.online_now}: ${otherActiveUsers.map(u => u.name).join(', ')}`"
+                >
+                    <span class="inline-block h-2 w-2 rounded-full bg-success" aria-hidden="true"></span>
+                    <div class="flex -space-x-1.5 overflow-hidden">
+                        <template v-for="user in otherActiveUsers.slice(0, 4)" :key="user.id">
+                            <img
+                                v-if="user.image"
+                                :src="user.image"
+                                :alt="user.name"
+                                :title="user.name"
+                                class="inline-block h-5 w-5 rounded-full object-cover ring-2 ring-base-100"
+                            >
+                            <span
+                                v-else
+                                :title="user.name"
+                                class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-base-300 text-[10px] font-semibold uppercase ring-2 ring-base-100"
+                            >
+                                {{ user.name.slice(0, 1) }}
+                            </span>
+                        </template>
+                    </div>
+                </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-1.5">
+                <div class="inline-flex h-8 items-center rounded-lg border border-base-300 bg-base-100 p-0.5" role="group">
+                    <button
+                        v-for="mode in styleModes"
+                        :key="mode.id"
+                        type="button"
+                        class="inline-flex h-full cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs font-medium transition-colors"
+                        :class="activeStyle === mode.id ? 'bg-primary text-primary-content' : 'text-base-content/75 hover:text-base-content'"
+                        :aria-pressed="activeStyle === mode.id"
+                        @click="activeStyle = mode.id"
+                    >
+                        <i :class="mode.icon" aria-hidden="true"></i>
+                        <span>{{ mode.label }}</span>
+                    </button>
+                </div>
+
                 <div class="relative">
                     <input
                         v-model="filterQuery"
                         type="search"
-                        class="w-36 rounded-lg py-1 pr-2 text-xs sm:w-44"
+                        class="h-8 w-36 rounded-lg px-2.5 text-xs sm:w-44"
                         :placeholder="trans.filter_placeholder"
                         :aria-label="trans.filter_placeholder"
                     >
                 </div>
+                <span
+                    v-if="realtimeError"
+                    class="inline-flex items-center px-1 text-xs text-warning"
+                    :title="trans.realtime_unavailable"
+                    :aria-label="trans.realtime_unavailable"
+                    role="status"
+                >
+                    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                </span>
                 <button
                     type="button"
                     class="btn2 btn-sm btn-ghost"
@@ -75,82 +123,113 @@
             </div>
         </div>
 
-        <div v-if="showParticipants && canManage" class="border-b border-base-300/60 bg-base-200/30 px-4 py-3">
-            <div v-if="participantsList.length" class="mb-3 flex flex-wrap gap-1.5">
-                <div
-                    v-for="item in participantsList"
-                    :key="item.id"
-                    class="inline-flex items-center gap-1.5 rounded-full bg-base-200 py-1 pl-1.5 pr-2 text-xs"
-                >
-                    <img v-if="item.avatar" :src="item.avatar" alt="" class="h-5 w-5 rounded-full object-cover">
-                    <span v-else class="flex h-5 w-5 items-center justify-center rounded-full bg-base-300 text-[10px] font-semibold uppercase">
-                        {{ item.name.slice(0, 1) }}
-                    </span>
-                    <a v-if="item.url" :href="item.url" class="text-link max-w-36 truncate">{{ item.name }}</a>
-                    <span v-else class="max-w-36 truncate">{{ item.name }}</span>
+        <Teleport to="body">
+            <dialog
+                v-if="canManage && participants"
+                ref="participantsDialog"
+                class="dialog rounded-t-2xl md:rounded-2xl bg-base-100 shadow-sm text-base-content mx-auto w-[480px] max-w-[92vw]"
+                aria-modal="true"
+                aria-labelledby="conversation-participants-dialog-title"
+                @click.self="closeParticipantsDialog"
+            >
+                <header class="flex gap-4 items-center p-4 md:p-6 justify-between">
+                    <h4 id="conversation-participants-dialog-title" class="text-lg font-normal">
+                        {{ trans.participants }} ({{ participantsList.length }})
+                    </h4>
                     <button
-                        v-if="item.delete_url"
                         type="button"
-                        class="ml-0.5 text-base-content/60 hover:text-error"
-                        :disabled="participantBusy"
-                        :aria-label="`${trans.remove} ${item.name}`"
-                        @click="removeParticipant(item)"
+                        class="btn2 btn-ghost btn-sm"
+                        :aria-label="trans.close || trans.cancel"
+                        @click="closeParticipantsDialog"
                     >
                         <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                     </button>
-                </div>
-            </div>
-            <p v-else class="mb-2 text-xs text-base-content/75">{{ trans.no_participants }}</p>
+                </header>
 
-            <div v-if="target === 'entity' && mentionUrl" class="relative max-w-sm">
-                <input
-                    v-model="participantQuery"
-                    type="search"
-                    class="w-full rounded-lg text-sm"
-                    :placeholder="trans.search_entity"
-                    :disabled="participantBusy"
-                    @input="onParticipantSearch"
-                >
-                <div
-                    v-if="participantResults.length || (participantQuery.trim().length >= 2 && !participantSearching)"
-                    class="mt-1 max-h-48 overflow-y-auto rounded-lg border border-base-300 bg-base-100 p-1 shadow-md"
-                >
-                    <button
-                        v-for="entity in participantResults"
-                        :key="entity.id"
-                        type="button"
-                        class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs hover:bg-base-200"
-                        :disabled="participantBusy"
-                        @click="addEntityParticipant(entity.id)"
-                    >
-                        <img v-if="entity.image" :src="entity.image" alt="" class="h-5 w-5 rounded-full object-cover">
-                        <span class="grow truncate font-medium">{{ entity.name }}</span>
-                        <span class="shrink-0 text-base-content/60">{{ entity.type }}</span>
+                <article class="py-2 px-4 md:px-6 max-w-2xl">
+                    <div v-if="participantsList.length" class="mb-4 flex flex-wrap gap-1.5">
+                        <div
+                            v-for="item in participantsList"
+                            :key="item.id"
+                            class="inline-flex items-center gap-1.5 rounded-full bg-base-200 py-1 pl-1.5 pr-2 text-xs"
+                        >
+                            <img v-if="item.avatar" :src="item.avatar" alt="" class="h-5 w-5 rounded-full object-cover">
+                            <span v-else class="flex h-5 w-5 items-center justify-center rounded-full bg-base-300 text-[10px] font-semibold uppercase">
+                                {{ item.name.slice(0, 1) }}
+                            </span>
+                            <a v-if="item.url" :href="item.url" class="text-link max-w-36 truncate">{{ item.name }}</a>
+                            <span v-else class="max-w-36 truncate">{{ item.name }}</span>
+                            <button
+                                v-if="item.delete_url"
+                                type="button"
+                                class="ml-0.5 text-base-content/60 hover:text-error"
+                                :disabled="participantBusy"
+                                :aria-label="`${trans.remove} ${item.name}`"
+                                @click="removeParticipant(item)"
+                            >
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <p v-else class="mb-3 text-xs text-base-content/75">{{ trans.no_participants }}</p>
+
+                    <div v-if="target === 'entity' && mentionUrl" class="relative">
+                        <input
+                            v-model="participantQuery"
+                            type="search"
+                            class="w-full rounded-lg text-sm"
+                            :placeholder="trans.search_entity"
+                            :disabled="participantBusy"
+                            @input="onParticipantSearch"
+                        >
+                        <div
+                            v-if="participantResults.length || (participantQuery.trim().length >= 2 && !participantSearching)"
+                            class="mt-1 max-h-48 overflow-y-auto rounded-lg border border-base-300 bg-base-100 p-1 shadow-md"
+                        >
+                            <button
+                                v-for="entity in participantResults"
+                                :key="entity.id"
+                                type="button"
+                                class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs hover:bg-base-200"
+                                :disabled="participantBusy"
+                                @click="addEntityParticipant(entity.id)"
+                            >
+                                <img v-if="entity.image" :src="entity.image" alt="" class="h-5 w-5 rounded-full object-cover">
+                                <span class="grow truncate font-medium">{{ entity.name }}</span>
+                                <span class="shrink-0 text-base-content/60">{{ entity.type }}</span>
+                            </button>
+                            <p v-if="!participantResults.length" class="px-2 py-1.5 text-xs text-base-content/60">{{ trans.no_results }}</p>
+                        </div>
+                    </div>
+
+                    <div v-else-if="target === 'user' && availableMembers.length" class="flex flex-wrap items-center gap-2">
+                        <select v-model="selectedMemberId" class="max-w-xs text-sm" :disabled="participantBusy">
+                            <option :value="null" disabled>{{ trans.add_participant }}</option>
+                            <option v-for="member in availableMembers" :key="member.id" :value="member.id">{{ member.name }}</option>
+                        </select>
+                        <button
+                            type="button"
+                            class="btn2 btn-sm btn-primary"
+                            :disabled="!selectedMemberId || participantBusy"
+                            @click="addUserParticipant"
+                        >
+                            {{ trans.add_participant }}
+                        </button>
+                    </div>
+                </article>
+
+                <footer class="flex gap-2 md:gap-5 text-left w-full justify-end p-4 md:p-6">
+                    <button type="button" class="btn2 btn-outline" @click="closeParticipantsDialog">
+                        {{ trans.close || trans.cancel }}
                     </button>
-                    <p v-if="!participantResults.length" class="px-2 py-1.5 text-xs text-base-content/60">{{ trans.no_results }}</p>
-                </div>
-            </div>
-
-            <div v-else-if="target === 'user' && availableMembers.length" class="flex flex-wrap items-center gap-2">
-                <select v-model="selectedMemberId" class="max-w-xs text-sm" :disabled="participantBusy">
-                    <option :value="null" disabled>{{ trans.add_participant }}</option>
-                    <option v-for="member in availableMembers" :key="member.id" :value="member.id">{{ member.name }}</option>
-                </select>
-                <button
-                    type="button"
-                    class="btn2 btn-sm btn-primary"
-                    :disabled="!selectedMemberId || participantBusy"
-                    @click="addUserParticipant"
-                >
-                    {{ trans.add_participant }}
-                </button>
-            </div>
-        </div>
+                </footer>
+            </dialog>
+        </Teleport>
 
         <div class="relative">
             <div
                 ref="transcript"
-                class="box-comments max-h-[60dvh] min-h-32 overflow-y-auto overscroll-contain p-4 [overflow-anchor:none]"
+                class="box-comments max-h-[60dvh] min-h-32 overflow-y-auto overscroll-contain [overflow-anchor:none]"
                 role="region"
                 :aria-label="trans.messages"
                 tabindex="0"
@@ -188,8 +267,9 @@
                             v-for="(message, index) in visibleMessages"
                             :key="message.id"
                             :message="message"
-                            :grouped="groupsWith(message, visibleMessages[index - 1])"
-                            :ends-group="!groupsWith(visibleMessages[index + 1], message)"
+                            :style-mode="activeStyle"
+                            :grouped="groupsWith(message, visibleMessages[index - 1], activeStyle)"
+                            :ends-group="!groupsWith(visibleMessages[index + 1], message, activeStyle)"
                             :can-edit="canManage && !closed && message.can_edit"
                             :can-delete="canManage && message.can_delete"
                             :busy="busy || loadingEarlier"
@@ -219,6 +299,15 @@
             <button type="button" class="btn2 btn-sm btn-default" :disabled="busy || loadingEarlier" @click="refresh">{{ trans.retry }}</button>
         </div>
 
+        <div v-if="typingLabel" class="flex items-center gap-2 rounded-lg bg-base-100 px-4 py-1.5 text-xs text-base-content/75 sm:px-6" role="status">
+            <span class="inline-flex gap-0.5" aria-hidden="true">
+                <span class="h-1.5 w-1.5 animate-bounce rounded-full bg-primary [animation-delay:-0.2s]"></span>
+                <span class="h-1.5 w-1.5 animate-bounce rounded-full bg-primary [animation-delay:-0.1s]"></span>
+                <span class="h-1.5 w-1.5 animate-bounce rounded-full bg-primary"></span>
+            </span>
+            <span>{{ typingLabel }}</span>
+        </div>
+
         <Form
             v-if="ready && (canPost || editing)"
             ref="composer"
@@ -226,8 +315,12 @@
             v-model:speaker="speaker"
             v-model:kind="composeKind"
             v-model:in-game-date="composeDate"
+            v-model:location="composeLocation"
             :speakers="localSpeakers"
             :mention-url="mentionUrl"
+            :location-search-url="locationSearchUrl"
+            :style-mode="activeStyle"
+            :max-length="maxLength"
             :editing="editing"
             :busy="saving"
             :blocked="busy || loadingEarlier"
@@ -235,8 +328,9 @@
             :trans="trans"
             @submit="submitMessage"
             @cancel="cancelEdit"
+            @typing="handleTyping"
         />
-        <div v-else-if="closed" class="flex flex-wrap items-center gap-2 bg-base-200 px-4 py-3 text-sm sm:px-6">
+        <div v-else-if="closed" class="flex flex-wrap items-center gap-2 rounded-lg bg-base-100 px-4 py-3 text-sm sm:px-6">
             <i class="fa-solid fa-lock" aria-hidden="true"></i>
             <p>{{ trans.is_closed }}</p>
         </div>
@@ -245,20 +339,32 @@
 
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useConversationRealtime } from '../../composables/useConversationRealtime.js'
 import Form from './Form.vue'
 import Message from './Message.vue'
+import { formatTypingLabel } from './markdown.js'
 import { formatTranscript, groupsWith, mergeMessages, readNewerMessages } from './thread.js'
 
 const props = defineProps({
     api: String,
     send: String,
     target: String,
+    style: {
+        type: String,
+        default: 'chat',
+    },
     speakers: Array,
     closed: Boolean,
     canManage: Boolean,
     participants: String,
     participantsStore: String,
     mentionUrl: String,
+    locationSearchUrl: String,
+    realtime: Object,
+    maxLength: {
+        type: Number,
+        default: 4000,
+    },
     title: String,
     trans: Object,
 })
@@ -270,7 +376,7 @@ const messages = ref([])
 const localSpeakers = ref([...(props.speakers ?? [])])
 const participantsList = ref([])
 const availableMembers = ref([])
-const showParticipants = ref(false)
+const participantsDialog = ref(null)
 const participantBusy = ref(false)
 const participantQuery = ref('')
 const participantResults = ref([])
@@ -293,12 +399,42 @@ const draft = ref('')
 const editBody = ref('')
 const draftDate = ref('')
 const editDate = ref('')
+const draftLocation = ref(null)
+const editLocation = ref(null)
+const activeStyle = ref(props.style || 'chat')
 const speaker = ref(localSpeakers.value[0]?.id ?? null)
 const composeKind = ref(props.target === 'entity' && !localSpeakers.value.length ? 'narrator' : 'message')
 const filterQuery = ref('')
 const unreadCount = ref(0)
 let newest = 0
 let pollTimer = null
+
+const styleModes = computed(() => [
+    { id: 'chat', label: props.trans.style_chat || 'Chat', icon: 'fa-solid fa-comments' },
+    { id: 'letter', label: props.trans.style_letter || 'Letter', icon: 'fa-solid fa-envelope-open-text' },
+    { id: 'script', label: props.trans.style_script || 'Script', icon: 'fa-solid fa-scroll' },
+])
+
+const {
+    connected: realtimeConnected,
+    connectionError: realtimeError,
+    activeUsers,
+    typingUsers,
+    sendTyping,
+    stopTyping,
+} = useConversationRealtime(props.realtime, {
+    onMessageChanged: handleRealtimeMessageChanged,
+    onConnectionError: () => {
+        window.showToast?.(props.trans.realtime_unavailable, 'error')
+    },
+})
+
+const otherActiveUsers = computed(() => {
+    const myId = props.realtime?.user?.id
+    return activeUsers.value.filter(user => user.id !== myId)
+})
+
+const typingLabel = computed(() => formatTypingLabel(typingUsers.value, props.trans))
 
 const visibleMessages = computed(() => {
     const query = filterQuery.value.trim().toLowerCase()
@@ -308,25 +444,72 @@ const visibleMessages = computed(() => {
         || (msg.entity ?? '').toLowerCase().includes(query)
         || (msg.user ?? '').toLowerCase().includes(query)
         || (msg.in_game_date ?? '').toLowerCase().includes(query)
+        || (msg.location?.name ?? '').toLowerCase().includes(query)
     )
 })
 
 const canPost = computed(() => props.canManage && !props.closed)
 const busy = computed(() => saving.value || deleting.value || refreshing.value)
 const body = computed({
-    get: () => editing.value ? editBody.value : draft.value,
+    get: () => (editing.value ? editBody.value : draft.value),
     set: value => {
         if (editing.value) editBody.value = value
         else draft.value = value
     },
 })
 const composeDate = computed({
-    get: () => editing.value ? editDate.value : draftDate.value,
+    get: () => (editing.value ? editDate.value : draftDate.value),
     set: value => {
         if (editing.value) editDate.value = value
         else draftDate.value = value
     },
 })
+const composeLocation = computed({
+    get: () => (editing.value ? editLocation.value : draftLocation.value),
+    set: value => {
+        if (editing.value) editLocation.value = value
+        else draftLocation.value = value
+    },
+})
+
+function handleTyping() {
+    if (editing.value || composeKind.value === 'scene') return
+    let speakerName = props.realtime?.user?.name
+    let speakerAvatar = props.realtime?.user?.avatar ?? null
+    if (composeKind.value === 'narrator') {
+        speakerName = props.trans.narrator || speakerName
+    } else if (props.target === 'entity' && speaker.value !== null) {
+        const activeSpeaker = localSpeakers.value.find(item => item.id === speaker.value)
+        if (activeSpeaker) {
+            speakerName = activeSpeaker.name
+            speakerAvatar = activeSpeaker.avatar ?? null
+        }
+    }
+    sendTyping(speakerName, speakerAvatar)
+}
+
+async function handleRealtimeMessageChanged(payload) {
+    if (!payload || !ready.value) return
+    if (payload.action === 'created') {
+        await refresh()
+        return
+    }
+    if (payload.action === 'deleted') {
+        messages.value = messages.value.filter(item => item.id !== payload.id)
+        return
+    }
+    if (payload.action === 'updated') {
+        try {
+            const { data } = await window.axios.get(props.api, { params: { id: payload.id } })
+            const updated = data?.data?.messages ?? []
+            if (updated.length) {
+                messages.value = mergeMessages(messages.value, updated)
+            }
+        } catch {
+            // Fall back silently; next poll or manual refresh will sync
+        }
+    }
+}
 
 function applyParticipantsPayload(data) {
     participantsList.value = data.participants ?? []
@@ -347,8 +530,12 @@ async function loadParticipants() {
     }
 }
 
-function toggleParticipantsDrawer() {
-    showParticipants.value = !showParticipants.value
+function openParticipantsDialog() {
+    participantsDialog.value?.showModal()
+}
+
+function closeParticipantsDialog() {
+    participantsDialog.value?.close()
 }
 
 function onParticipantSearch() {
@@ -520,6 +707,7 @@ async function startEdit(message) {
     editing.value = message
     editBody.value = message.message
     editDate.value = message.in_game_date ?? ''
+    editLocation.value = message.location ? { ...message.location } : null
     writeError.value = ''
     await nextTick()
     composer.value?.focus()
@@ -529,6 +717,7 @@ async function cancelEdit() {
     const id = editing.value?.id
     editing.value = null
     editDate.value = ''
+    editLocation.value = null
     writeError.value = ''
     await nextTick()
     document.getElementById(`conversation-actions-${id}`)?.focus({ preventScroll: true })
@@ -542,13 +731,18 @@ async function submitMessage() {
     if (!original && (!canPost.value || (isStandard && props.target === 'entity' && speaker.value === null))) return
     saving.value = true
     writeError.value = ''
+    stopTyping()
     let sent = false
     try {
         if (original) {
-            const { data } = await window.axios.put(original.delete_url, {
+            const updatePayload = {
                 message: text,
                 in_game_date: editDate.value.trim() || null,
-            })
+            }
+            if (original.kind === 'scene') {
+                updatePayload.location_entity_id = editLocation.value?.id ?? null
+            }
+            const { data } = await window.axios.put(original.delete_url, updatePayload)
             messages.value = mergeMessages(messages.value, [data.data])
             await cancelEdit()
         } else {
@@ -557,11 +751,15 @@ async function submitMessage() {
                 kind: composeKind.value,
                 in_game_date: draftDate.value.trim() || null,
             }
+            if (composeKind.value === 'scene') {
+                payload.location_entity_id = draftLocation.value?.id ?? null
+            }
             if (props.target === 'entity' && isStandard) payload.entity_id = speaker.value
             const { data } = await window.axios.post(props.send, payload)
             messages.value = mergeMessages(messages.value, [data.data])
             draft.value = ''
             draftDate.value = ''
+            draftLocation.value = null
             if (composeKind.value === 'scene') {
                 composeKind.value = props.target === 'entity' && !localSpeakers.value.length ? 'narrator' : 'message'
             }
@@ -615,7 +813,15 @@ watch(messages, async () => {
 })
 
 function pollIfVisible() {
-    if (document.visibilityState !== 'visible' || !ready.value || props.closed || editing.value || busy.value || loadingEarlier.value) {
+    if (
+        realtimeConnected.value
+        || document.visibilityState !== 'visible'
+        || !ready.value
+        || props.closed
+        || editing.value
+        || busy.value
+        || loadingEarlier.value
+    ) {
         return
     }
     refresh()
@@ -636,6 +842,7 @@ onMounted(() => {
 
 onUnmounted(() => {
     clearInterval(pollTimer)
+    clearTimeout(participantSearchTimer)
     document.removeEventListener('visibilitychange', handleVisibilityChange)
 })
 </script>

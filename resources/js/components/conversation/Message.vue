@@ -1,28 +1,47 @@
 <template>
     <li
         class="box-comment min-w-0 px-3 py-1 sm:px-4"
-        :class="[
-            `message-author-${message.from_id}`,
-            `message-real-author-${message.created_by}`,
-            message.kind === 'scene'
-                ? 'mt-3 bg-transparent px-0 py-2 first:mt-0'
-                : [
-                    grouped ? 'message-followup' : 'message-first mt-3 rounded-t-lg pt-2 first:mt-0',
-                    endsGroup && 'rounded-b-lg pb-2',
-                    editing ? 'bg-base-300' : (message.kind === 'narrator' ? 'border border-primary/50 bg-base-200/70' : 'bg-base-200'),
-                ],
-        ]"
+        :class="rowClasses"
     >
-        <div v-if="message.kind === 'scene'" class="flex items-center gap-3">
-            <div class="h-px grow bg-base-300"></div>
-            <div class="flex flex-col items-center gap-0.5 text-center">
-                <span class="text-xs font-semibold uppercase tracking-wider text-base-content/80">{{ message.message }}</span>
-                <span v-if="message.in_game_date" class="rounded-full bg-base-300 px-2 py-0.5 text-[11px] text-base-content/75">
-                    {{ message.in_game_date }}
+        <!-- Scene Divider (all modes, tailored per style) -->
+        <div
+            v-if="message.kind === 'scene'"
+            class="flex items-center gap-3"
+            :class="styleMode === 'script' ? 'my-2 bg-base-100 px-3 py-2' : ''"
+        >
+            <div v-if="styleMode !== 'script'" class="h-px grow bg-base-300"></div>
+            <div
+                class="flex flex-col gap-1"
+                :class="styleMode === 'script' ? 'grow items-start text-left' : 'items-center text-center'"
+            >
+                <span
+                    class="text-xs font-semibold uppercase tracking-wider text-base-content/85"
+                    :class="styleMode === 'script' ? 'tracking-widest text-base-content' : ''"
+                >
+                    {{ message.message }}
                 </span>
+                <div v-if="message.location || message.in_game_date" class="flex flex-wrap items-center gap-1.5" :class="styleMode === 'script' ? '' : 'justify-center'">
+                    <a
+                        v-if="message.location"
+                        :href="message.location.url"
+                        class="inline-flex items-center gap-1.5 rounded-full border border-base-300 bg-base-100 px-2 py-0.5 text-[11px] font-medium text-base-content/85 hover:border-primary"
+                    >
+                        <img
+                            v-if="message.location.image"
+                            :src="message.location.image"
+                            alt=""
+                            class="h-3.5 w-3.5 rounded-full object-cover"
+                        >
+                        <i v-else class="fa-solid fa-location-dot text-[10px] text-primary" aria-hidden="true"></i>
+                        <span>{{ message.location.name }}</span>
+                    </a>
+                    <span v-if="message.in_game_date" class="rounded-full bg-base-300 px-2 py-0.5 text-[11px] text-base-content/75">
+                        {{ message.in_game_date }}
+                    </span>
+                </div>
             </div>
-            <div class="h-px grow bg-base-300"></div>
-            <div class="shrink-0">
+            <div v-if="styleMode !== 'script'" class="h-px grow bg-base-300"></div>
+            <div :class="actionsContainerClass">
                 <button
                     :id="`conversation-actions-${message.id}`"
                     ref="trigger"
@@ -38,6 +57,134 @@
             </div>
         </div>
 
+        <!-- Letter Mode -->
+        <div v-else-if="styleMode === 'letter'" class="flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-3 border-b border-base-300/60 pb-2.5">
+                <div class="flex min-w-0 items-center gap-3">
+                    <div
+                        v-if="message.kind === 'narrator'"
+                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary"
+                        aria-hidden="true"
+                    >
+                        <i class="fa-solid fa-feather-pointed text-xs"></i>
+                    </div>
+                    <img
+                        v-else-if="message.avatar"
+                        :src="message.avatar"
+                        :alt="speakerName"
+                        class="h-9 w-9 shrink-0 rounded-full object-cover"
+                    >
+                    <span
+                        v-else
+                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-base-300 text-xs font-semibold uppercase text-base-content"
+                        aria-hidden="true"
+                    >
+                        {{ speakerInitial }}
+                    </span>
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                            <strong v-if="message.kind === 'narrator'" class="text-xs uppercase tracking-wider text-primary">
+                                {{ trans.narrator }}
+                            </strong>
+                            <strong v-else class="wrap-anywhere text-sm">
+                                <a v-if="message.entity_url" class="text-link" :href="message.entity_url">{{ message.entity }}</a>
+                                <template v-else>{{ speakerName }}</template>
+                            </strong>
+                            <span v-if="message.in_game_date" class="rounded-full bg-base-300 px-2 py-0.5 text-[11px] font-medium text-base-content/80">
+                                {{ message.in_game_date }}
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-2 text-xs text-base-content/70">
+                            <time :datetime="message.created_at_iso" :title="timestamp">{{ message.created_at }}</time>
+                            <span v-if="message.is_updated" :title="message.updated_at">{{ trans.is_updated }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div :class="actionsContainerClass">
+                    <button
+                        :id="`conversation-actions-${message.id}`"
+                        ref="trigger"
+                        v-tippy="popover"
+                        type="button"
+                        class="btn2 btn-sm btn-ghost min-h-8 min-w-8 shrink-0 justify-center"
+                        :aria-expanded="expanded"
+                        :aria-controls="expanded ? `conversation-options-${message.id}` : undefined"
+                        :aria-label="trans.actions"
+                    >
+                        <i class="fa-solid fa-ellipsis" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+            <div
+                v-if="message.message_html"
+                class="conversation-markdown comment-text min-w-0 wrap-anywhere leading-relaxed"
+                :class="[markdownProseClass, (message.kind === 'narrator' || message.is_action) ? 'italic text-base-content/90' : '']"
+                v-html="message.message_html"
+            ></div>
+            <p
+                v-else
+                class="comment-text min-w-0 whitespace-pre-wrap wrap-anywhere leading-relaxed"
+                :class="(message.kind === 'narrator' || message.is_action) ? 'italic text-base-content/90' : ''"
+            >
+                {{ message.message }}
+            </p>
+        </div>
+
+        <!-- Script Mode -->
+        <div v-else-if="styleMode === 'script'" class="flex items-start gap-3">
+            <div class="min-w-0 grow" :class="message.kind === 'narrator' ? 'pl-4 sm:pl-8' : ''">
+                <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                    <span
+                        v-if="message.kind === 'narrator'"
+                        class="text-[11px] font-semibold uppercase tracking-widest text-primary"
+                    >
+                        {{ trans.narrator }}
+                    </span>
+                    <strong v-else class="text-xs font-bold uppercase tracking-widest text-base-content">
+                        <a v-if="message.entity_url" class="text-link" :href="message.entity_url">{{ message.entity }}</a>
+                        <template v-else>{{ speakerName }}</template>
+                    </strong>
+                    <span v-if="message.in_game_date" class="rounded-full bg-base-300 px-2 py-0.5 text-[11px] text-base-content/75">
+                        {{ message.in_game_date }}
+                    </span>
+                    <time class="text-[11px] text-base-content/60" :datetime="message.created_at_iso" :title="timestamp">
+                        {{ message.created_at }}
+                    </time>
+                    <span v-if="message.is_updated" class="text-[11px] text-base-content/60" :title="message.updated_at">
+                        {{ trans.is_updated }}
+                    </span>
+                </div>
+                <div
+                    v-if="message.message_html"
+                    class="conversation-markdown comment-text min-w-0 wrap-anywhere pt-0.5"
+                    :class="[markdownProseClass, (message.kind === 'narrator' || message.is_action) ? 'italic text-base-content/85' : '']"
+                    v-html="message.message_html"
+                ></div>
+                <p
+                    v-else
+                    class="comment-text min-w-0 whitespace-pre-wrap wrap-anywhere pt-0.5"
+                    :class="(message.kind === 'narrator' || message.is_action) ? 'italic text-base-content/85' : ''"
+                >
+                    {{ message.message }}
+                </p>
+            </div>
+            <div :class="actionsContainerClass">
+                <button
+                    :id="`conversation-actions-${message.id}`"
+                    ref="trigger"
+                    v-tippy="popover"
+                    type="button"
+                    class="btn2 btn-sm btn-ghost min-h-8 min-w-8 shrink-0 justify-center"
+                    :aria-expanded="expanded"
+                    :aria-controls="expanded ? `conversation-options-${message.id}` : undefined"
+                    :aria-label="trans.actions"
+                >
+                    <i class="fa-solid fa-ellipsis" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Chat Mode: Narrator -->
         <div v-else-if="message.kind === 'narrator'" class="flex min-w-0 items-start gap-3">
             <div class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary" aria-hidden="true">
                 <i class="fa-solid fa-feather-pointed text-xs"></i>
@@ -55,7 +202,8 @@
                 <div class="flex min-w-0 items-start gap-2">
                     <div
                         v-if="message.message_html"
-                        class="conversation-markdown comment-text min-w-0 grow wrap-anywhere py-1 italic text-base-content/90 [&_p]:my-1 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0 [&_a]:text-link"
+                        class="conversation-markdown comment-text min-w-0 grow wrap-anywhere py-1 italic text-base-content/90"
+                        :class="markdownProseClass"
                         v-html="message.message_html"
                     ></div>
                     <p v-else class="comment-text min-w-0 grow whitespace-pre-wrap wrap-anywhere py-1 italic text-base-content/90">
@@ -64,7 +212,7 @@
                     <span v-if="message.is_updated" class="mt-1.5 shrink-0 text-xs text-base-content/75" :title="message.updated_at">
                         {{ trans.is_updated }}
                     </span>
-                    <div class="shrink-0">
+                    <div :class="actionsContainerClass">
                         <button
                             :id="`conversation-actions-${message.id}`"
                             ref="trigger"
@@ -82,6 +230,7 @@
             </div>
         </div>
 
+        <!-- Chat Mode: Standard Message -->
         <div v-else class="flex min-w-0 items-start gap-3">
             <div v-if="!grouped" class="mt-0.5 w-9 shrink-0">
                 <img
@@ -116,8 +265,8 @@
                 <div class="flex min-w-0 items-start gap-2">
                     <div
                         v-if="message.message_html"
-                        class="conversation-markdown comment-text min-w-0 grow wrap-anywhere py-1 [&_p]:my-1 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0 [&_blockquote]:border-l-2 [&_blockquote]:border-base-content/30 [&_blockquote]:pl-3 [&_blockquote]:italic [&_code]:rounded [&_code]:bg-base-300 [&_code]:px-1 [&_a]:text-link [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5"
-                        :class="message.is_action ? 'italic text-base-content/90' : ''"
+                        class="conversation-markdown comment-text min-w-0 grow wrap-anywhere py-1"
+                        :class="[markdownProseClass, message.is_action ? 'italic text-base-content/90' : '']"
                         v-html="message.message_html"
                     ></div>
                     <p
@@ -130,7 +279,7 @@
                     <span v-if="message.is_updated" class="mt-1.5 shrink-0 text-xs text-base-content/75" :title="message.updated_at">
                         {{ trans.is_updated }}
                     </span>
-                    <div class="shrink-0">
+                    <div :class="actionsContainerClass">
                         <button
                             :id="`conversation-actions-${message.id}`"
                             ref="trigger"
@@ -191,6 +340,10 @@ import { directive as vTippy } from 'vue-tippy'
 
 const props = defineProps({
     message: Object,
+    styleMode: {
+        type: String,
+        default: 'chat',
+    },
     grouped: Boolean,
     endsGroup: Boolean,
     canEdit: Boolean,
@@ -206,9 +359,49 @@ const confirming = ref(false)
 const trigger = ref(null)
 const menu = ref(null)
 const actionClass = 'flex min-h-8 w-full items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-base-200 focus-visible:bg-base-200 disabled:opacity-50'
+const markdownProseClass = '[&_p]:my-1 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0 [&_h1]:text-base [&_h1]:font-bold [&_h2]:text-base [&_h2]:font-bold [&_h3]:text-sm [&_h3]:font-semibold [&_blockquote]:border-l-2 [&_blockquote]:border-base-content/30 [&_blockquote]:pl-3 [&_blockquote]:italic [&_code]:rounded [&_code]:bg-base-300 [&_code]:px-1 [&_a]:text-link [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_hr]:my-2 [&_hr]:border-base-300'
+
 const timestamp = computed(() => new Date(props.message.created_at_iso).toLocaleString(document.documentElement.lang || undefined))
 const speakerName = computed(() => props.message.user ?? props.message.entity ?? props.trans.user_unknown)
 const speakerInitial = computed(() => speakerName.value.slice(0, 1))
+
+const rowClasses = computed(() => {
+    const base = [
+        'group',
+        `message-author-${props.message.from_id}`,
+        `message-real-author-${props.message.created_by}`,
+    ]
+    if (props.message.kind === 'scene') {
+        return [...base, 'mt-3 bg-transparent px-0 py-2 first:mt-0']
+    }
+    if (props.styleMode === 'letter') {
+        return [
+            ...base,
+            'mt-4 rounded-xl border p-5 first:mt-0 sm:p-6',
+            props.editing ? 'border-primary bg-base-300' : (props.message.kind === 'narrator' ? 'border-primary/50 bg-base-100' : 'border-base-300/80 bg-base-100'),
+        ]
+    }
+    if (props.styleMode === 'script') {
+        return [
+            ...base,
+            'mt-2 border-l-2 py-1.5 pl-3 pr-2 first:mt-0',
+            props.editing ? 'border-primary bg-base-300' : (props.message.kind === 'narrator' ? 'border-primary/40 bg-base-100' : 'border-base-300 bg-base-100'),
+        ]
+    }
+    return [
+        ...base,
+        props.grouped ? 'message-followup' : 'message-first mt-3 rounded-t-lg pt-2 first:mt-0',
+        props.endsGroup && 'rounded-b-lg pb-2',
+        props.editing ? 'bg-base-300' : (props.message.kind === 'narrator' ? 'border border-primary/50 bg-base-100' : 'bg-base-100'),
+    ]
+})
+
+const actionsContainerClass = computed(() => [
+    'shrink-0 transition-opacity',
+    expanded.value
+        ? 'opacity-100'
+        : '[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:focus-within:opacity-100',
+])
 
 const popover = {
     content: () => menu.value,

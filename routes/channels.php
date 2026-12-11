@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Conversation;
 use App\Models\Map;
 use App\Models\User;
 use App\Models\Whiteboard;
@@ -48,4 +49,20 @@ Broadcast::channel('map.{id}.admin', function (User $user, $id) {
     $entity = $map->entity()->withInvisible()->firstOrFail();
 
     return $user->can('member', $entity->campaign) && $user->can('update', $entity);
+});
+
+Broadcast::channel('conversation.{id}', function (User $user, $id) {
+    $conversation = Conversation::withInvisible()->findOrFail($id);
+    $entity = $conversation->entity()->withInvisible()->firstOrFail();
+
+    if ($user->can('member', $entity->campaign) && $user->can('view', $entity)) {
+        return [
+            'id' => $user->id,
+            'name' => $user->name,
+            'image' => $user->hasAvatar() ? $user->getAvatarUrl() : null,
+            'url' => route('users.profile', [$user]),
+        ];
+    }
+
+    return false;
 });

@@ -4,7 +4,8 @@ export function mergeMessages(existing, incoming) {
     return [...messages.values()].sort((first, second) => first.id - second.id)
 }
 
-export function groupsWith(message, previous) {
+export function groupsWith(message, previous, styleMode = 'chat') {
+    if (styleMode !== 'chat') return false
     if (!message || !previous) return false
     if ((message.kind && message.kind !== 'message') || (previous.kind && previous.kind !== 'message')) return false
     if ((!message.user && !message.entity) || (!previous.user && !previous.entity)) return false
@@ -29,7 +30,8 @@ export function formatTranscript(title, messages) {
         const dateSuffix = msg.in_game_date ? ` *(${msg.in_game_date})*` : ''
 
         if (msg.kind === 'scene') {
-            lines.push(`## ${msg.message}${dateSuffix}`, '')
+            const locationSuffix = msg.location?.name ? ` — ${msg.location.name}` : ''
+            lines.push(`## ${msg.message}${locationSuffix}${dateSuffix}`, '')
             continue
         }
 

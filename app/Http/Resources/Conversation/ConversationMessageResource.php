@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\Conversation\MessageFormatterService;
 use App\Services\Images\Avatar;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Gate;
 
 class ConversationMessageResource extends JsonResource
 {
@@ -32,6 +33,10 @@ class ConversationMessageResource extends JsonResource
         }
         $rawMessage = (string) $resource->message;
 
+        $location = $resource->locationEntity && Gate::forUser(auth()->user())->allows('view', $resource->locationEntity)
+            ? $resource->locationEntity
+            : null;
+
         return [
             'id' => $resource->id,
             'from_id' => $resource->participant_id,
@@ -45,6 +50,12 @@ class ConversationMessageResource extends JsonResource
             'is_action' => $formatter->isAction($rawMessage),
             'kind' => ($resource->kind ?? ConversationMessageKind::Message)->value,
             'in_game_date' => $resource->in_game_date,
+            'location' => $location ? [
+                'id' => $location->id,
+                'name' => $location->name,
+                'url' => $location->url(),
+                'image' => Avatar::for($location)->fallback()->size(40)->thumbnail(),
+            ] : null,
             'created_at' => $resource->created_at->diffForHumans(),
             'created_at_iso' => $resource->created_at->toISOString(),
             'updated_at' => $resource->updated_at->diffForHumans(),

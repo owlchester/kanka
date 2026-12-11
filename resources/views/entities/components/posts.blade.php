@@ -96,7 +96,7 @@ $showEmptyState = !request()->ajax()
     @include('entities.components.empty-state')
 @endif
 
-@if (!request()->ajax() && !$showEmptyState && $entity && !$entity->isType([module('map')->id(), module('timeline')->id(), module('calendar')->id()]))
+@if (!request()->ajax() && !$showEmptyState && $entity && !$entity->isType([module('map')->id(), module('timeline')->id(), module('calendar')->id(), module('conversation')->id()]))
 @can('post', [$entity])
     <div class="text-center row-add-note-button">
         <a href="{{ route('entities.posts.create', [$campaign, $entity]) }}" class="btn2 btn-sm btn-new-post  btn-block"

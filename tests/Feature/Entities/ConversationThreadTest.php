@@ -1,8 +1,11 @@
 <?php
 
 use App\Enums\CampaignVisibility;
+use App\Enums\ConversationStyle;
 use App\Enums\ConversationTarget;
+use App\Enums\EntityTypeCode;
 use App\Enums\Permission;
+use App\Events\Conversations\MessageChanged;
 use App\Http\Middleware\ReplicationSwitcher;
 use App\Models\Campaign;
 use App\Models\CampaignPermission;
@@ -11,10 +14,13 @@ use App\Models\Character;
 use App\Models\Conversation;
 use App\Models\ConversationMessage;
 use App\Models\EntityType;
+use App\Models\Location;
 use App\Models\User;
 use App\Notifications\Header;
 use App\Services\Campaign\CreateService;
 use App\Services\Images\Avatar;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
 
 beforeEach(function () {
@@ -67,7 +73,8 @@ it('offers registered entity speakers in participant order and only accepts thos
 
     $this->get($this->page)->assertOk()
         ->assertSee('data-can-manage="1"', false)
-        ->assertSee('data-speakers="[]"', false);
+        ->assertSee('data-speakers="[]"', false)
+        ->assertDontSee('row-add-note-button', false);
 
     foreach ([$first, $second] as $speaker) {
         $this->conversation->participants()->create(['participant_id' => $speaker->id, 'participant_type' => $speaker->getMorphClass()]);
@@ -109,13 +116,31 @@ it('does not let members speak as a listed entity they cannot edit', function ()
 
     $this->get($this->page)->assertOk()
         ->assertSee('data-can-manage="1"', false)
-        ->assertSee('data-speakers="[]"', false);
+        ->assertSee('data-speakers="[]"', false)
+        ->assertDontSee('row-add-note-button', false);
     $this->postJson($this->thread, ['entity_id' => $speaker->id, 'message' => 'Not my character'])
         ->assertUnprocessable()->assertJsonValidationErrors('entity_id');
 });
 
-it('validates the composer message length', function () {
+it('validates the composer message length for standard (4000) and premium (10000) campaigns', function () {
+    $this->get($this->page)->assertOk()
+        ->assertSee('data-max-length="4000"', false);
+
+    $this->postJson($this->thread, ['message' => str_repeat('a', 4000)])
+        ->assertCreated();
+
     $this->postJson($this->thread, ['message' => str_repeat('a', 4001)])
+        ->assertUnprocessable()->assertJsonValidationErrors('message');
+
+    DB::table('campaigns')->where('id', $this->conversation->campaign_id)->update(['boost_count' => 4]);
+
+    $this->get($this->page)->assertOk()
+        ->assertSee('data-max-length="10000"', false);
+
+    $this->postJson($this->thread, ['message' => str_repeat('a', 10000)])
+        ->assertCreated();
+
+    $this->postJson($this->thread, ['message' => str_repeat('a', 10001)])
         ->assertUnprocessable()->assertJsonValidationErrors('message');
 });
 
@@ -356,4 +381,117 @@ it('notifies other participating users without notifying the sender or unauthori
     Notification::assertSentTo($otherAdmin, Header::class, fn (Header $notification) => $notification->key === 'conversation.new_message');
     Notification::assertNotSentTo($sender, Header::class);
     Notification::assertNotSentTo($outsider, Header::class);
+});
+
+it('stores and exposes conversation style across web and API', function () {
+    $this->conversation->update(['style' => ConversationStyle::Letter]);
+
+    $this->get($this->page)->assertOk()
+        ->assertSee('data-style="letter"', false);
+
+    $this->getJson('/api/1.0/campaigns/1/conversations/' . $this->conversation->id)
+        ->assertOk()
+        ->assertJsonPath('data.style', 'letter');
+
+    $this->postJson('/api/1.0/campaigns/1/conversations', [
+        'name' => 'Royal Letters',
+        'target_id' => ConversationTarget::entities->value,
+        'style' => 'script',
+    ])->assertCreated()
+        ->assertJsonPath('data.style', 'script');
+
+    $this->postJson('/api/1.0/campaigns/1/conversations', [
+        'name' => 'Invalid Style',
+        'target_id' => ConversationTarget::entities->value,
+        'style' => 'novel',
+    ])->assertUnprocessable();
+});
+
+it('links visible campaign locations on scene dividers and hides private locations from unauthorized viewers', function () {
+    $location = Location::factory()->create(['campaign_id' => 1, 'name' => 'Rusty Anchor']);
+    $privateLocation = Location::factory()->create(['campaign_id' => 1, 'name' => 'Secret Vault', 'is_private' => true]);
+    $otherCampaign = Campaign::factory()->create();
+    $foreignLocation = Location::factory()->create(['campaign_id' => $otherCampaign->id]);
+
+    $locationSearchUrl = route('search-list', [$this->conversation->campaign, EntityTypeCode::Location->id()]);
+    $this->get($this->page)->assertOk()
+        ->assertSee('data-location-search-url="' . $locationSearchUrl . '"', false);
+
+    $this->getJson($locationSearchUrl . '?q=Rusty&entity=1')
+        ->assertOk()
+        ->assertJsonFragment(['entity_id' => $location->entity->id, 'name' => 'Rusty Anchor']);
+
+    $this->postJson($this->thread, [
+        'kind' => 'scene',
+        'message' => 'Foreign Scene',
+        'location_entity_id' => $foreignLocation->entity->id,
+    ])->assertUnprocessable()->assertJsonValidationErrors('location_entity_id');
+
+    $scene = $this->postJson($this->thread, [
+        'kind' => 'scene',
+        'message' => 'Arrival',
+        'location_entity_id' => $location->entity->id,
+    ])->assertCreated()
+        ->assertJsonPath('data.location.id', $location->entity->id)
+        ->assertJsonPath('data.location.name', 'Rusty Anchor');
+
+    $this->putJson($this->thread . '/' . $scene->json('data.id'), [
+        'message' => 'Secret Meeting',
+        'location_entity_id' => $privateLocation->entity->id,
+    ])->assertOk()
+        ->assertJsonPath('data.location.id', $privateLocation->entity->id)
+        ->assertJsonPath('data.location.name', 'Secret Vault');
+
+    $this->asPlayer();
+    $this->getJson($this->thread . '?id=' . $scene->json('data.id'))
+        ->assertOk()
+        ->assertJsonCount(1, 'data.messages')
+        ->assertJsonPath('data.messages.0.id', $scene->json('data.id'))
+        ->assertJsonPath('data.messages.0.location', null);
+});
+
+it('broadcasts MessageChanged with only action and id on create, update, and delete', function () {
+    Event::fake([MessageChanged::class]);
+
+    $created = $this->postJson($this->thread, ['message' => 'Hello Reverb'])->assertCreated();
+    $messageId = $created->json('data.id');
+
+    Event::assertDispatched(MessageChanged::class, function (MessageChanged $event) use ($messageId): bool {
+        return $event->conversationId === $this->conversation->id
+            && $event->messageId === $messageId
+            && $event->action === 'created'
+            && $event->broadcastWith() === ['action' => 'created', 'id' => $messageId];
+    });
+
+    $this->putJson($this->thread . '/' . $messageId, ['message' => 'Updated Reverb'])->assertOk();
+    Event::assertDispatched(MessageChanged::class, fn (MessageChanged $event): bool => $event->action === 'updated' && $event->messageId === $messageId);
+
+    $this->deleteJson($this->thread . '/' . $messageId)->assertOk();
+    Event::assertDispatched(MessageChanged::class, fn (MessageChanged $event): bool => $event->action === 'deleted' && $event->messageId === $messageId);
+});
+
+it('authorizes campaign members with view access on the conversation presence channel and rejects outsiders', function () {
+    config([
+        'broadcasting.default' => 'pusher',
+        'broadcasting.connections.pusher.key' => 'test-key',
+        'broadcasting.connections.pusher.secret' => 'test-secret',
+        'broadcasting.connections.pusher.app_id' => 'test-app-id',
+    ]);
+    require base_path('routes/channels.php');
+
+    $response = $this->postJson('/broadcasting/auth', [
+        'channel_name' => 'presence-conversation.' . $this->conversation->id,
+        'socket_id' => '1234.1234',
+    ])->assertOk();
+
+    $channelData = json_decode($response->json('channel_data'), true);
+    expect($channelData['user_id'])->toBe((string) auth()->id());
+    expect($channelData['user_info']['name'])->toBe(auth()->user()->name);
+
+    $outsider = User::factory()->create();
+    $this->actingAs($outsider);
+    $this->postJson('/broadcasting/auth', [
+        'channel_name' => 'presence-conversation.' . $this->conversation->id,
+        'socket_id' => '1234.1234',
+    ])->assertForbidden();
 });

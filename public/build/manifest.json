@@ -38,14 +38,14 @@
       "_vue.esm-bundler-DA275nbU.js"
     ]
   },
-  "_Tiptap-BnmBsgY9.js": {
-    "file": "assets/Tiptap-BnmBsgY9.js",
+  "_Tiptap-D3Ck7v6X.js": {
+    "file": "assets/Tiptap-D3Ck7v6X.js",
     "name": "Tiptap",
     "isDynamicEntry": true,
     "imports": [
       "_preload-helper-oofcKs94.js",
       "_vue.esm-bundler-DA275nbU.js",
-      "_index-Vcq4gwWv.js",
+      "_entityLoader-Dc9DledE.js",
       "_floating-ui.dom-DS-PVue1.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
       "_index-BCn5QfZZ.js"
@@ -58,12 +58,12 @@
       "resources/js/editors/tiptap/dialogs/ImageUrlDialog.vue"
     ],
     "css": [
-      "assets/Tiptap-C0e1KdQ4.css"
+      "assets/Tiptap-DyB-02fq.css"
     ]
   },
-  "_Tiptap-C0e1KdQ4.css": {
-    "file": "assets/Tiptap-C0e1KdQ4.css",
-    "src": "_Tiptap-C0e1KdQ4.css"
+  "_Tiptap-DyB-02fq.css": {
+    "file": "assets/Tiptap-DyB-02fq.css",
+    "src": "_Tiptap-DyB-02fq.css"
   },
   "__commonjsHelpers-Cpj98o6Y.js": {
     "file": "assets/_commonjsHelpers-Cpj98o6Y.js",
@@ -112,6 +112,23 @@
   "_dialog-BQ1OI-Hf.js": {
     "file": "assets/dialog-BQ1OI-Hf.js",
     "name": "dialog"
+  },
+  "_entityLoader-BTzR1Em9.css": {
+    "file": "assets/entityLoader-BTzR1Em9.css",
+    "src": "_entityLoader-BTzR1Em9.css"
+  },
+  "_entityLoader-Dc9DledE.js": {
+    "file": "assets/entityLoader-Dc9DledE.js",
+    "name": "entityLoader",
+    "imports": [
+      "_floating-ui.dom-DS-PVue1.js",
+      "_vue.esm-bundler-DA275nbU.js",
+      "_index-Vcq4gwWv.js",
+      "__plugin-vue_export-helper-DlAUqK2U.js"
+    ],
+    "css": [
+      "assets/entityLoader-BTzR1Em9.css"
+    ]
   },
   "_floating-ui.dom-DS-PVue1.js": {
     "file": "assets/floating-ui.dom-DS-PVue1.js",
@@ -322,7 +339,7 @@
     "isDynamicEntry": true
   },
   "resources/css/app.css": {
-    "file": "assets/app-vWbXYaO2.css",
+    "file": "assets/app-CdyIFjng.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -331,7 +348,7 @@
     ]
   },
   "resources/css/auth.css": {
-    "file": "assets/auth-D3yu2I0i.css",
+    "file": "assets/auth-CK0-eB_c.css",
     "src": "resources/css/auth.css",
     "isEntry": true,
     "name": "auth",
@@ -358,7 +375,7 @@
     ]
   },
   "resources/css/front.css": {
-    "file": "assets/front-DMFRfz1q.css",
+    "file": "assets/front-CGbaDtQe.css",
     "src": "resources/css/front.css",
     "isEntry": true,
     "name": "front",
@@ -562,7 +579,7 @@
     ]
   },
   "resources/js/components/maps/MarkerPanel.vue": {
-    "file": "assets/MarkerPanel-DsdYiNUx.js",
+    "file": "assets/MarkerPanel-DWTIImds.js",
     "name": "MarkerPanel",
     "src": "resources/js/components/maps/MarkerPanel.vue",
     "isDynamicEntry": true,
@@ -580,7 +597,7 @@
       "_coloris-DsKOFKq5.js"
     ],
     "dynamicImports": [
-      "_Tiptap-BnmBsgY9.js"
+      "_Tiptap-D3Ck7v6X.js"
     ]
   },
   "resources/js/connections/web.js": {
@@ -608,13 +625,22 @@
     ]
   },
   "resources/js/conversation.js": {
-    "file": "assets/conversation-DeN6jnGn.js",
+    "file": "assets/conversation-DXzWPus6.js",
     "name": "conversation",
     "src": "resources/js/conversation.js",
     "isEntry": true,
     "imports": [
       "_vue.esm-bundler-DA275nbU.js",
-      "_vue-tippy.esm-browser-DXp02vn2.js"
+      "_pusher-BcL8EwLT.js",
+      "_entityLoader-Dc9DledE.js",
+      "__plugin-vue_export-helper-DlAUqK2U.js",
+      "_vue-tippy.esm-browser-DXp02vn2.js",
+      "__commonjsHelpers-Cpj98o6Y.js",
+      "_floating-ui.dom-DS-PVue1.js",
+      "_index-Vcq4gwWv.js"
+    ],
+    "css": [
+      "assets/conversation-DrVOmksd.css"
     ]
   },
   "resources/js/cookieconsent.js": {
@@ -644,17 +670,18 @@
     "isDynamicEntry": true
   },
   "resources/js/editors/tiptap/SourceEditor.vue": {
-    "file": "assets/SourceEditor-CQ6T2t8G.js",
+    "file": "assets/SourceEditor-uo3ZhwwD.js",
     "name": "SourceEditor",
     "src": "resources/js/editors/tiptap/SourceEditor.vue",
     "isDynamicEntry": true,
     "imports": [
       "_vue.esm-bundler-DA275nbU.js",
       "_index-Drg2i5B3.js",
-      "_Tiptap-BnmBsgY9.js",
+      "_Tiptap-D3Ck7v6X.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
       "_index-Vcq4gwWv.js",
       "_preload-helper-oofcKs94.js",
+      "_entityLoader-Dc9DledE.js",
       "_floating-ui.dom-DS-PVue1.js",
       "_index-BCn5QfZZ.js"
     ],
@@ -663,46 +690,49 @@
     ]
   },
   "resources/js/editors/tiptap/dialogs/EmbedDialog.vue": {
-    "file": "assets/EmbedDialog-DeorRLQF.js",
+    "file": "assets/EmbedDialog-JMe2j3o2.js",
     "name": "EmbedDialog",
     "src": "resources/js/editors/tiptap/dialogs/EmbedDialog.vue",
     "isDynamicEntry": true,
     "imports": [
       "_vue.esm-bundler-DA275nbU.js",
-      "_Tiptap-BnmBsgY9.js",
+      "_Tiptap-D3Ck7v6X.js",
       "_preload-helper-oofcKs94.js",
-      "_index-Vcq4gwWv.js",
+      "_entityLoader-Dc9DledE.js",
       "_floating-ui.dom-DS-PVue1.js",
+      "_index-Vcq4gwWv.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
       "_index-BCn5QfZZ.js"
     ]
   },
   "resources/js/editors/tiptap/dialogs/ImageAttributesDialog.vue": {
-    "file": "assets/ImageAttributesDialog-ENKKhubb.js",
+    "file": "assets/ImageAttributesDialog-CSRI0O9C.js",
     "name": "ImageAttributesDialog",
     "src": "resources/js/editors/tiptap/dialogs/ImageAttributesDialog.vue",
     "isDynamicEntry": true,
     "imports": [
       "_vue.esm-bundler-DA275nbU.js",
-      "_Tiptap-BnmBsgY9.js",
+      "_Tiptap-D3Ck7v6X.js",
       "_preload-helper-oofcKs94.js",
-      "_index-Vcq4gwWv.js",
+      "_entityLoader-Dc9DledE.js",
       "_floating-ui.dom-DS-PVue1.js",
+      "_index-Vcq4gwWv.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
       "_index-BCn5QfZZ.js"
     ]
   },
   "resources/js/editors/tiptap/dialogs/ImageUrlDialog.vue": {
-    "file": "assets/ImageUrlDialog-jogF1yGo.js",
+    "file": "assets/ImageUrlDialog-D8ZZsGA7.js",
     "name": "ImageUrlDialog",
     "src": "resources/js/editors/tiptap/dialogs/ImageUrlDialog.vue",
     "isDynamicEntry": true,
     "imports": [
       "_vue.esm-bundler-DA275nbU.js",
-      "_Tiptap-BnmBsgY9.js",
+      "_Tiptap-D3Ck7v6X.js",
       "_preload-helper-oofcKs94.js",
-      "_index-Vcq4gwWv.js",
+      "_entityLoader-Dc9DledE.js",
       "_floating-ui.dom-DS-PVue1.js",
+      "_index-Vcq4gwWv.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
       "_index-BCn5QfZZ.js"
     ]
@@ -722,7 +752,7 @@
     ]
   },
   "resources/js/editors/tiptap/index.js": {
-    "file": "assets/index-eG-nRuhO.js",
+    "file": "assets/index-Bc8dMwMh.js",
     "name": "index",
     "src": "resources/js/editors/tiptap/index.js",
     "isEntry": true,
@@ -731,7 +761,7 @@
       "_vue.esm-bundler-DA275nbU.js"
     ],
     "dynamicImports": [
-      "_Tiptap-BnmBsgY9.js"
+      "_Tiptap-D3Ck7v6X.js"
     ]
   },
   "resources/js/entities/explore.js": {
@@ -868,7 +898,7 @@
     "isEntry": true
   },
   "resources/js/maps/explore.js": {
-    "file": "assets/explore-CKKNW8gm.js",
+    "file": "assets/explore-Cr1kcj0P.js",
     "name": "explore",
     "src": "resources/js/maps/explore.js",
     "isEntry": true,
