@@ -156,7 +156,7 @@ class ConversationParticipantController extends Controller
         );
         $this->authorize('update', $conversation->entity);
 
-        $removedName = $conversationParticipant->entity()?->name ?? __('conversations.messages.author_unknown');
+        $removedName = $conversationParticipant->entity()->name ?? __('conversations.messages.author_unknown');
 
         if (! $conversationParticipant->delete()) {
             abort(500);
