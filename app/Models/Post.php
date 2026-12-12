@@ -18,6 +18,7 @@ use App\Models\Concerns\Templatable;
 use App\Models\Concerns\TouchSilently;
 use App\Observers\PostObserver;
 use App\Services\MentionsService;
+use App\Services\Search\SearchIndex;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
@@ -247,7 +248,7 @@ class Post extends Model
      */
     public function searchableAs(): string
     {
-        return 'entities';
+        return SearchIndex::forCampaign($this->entity?->campaign_id);
     }
 
     public function shouldBeSearchable(): bool

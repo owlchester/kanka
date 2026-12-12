@@ -134,14 +134,15 @@ return [
     'meilisearch' => [
         'host' => env('MEILISEARCH_HOST', 'http://localhost:7700'),
         'key' => env('MEILISEARCH_KEY'),
-        'index-settings' => [
-            'entities' => [
+        'index-settings' => array_fill_keys(
+            ['entities_0', 'entities_1', 'entities_2', 'entities_3', 'entities_4', 'entities_5', 'entities_6', 'entities_7'],
+            [
                 'filterableAttributes' => ['id', 'campaign_id'],
                 'sortableAttributes' => ['name', 'entry'],
                 'searchableAttributes' => ['name', 'entry'],
                 'facetSearch' => false,
             ],
-        ],
+        ),
     ],
 
 ];

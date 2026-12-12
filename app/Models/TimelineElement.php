@@ -9,6 +9,7 @@ use App\Models\Concerns\HasSuggestions;
 use App\Models\Concerns\HasVisibility;
 use App\Models\Concerns\Sanitizable;
 use App\Observers\TimelineElementObserver;
+use App\Services\Search\SearchIndex;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -208,7 +209,7 @@ class TimelineElement extends Model
      */
     public function searchableAs(): string
     {
-        return 'entities';
+        return SearchIndex::forCampaign($this->timeline->campaign_id ?? $this->timeline->entity->campaign_id ?? null);
     }
 
     public function shouldBeSearchable(): bool

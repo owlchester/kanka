@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Auth\PassportTokenGuard;
 use App\Http\Validators\HashValidator;
 use App\Jobs\Search\MakeSearchable;
+use App\Jobs\Search\RemoveFromSearch;
 use App\Models\User;
 use App\Services\AttributeMentionService;
 use App\Services\BreadcrumbService;
@@ -17,6 +18,7 @@ use App\Services\DashboardService;
 use App\Services\DomainService;
 use App\Services\LimitService;
 use App\Services\Logs\ApiLogService;
+use App\Services\Search\ShardedMeilisearchEngine;
 use App\View\Composers\EntryWorkspaceComposer;
 use Exception;
 use Illuminate\Contracts\Encryption\Encrypter;
@@ -33,9 +35,11 @@ use Laravel\Cashier\Cashier;
 use Laravel\Passport\ClientRepository;
 use Laravel\Passport\Passport;
 use Laravel\Passport\PassportUserProvider;
+use Laravel\Scout\EngineManager;
 use Laravel\Scout\Scout;
 use League\OAuth2\Server\ResourceServer;
 use Livewire\Livewire;
+use Meilisearch\Client as MeilisearchClient;
 use Symfony\Component\Console\Exception\InvalidOptionException;
 use Symfony\Component\Process\Process;
 
@@ -91,6 +95,11 @@ class AppServiceProvider extends ServiceProvider
         $this->bootWeb();
         Cashier::useCustomerModel(User::class);
         Scout::makeSearchableUsing(MakeSearchable::class);
+        Scout::removeFromSearchUsing(RemoveFromSearch::class);
+        app(EngineManager::class)->extend('meilisearch', fn () => new ShardedMeilisearchEngine(
+            app(MeilisearchClient::class),
+            config('scout.soft_delete', false),
+        ));
 
         if (config('app.lazy')) {
             Model::preventLazyLoading();

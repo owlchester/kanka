@@ -4,6 +4,7 @@ use App\Http\Middleware\ReplicationSwitcher;
 use App\Jobs\Search\IndexCampaignSearchJob;
 use App\Jobs\Search\MakeSearchable;
 use App\Jobs\Search\RemoveCampaignSearchJob;
+use App\Jobs\Search\RemoveFromSearch;
 use App\Jobs\SubscriptionEndJob;
 use App\Models\Attribute;
 use App\Models\Campaign;
@@ -23,10 +24,16 @@ use App\Services\Campaign\BoostService;
 use App\Services\Campaign\SearchCleanupService;
 use App\Services\Search\AdminPageService;
 use App\Services\Search\EntitySearchService;
+use App\Services\Search\SearchIndex;
+use App\Services\Search\ShardedMeilisearchEngine;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Queue;
 use Laravel\Passport\Passport;
 use Laravel\Scout\Searchable;
+use Meilisearch\Client;
+use Meilisearch\Contracts\SearchQuery;
+use Meilisearch\Endpoints\Indexes;
 
 beforeEach(function () {
     $this->withoutMiddleware(ReplicationSwitcher::class);
@@ -118,9 +125,13 @@ it('gates the full-text search API endpoint to premium campaigns while preservin
         ->assertJsonPath('message', __('search/fulltext.premium'));
 });
 
-it('removes Scout Searchable from Attribute and disables facetSearch in scout config', function () {
+it('removes Scout Searchable from Attribute and disables facetSearch across all shard configs', function () {
     expect(in_array(Searchable::class, class_uses_recursive(Attribute::class), true))->toBeFalse()
-        ->and(config('scout.meilisearch.index-settings.entities.facetSearch'))->toBeFalse();
+        ->and(SearchIndex::all())->toHaveCount(8);
+
+    foreach (SearchIndex::all() as $shardIndex) {
+        expect(config("scout.meilisearch.index-settings.{$shardIndex}.facetSearch"))->toBeFalse();
+    }
 });
 
 it('only marks Entity, Post, QuestElement, and TimelineElement searchable for premium campaigns', function () {
@@ -320,4 +331,115 @@ it('only imports premium campaign entities when running Entity::makeAllSearchabl
         return in_array($premiumEntity->id, $ids, true)
             && ! in_array($freeEntity->id, $ids, true);
     });
+});
+
+it('shards index names by campaign id modulo 8 across SearchIndex and models', function () {
+    expect(SearchIndex::forCampaign(0))->toBe('entities_0')
+        ->and(SearchIndex::forCampaign(1))->toBe('entities_1')
+        ->and(SearchIndex::forCampaign(8))->toBe('entities_0')
+        ->and(SearchIndex::forCampaign(19))->toBe('entities_3');
+
+    $this->asUser()->withCampaign(['boost_count' => 4]);
+    $campaign = Campaign::findOrFail(1);
+    $campaign->id = 11; // 11 % 8 = 3
+
+    $entity = new Entity(['campaign_id' => 11]);
+    $entity->setRelation('campaign', $campaign);
+
+    $post = new Post(['entity_id' => 1]);
+    $post->setRelation('entity', $entity);
+
+    $quest = new Quest(['campaign_id' => 11]);
+    $quest->setRelation('entity', $entity);
+    $questElement = new QuestElement(['quest_id' => 1]);
+    $questElement->setRelation('quest', $quest);
+
+    $timeline = new Timeline(['campaign_id' => 11]);
+    $timeline->setRelation('entity', $entity);
+    $timelineElement = new TimelineElement(['timeline_id' => 1]);
+    $timelineElement->setRelation('timeline', $timeline);
+
+    expect($entity->searchableAs())->toBe('entities_3')
+        ->and($post->searchableAs())->toBe('entities_3')
+        ->and($questElement->searchableAs())->toBe('entities_3')
+        ->and($timelineElement->searchableAs())->toBe('entities_3');
+});
+
+it('routes mixed-campaign updates in ShardedMeilisearchEngine to their respective shards', function () {
+    $this->asUser()->withCampaign(['boost_count' => 4])->withCampaigns(['boost_count' => 4]);
+
+    $entity1 = Character::factory()->create(['campaign_id' => 1])->entity;
+    $entity2 = Character::factory()->create(['campaign_id' => 2])->entity;
+
+    $index1 = Mockery::mock(Indexes::class);
+    $index1->shouldReceive('addDocuments')
+        ->once()
+        ->withArgs(fn (array $docs) => count($docs) === 1 && $docs[0]['campaign_id'] === 1);
+
+    $index2 = Mockery::mock(Indexes::class);
+    $index2->shouldReceive('addDocuments')
+        ->once()
+        ->withArgs(fn (array $docs) => count($docs) === 1 && $docs[0]['campaign_id'] === 2);
+
+    $client = Mockery::mock(Client::class);
+    $client->shouldReceive('index')->once()->with('entities_1')->andReturn($index1);
+    $client->shouldReceive('index')->once()->with('entities_2')->andReturn($index2);
+
+    $engine = new ShardedMeilisearchEngine($client);
+    $engine->update(new Collection([$entity1, $entity2]));
+});
+
+it('preserves shard index names across RemoveFromSearch serialization and deletes per shard', function () {
+    $this->asUser()->withCampaign(['boost_count' => 4])->withCampaigns(['boost_count' => 4]);
+
+    $entity1 = Character::factory()->create(['campaign_id' => 1])->entity;
+    $entity2 = Character::factory()->create(['campaign_id' => 2])->entity;
+
+    $job = unserialize(serialize(new RemoveFromSearch(new Collection([$entity1, $entity2]))));
+
+    config(['scout.driver' => 'meilisearch']);
+
+    $index1 = Mockery::mock(Indexes::class);
+    $index1->shouldReceive('deleteDocuments')
+        ->once()
+        ->with([$entity1->getScoutKey()]);
+
+    $index2 = Mockery::mock(Indexes::class);
+    $index2->shouldReceive('deleteDocuments')
+        ->once()
+        ->with([$entity2->getScoutKey()]);
+
+    $client = Mockery::mock(Client::class);
+    $client->shouldReceive('index')->once()->with('entities_1')->andReturn($index1);
+    $client->shouldReceive('index')->once()->with('entities_2')->andReturn($index2);
+    $this->app->instance(Client::class, $client);
+
+    $job->handle();
+});
+
+it('queries the campaign shard index in EntitySearchService::searchWithSnippets', function () {
+    $this->asUser()->withCampaign(['boost_count' => 4]);
+    $campaign = Campaign::findOrFail(1);
+    $expectedShard = SearchIndex::forCampaign($campaign->id);
+
+    $capturedUids = [];
+    $service = new class($capturedUids) extends EntitySearchService
+    {
+        public function __construct(private array &$capturedUids) {}
+
+        protected function runMultiSearch(array $queries): array
+        {
+            foreach ($queries as $query) {
+                if ($query instanceof SearchQuery) {
+                    $this->capturedUids[] = $query->toArray()['indexUid'];
+                }
+            }
+
+            return ['results' => [['hits' => []]]];
+        }
+    };
+
+    $service->campaign($campaign)->searchWithSnippets('needle');
+
+    expect($capturedUids)->toBe([$expectedShard]);
 });

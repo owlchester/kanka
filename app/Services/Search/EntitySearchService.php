@@ -71,9 +71,10 @@ class EntitySearchService
         // Get results from Meilisearch
         $client = new Client(config('scout.meilisearch.host'), config('scout.meilisearch.key'));
         $client->getKeys();
+        $index = SearchIndex::forCampaign($this->campaign->id);
         $queries = [
             (new SearchQuery)
-                ->setIndexUid('entities')
+                ->setIndexUid($index)
                 ->setQuery($term)
                 ->setFilter(['campaign_id = ' . $this->campaign->id])
                 ->setAttributesToRetrieve(['id', 'entity_id', 'type'])
@@ -85,7 +86,7 @@ class EntitySearchService
         if ($term2) {
             $queries[] =
                 (new SearchQuery)
-                    ->setIndexUid('entities')
+                    ->setIndexUid($index)
                     ->setQuery($term2)
                     ->setFilter(['campaign_id = ' . $this->campaign->id])
                     ->setAttributesToRetrieve(['id', 'entity_id', 'type'])
@@ -120,8 +121,9 @@ class EntitySearchService
             return [];
         }
 
+        $index = SearchIndex::forCampaign($this->campaign->id);
         $baseQuery = fn (string $q) => (new SearchQuery)
-            ->setIndexUid('entities')
+            ->setIndexUid($index)
             ->setQuery($q)
             ->setFilter(['campaign_id = ' . $this->campaign->id])
             ->setAttributesToRetrieve(['id', 'entity_id', 'type'])

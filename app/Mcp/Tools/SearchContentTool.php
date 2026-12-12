@@ -10,6 +10,7 @@ use App\Models\Entity;
 use App\Models\Post;
 use App\Models\User;
 use App\Services\EntityTypeService;
+use App\Services\Search\SearchIndex;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
@@ -86,7 +87,7 @@ class SearchContentTool extends Tool
     {
         $client = new Client(config('scout.meilisearch.host'), config('scout.meilisearch.key'));
         $searchQuery = (new SearchQuery)
-            ->setIndexUid('entities')
+            ->setIndexUid(SearchIndex::forCampaign($campaign->id))
             ->setQuery($query)
             ->setFilter(['campaign_id = ' . $campaign->id])
             ->setAttributesToRetrieve(['id', 'entity_id', 'type'])
