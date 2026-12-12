@@ -53,6 +53,9 @@ class ConversationResource extends JsonResource
                 ->where('kind', ConversationMessageKind::Scene)
                 ->oldest('id')
                 ->get(['id', 'message', 'in_game_date'])),
+            'first_message_id' => $this->when(! $forward && ! $request->filled('oldest'), fn () => $resource->messages()
+                ->visibleTo($request->user())
+                ->min('id')),
             ...($forward ? ['more_newer' => $more] : ['previous' => $more]),
         ];
     }

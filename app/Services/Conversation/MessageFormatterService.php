@@ -25,7 +25,9 @@ class MessageFormatterService
 
     public function toPrintHtml(string $raw): string
     {
-        return Purify::clean($this->toHtml($raw, print: true));
+        $html = $this->toHtml($raw, print: true);
+
+        return $html === '' ? '' : Purify::clean($html);
     }
 
     public function toHtml(string $raw, bool $print = false): string

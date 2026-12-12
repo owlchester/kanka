@@ -71,6 +71,23 @@ it('never publishes a private command without another recipient', function (stri
     ['A private note', true],
 ]);
 
+it('allows scene titles starting with a whisper prefix while still rejecting whisper recipients on scenes', function () {
+    $recipient = User::factory()->create();
+    $this->postJson($this->thread, [
+        'kind' => 'scene',
+        'message' => '/w is for whisper',
+        'whisper_user_ids' => [$recipient->id],
+    ])->assertUnprocessable()->assertJsonValidationErrors('whisper_user_ids');
+
+    $this->postJson($this->thread, [
+        'kind' => 'scene',
+        'message' => '/w is for whisper',
+    ])->assertCreated()
+        ->assertJsonPath('data.kind', 'scene')
+        ->assertJsonPath('data.is_whisper', false)
+        ->assertJsonPath('data.message', '/w is for whisper');
+});
+
 it('marks the conversation closed and rejects new messages', function () {
     $message = ConversationMessage::factory()->for($this->conversation)->for(User::firstOrFail(), 'participant')->create();
     $this->conversation->update(['is_closed' => true]);

@@ -19,9 +19,11 @@ it('indexes visible scenes across the whole thread only on initial load', functi
     $this->getJson($thread)->assertOk()
         ->assertJsonCount(20, 'data.messages')
         ->assertJsonPath('data.scenes.*.id', [$opening->id, $closing->id])
-        ->assertJsonPath('data.scenes.1.in_game_date', 'Winter 7');
+        ->assertJsonPath('data.scenes.1.in_game_date', 'Winter 7')
+        ->assertJsonPath('data.first_message_id', $opening->id);
 
     $this->getJson($thread . '?newest=' . ($opening->id - 1))->assertOk()
         ->assertJsonPath('data.messages.0.message', 'The crossing')
-        ->assertJsonMissingPath('data.scenes');
+        ->assertJsonMissingPath('data.scenes')
+        ->assertJsonMissingPath('data.first_message_id');
 });

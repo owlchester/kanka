@@ -46,6 +46,7 @@ class ConversationMessageController extends Controller
         abort_unless($conversation->campaign_id === $campaign->id && $conversation->entity, 404);
         $this->authorize('update', $conversation->entity);
         abort_if($conversation->is_closed, 403, __('conversations.show.is_closed'));
+        $conversation->setRelation('campaign', $campaign);
 
         $kind = ConversationMessageKind::tryFrom((string) $request->validated('kind')) ?? ConversationMessageKind::Message;
         $rawMessage = (string) $request->validated('message');
@@ -98,7 +99,9 @@ class ConversationMessageController extends Controller
         $whisperRecipientIds = $kind === ConversationMessageKind::Scene
             ? []
             : $this->resolveWhisperRecipients($request, $campaign, $conversation);
-        if ($whisperRecipientIds === [] && ($request->input('whisper_user_ids') || preg_match('/^\s*\/(?:wroll|whisper|w)\b/i', $rawMessage) === 1)) {
+        $hasWhisperCommand = $kind !== ConversationMessageKind::Scene
+            && preg_match('/^\s*\/(?:wroll|whisper|w)\b/i', $rawMessage) === 1;
+        if ($whisperRecipientIds === [] && ($request->input('whisper_user_ids') || $hasWhisperCommand)) {
             throw ValidationException::withMessages([
                 'whisper_user_ids' => __('conversations.messages.invalid_whisper_recipient'),
             ]);
@@ -160,6 +163,7 @@ class ConversationMessageController extends Controller
         $conversationMessage->update($payload);
 
         $conversationMessage->load(ConversationMessage::threadDetails());
+        $conversation->setRelation('campaign', $campaign);
         $conversationMessage->setRelation('conversation', $conversation);
 
         $broadcastRecipients = $this->whisperBroadcastRecipients($conversationMessage);

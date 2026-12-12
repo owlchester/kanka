@@ -67,8 +67,8 @@ class ConversationMessageResource extends JsonResource
             'created_at_iso' => $resource->created_at->toISOString(),
             'updated_at' => $resource->updated_at->diffForHumans(),
             'created_by' => $resource->created_by,
-            'can_delete' => auth()->check() && auth()->user()->can('delete', $resource),
-            'can_edit' => auth()->check() && auth()->user()->can('edit', $resource),
+            'can_delete' => $viewer !== null && $viewer->can('delete', $resource),
+            'can_edit' => $viewer !== null && $viewer->can('edit', $resource),
             'delete_url' => route('conversations.conversation_messages.destroy', [$campaign, $resource->conversation_id, $resource->id]),
             'is_updated' => $resource->updated_at != $resource->created_at,
         ];

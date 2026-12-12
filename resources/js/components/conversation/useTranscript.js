@@ -25,6 +25,7 @@ export function useTranscript(props, layout) {
     const lastVisit = Number(readPreference(seenKey))
     let seen = lastVisit
     const firstUnread = ref(null)
+    let firstMessageId = 0
     let newest = 0
     // A jump into older history keeps the live tail separate until the two pages meet.
     const tail = ref(null)
@@ -111,6 +112,7 @@ export function useTranscript(props, layout) {
             const data = await page()
             messages.value = data.messages
             scenes.value = data.scenes ?? []
+            firstMessageId = Number(data.first_message_id ?? 0)
             hasEarlier.value = data.previous
             newest = data.messages.at(-1)?.id ?? 0
             firstUnread.value = lastVisit ? data.messages.find(item => item.id > lastVisit)?.id : null
@@ -139,6 +141,7 @@ export function useTranscript(props, layout) {
             const restore = anchor()
             messages.value = mergeMessages(messages.value, data.messages)
             hasEarlier.value = data.previous
+            if (!data.previous && messages.value[0]?.id) firstMessageId = messages.value[0].id
             await nextTick()
             restore()
             transcript.value?.focus({ preventScroll: true })
@@ -172,7 +175,7 @@ export function useTranscript(props, layout) {
             if (!sceneId) firstUnread.value = data.messages[0].id
             if (!tail.value) tail.value = { messages: messages.value, previous: hasEarlier.value }
             messages.value = data.messages
-            hasEarlier.value = true
+            hasEarlier.value = firstMessageId > 0 ? data.messages[0].id > firstMessageId : true
             mergeTail()
             await nextTick()
             moveTo(sceneId ?? data.messages[0].id, sceneId ? 0 : 40)
