@@ -77,6 +77,12 @@ return [
             'standard' => 7,
             'premium' => 180,
         ],
+        'conversations' => [
+            'message_length' => [
+                'standard' => 4000,
+                'premium' => 10000,
+            ],
+        ],
         'aliases' => env('APP_ALIAS_LIMIT', 2),
         'web' => 10,
     ],

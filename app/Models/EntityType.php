@@ -260,7 +260,7 @@ class EntityType extends Model
 
     public function isDeprecated(): bool
     {
-        return $this->isStandard() && in_array($this->code, ['conversation', 'dice_roll'], true);
+        return $this->isStandard() && in_array($this->code, ['dice_roll'], true);
     }
 
     /**

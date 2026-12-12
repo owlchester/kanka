@@ -4,10 +4,34 @@ export function mergeMessages(existing, incoming) {
     return [...messages.values()].sort((first, second) => first.id - second.id)
 }
 
-export function groupsWith(message, previous) {
-    if (!message || !previous || (!message.user && !message.entity) || (!previous.user && !previous.entity)) return false
+export function groupsWith(message, previous, styleMode = 'chat') {
+    if (styleMode !== 'chat') return false
+    if (!message || !previous) return false
+    if (message.is_whisper || previous.is_whisper) return false
+    if ((message.kind && message.kind !== 'message') || (previous.kind && previous.kind !== 'message')) return false
+    if ((!message.user && !message.entity) || (!previous.user && !previous.entity)) return false
     if (message.from_id !== previous.from_id || message.entity_id !== previous.entity_id) return false
-    return Math.abs(Date.parse(message.created_at_iso) - Date.parse(previous.created_at_iso)) < 60_000
+    if ((message.in_game_date || null) !== (previous.in_game_date || null)) return false
+    if (!message.created_at_iso || !previous.created_at_iso) return false
+    const date = new Date(message.created_at_iso)
+    const previousDate = new Date(previous.created_at_iso)
+    const elapsed = date - previousDate
+    return elapsed >= 0 && elapsed <= 5 * 60_000 && date.toDateString() === previousDate.toDateString()
+}
+
+export function groupedMessageIds(messages, styleMode = 'chat', firstUnread = null) {
+    const grouped = new Set()
+    if (styleMode !== 'chat') return grouped
+
+    let first
+    for (const message of messages) {
+        if (message.id !== firstUnread && groupsWith(message, first, styleMode)) {
+            grouped.add(message.id)
+        } else {
+            first = message
+        }
+    }
+    return grouped
 }
 
 export async function readNewerMessages(cursor, load, receive) {

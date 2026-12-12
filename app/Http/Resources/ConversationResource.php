@@ -20,6 +20,7 @@ class ConversationResource extends EntityResource
             'target' => $model->forEntities() ? 'characters' : 'members',
             'target_type' => $model->forEntities() ? 'entities' : 'members',
             'target_id' => $model->target_id,
+            'style' => $model->style()->value,
             'is_closed' => $model->is_closed,
             'participants' => $model->participants()->count(),
             'messages' => $model->messages()->count(),

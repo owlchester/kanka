@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\ConversationStyle;
 use App\Enums\ConversationTarget;
 use App\Traits\ApiRequest;
 use App\Traits\EntityRequestRules;
@@ -33,6 +34,7 @@ class StoreConversation extends FormRequest
         $rules = [
             'type' => 'nullable|string|max:45',
             'target_id' => ['required', new Enum(ConversationTarget::class)],
+            'style' => ['nullable', new Enum(ConversationStyle::class)],
             'is_closed' => 'nullable|boolean',
         ];
 

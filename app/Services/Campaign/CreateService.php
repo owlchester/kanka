@@ -144,7 +144,7 @@ class CreateService
         $setting = new CampaignSetting([
             'campaign_id' => $this->campaign->id,
             'dice_rolls' => 0,
-            'conversations' => 0,
+            'conversations' => 1,
         ]);
         $setting->save();
 

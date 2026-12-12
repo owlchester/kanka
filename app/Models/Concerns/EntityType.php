@@ -83,4 +83,9 @@ trait EntityType
     {
         return $this->type_id === EntityTypeCode::Item->id();
     }
+
+    public function isConversation(): bool
+    {
+        return $this->type_id === EntityTypeCode::Conversation->id();
+    }
 }
