@@ -33,7 +33,7 @@ class IndexCampaignSearchJob implements ShouldQueue
     public function handle(): void
     {
         $campaign = Campaign::find($this->campaignId);
-        if (! $campaign || ! $campaign->premium()) {
+        if (! $campaign || ! $campaign->canUseFullTextSearch()) {
             return;
         }
 

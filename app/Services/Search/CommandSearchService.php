@@ -51,7 +51,7 @@ class CommandSearchService
      */
     public function fulltext(string $term): array
     {
-        if (! $this->campaign->premium()) {
+        if (! $this->campaign->canUseFullTextSearch()) {
             return ['results' => [], 'pages' => [], 'premium_required' => true, 'message' => __('search/fulltext.premium')];
         }
 

@@ -253,18 +253,24 @@ class Post extends Model
 
     public function shouldBeSearchable(): bool
     {
-        return (bool) $this->entity?->campaign?->premium();
+        return (bool) $this->entity?->campaign?->canUseFullTextSearch();
     }
 
     protected function makeAllSearchableUsing($query)
     {
-        return $query
+        $query
             ->select([$this->getTable() . '.*', 'entities.id as entity_id', 'entities.campaign_id as campaign_id'])
             ->leftJoin('entities', $this->getTable() . '.entity_id', '=', 'entities.id')
-            ->join('campaigns', 'entities.campaign_id', '=', 'campaigns.id')
-            ->where('campaigns.boost_count', '>=', 4)
             ->has('entity')
             ->with('entity.campaign');
+
+        if (config('entities.fulltext_premium_only', false)) {
+            $query
+                ->join('campaigns', 'entities.campaign_id', '=', 'campaigns.id')
+                ->where('campaigns.boost_count', '>=', 4);
+        }
+
+        return $query;
     }
 
     public function toSearchableArray()

@@ -56,7 +56,7 @@ class EntitySearchService
      */
     public function search(?string $term = null, ?string $term2 = null): array
     {
-        if (! $this->campaign->premium()) {
+        if (! $this->campaign->canUseFullTextSearch()) {
             $this->pages = 1;
 
             return [];
@@ -113,7 +113,7 @@ class EntitySearchService
      */
     public function searchWithSnippets(string $term, ?string $term2 = null): array
     {
-        if (! $this->campaign->premium()) {
+        if (! $this->campaign->canUseFullTextSearch()) {
             return [];
         }
 

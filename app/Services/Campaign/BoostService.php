@@ -85,7 +85,7 @@ class BoostService
 
         if ($this->campaign->premium()) {
             app(CustomDomainService::class)->campaign($this->campaign)->handleCampaignRestoredPremium();
-            if (! $wasPremium) {
+            if (! $wasPremium && config('entities.fulltext_premium_only', false)) {
                 IndexCampaignSearchJob::dispatch($this->campaign->id);
             }
         }
@@ -117,7 +117,9 @@ class BoostService
 
         if ($this->campaign->premium()) {
             app(CustomDomainService::class)->campaign($this->campaign)->handleCampaignRestoredPremium();
-            IndexCampaignSearchJob::dispatch($this->campaign->id);
+            if (config('entities.fulltext_premium_only', false)) {
+                IndexCampaignSearchJob::dispatch($this->campaign->id);
+            }
         }
 
         $this->notify('premium.add');
@@ -151,7 +153,7 @@ class BoostService
 
         if (! $this->campaign->premium()) {
             app(CustomDomainService::class)->campaign($this->campaign)->handleCampaignLostPremium();
-            if ($wasPremium) {
+            if ($wasPremium && config('entities.fulltext_premium_only', false)) {
                 RemoveCampaignSearchJob::dispatch($this->campaign->id);
             }
         }

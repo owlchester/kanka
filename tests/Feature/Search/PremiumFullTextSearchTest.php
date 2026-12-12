@@ -37,7 +37,10 @@ use Meilisearch\Endpoints\Indexes;
 
 beforeEach(function () {
     $this->withoutMiddleware(ReplicationSwitcher::class);
-    config(['scout.search_maintenance' => false]);
+    config([
+        'scout.search_maintenance' => false,
+        'entities.fulltext_premium_only' => true,
+    ]);
 });
 
 afterEach(function () {
@@ -442,4 +445,92 @@ it('queries the campaign shard index in EntitySearchService::searchWithSnippets'
     $service->campaign($campaign)->searchWithSnippets('needle');
 
     expect($capturedUids)->toBe([$expectedShard]);
+});
+
+it('allows non-premium campaigns to use full-text search when fulltext_premium_only is false', function () {
+    config(['entities.fulltext_premium_only' => false]);
+
+    $this->asUser()->withCampaign(['boost_count' => 0]);
+    $campaign = Campaign::findOrFail(1);
+
+    expect(config('entities.fulltext_premium_only'))->toBeFalse()
+        ->and($campaign->canUseFullTextSearch())->toBeTrue();
+
+    $this->getJson(route('search.recent', ['campaign' => $campaign]))
+        ->assertSuccessful()
+        ->assertJsonPath('texts.fulltext_premium_required', false);
+
+    $stubService = new class extends EntitySearchService
+    {
+        public function search(?string $term = null, ?string $term2 = null): array
+        {
+            $this->pages = 1;
+
+            return [];
+        }
+
+        protected function runMultiSearch(array $queries): array
+        {
+            return ['results' => [['hits' => []]]];
+        }
+    };
+    $this->app->instance(EntitySearchService::class, $stubService);
+
+    $this->getJson(route('search.command', ['campaign' => $campaign, 'q' => 'needle', 'mode' => 'fulltext']))
+        ->assertSuccessful()
+        ->assertJsonMissingPath('premium_required');
+
+    $this->get(route('search.fulltext', ['campaign' => $campaign, 'term' => 'needle']))
+        ->assertSuccessful()
+        ->assertDontSee(__('search/fulltext.premium'));
+
+    $user = auth()->user();
+    Passport::actingAs($user, ['*']);
+    $this->getJson('/api/1.0/campaigns/' . $campaign->id . '/fulltext-search?term=needle')
+        ->assertSuccessful();
+});
+
+it('indexes all campaigns and skips boost transition search jobs when fulltext_premium_only is false', function () {
+    config(['entities.fulltext_premium_only' => false]);
+    Queue::fake();
+
+    $this->asUser(true)->withCampaign(['boost_count' => 0])->withCampaigns(['boost_count' => 4]);
+    $user = User::first();
+    $user->forceFill(['booster_count' => 10])->save();
+    $freeCampaign = Campaign::findOrFail(1);
+    $premiumCampaign = Campaign::findOrFail(2);
+
+    $freeEntity = Character::factory()->create(['campaign_id' => $freeCampaign->id])->entity;
+    $premiumEntity = Character::factory()->create(['campaign_id' => $premiumCampaign->id])->entity;
+
+    expect($freeEntity->shouldBeSearchable())->toBeTrue();
+
+    config(['scout.queue' => true]);
+    Entity::makeAllSearchable();
+
+    Queue::assertPushed(MakeSearchable::class, function (MakeSearchable $job) use ($freeEntity, $premiumEntity) {
+        $ids = $job->models->pluck('id')->all();
+
+        return in_array($freeEntity->id, $ids, true)
+            && in_array($premiumEntity->id, $ids, true);
+    });
+
+    app(BoostService::class)
+        ->campaign($freeCampaign)
+        ->user($user)
+        ->premium();
+
+    $firstBoost = CampaignBoost::where('campaign_id', $freeCampaign->id)->firstOrFail();
+
+    app(BoostService::class)
+        ->campaign($freeCampaign->fresh())
+        ->user($user)
+        ->unboost($firstBoost);
+
+    Queue::assertNotPushed(IndexCampaignSearchJob::class);
+    Queue::assertNotPushed(RemoveCampaignSearchJob::class);
+
+    $cleanupMock = $this->mock(SearchCleanupService::class);
+    $cleanupMock->shouldNotReceive('cleanup');
+    (new RemoveCampaignSearchJob($freeCampaign->id))->handle($cleanupMock);
 });

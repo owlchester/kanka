@@ -22,7 +22,7 @@ class FullTextController extends Controller
             'models' => [],
             'term' => $term,
             'route' => 'search.fulltext',
-            'premiumRequired' => ! $campaign->premium(),
+            'premiumRequired' => ! $campaign->canUseFullTextSearch(),
             'searchMaintenance' => config('scout.search_maintenance', false),
         ];
 

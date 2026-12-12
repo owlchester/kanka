@@ -25,7 +25,7 @@ class RemoveCampaignSearchJob implements ShouldQueue
     public function handle(SearchCleanupService $cleanupService): void
     {
         $campaign = Campaign::find($this->campaignId);
-        if (! $campaign || $campaign->premium()) {
+        if (! $campaign || $campaign->canUseFullTextSearch()) {
             return;
         }
 

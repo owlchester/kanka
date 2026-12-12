@@ -24,8 +24,11 @@ class TruncateMeilisearchEntries extends Command
         ];
 
         foreach ($models as $label => [$model, $column, $limit, $campaignRelation]) {
-            $query = $model::whereRaw("CHAR_LENGTH({$column}) > {$limit}")
-                ->whereHas($campaignRelation, fn ($q) => $q->where('boost_count', '>=', 4));
+            $query = $model::whereRaw("CHAR_LENGTH({$column}) > {$limit}");
+
+            if (config('entities.fulltext_premium_only', false)) {
+                $query->whereHas($campaignRelation, fn ($q) => $q->where('boost_count', '>=', 4));
+            }
 
             $count = (clone $query)->count();
 

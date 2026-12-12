@@ -51,7 +51,7 @@ class SearchContentTool extends Tool
         $limit = (int) ($arguments['limit'] ?? 15);
         $enabledEntityTypes = array_keys($entityTypes->campaign($campaign)->toSelect());
 
-        if (config('scout.driver') === 'meilisearch' && ! config('scout.search_maintenance', false) && $campaign->premium()) {
+        if (config('scout.driver') === 'meilisearch' && ! config('scout.search_maintenance', false) && $campaign->canUseFullTextSearch()) {
             try {
                 $results = $this->searchMeilisearch($user, $campaign, $query, $limit, $enabledEntityTypes);
 

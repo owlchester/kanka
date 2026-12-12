@@ -19,7 +19,7 @@ class CommandController extends Controller
         $term = mb_trim(strip_tags($request->get('q', '')));
         $mode = $request->get('mode', 'name');
 
-        if ($mode === 'fulltext' && ! $campaign->premium()) {
+        if ($mode === 'fulltext' && ! $campaign->canUseFullTextSearch()) {
             return response()->json([
                 'results' => [],
                 'pages' => [],

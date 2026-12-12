@@ -548,16 +548,19 @@ class Entity extends Model
 
     public function shouldBeSearchable(): bool
     {
-        return (bool) $this->campaign?->premium();
+        return (bool) $this->campaign?->canUseFullTextSearch();
     }
 
     protected function makeAllSearchableUsing($query)
     {
-        return $query
-            ->select($this->getTable() . '.*')
-            ->join('campaigns', $this->getTable() . '.campaign_id', '=', 'campaigns.id')
-            ->where('campaigns.boost_count', '>=', 4)
-            ->with('campaign');
+        if (config('entities.fulltext_premium_only', false)) {
+            $query
+                ->select($this->getTable() . '.*')
+                ->join('campaigns', $this->getTable() . '.campaign_id', '=', 'campaigns.id')
+                ->where('campaigns.boost_count', '>=', 4);
+        }
+
+        return $query->with('campaign');
     }
 
     public function toSearchableArray()
