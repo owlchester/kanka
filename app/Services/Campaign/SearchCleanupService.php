@@ -2,6 +2,7 @@
 
 namespace App\Services\Campaign;
 
+use App\Services\Search\SearchIndex;
 use App\Traits\CampaignAware;
 use Meilisearch\Client;
 
@@ -18,6 +19,6 @@ class SearchCleanupService
         $client = new Client(config('scout.meilisearch.host'), config('scout.meilisearch.key'));
         $client->getKeys();
 
-        $client->index('entities')->deleteDocuments(['filter' => 'campaign_id = ' . $this->campaign->id]);
+        $client->index(SearchIndex::forCampaign($this->campaign->id))->deleteDocuments(['filter' => 'campaign_id = ' . $this->campaign->id]);
     }
 }

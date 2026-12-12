@@ -12,6 +12,7 @@
                     :placeholder="mode === 'fulltext' ? restData.texts.hint_fulltext : restData.texts.hint_entries || placeholder"
                     :entities-label="restData.texts.entities || 'Entries'"
                     :everywhere-label="restData.texts.everywhere || 'Everywhere'"
+                    :input-disabled="isFulltextPremiumLocked"
                     @query-changed="onQueryChanged"
                     @mode-changed="onModeChanged"
                     @navigate="navigate"
@@ -32,6 +33,7 @@
                     :results="results"
                     :texts="restData.texts"
                     :maintenance-message="maintenanceMessage"
+                    :premium-locked="isFulltextPremiumLocked"
                     ref="resultsRef"
                 />
             </article>
@@ -86,6 +88,7 @@ export default {
             pages: [],
             results: [],
             searchAvailability: { available: null, message: '' },
+            fulltextPremiumRequired: null,
             abortController: null,
             requestIdentity: 0,
             recentRequestIdentity: 0,
@@ -109,6 +112,10 @@ export default {
     },
 
     computed: {
+        isFulltextPremiumLocked() {
+            return this.mode === 'fulltext' && this.fulltextPremiumRequired === true;
+        },
+
         maintenanceMessage() {
             return this.mode === 'fulltext' && this.searchAvailability.available === false
                 ? this.searchAvailability.message
@@ -122,6 +129,7 @@ export default {
                 this.isOpenState = true;
                 this.maintenanceVersion++;
                 this.searchAvailability = { available: null, message: '' };
+                this.fulltextPremiumRequired = null;
                 this.$refs.dialogRef.showModal();
                 setTimeout(() => this.$refs.inputRef?.focus(), 50);
                 this.fetchRestData();
@@ -160,6 +168,9 @@ export default {
                     indexes: data.indexes ?? [],
                     texts: data.texts ?? {},
                 };
+                if (typeof data.texts?.fulltext_premium_required === 'boolean') {
+                    this.fulltextPremiumRequired = data.texts.fulltext_premium_required;
+                }
                 if (maintenanceVersion === this.maintenanceVersion) {
                     this.searchAvailability = applySearchAvailability(
                         this.searchAvailability,
@@ -178,6 +189,14 @@ export default {
             const identity = ++this.requestIdentity;
             this.abortController?.abort();
 
+            if (requestMode === 'fulltext' && this.isFulltextPremiumLocked) {
+                this.abortController = null;
+                this.loading = false;
+                this.results = [];
+                this.pages = [];
+                return;
+            }
+
             if (q.length < 2) {
                 this.abortController = null;
                 this.loading = false;
@@ -194,6 +213,17 @@ export default {
             try {
                 const url = `${this.api_command}?q=${encodeURIComponent(q)}&mode=${this.mode}`;
                 const response = await fetch(url, { signal: controller.signal });
+                if (requestMode === 'fulltext' && response.status === 403) {
+                    const data = await response.json();
+                    if (identity !== this.requestIdentity || controller !== this.abortController || this.mode !== requestMode) return;
+                    if (data.premium_required === true) {
+                        this.fulltextPremiumRequired = true;
+                        this.results = [];
+                        this.pages = [];
+                        return;
+                    }
+                    throw new Error('Search request failed');
+                }
                 if (!response.ok) throw new Error('Search request failed');
                 const data = await response.json();
 
@@ -253,6 +283,7 @@ export default {
             this.abortController?.abort();
             this.maintenanceVersion++;
             this.searchAvailability = { available: null, message: '' };
+            this.fulltextPremiumRequired = null;
             this.$refs.inputRef?.clear();
         },
     },

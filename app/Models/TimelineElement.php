@@ -9,6 +9,7 @@ use App\Models\Concerns\HasSuggestions;
 use App\Models\Concerns\HasVisibility;
 use App\Models\Concerns\Sanitizable;
 use App\Observers\TimelineElementObserver;
+use App\Services\Search\SearchIndex;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -208,12 +209,17 @@ class TimelineElement extends Model
      */
     public function searchableAs(): string
     {
-        return 'entities';
+        return SearchIndex::forCampaign($this->timeline->campaign_id ?? $this->timeline->entity->campaign_id ?? null);
+    }
+
+    public function shouldBeSearchable(): bool
+    {
+        return (bool) $this->timeline?->entity?->campaign?->canUseFullTextSearch();
     }
 
     protected function makeAllSearchableUsing($query)
     {
-        return $query
+        $query
             ->select([$this->getTable() . '.*', 'entities.id as entity_id'])
             ->leftJoin('timelines', 'timelines.id', '=', 'timeline_elements.timeline_id')
             ->leftJoin('entities', function ($join) {
@@ -221,7 +227,15 @@ class TimelineElement extends Model
             })
             ->has('timeline')
             ->has('timeline.entity')
-            ->with(['timeline', 'timeline.entity']);
+            ->with(['timeline', 'timeline.entity', 'timeline.entity.campaign']);
+
+        if (config('entities.fulltext_premium_only', false)) {
+            $query
+                ->join('campaigns', 'timelines.campaign_id', '=', 'campaigns.id')
+                ->where('campaigns.boost_count', '>=', 4);
+        }
+
+        return $query;
     }
 
     public function toSearchableArray()

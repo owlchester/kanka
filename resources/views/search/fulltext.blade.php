@@ -17,13 +17,22 @@
         </div>
         @include('layouts.datagrid.fulltext_search', ['route' => route('search.fulltext', $campaign), 'term' => $term])
 
-        @if ($searchMaintenance)
+        @if ($premiumRequired)
+            <x-premium-cta-alert :campaign="$campaign" source="fulltext-search">
+                <x-slot name="title">
+                    {!! __('callouts.premium.title') !!}
+                </x-slot>
+                <x-slot name="lead">
+                    {!! __('search/fulltext.premium') !!}
+                </x-slot>
+            </x-premium-cta-alert>
+        @elseif ($searchMaintenance)
             <div class="alert alert-info" role="status">{{ __('search/fulltext.maintenance') }}</div>
         @endif
 
         @include('ads.top')
 
-        @if (!empty($term) && !$searchMaintenance)
+        @if (!empty($term) && !$searchMaintenance && !$premiumRequired)
             <p class="text-lg">{!! __('search/fulltext.searching', ['term' => '<span class="italic">' . $term . '</span>']) !!}</p>
         @endif
 

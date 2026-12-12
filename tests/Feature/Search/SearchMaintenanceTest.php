@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Laravel\Passport\Passport;
 
 beforeEach(function () {
-    $this->asUser()->withCampaign();
+    $this->asUser()->withCampaign(['boost_count' => 4]);
     $this->campaign = Campaign::findOrFail(1);
 });
 

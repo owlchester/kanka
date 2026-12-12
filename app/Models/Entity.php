@@ -26,6 +26,7 @@ use App\Models\Scopes\EntityScopes;
 use App\Observers\EntityObserver;
 use App\Services\Entity\CustomStatusAssignmentService;
 use App\Services\Images\Img;
+use App\Services\Search\SearchIndex;
 use Carbon\Carbon;
 use Collator;
 use Exception;
@@ -542,7 +543,24 @@ class Entity extends Model
      */
     public function searchableAs(): string
     {
-        return 'entities';
+        return SearchIndex::forCampaign($this->campaign_id);
+    }
+
+    public function shouldBeSearchable(): bool
+    {
+        return (bool) $this->campaign?->canUseFullTextSearch();
+    }
+
+    protected function makeAllSearchableUsing($query)
+    {
+        if (config('entities.fulltext_premium_only', false)) {
+            $query
+                ->select($this->getTable() . '.*')
+                ->join('campaigns', $this->getTable() . '.campaign_id', '=', 'campaigns.id')
+                ->where('campaigns.boost_count', '>=', 4);
+        }
+
+        return $query->with('campaign');
     }
 
     public function toSearchableArray()

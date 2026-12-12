@@ -56,6 +56,14 @@ trait Boosted
     }
 
     /**
+     * Determine if the campaign can use full-text search
+     */
+    public function canUseFullTextSearch(): bool
+    {
+        return ! config('entities.fulltext_premium_only', false) || $this->premium();
+    }
+
+    /**
      * Determine if a campaign is boosted by a wyvern
      */
     public function isWyvern(): bool

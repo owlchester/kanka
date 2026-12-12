@@ -7,6 +7,7 @@ return [
     'logs_delete' => env('APP_ENTITY_LOGS_DELETE', 365),
     // Experimental flag
     'custom' => env('APP_CUSTOM_ENTITIES', false),
+    'fulltext_premium_only' => (bool) env('FULLTEXT_PREMIUM_ONLY', false),
 
     'ids' => [
         'character' => 1,

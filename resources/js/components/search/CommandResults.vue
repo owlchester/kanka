@@ -1,5 +1,27 @@
 <template>
     <div class="flex flex-col gap-2 px-4 py-2" ref="resultsRef">
+        <template v-if="mode === 'fulltext' && premiumLocked">
+            <div class="rounded-xl border-primary/60 border bg-box flex lg:justify-between lg:items-center gap-4 p-4 flex-col lg:flex-row">
+                <div class="flex items-center gap-2 md:gap-4">
+                    <div class="rounded-full bg-primary text-primary-content w-6 h-6 flex items-center justify-center flex-none">
+                        <i class="fa-regular fa-gem" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                        <span v-if="texts.fulltext_premium_title" class="font-bold">{{ texts.fulltext_premium_title }}</span>
+                        <span>{{ ' ' + (texts.fulltext_premium_message || '') }}</span>
+                    </div>
+                </div>
+                <a
+                    v-if="texts.fulltext_premium_cta_url && texts.fulltext_premium_cta_label"
+                    :href="texts.fulltext_premium_cta_url"
+                    class="text-primary font-semibold flex-none"
+                >
+                    {{ texts.fulltext_premium_cta_label }}
+                    <i class="fa-regular fa-arrow-right" aria-hidden="true"></i>
+                </a>
+            </div>
+        </template>
+        <template v-else>
         <div v-if="mode === 'fulltext' && maintenanceMessage" class="alert alert-info" role="status">{{ maintenanceMessage }}</div>
 
         <!-- Rest state: no query -->
@@ -191,6 +213,7 @@
                 <div v-if="results.length === 0 && pages.length === 0" class="text-neutral-content text-center" v-html="noResultsHtml"></div>
             </template>
         </template>
+        </template>
     </div>
 </template>
 
@@ -201,6 +224,7 @@ export default {
     props: {
         mode: { type: String, default: 'name' },
         maintenanceMessage: { type: String, default: '' },
+        premiumLocked: { type: Boolean, default: false },
         query: { type: String, default: '' },
         loading: { type: Boolean, default: false },
         recent: { type: Array, default: () => [] },
@@ -260,6 +284,9 @@ export default {
         },
 
         flatItems() {
+            if (this.mode === 'fulltext' && this.premiumLocked) {
+                return [];
+            }
             if (!this.hasQuery) {
                 return [
                     ...this.recent,
