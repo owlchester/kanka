@@ -41,7 +41,7 @@
                         <span v-else class="grid size-9 shrink-0 place-items-center rounded-full bg-base-200 font-semibold uppercase">{{ item.name.slice(0, 1) }}</span>
                         <a v-if="item.url" :href="item.url" class="text-link min-w-0 grow wrap-anywhere">{{ item.name }}</a>
                         <span v-else class="min-w-0 grow wrap-anywhere">{{ item.name }}</span>
-                        <button v-if="item.delete_url" type="button" class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-lg text-base-content/60 hover:bg-error/10 hover:text-error"
+                        <button v-if="item.delete_url" type="button" class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-lg text-base-content/60 hover:bg-error/10 hover:text-error-content"
                             :disabled="busy" :aria-label="`${trans.remove} ${item.name}`" :title="trans.remove" @click="update(null, item.delete_url)">
                             <i class="fa-solid fa-user-minus" aria-hidden="true"></i>
                         </button>

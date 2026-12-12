@@ -4,6 +4,7 @@
         class="relative flex min-w-0 flex-col gap-1 rounded-xl border bg-base-100 px-2 py-2 transition-colors @sm:px-3"
         :class="privateDraft || editing?.is_whisper ? 'border-warning/70' : 'border-base-300 focus-within:border-primary/60'"
         @submit.prevent="submitMessage"
+        @keydown.esc="onEscape"
     >
         <div v-if="editing || activeKind === 'scene'" class="flex min-w-0 items-center gap-2 text-xs">
             <i class="fa-solid text-base-content/70" :class="editing ? 'fa-pen' : 'fa-clapperboard'" aria-hidden="true"></i>
@@ -40,7 +41,7 @@
             <button
                 v-if="!editing && (whisperIds.length || !body.trim())"
                 type="button"
-                class="ml-auto shrink-0 cursor-pointer rounded px-1 text-base-content/70 hover:text-error"
+                class="ml-auto shrink-0 cursor-pointer rounded px-1 text-base-content/70 hover:text-error-content"
                 :aria-label="body.trim() ? trans.whisper_clear_recipients : trans.whisper_clear"
                 :title="body.trim() ? trans.whisper_clear_recipients : trans.whisper_clear"
                 :disabled="busy"
@@ -66,7 +67,7 @@
                     <img v-if="location.image" :src="location.image" alt="" class="size-4 rounded-full object-cover">
                     <i v-else class="fa-solid fa-location-dot text-primary" aria-hidden="true"></i>
                     <span class="max-w-44 truncate font-medium">{{ location.name }}</span>
-                    <button type="button" class="cursor-pointer text-base-content/60 hover:text-error" :aria-label="trans.clear_location" :disabled="busy" @click="clearLocation">
+                    <button type="button" class="cursor-pointer text-base-content/60 hover:text-error-content" :aria-label="trans.clear_location" :disabled="busy" @click="clearLocation">
                         <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                     </button>
                 </div>
@@ -126,7 +127,7 @@
         </div>
 
         <div class="flex items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-1 [&>button]:min-h-8 [&>button]:min-w-8 [&>button]:py-1! pointer-coarse:[&>button]:min-h-10 pointer-coarse:[&>button]:min-w-10">
+            <div class="flex flex-wrap items-center gap-1 [&>button]:min-h-8! [&>button]:min-w-8 [&>button]:py-1! pointer-coarse:[&>button]:min-h-10! pointer-coarse:[&>button]:min-w-10">
                 <button
                     v-if="canQuickRoll"
                     type="button"
@@ -595,6 +596,13 @@ function onFocusIn(event) {
     if (!panel.value || popup.value?.contains(event.target) || panelAnchor.value === event.target) return
     if (editorRef.value?.contains(event.target) && (panel.value === 'slash' || panel.value === 'whisper')) return
     closePanel()
+}
+
+function onEscape(event) {
+    if (!props.editing || props.busy || event.isComposing || event.defaultPrevented || panel.value) return
+    event.preventDefault()
+    event.stopPropagation()
+    emit('cancel')
 }
 
 function onKeyDown(event) {

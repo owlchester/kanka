@@ -65,7 +65,13 @@
         </component>
 
         <div v-else class="min-w-0">
-            <div v-if="!grouped" :class="headerClass">
+            <div v-if="signedLetter && message.is_whisper" class="mb-3 flex flex-wrap items-center gap-2 text-xs">
+                <span class="inline-flex min-w-0 items-center gap-1.5 rounded-sm bg-warning/15 px-1.5 py-0.5 font-sans text-xs font-semibold text-base-content">
+                    <i class="fa-solid fa-lock text-[0.6rem]" aria-hidden="true"></i>
+                    <span class="wrap-anywhere">{{ whisperLabel }}</span>
+                </span>
+            </div>
+            <div v-if="!grouped && !signedLetter" :class="headerClass">
                 <component
                     :is="entityUrl ? 'a' : 'span'"
                     :ref="setSpeaker"
@@ -91,10 +97,10 @@
                 </component>
                 <div
                     v-if="message.is_whisper || message.in_game_date || (!reading && (message.created_at || message.is_updated))"
-                    class="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs text-base-content/70"
-                    :class="letter ? 'font-serif' : ''"
+                    class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-base-content/70"
+                    :class="[letter ? 'font-serif' : '', script && !narrator ? 'ms-3 sm:ms-[19%]' : '']"
                 >
-                    <span v-if="message.is_whisper" class="inline-flex min-w-0 items-baseline gap-1.5 rounded-sm bg-warning/15 px-1.5 py-0.5 font-sans text-xs font-semibold text-base-content">
+                    <span v-if="message.is_whisper" class="inline-flex min-w-0 items-center gap-1.5 rounded-sm bg-warning/15 px-1.5 py-0.5 font-sans text-xs font-semibold text-base-content">
                         <i class="fa-solid fa-lock text-[0.6rem]" aria-hidden="true"></i>
                         <span class="wrap-anywhere">{{ whisperLabel }}</span>
                     </span>
@@ -108,6 +114,7 @@
             <ConversationRoll
                 v-if="roll"
                 class="mt-1.5"
+                :class="script && !narrator ? 'ms-3 sm:ms-[19%]' : ''"
                 :message="message"
                 :reading="reading"
                 :fresh="fresh"
@@ -125,9 +132,30 @@
                 ></div>
                 <p v-else class="comment-text whitespace-pre-wrap" :class="bodyClass">{{ bodyText }}</p>
             </template>
-            <div v-if="letter && !narrator && !roll" class="mt-5 flex items-center justify-end gap-3 text-end font-serif text-base italic text-base-content/80" aria-hidden="true">
-                <span class="h-px w-6 shrink-0 bg-base-content/25"></span>
-                <span class="min-w-0 wrap-anywhere">{{ speakerName }}</span>
+            <div v-if="signedLetter" class="mt-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 font-serif">
+                <div
+                    v-if="message.in_game_date || (!reading && (message.created_at || message.is_updated))"
+                    class="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs text-base-content/70 sm:text-sm"
+                >
+                    <span v-if="message.in_game_date" class="wrap-anywhere italic">{{ message.in_game_date }}</span>
+                    <time v-if="!reading && message.created_at" :datetime="message.created_at_iso" :title="timestamp">{{ letterDate }}</time>
+                    <span v-if="!reading && message.is_updated" :title="message.updated_at">{{ trans.is_updated }}</span>
+                </div>
+                <div class="ms-auto flex min-w-0 items-center gap-3 text-end text-base italic">
+                    <span class="h-px w-6 shrink-0 bg-base-content/25" aria-hidden="true"></span>
+                    <component
+                        :is="entityUrl ? 'a' : 'span'"
+                        :ref="setSpeaker"
+                        :href="entityUrl"
+                        :data-toggle="tooltipUrl ? 'tooltip-ajax' : undefined"
+                        :data-id="tooltipUrl ? message.entity_id : undefined"
+                        :data-url="tooltipUrl"
+                        class="min-w-0 wrap-anywhere"
+                        :class="entityUrl ? 'text-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary' : 'text-base-content/80'"
+                    >
+                        {{ speakerName }}
+                    </component>
+                </div>
             </div>
             <div v-if="grouped && !reading && (message.created_at || message.is_updated)" class="text-xs text-base-content/70" :class="message.is_updated ? '' : 'sr-only'">
                 <time v-if="message.created_at" :datetime="message.created_at_iso" :title="timestamp" :class="message.is_updated ? 'me-2' : ''">{{ shortTime }}</time>
@@ -225,6 +253,7 @@ const letter = computed(() => props.styleMode === 'letter')
 const scene = computed(() => props.message.kind === 'scene')
 const roll = computed(() => props.message.kind === 'roll')
 const narrator = computed(() => props.message.kind === 'narrator')
+const signedLetter = computed(() => letter.value && !narrator.value && !roll.value)
 const direction = computed(() => narrator.value || props.message.is_action)
 const artwork = computed(() => {
     const url = props.message.location?.artwork
@@ -270,15 +299,18 @@ const rowClasses = computed(() => [
     `message-real-author-${props.message.created_by}`,
     props.editing ? 'bg-primary/10' : props.message.is_whisper ? 'bg-warning/5' : '',
     props.message.is_whisper && 'border-s-2 border-warning/60',
-    'pe-3 sm:pe-6',
-    !props.reading && '[@media(hover:none),(any-pointer:coarse)]:pe-12!',
+    !scene.value && !letter.value && 'pe-3 sm:pe-6',
+    !props.reading && !scene.value && '[@media(hover:none),(any-pointer:coarse)]:pe-12!',
     !props.reading && !letter.value && !script.value && !scene.value && 'hover:bg-base-200/50 focus-within:bg-base-200/50',
     scene.value
-        ? 'my-3 py-1 ps-3 sm:ps-6'
+        ? 'my-3'
         : letter.value
-            ? 'mx-auto my-4 max-w-[72ch] rounded-lg bg-base-100 py-5 ps-4 shadow-sm first:mt-0 last:mb-0 sm:my-6 sm:py-8 sm:ps-8'
+            ? 'mx-auto my-4 max-w-[72ch] rounded-lg bg-base-100 px-5 py-5 shadow-sm first:mt-0 last:mb-0 sm:my-6 sm:px-8 sm:py-8'
             : script.value
-                ? 'mx-auto max-w-4xl pb-1 ps-3 pt-4 sm:ps-8'
+                ? [
+                    'mx-auto max-w-4xl ps-3 sm:ps-8',
+                    (props.message.is_whisper || props.editing) ? 'my-1 py-3' : 'pb-1 pt-4',
+                ]
                 : [
                     'ps-14 sm:ps-16',
                     props.grouped ? 'message-followup py-px' : 'message-first mt-2 pb-px pt-1 first:mt-0',
@@ -292,31 +324,38 @@ const headerClass = computed(() => [
     letter.value
         ? 'min-h-9 flex-col justify-center ps-12 sm:min-h-11 sm:ps-14'
         : script.value
-            ? (direction.value ? 'items-baseline' : 'ms-8 flex-col sm:ms-[34%]')
+            ? (narrator.value ? 'items-baseline' : 'flex-col')
             : 'items-baseline',
 ])
 
 const speakerClass = computed(() => letter.value
     ? 'font-serif text-lg font-semibold leading-tight'
     : script.value
-        ? 'font-mono text-xs font-semibold uppercase tracking-[0.14em]'
+        ? ['font-mono text-xs font-semibold uppercase tracking-[0.14em]', !narrator.value && 'ms-8 sm:ms-[34%]']
         : (narrator.value ? 'text-xs font-semibold uppercase tracking-widest text-base-content/75' : 'font-semibold'))
 
 const bodyClass = computed(() => [
     'min-w-0 wrap-anywhere',
-    letter.value
-        ? 'mt-3 font-serif text-base leading-relaxed sm:text-lg'
-        : script.value
-            ? [
-                'mt-0.5 font-mono leading-relaxed',
-                direction.value ? 'max-w-[68ch]' : 'ms-3 max-w-[54ch] sm:ms-[19%] sm:w-3/5',
-                props.message.is_action && 'sm:ms-[25%] sm:w-1/2',
-            ]
-            : (narrator.value ? 'mt-1 border-s border-base-content/20 ps-2.5 leading-relaxed' : 'leading-snug'),
+    signedLetter.value
+        ? 'font-serif text-base leading-relaxed sm:text-lg'
+        : letter.value
+            ? 'mt-3 font-serif text-base leading-relaxed sm:text-lg'
+            : script.value
+                ? [
+                    'mt-0.5 font-mono leading-relaxed',
+                    narrator.value ? 'max-w-[68ch]' : 'ms-3 max-w-[54ch] sm:ms-[19%] sm:w-3/5',
+                ]
+                : (narrator.value ? 'mt-1 border-s border-base-content/20 ps-2.5 leading-relaxed' : 'leading-snug'),
     direction.value && 'italic text-base-content/85',
 ])
 
-const actionOffset = computed(() => scene.value ? 'mt-1' : script.value ? 'mt-2.5' : '')
+const actionOffset = computed(() => scene.value
+    ? (artwork.value ? 'mt-3' : 'mt-2')
+    : letter.value
+        ? 'mt-2 sm:mt-3'
+        : script.value
+            ? 'mt-2.5'
+            : '')
 const popover = {
     content: () => menu.value,
     appendTo: () => document.body,
