@@ -54,6 +54,19 @@ class MentionsService
         return $this->renderDisplay((string) $text, $this->consumeRenderOptions());
     }
 
+    public function preloadText(string $text, bool $inlineOnly = false): void
+    {
+        $this->repository->preloadFromText($text, $this->campaign ?? null);
+        if (! $inlineOnly) {
+            $this->repository->preloadAttributesFromText($text);
+        }
+    }
+
+    public function mapInlineMentions(string $text): string
+    {
+        return $this->renderer->render($text, $this->campaign ?? null, new MentionRenderOptions(inlineOnly: true));
+    }
+
     /**
      * Map a string when copying an entry between campaigns
      */

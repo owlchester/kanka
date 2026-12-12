@@ -4,9 +4,11 @@ namespace App\Models;
 
 use App\Enums\ConversationMessageKind;
 use App\Enums\ConversationTarget;
+use App\Enums\Permission;
 use App\Models\Concerns\Blameable;
 use App\Models\Concerns\LastSync;
 use App\Observers\ConversationMessageObserver;
+use App\Services\Permissions\EntityPermission;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
@@ -124,6 +126,53 @@ class ConversationMessage extends Model
                 ->orWhere('created_by', $user->id)
                 ->orWhereHas('recipients', fn (Builder $r) => $r->where('users.id', $user->id));
         });
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeWithThreadDetails(Builder $query): Builder
+    {
+        return $query->with(self::threadDetails());
+    }
+
+    public static function threadDetails(): array
+    {
+        return [
+            'participant' => fn (MorphTo $morph) => $morph->morphWith([
+                Entity::class => ['image', 'entityType'],
+            ]),
+            'locationEntity.image',
+            'locationEntity.header',
+            'locationEntity.entityType',
+            'recipients:id,name',
+        ];
+    }
+
+    public function visibleParticipant(Campaign $campaign, ?User $viewer): Entity|User|null
+    {
+        $participant = $this->participant;
+
+        return $participant instanceof Entity
+            ? $this->visibleEntity($participant, $campaign, $viewer)
+            : $participant;
+    }
+
+    public function visibleLocation(Campaign $campaign, ?User $viewer): ?Entity
+    {
+        return $this->visibleEntity($this->locationEntity, $campaign, $viewer);
+    }
+
+    private function visibleEntity(?Entity $entity, Campaign $campaign, ?User $viewer): ?Entity
+    {
+        if (! $entity || $entity->campaign_id !== $campaign->id) {
+            return null;
+        }
+
+        return app(EntityPermission::class)->canEntity($entity, Permission::View, $viewer, $campaign)
+            ? $entity
+            : null;
     }
 
     public function isVisibleTo(?User $user): bool

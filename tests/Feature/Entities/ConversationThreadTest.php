@@ -57,6 +57,20 @@ it('lets guests and read-only members read but not post', function (bool $guest)
     $this->postJson($this->thread, ['message' => 'Hello'])->assertForbidden();
 })->with([true, false]);
 
+it('never publishes a private command without another recipient', function (string $command, bool $selfOnly) {
+    $this->postJson($this->thread, [
+        'message' => $command,
+        'whisper_user_ids' => $selfOnly ? [auth()->id()] : [],
+    ])->assertUnprocessable()->assertJsonValidationErrors('whisper_user_ids');
+
+    expect($this->conversation->messages()->exists())->toBeFalse();
+})->with([
+    ['/wroll 1d20', false],
+    ['/whisper Secret note', false],
+    ['/w Secret note', false],
+    ['A private note', true],
+]);
+
 it('marks the conversation closed and rejects new messages', function () {
     $message = ConversationMessage::factory()->for($this->conversation)->for(User::firstOrFail(), 'participant')->create();
     $this->conversation->update(['is_closed' => true]);

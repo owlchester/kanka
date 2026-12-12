@@ -6,6 +6,9 @@ const element = document.getElementById('conversation')
 if (element) {
     const {
         api,
+        title,
+        storageKey,
+        exportUrl,
         target,
         style,
         speakers,
@@ -24,6 +27,9 @@ if (element) {
 
     createApp(Conversation, {
         api,
+        title,
+        storageKey,
+        exportUrl,
         target,
         style,
         speakers: JSON.parse(speakers),

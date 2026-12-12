@@ -2,9 +2,9 @@
 
 namespace App\Http\Resources\Conversation;
 
+use App\Enums\ConversationMessageKind;
 use App\Models\Conversation;
-use App\Models\Entity;
-use Illuminate\Database\Eloquent\Relations\MorphTo;
+use App\Services\Conversation\MessageFormatterService;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class ConversationResource extends JsonResource
@@ -16,15 +16,9 @@ class ConversationResource extends JsonResource
         /** @var Conversation $resource */
         $resource = $this->resource;
         $query = $resource->messages()
-            ->visibleTo(auth()->user())
-            ->with([
-                'participant' => fn (MorphTo $morph) => $morph->morphWith([
-                    Entity::class => ['image', 'entityType'],
-                ]),
-                'locationEntity.image',
-                'locationEntity.entityType',
-                'recipients:id,name',
-            ]);
+            ->visibleTo($request->user())
+            ->chaperone('conversation')
+            ->withThreadDetails();
 
         if ($request->filled('id')) {
             $results = $query->where('id', $request->integer('id'))->limit(1)->get();
@@ -48,9 +42,17 @@ class ConversationResource extends JsonResource
         $results = $query->get();
         $more = $results->count() > self::PAGE_SIZE;
         $messages = $results->take(self::PAGE_SIZE);
+        if ($messages->isNotEmpty()) {
+            app(MessageFormatterService::class)->campaign($resource->campaign)->preload($messages->pluck('message')->implode("\n"));
+        }
 
         return [
             'messages' => ConversationMessageResource::collection($forward ? $messages : $messages->reverse()->values()),
+            'scenes' => $this->when(! $forward && ! $request->filled('oldest'), fn () => $resource->messages()
+                ->visibleTo($request->user())
+                ->where('kind', ConversationMessageKind::Scene)
+                ->oldest('id')
+                ->get(['id', 'message', 'in_game_date'])),
             ...($forward ? ['more_newer' => $more] : ['previous' => $more]),
         ];
     }

@@ -8,5 +8,6 @@ final readonly class MentionRenderOptions
         public bool $onlyName = false,
         public bool $isCopying = false,
         public bool $renderMapPreview = false,
+        public bool $inlineOnly = false,
     ) {}
 }

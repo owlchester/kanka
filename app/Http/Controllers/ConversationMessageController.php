@@ -27,6 +27,7 @@ class ConversationMessageController extends Controller
     {
         abort_unless($conversation->campaign_id === $campaign->id && $conversation->entity, 404);
         $this->authorize('view', $conversation->entity);
+        $conversation->setRelation('campaign', $campaign);
 
         $request->validate([
             'id' => ['nullable', 'integer', 'min:1', 'prohibits:oldest,newest'],
@@ -97,6 +98,11 @@ class ConversationMessageController extends Controller
         $whisperRecipientIds = $kind === ConversationMessageKind::Scene
             ? []
             : $this->resolveWhisperRecipients($request, $campaign, $conversation);
+        if ($whisperRecipientIds === [] && ($request->input('whisper_user_ids') || preg_match('/^\s*\/(?:wroll|whisper|w)\b/i', $rawMessage) === 1)) {
+            throw ValidationException::withMessages([
+                'whisper_user_ids' => __('conversations.messages.invalid_whisper_recipient'),
+            ]);
+        }
 
         $locationEntity = $kind === ConversationMessageKind::Scene
             ? $this->resolveLocationEntity($request, $campaign)
@@ -118,12 +124,9 @@ class ConversationMessageController extends Controller
 
         if ($whisperRecipientIds !== []) {
             $message->recipients()->sync($whisperRecipientIds);
-            $message->load('recipients:id,name');
         }
 
-        if ($locationEntity !== null) {
-            $message->load(['locationEntity.image', 'locationEntity.entityType']);
-        }
+        $message->load(ConversationMessage::threadDetails());
 
         $broadcastRecipients = $message->is_whisper
             ? array_values(array_unique([$request->user()->id, ...$whisperRecipientIds]))
@@ -156,13 +159,8 @@ class ConversationMessageController extends Controller
         }
         $conversationMessage->update($payload);
 
-        if ($conversationMessage->is_whisper) {
-            $conversationMessage->load('recipients:id,name');
-        }
-
-        if ($conversationMessage->location_entity_id !== null) {
-            $conversationMessage->load(['locationEntity.image', 'locationEntity.entityType']);
-        }
+        $conversationMessage->load(ConversationMessage::threadDetails());
+        $conversationMessage->setRelation('conversation', $conversation);
 
         $broadcastRecipients = $this->whisperBroadcastRecipients($conversationMessage);
 

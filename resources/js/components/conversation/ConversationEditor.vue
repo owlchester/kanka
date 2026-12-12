@@ -1,13 +1,18 @@
 <template>
     <div
-        class="conversation-editor relative rounded-lg border border-base-300 bg-base-100 transition-colors focus-within:border-primary"
+        ref="root"
+        class="conversation-editor relative min-w-0"
         :class="disabled ? 'opacity-70' : ''"
     >
         <BubbleMenu
             v-if="editor"
+            :id="formatMenuId"
             :editor="editor"
-            :options="{ placement: 'top' }"
-            class="flex items-center gap-0.5 rounded-lg border border-base-300 bg-base-100 p-1 shadow-lg"
+            plugin-key="conversationFormatMenu"
+            :options="{ placement: 'top', strategy: 'fixed', flip: { padding: 8 }, shift: { padding: 8 } }"
+            :append-to="popupTarget"
+            :should-show="showFormatting"
+            class="flex flex-wrap items-center gap-0.5 rounded-lg border border-base-300 bg-base-100 p-1 shadow-lg z-[1201]"
         >
             <button
                 type="button"
@@ -15,7 +20,8 @@
                 :class="editor.isActive('bold') ? 'btn-primary' : 'btn-ghost'"
                 :title="trans.toolbar_bold"
                 :aria-label="trans.toolbar_bold"
-                @mousedown.prevent="toggleBold"
+                @mousedown.prevent
+                @click="toggleBold"
             >
                 <i class="fa-solid fa-bold" aria-hidden="true"></i>
             </button>
@@ -25,7 +31,8 @@
                 :class="editor.isActive('italic') ? 'btn-primary' : 'btn-ghost'"
                 :title="trans.toolbar_italic"
                 :aria-label="trans.toolbar_italic"
-                @mousedown.prevent="toggleItalic"
+                @mousedown.prevent
+                @click="toggleItalic"
             >
                 <i class="fa-solid fa-italic" aria-hidden="true"></i>
             </button>
@@ -35,7 +42,8 @@
                 :class="editor.isActive('strike') ? 'btn-primary' : 'btn-ghost'"
                 :title="trans.toolbar_strike"
                 :aria-label="trans.toolbar_strike"
-                @mousedown.prevent="toggleStrike"
+                @mousedown.prevent
+                @click="toggleStrike"
             >
                 <i class="fa-solid fa-strikethrough" aria-hidden="true"></i>
             </button>
@@ -45,7 +53,8 @@
                 :class="editor.isActive('code') ? 'btn-primary' : 'btn-ghost'"
                 :title="trans.toolbar_code"
                 :aria-label="trans.toolbar_code"
-                @mousedown.prevent="toggleCode"
+                @mousedown.prevent
+                @click="toggleCode"
             >
                 <i class="fa-solid fa-code" aria-hidden="true"></i>
             </button>
@@ -55,7 +64,8 @@
                 :class="editor.isActive('blockquote') ? 'btn-primary' : 'btn-ghost'"
                 :title="trans.toolbar_quote"
                 :aria-label="trans.toolbar_quote"
-                @mousedown.prevent="toggleBlockquote"
+                @mousedown.prevent
+                @click="toggleBlockquote"
             >
                 <i class="fa-solid fa-quote-left" aria-hidden="true"></i>
             </button>
@@ -63,23 +73,26 @@
 
         <EditorContent
             :editor="editor"
-            class="conversation-editor-content px-3 py-2 text-sm text-base-content"
-            :class="isLetter ? 'min-h-36 max-h-96 overflow-y-auto' : 'min-h-16 max-h-48 overflow-y-auto'"
+            class="conversation-editor-content overflow-y-auto text-sm text-base-content"
+            :class="isLetter ? 'min-h-[min(14dvh,8rem)] max-h-[min(24dvh,18rem)] font-serif' : 'min-h-9 max-h-[min(22dvh,12rem)]'"
         />
     </div>
 </template>
 
 <script setup>
-import { onBeforeUnmount, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import { EditorContent, useEditor } from '@tiptap/vue-3'
 import { BubbleMenu } from '@tiptap/vue-3/menus'
 import StarterKit from '@tiptap/starter-kit'
 import { Placeholder } from '@tiptap/extensions'
-import { Mention } from '../../editors/tiptap/extensions/mentions/Mention'
+import { Selection } from '@tiptap/pm/state'
+import { exitSuggestion } from '@tiptap/suggestion'
+import { Mention, MentionPluginKey } from '../../editors/tiptap/extensions/mentions/Mention'
 import { MentionParser } from '../../editors/tiptap/extensions/mentions/MentionParser'
 import suggestion from '../../editors/tiptap/extensions/mentions/suggestion'
 import { createMentionEntityLoader } from '../../editors/tiptap/extensions/mentions/entityLoader.js'
 import { docToMarkdown, markdownToHtml, serializeMention } from './markdown.js'
+import { commandAtStart } from './composer.js'
 
 const props = defineProps({
     modelValue: {
@@ -106,16 +119,22 @@ const props = defineProps({
         type: Boolean,
         default: false,
     },
+    popupOpen: Boolean,
+    slashPopupId: String,
+    slashActiveOption: String,
     trans: {
         type: Object,
         default: () => ({}),
     },
 })
 
-const emit = defineEmits(['update:modelValue', 'submit', 'typing'])
+const emit = defineEmits(['update:modelValue', 'submit', 'typing', 'input-state', 'mention-open'])
 
+const root = ref(null)
+const formatMenuId = `conversation-format-${useId()}`
 const mentions = ref([])
 let lastEmittedMarkdown = props.modelValue ?? ''
+let mentionPopup = null
 
 function addEntityToMentions(entity) {
     if (!entity || entity.id == null) return
@@ -150,13 +169,38 @@ const extensions = [
 ]
 
 if (props.mentionUrl) {
+    const mentionSuggestion = suggestion(props.mentionUrl, addEntityToMentions, { allowNew: false })
     extensions.push(
         Mention.configure({
             resolveEntity: id => (id === null ? null : mentions.value.find(item => item.id === Number(id)) || null),
             HTMLAttributes: {
                 class: 'mention',
             },
-            suggestion: suggestion(props.mentionUrl, addEntityToMentions, { allowNew: false }),
+            suggestion: {
+                ...mentionSuggestion,
+                render() {
+                    const renderer = mentionSuggestion.render()
+                    return {
+                        ...renderer,
+                        onStart(context) {
+                            const container = popupTarget()
+                            const lastChild = container.lastElementChild
+                            renderer.onStart(context)
+                            const candidate = container.lastElementChild
+                            if (candidate !== lastChild && candidate?.classList.contains('mention-list')) {
+                                candidate.style.zIndex = '1202'
+                                mentionPopup = candidate
+                            }
+                            hideFormatting()
+                            emit('mention-open')
+                        },
+                        onExit(context) {
+                            mentionPopup = null
+                            renderer.onExit(context)
+                        },
+                    }
+                },
+            },
             renderText({ node }) {
                 return serializeMention(node.attrs)
             },
@@ -172,23 +216,24 @@ const editor = useEditor({
     editable: !props.disabled,
     extensions,
     editorProps: {
-        attributes: {
-            class: 'prose-conversation focus:outline-none',
-            'aria-label': props.placeholder || 'Message',
-        },
+        attributes: editorAttributes(),
         handleKeyDown(view, event) {
-            if (props.disabled) {
+            if (props.disabled || event.isComposing || view.composing) {
                 return false
             }
-            if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+            if (event.key === 'Escape' && !mentionPopup && formatMenu()?.isConnected) {
+                hideFormatting()
                 event.preventDefault()
-                emit('submit')
+                event.stopPropagation()
                 return true
             }
-            if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && !props.enterForNewline) {
-                if (document.querySelector('.mention-list')) {
-                    return false
-                }
+            if (mentionPopup?.isConnected) return false
+            if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+                event.preventDefault()
+                if (!event.repeat) emit('submit')
+                return true
+            }
+            if (event.key === 'Enter' && !event.shiftKey && !props.enterForNewline) {
                 const inList = editor.value?.isActive('listItem')
                 if (inList) {
                     return false
@@ -206,9 +251,18 @@ const editor = useEditor({
         mentionEntityLoader.load()
     },
     onUpdate({ editor: instance }) {
-        const markdown = docToMarkdown(instance.getJSON())
+        const doc = instance.getJSON()
+        const markdown = docToMarkdown(doc)
+        // Markdown storage trims trailing whitespace, but `/w ` must still enter private mode.
+        const rawFirstLine = instance.state.doc.firstChild?.type.name === 'paragraph'
+            ? instance.state.doc.firstChild.textContent : ''
+        const parsed = commandAtStart(markdown)
+        const command = parsed && { ...parsed, hasSeparator: parsed.hasSeparator || Boolean(commandAtStart(rawFirstLine)?.hasSeparator) }
+        const token = doc.content?.length === 1 && rawFirstLine.trimStart() === markdown
+            ? /^\/([a-z]*)$/i.exec(markdown)?.[1]?.toLowerCase() ?? null : null
         lastEmittedMarkdown = markdown
         emit('update:modelValue', markdown)
+        emit('input-state', { token, command })
         if (markdown.trim().length > 0) {
             emit('typing')
         }
@@ -217,7 +271,18 @@ const editor = useEditor({
 })
 
 watch(() => props.disabled, (disabled) => {
-    editor.value?.setEditable(!disabled)
+    editor.value?.setEditable(!disabled, false)
+})
+
+watch(() => [props.placeholder, props.slashPopupId, props.slashActiveOption], () => {
+    // Re-render the view decorations as well as its accessible label without replacing the document.
+    editor.value?.setOptions({ editorProps: { ...editor.value.options.editorProps, attributes: editorAttributes() } })
+})
+
+watch(() => props.popupOpen, open => {
+    if (!open || !editor.value) return
+    if (mentionPopup) exitSuggestion(editor.value.view, MentionPluginKey)
+    hideFormatting()
 })
 
 watch(() => props.modelValue, (value) => {
@@ -230,14 +295,84 @@ watch(() => props.modelValue, (value) => {
     mentionEntityLoader.load()
 })
 
+function editorAttributes() {
+    return {
+        class: 'prose-conversation focus:outline-none',
+        role: 'textbox',
+        'aria-multiline': 'true',
+        'aria-label': props.trans.message || props.placeholder,
+        'aria-placeholder': props.placeholder,
+        ...(props.slashPopupId ? {
+            'aria-autocomplete': 'list',
+            'aria-controls': props.slashPopupId,
+            ...(props.slashActiveOption ? { 'aria-activedescendant': props.slashActiveOption } : {}),
+        } : {}),
+    }
+}
+
+function popupTarget() {
+    return root.value?.closest('dialog[open]') ?? document.body
+}
+
+function formatMenu() {
+    return document.getElementById(formatMenuId)
+}
+
+function showFormatting({ editor: instance, state, view }) {
+    return !props.popupOpen && !mentionPopup && instance.isEditable && !state.selection.empty && view.hasFocus()
+        && Boolean(state.doc.textBetween(state.selection.from, state.selection.to).trim())
+}
+
+function hideFormatting() {
+    editor.value?.commands.setMeta('conversationFormatMenu', 'hide')
+}
+
+function dismissEditorPopup(event) {
+    if (root.value?.contains(event.target)) return
+    if (mentionPopup && !mentionPopup.contains(event.target)) exitSuggestion(editor.value.view, MentionPluginKey)
+    const formatting = formatMenu()
+    if (formatting && !formatting.contains(event.target)) hideFormatting()
+}
+
+onMounted(() => document.addEventListener('pointerdown', dismissEditorPopup, true))
 onBeforeUnmount(() => {
+    document.removeEventListener('pointerdown', dismissEditorPopup, true)
     mentionEntityLoader.destroy()
     editor.value?.destroy()
 })
 
 function focus(options = {}) {
-    if (!editor.value) return
-    editor.value.commands.focus(options.atEnd ? 'end' : undefined)
+    const instance = editor.value
+    if (!instance) return
+    if (options.atEnd) instance.view.dispatch(instance.state.tr.setSelection(Selection.atEnd(instance.state.doc)))
+    instance.view.focus()
+}
+
+function replaceSlash(value) {
+    const instance = editor.value
+    if (!instance || !/^\/[a-z]*$/i.test(docToMarkdown(instance.getJSON()))) return
+    const { doc } = instance.state
+    const chain = instance.chain().deleteRange({ from: 1, to: doc.content.size - 1 })
+    if (value) chain.insertContent(value)
+    chain.run()
+    instance.view.focus()
+}
+
+function stripWhisperCommand() {
+    const instance = editor.value
+    if (!instance) return
+    const command = commandAtStart(docToMarkdown(instance.getJSON()))
+    if (command?.type !== 'whisper') return
+    // The stripped value can equal the previous model (e.g. typing `/w ` into
+    // an empty editor), so update Tiptap directly rather than relying on a prop watcher.
+    lastEmittedMarkdown = command.remainder
+    instance.commands.setContent(command.remainder ? markdownToHtml(command.remainder) : '', { emitUpdate: false })
+    emit('update:modelValue', command.remainder)
+    mentionEntityLoader.load()
+}
+
+function contains(target) {
+    return root.value?.contains(target) ?? false
 }
 
 function toggleBold() {
@@ -296,6 +431,9 @@ function isActive(name, attrs) {
 
 defineExpose({
     focus,
+    contains,
+    replaceSlash,
+    stripWhisperCommand,
     toggleBold,
     toggleItalic,
     toggleStrike,
@@ -312,6 +450,7 @@ defineExpose({
 
 <style scoped>
 .conversation-editor-content :deep(.ProseMirror) {
+    padding: 0.375rem 0.125rem;
     min-height: inherit;
     outline: none;
 }

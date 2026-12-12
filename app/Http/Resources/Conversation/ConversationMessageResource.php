@@ -10,7 +10,6 @@ use App\Models\User;
 use App\Services\Conversation\MessageFormatterService;
 use App\Services\Images\Avatar;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\Gate;
 
 class ConversationMessageResource extends JsonResource
 {
@@ -20,30 +19,29 @@ class ConversationMessageResource extends JsonResource
         /** @var ConversationMessage $resource */
         $resource = $this->resource;
 
+        $campaign ??= $resource->conversation->campaign;
+        $viewer = $request->user();
+        $participant = $resource->visibleParticipant($campaign, $viewer);
+        $speaker = $participant instanceof Entity ? $participant : null;
         $avatar = null;
-        if ($resource->participant instanceof Entity) {
-            $avatar = Avatar::for($resource->participant)->fallback()->size(40)->thumbnail();
-        } elseif ($resource->participant instanceof User && $resource->participant->hasAvatar()) {
-            $avatar = $resource->participant->getAvatarUrl(40);
+        if ($speaker) {
+            $avatar = Avatar::for($speaker)->fallback()->size(40)->thumbnail();
+        } elseif ($participant instanceof User && $participant->hasAvatar()) {
+            $avatar = $participant->getAvatarUrl(40);
         }
 
-        $formatter = app(MessageFormatterService::class);
-        if ($campaign !== null) {
-            $formatter->campaign($campaign);
-        }
+        $formatter = app(MessageFormatterService::class)->campaign($campaign);
         $rawMessage = (string) $resource->message;
-
-        $location = $resource->locationEntity && Gate::forUser(auth()->user())->allows('view', $resource->locationEntity)
-            ? $resource->locationEntity
-            : null;
+        $location = $resource->visibleLocation($campaign, $viewer);
 
         return [
             'id' => $resource->id,
-            'from_id' => $resource->participant_id,
-            'user' => $resource->participant instanceof User ? $resource->participant->name : null,
-            'entity' => $resource->participant instanceof Entity ? $resource->participant->name : null,
-            'entity_url' => $resource->participant instanceof Entity ? $resource->participant->url() : null,
-            'entity_id' => $resource->participant instanceof Entity ? $resource->participant_id : null,
+            'from_id' => $participant?->id,
+            'user' => $participant instanceof User ? $participant->name : null,
+            'entity' => $speaker?->name,
+            'entity_url' => $speaker?->url(),
+            'entity_tooltip' => $speaker?->isCharacter() ? route('entities.tooltip', [$campaign, $speaker]) : null,
+            'entity_id' => $speaker?->id,
             'avatar' => $avatar,
             'message' => $rawMessage,
             'message_html' => $formatter->toHtml($rawMessage),
@@ -63,6 +61,7 @@ class ConversationMessageResource extends JsonResource
                 'name' => $location->name,
                 'url' => $location->url(),
                 'image' => Avatar::for($location)->fallback()->size(40)->thumbnail(),
+                'artwork' => Avatar::sceneArtwork($location),
             ] : null,
             'created_at' => $resource->created_at->diffForHumans(),
             'created_at_iso' => $resource->created_at->toISOString(),

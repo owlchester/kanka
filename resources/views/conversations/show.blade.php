@@ -58,6 +58,7 @@ $realtime = ! empty($reverbKey) && $viewer && $viewer->can('member', $campaign) 
     ]
     : null;
 $translations = json_encode([
+ ...array_replace(__('conversations.workspace', [], 'en'), __('conversations.workspace')),
  'edit' => __('crud.edit'),
  'copy' => __('crud.actions.copy'),
  'copied' => __('conversations.messages.copied'),
@@ -161,6 +162,9 @@ $translations = json_encode([
             <div
                 class="box-conversation"
                 id="conversation"
+                data-title="{{ $entity->name }}"
+                data-export-url="{{ route('entities.html-export', [$campaign, $entity]) }}"
+                data-storage-key="kanka:conversation:{{ $viewer?->id ?? 'guest' }}:{{ $conversation->id }}"
                 data-api="{{ route('conversations.conversation_messages.index', [$campaign, $conversation]) }}"
                 data-target="{{ $conversation->forEntities() ? 'entity' : 'user' }}"
                 data-style="{{ $conversation->style()->value }}"

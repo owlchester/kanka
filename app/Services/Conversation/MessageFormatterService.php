@@ -6,6 +6,7 @@ use App\Services\MentionsService;
 use App\Traits\CampaignAware;
 use App\Traits\MentionTrait;
 use Illuminate\Support\Str;
+use Stevebauman\Purify\Facades\Purify;
 
 class MessageFormatterService
 {
@@ -17,7 +18,17 @@ class MessageFormatterService
         return str_starts_with(ltrim($raw), '/me ');
     }
 
-    public function toHtml(string $raw): string
+    public function preload(string $text, bool $print = false): void
+    {
+        app(MentionsService::class)->campaign($this->campaign)->preloadText($text, inlineOnly: $print);
+    }
+
+    public function toPrintHtml(string $raw): string
+    {
+        return Purify::clean($this->toHtml($raw, print: true));
+    }
+
+    public function toHtml(string $raw, bool $print = false): string
     {
         $text = $this->isAction($raw)
             ? mb_substr(ltrim($raw), 4)
@@ -52,9 +63,8 @@ class MessageFormatterService
         }
 
         if (isset($this->campaign)) {
-            $html = app(MentionsService::class)
-                ->campaign($this->campaign)
-                ->mapText($html);
+            $mentions = app(MentionsService::class)->campaign($this->campaign);
+            $html = $print ? $mentions->mapInlineMentions($html) : $mentions->mapText($html);
 
             $html = (string) preg_replace_callback(
                 '/class="([^"]*\bentity-mention\b[^"]*)"/',
