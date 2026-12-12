@@ -148,17 +148,24 @@ class QuestElement extends Model
         return 'entities';
     }
 
+    public function shouldBeSearchable(): bool
+    {
+        return (bool) $this->quest?->entity?->campaign?->premium();
+    }
+
     protected function makeAllSearchableUsing($query)
     {
         return $query
             ->select([$this->getTable() . '.*', 'entities.id as entity_id'])
             ->leftJoin('quests', 'quests.id', '=', 'quest_elements.quest_id')
+            ->join('campaigns', 'quests.campaign_id', '=', 'campaigns.id')
             ->leftJoin('entities', function ($join) {
                 $join->on('entities.entity_id', $this->getTable() . '.id');
             })
+            ->where('campaigns.boost_count', '>=', 4)
             ->has('quest')
             ->has('quest.entity')
-            ->with('quest', 'quest.entity');
+            ->with(['quest', 'quest.entity', 'quest.entity.campaign']);
     }
 
     public function toSearchableArray()

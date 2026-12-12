@@ -2,7 +2,6 @@
 
 namespace App\Services\Search;
 
-use App\Models\Attribute;
 use App\Models\Entity;
 use App\Models\Post;
 use App\Models\QuestElement;
@@ -20,8 +19,6 @@ class EntitySearchService
     use CampaignAware;
 
     protected array $ids = [];
-
-    protected array $attributeIds = [];
 
     protected array $timelineElementIds = [];
 
@@ -59,6 +56,12 @@ class EntitySearchService
      */
     public function search(?string $term = null, ?string $term2 = null): array
     {
+        if (! $this->campaign->premium()) {
+            $this->pages = 1;
+
+            return [];
+        }
+
         if (config('scout.search_maintenance', false)) {
             $this->pages = 1;
 
@@ -109,6 +112,10 @@ class EntitySearchService
      */
     public function searchWithSnippets(string $term, ?string $term2 = null): array
     {
+        if (! $this->campaign->premium()) {
+            return [];
+        }
+
         if (config('scout.search_maintenance', false)) {
             return [];
         }
@@ -242,17 +249,12 @@ class EntitySearchService
                 $id = Str::afterLast($result['id'], '_');
                 $this->postIds[$result['entity_id']] = $id;
                 // dd($result);
-            } elseif ($result['type'] == 'attribute') {
-                $id = Str::afterLast($result['id'], '_');
-                $this->attributeIds[$result['entity_id']] = $id;
-                // dd($result);
             } else {
                 $this->ids[$result['entity_id']] = $result['entity_id'];
             }
         }
 
         // If the search also threw the entity as a possible result don't bother loading the other models
-        $this->attributeIds = array_diff_key($this->attributeIds, $this->ids);
         $this->timelineElementIds = array_diff_key($this->timelineElementIds, $this->ids);
         $this->questElementIds = array_diff_key($this->questElementIds, $this->ids);
         $this->postIds = array_diff_key($this->postIds, $this->ids);
@@ -269,11 +271,6 @@ class EntitySearchService
             ->with('entity')
             ->has('entity')
             ->whereIn('id', $this->postIds)
-            ->get();
-        $attributes = Attribute::select(['id', 'entity_id'])
-            ->with('entity')
-            ->has('entity')
-            ->whereIn('id', $this->attributeIds)
             ->get();
         $questElements = QuestElement::select(['id', 'quest_id'])
             ->with(['quest', 'quest.entity'])
@@ -299,13 +296,6 @@ class EntitySearchService
                 'id' => $entity->id,
                 'entity' => $entity->name,
                 'url' => $entity->url(),
-            ];
-        }
-        foreach ($attributes as $attribute) {
-            $output[$attribute->entity->id] = [
-                'id' => $attribute->entity->id,
-                'entity' => $attribute->entity->name,
-                'url' => $attribute->entity->url(),
             ];
         }
         foreach ($posts as $post) {

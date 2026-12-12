@@ -211,17 +211,24 @@ class TimelineElement extends Model
         return 'entities';
     }
 
+    public function shouldBeSearchable(): bool
+    {
+        return (bool) $this->timeline?->entity?->campaign?->premium();
+    }
+
     protected function makeAllSearchableUsing($query)
     {
         return $query
             ->select([$this->getTable() . '.*', 'entities.id as entity_id'])
             ->leftJoin('timelines', 'timelines.id', '=', 'timeline_elements.timeline_id')
+            ->join('campaigns', 'timelines.campaign_id', '=', 'campaigns.id')
             ->leftJoin('entities', function ($join) {
                 $join->on('entities.entity_id', $this->getTable() . '.id');
             })
+            ->where('campaigns.boost_count', '>=', 4)
             ->has('timeline')
             ->has('timeline.entity')
-            ->with(['timeline', 'timeline.entity']);
+            ->with(['timeline', 'timeline.entity', 'timeline.entity.campaign']);
     }
 
     public function toSearchableArray()

@@ -22,10 +22,11 @@ class FullTextController extends Controller
             'models' => [],
             'term' => $term,
             'route' => 'search.fulltext',
+            'premiumRequired' => ! $campaign->premium(),
             'searchMaintenance' => config('scout.search_maintenance', false),
         ];
 
-        if (empty($term) || $data['searchMaintenance']) {
+        if (empty($term) || $data['premiumRequired'] || $data['searchMaintenance']) {
             return view('search.fulltext')->with($data);
         }
 

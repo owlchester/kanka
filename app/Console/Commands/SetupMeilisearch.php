@@ -2,7 +2,6 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Attribute;
 use App\Models\Entity;
 use App\Models\Post;
 use App\Models\QuestElement;
@@ -53,9 +52,9 @@ class SetupMeilisearch extends Command
         $client->index('entities')->updateNonSeparatorTokens([':']);
         $client->index('entities')->updateFilterableAttributes(['campaign_id']);
         $client->index('entities')->updateSearchableAttributes(['name', 'entry']);
+        $client->index('entities')->updateFacetSearch(false);
 
         $models = [
-            Attribute::class,
             Entity::class,
             Post::class,
             QuestElement::class,

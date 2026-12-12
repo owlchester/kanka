@@ -2,7 +2,6 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Attribute;
 use App\Models\Entity;
 use App\Models\Post;
 use App\Models\QuestElement;
@@ -18,15 +17,17 @@ class TruncateMeilisearchEntries extends Command
     public function handle(): void
     {
         $models = [
-            'entities' => [Entity::class, 'entry', 50000],
-            'posts' => [Post::class, 'entry', 50000],
-            'quest elements' => [QuestElement::class, 'entry', 50000],
-            'timeline elements' => [TimelineElement::class, 'entry', 50000],
-            'attributes' => [Attribute::class, 'value', 1000],
+            'entities' => [Entity::class, 'entry', 50000, 'campaign'],
+            'posts' => [Post::class, 'entry', 50000, 'entity.campaign'],
+            'quest elements' => [QuestElement::class, 'entry', 50000, 'quest.campaign'],
+            'timeline elements' => [TimelineElement::class, 'entry', 50000, 'timeline.campaign'],
         ];
 
-        foreach ($models as $label => [$model, $column, $limit]) {
-            $count = $model::whereRaw("CHAR_LENGTH({$column}) > {$limit}")->count();
+        foreach ($models as $label => [$model, $column, $limit, $campaignRelation]) {
+            $query = $model::whereRaw("CHAR_LENGTH({$column}) > {$limit}")
+                ->whereHas($campaignRelation, fn ($q) => $q->where('boost_count', '>=', 4));
+
+            $count = (clone $query)->count();
 
             if ($count === 0) {
                 $this->line("No oversized {$label}.");
@@ -36,8 +37,7 @@ class TruncateMeilisearchEntries extends Command
 
             $this->info("Re-indexing {$count} {$label}...");
 
-            $model::whereRaw("CHAR_LENGTH({$column}) > {$limit}")
-                ->chunkById(500, fn ($records) => $records->searchable());
+            $query->chunkById(500, fn ($records) => $records->searchable());
 
             $this->info('Done.');
         }

@@ -8,7 +8,7 @@ use App\Services\Search\EntitySearchService;
 use App\Services\Search\NameLookupService;
 
 beforeEach(function () {
-    $this->asUser()->withCampaign();
+    $this->asUser()->withCampaign(['boost_count' => 4]);
     $this->campaign = Campaign::findOrFail(1);
     config(['scout.search_maintenance' => false]);
 });

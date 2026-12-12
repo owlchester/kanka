@@ -51,6 +51,10 @@ class CommandSearchService
      */
     public function fulltext(string $term): array
     {
+        if (! $this->campaign->premium()) {
+            return ['results' => [], 'pages' => [], 'premium_required' => true, 'message' => __('search/fulltext.premium')];
+        }
+
         if (config('scout.search_maintenance', false)) {
             return ['results' => [], 'pages' => [], 'maintenance' => true, 'message' => __('search/fulltext.maintenance')];
         }

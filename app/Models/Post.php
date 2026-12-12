@@ -250,13 +250,20 @@ class Post extends Model
         return 'entities';
     }
 
+    public function shouldBeSearchable(): bool
+    {
+        return (bool) $this->entity?->campaign?->premium();
+    }
+
     protected function makeAllSearchableUsing($query)
     {
         return $query
             ->select([$this->getTable() . '.*', 'entities.id as entity_id', 'entities.campaign_id as campaign_id'])
             ->leftJoin('entities', $this->getTable() . '.entity_id', '=', 'entities.id')
+            ->join('campaigns', 'entities.campaign_id', '=', 'campaigns.id')
+            ->where('campaigns.boost_count', '>=', 4)
             ->has('entity')
-            ->with('entity');
+            ->with('entity.campaign');
     }
 
     public function toSearchableArray()

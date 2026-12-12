@@ -545,6 +545,20 @@ class Entity extends Model
         return 'entities';
     }
 
+    public function shouldBeSearchable(): bool
+    {
+        return (bool) $this->campaign?->premium();
+    }
+
+    protected function makeAllSearchableUsing($query)
+    {
+        return $query
+            ->select($this->getTable() . '.*')
+            ->join('campaigns', $this->getTable() . '.campaign_id', '=', 'campaigns.id')
+            ->where('campaigns.boost_count', '>=', 4)
+            ->with('campaign');
+    }
+
     public function toSearchableArray()
     {
         return [

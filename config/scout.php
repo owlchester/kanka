@@ -139,6 +139,7 @@ return [
                 'filterableAttributes' => ['id', 'campaign_id'],
                 'sortableAttributes' => ['name', 'entry'],
                 'searchableAttributes' => ['name', 'entry'],
+                'facetSearch' => false,
             ],
         ],
     ],

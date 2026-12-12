@@ -28,6 +28,22 @@ class RecentController extends Controller
                 ->recent();
         }
 
+        $isPremium = $campaign->premium();
+        $premiumCtaLabel = null;
+        $premiumCtaUrl = null;
+        if (! $isPremium && Auth::check()) {
+            $user = Auth::user();
+            if ($user->can('boost', $user)) {
+                $premiumCtaLabel = $user->can('admin', $campaign)
+                    ? __('callouts.alert.enable', ['campaign' => $campaign])
+                    : __('callouts.alert.sponsor', ['campaign' => $campaign]);
+                $premiumCtaUrl = route('settings.premium', ['campaign' => $campaign->id, 'f' => 'cta', 's' => 'command-center']);
+            } else {
+                $premiumCtaLabel = __('callouts.actions.subscription');
+                $premiumCtaUrl = route('settings.subscription', ['f' => 'cta', 's' => 'command-center', 'w' => $campaign->id]);
+            }
+        }
+
         return response()->json([
             'recent' => $recent,
             'bookmarks' => $this->recentService->bookmarks(),
@@ -52,6 +68,11 @@ class RecentController extends Controller
                 'no_results' => __('search.lookup.nothing'),
                 'fulltext_maintenance' => __('search/fulltext.maintenance'),
                 'fulltext_search_available' => ! config('scout.search_maintenance', false),
+                'fulltext_premium_required' => ! $isPremium,
+                'fulltext_premium_title' => __('callouts.premium.title'),
+                'fulltext_premium_message' => __('search/fulltext.premium'),
+                'fulltext_premium_cta_label' => $premiumCtaLabel,
+                'fulltext_premium_cta_url' => $premiumCtaUrl,
             ],
         ]);
     }
