@@ -175,7 +175,7 @@
                 <button v-if="editing" type="button" class="btn2 btn-sm btn-ghost" :disabled="busy" @click="$emit('cancel')">
                     {{ trans.cancel }}
                 </button>
-                <button type="submit" class="btn2 btn-sm pointer-coarse:min-h-10" :class="privateDraft || editing?.is_whisper ? 'border border-warning bg-warning text-warning-content' : 'btn-primary'"
+                <button type="submit" class="btn2 btn-sm pointer-coarse:min-h-10 disabled:cursor-not-allowed disabled:opacity-50" :class="privateDraft || editing?.is_whisper ? 'border border-warning bg-warning text-warning-content' : 'btn-primary'"
                     :title="enterForNewline ? trans.keyboard_hint_letter : trans.keyboard_hint" :aria-label="submitLabel" :disabled="!canSubmit">
                     <i v-if="busy" class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                     <i v-else-if="!editing" class="fa-solid" :class="inlineRoll ? 'fa-dice-d20' : (privateDraft ? 'fa-lock' : 'fa-paper-plane')" aria-hidden="true"></i>
@@ -249,15 +249,29 @@
                             :readonly="busy"
                             @keydown.enter.prevent="submitQuickRoll"
                         >
-                        <button type="button" class="btn2 btn-xs" :class="privateDraft ? 'bg-warning text-warning-content' : 'btn-primary'" :disabled="!canQuickSubmit" @click="submitQuickRoll">
+                        <button type="button" class="btn2 btn-xs disabled:cursor-not-allowed disabled:opacity-50" :class="privateDraft ? 'bg-warning text-warning-content' : 'btn-primary'" :disabled="!canTriggerQuickRoll" @click="submitQuickRoll">
                             <i class="fa-solid" :class="privateDraft ? 'fa-lock' : 'fa-dice-d20'" aria-hidden="true"></i>
                             {{ privateDraft ? trans.roll_private : trans.roll_submit }}
                         </button>
                     </div>
-                    <p v-if="privateDraft" class="mt-2 text-base-content/80">
-                        {{ audienceNames ? trans.whisper_to_names.replace(':names', () => audienceNames) : audiencePrompt }}
-                        <button v-if="!hasAudience" type="button" class="ml-1 cursor-pointer text-link underline" @click="startWhisper()">{{ trans.whisper_to }}</button>
-                    </p>
+                    <div v-if="privateDraft" class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md bg-warning/10 px-2 py-1 text-xs" role="status">
+                        <i class="fa-solid fa-lock shrink-0" aria-hidden="true"></i>
+                        <span class="min-w-0 wrap-anywhere">
+                            {{ audienceNames && hasAudience ? trans.whisper_to_names.replace(':names', () => audienceNames) : audiencePrompt }}
+                        </span>
+                        <button v-if="!hasAudience && whisperTargets.length" type="button" class="cursor-pointer text-link underline" @click="startWhisper()">{{ trans.whisper_to }}</button>
+                        <button
+                            v-if="whisperIds.length || !body.trim()"
+                            type="button"
+                            class="ml-auto shrink-0 cursor-pointer rounded px-1 text-base-content/70 hover:text-error-content"
+                            :aria-label="body.trim() ? trans.whisper_clear_recipients : trans.whisper_clear"
+                            :title="body.trim() ? trans.whisper_clear_recipients : trans.whisper_clear"
+                            :disabled="busy"
+                            @click="clearWhispers"
+                        >
+                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                        </button>
+                    </div>
                 </template>
 
                 <template v-else-if="panel === 'whisper'">
@@ -474,9 +488,12 @@ const nearLimit = computed(() => (body.value?.length ?? 0) > Math.floor(props.ma
 const overLimit = computed(() => remainingChars.value < 0)
 const canQuickRoll = computed(() => !props.editing && activeKind.value !== 'scene')
 const audienceAllowsSend = computed(() => maySendToAudience(privateDraft.value))
-const canQuickSubmit = computed(() => !props.busy && !props.blocked && canQuickRoll.value && Boolean(rollFormula.value.trim())
-    && !(quickCommand.value && (quickCommand.value.type !== 'roll' || !quickCommand.value.remainder))
+const hasValidQuickFormula = computed(() => Boolean(rollFormula.value.trim())
+    && !(quickCommand.value && (quickCommand.value.type !== 'roll' || !quickCommand.value.remainder)))
+const canQuickSubmit = computed(() => !props.busy && !props.blocked && canQuickRoll.value && hasValidQuickFormula.value
     && audienceAllowsSend.value)
+const canTriggerQuickRoll = computed(() => !props.busy && !props.blocked && canQuickRoll.value && hasValidQuickFormula.value
+    && (audienceAllowsSend.value || (privateDraft.value && !hasAudience.value && props.whisperTargets.length > 0)))
 const canSubmit = computed(() => !props.busy && !props.blocked && !overLimit.value && !editingPrivacyConflict.value && Boolean(body.value?.trim())
     && audienceAllowsSend.value
     && (!inlineRoll.value || (canQuickRoll.value && Boolean(bodyCommand.value.remainder))))
@@ -569,6 +586,9 @@ function togglePanel(name, anchor) {
 }
 
 function closePanel(restoreFocus = false) {
+    if (panel.value === 'whisper' && !whisperIds.value.length && !body.value?.trim() && !bodyCommand.value?.private && !quickCommand.value?.private) {
+        whisperPending.value = false
+    }
     const anchor = panelAnchor.value
     panel.value = null
     panelAnchor.value = null
@@ -809,7 +829,11 @@ function dispatchRoll(formula, label, fromDraft, requiresAudience) {
 }
 
 function submitQuickRoll(event) {
-    if (event?.isComposing || event?.repeat || !canQuickSubmit.value) return
+    if (event?.isComposing || event?.repeat || !canTriggerQuickRoll.value) return
+    if (privateDraft.value && !hasAudience.value) {
+        startWhisper()
+        return
+    }
     dispatchRoll(quickCommand.value?.remainder ?? rollFormula.value.trim(), rollLabel.value.trim(), false, Boolean(quickCommand.value?.private))
 }
 
