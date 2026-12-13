@@ -2,6 +2,7 @@
 
 return [
     'api' => env('API_DOMAIN', 'api.kanka.io'),
+    'api_use_prefix' => (bool) env('API_USE_PREFIX', false),
     'app' => env('APP_DOMAIN', 'app.kanka.io'),
     'front' => env('FRONT_DOMAIN', 'kanka.io'),
     'custom' => [

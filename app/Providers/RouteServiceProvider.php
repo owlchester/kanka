@@ -58,15 +58,23 @@ class RouteServiceProvider extends ServiceProvider
         });
 
         URL::formatHostUsing(function (string $root, ?RoutingRoute $route = null): string {
-            if (! Domain::isCustom() || $route === null || $route->getDomain() !== null) {
+            if ($route === null || $route->getDomain() !== null) {
                 return $root;
             }
 
-            if (Domain::isCustomDomainRoute($route)) {
-                return $root;
+            if (Domain::isCustom()) {
+                if (Domain::isCustomDomainRoute($route)) {
+                    return $root;
+                }
+
+                return Domain::appBaseUrl();
             }
 
-            return Domain::appBaseUrl();
+            if (! Domain::apiUsesPrefix() && request()->host() === Domain::api()) {
+                return Domain::appBaseUrl();
+            }
+
+            return $root;
         });
         Route::model('entityType', EntityType::class);
         Route::model('userValidation', UserValidation::class);
@@ -108,16 +116,17 @@ class RouteServiceProvider extends ServiceProvider
      */
     protected function api(): self
     {
-        $domain = Domain::isApi() ? Domain::api() : '';
-        $prefix = Domain::isApi() ? null : 'api';
-        $prefixName = Domain::isApi() ? null : 'api.';
+        $usePrefix = Domain::apiUsesPrefix();
+        $domain = $usePrefix ? '' : Domain::api();
+        $prefix = $usePrefix ? 'api' : null;
+
         Route::domain($domain)
             ->prefix($prefix)
             ->namespace($this->namespace)
             ->get('/health', [HealthController::class, 'index']);
 
         Route::domain($domain)
-            ->name($prefixName)
+            ->name('api.')
             ->prefix($prefix)
             ->middleware('api')
             ->namespace($this->namespace)
@@ -131,9 +140,7 @@ class RouteServiceProvider extends ServiceProvider
      */
     protected function campaign(): self
     {
-        $domain = Domain::isApi() ? Domain::app() : null;
-        Route::domain($domain)
-            ->middleware(['web', LastCampaign::class])
+        Route::middleware(['web', LastCampaign::class])
             ->namespace($this->namespace)
             ->prefix('w/{campaign}')
             ->group(function (): void {

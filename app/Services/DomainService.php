@@ -24,12 +24,21 @@ class DomainService
         return request()->host() === $this->app();
     }
 
+    public function apiUsesPrefix(): bool
+    {
+        return (bool) config('domains.api_use_prefix', false);
+    }
+
     /**
      * Check if the request is for the api
      */
     public function isApi(): bool
     {
-        return request()->is('api/*') || request()->host() === $this->api();
+        if ($this->apiUsesPrefix()) {
+            return request()->is('api/*') || request()->host() === $this->api();
+        }
+
+        return request()->host() === $this->api();
     }
 
     /**

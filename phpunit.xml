@@ -19,6 +19,7 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
+        <env name="API_USE_PREFIX" value="true"/>
         <env name="CACHE_DRIVER" value="array"/>
         <env name="SUBSCRIPTION_LOCK_STORE" value="array"/>
         <env name="SESSION_DRIVER" value="array"/>
