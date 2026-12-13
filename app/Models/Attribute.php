@@ -9,7 +9,6 @@ use App\Models\Concerns\Blameable;
 use App\Models\Concerns\Paginatable;
 use App\Models\Concerns\Privatable;
 use App\Models\Scopes\Pinnable;
-use App\Traits\OrderableTrait;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -37,7 +36,6 @@ class Attribute extends Model
 {
     use Blameable;
     use HasFactory;
-    use OrderableTrait;
     use Paginatable;
     use Pinnable;
     use Privatable;
@@ -68,11 +66,6 @@ class Attribute extends Model
         'is_pinned' => 'boolean',
         'type_id' => AttributeType::class,
     ];
-
-    /**
-     * Trigger for filtering based on the order request.
-     */
-    protected string $orderTrigger = 'attributes/';
 
     /**
      * Searchable fields

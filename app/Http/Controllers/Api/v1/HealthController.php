@@ -10,4 +10,9 @@ class HealthController extends Controller
     {
         return response()->json(['success' => true]);
     }
+
+    public function version(): string
+    {
+        return (string) config('app.version');
+    }
 }

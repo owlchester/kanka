@@ -25,7 +25,6 @@ abstract class CampaignTableController extends Controller
     /** @var class-string<Bookmark|Relation> */
     protected string $model;
 
-    /** @var class-string<DatagridFilter> */
     protected string $filter;
 
     protected string $datagridActions;
@@ -46,8 +45,9 @@ abstract class CampaignTableController extends Controller
         $model = new $this->model;
         $name = $route = $this->view;
         $langKey = $this->langKey ?? $name;
-        $filter = isset($this->filter) ? new $this->filter : null;
-        $filter?->campaign($campaign)->build();
+        $filter = isset($this->filter)
+            ? app(DatagridFilter::class)->campaign($campaign)->buildFor($this->filter)
+            : null;
         $bulk = $this->bulkModel($model);
         $datagridActions = new $this->datagridActions;
 

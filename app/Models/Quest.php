@@ -4,11 +4,7 @@ namespace App\Models;
 
 use App\Enums\EntityTypeCode;
 use App\Enums\FilterOption;
-use App\Models\Concerns\Acl;
-use App\Models\Concerns\HasCampaign;
 use App\Models\Concerns\Sanitizable;
-use App\Models\Concerns\SortableTrait;
-use App\Traits\ExportableTrait;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -25,12 +21,8 @@ use Illuminate\Support\Collection;
  */
 class Quest extends MiscModel
 {
-    use Acl;
-    use ExportableTrait;
-    use HasCampaign;
     use HasFactory;
     use Sanitizable;
-    use SortableTrait;
 
     protected $fillable = [
         'campaign_id',
@@ -46,7 +38,6 @@ class Quest extends MiscModel
     ];
 
     protected array $sanitizable = [
-        'name',
         'date',
     ];
 

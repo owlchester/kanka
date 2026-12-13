@@ -26,27 +26,30 @@ class EntryWorkspaceComposer
         }
         $calendars = collect();
         $rows = [];
+        $dateTypes = EntryDateService::types($entityType->id);
         $hasCalendarReminder = $entityType->isStandardCode('quest') || $entityType->isStandardCode('journal') || $entityType->isStandardCode('event');
-        if ($campaign->enabled('calendars') && (EntryDateService::types($entityType->id) || $hasCalendarReminder)) {
+        if ($campaign->enabled('calendars') && ($dateTypes !== [] || $hasCalendarReminder)) {
             $calendars = Calendar::where('campaign_id', $campaign->id)->with('entity')->get()
                 ->filter(fn (Calendar $calendar) => $calendar->entity && auth()->user()->can('update', $calendar->entity));
-            foreach (EntryDateService::types($entityType->id) as $key => $type) {
-                $editable = ! $entity || $this->dates->editableReminder($entity, $type);
-                $reminder = $editable && $entity ? $entity->reminders()->where('type_id', $type)->first() : null;
+            $resolvedDates = $entity ? $this->dates->editableReminders($entity, $dateTypes) : [];
+            foreach ($dateTypes as $key => $type) {
+                $editable = $resolvedDates[$key]['editable'] ?? true;
+                $reminder = $resolvedDates[$key]['reminder'] ?? null;
                 $rows[$key] = [
                     'editable' => $editable,
                     'existing' => $reminder !== null,
                     'filled' => $reminder !== null,
-                    'calendar_id' => old("entry_dates.$key.calendar_id", $reminder?->calendar_id),
-                    'year' => old("entry_dates.$key.year", $reminder?->year),
-                    'month' => old("entry_dates.$key.month", $reminder?->month),
-                    'day' => old("entry_dates.$key.day", $reminder?->day),
+                    'calendar_id' => old("entry_dates.$key.calendar_id", $reminder?->calendar_id !== null ? (string) $reminder->calendar_id : null),
+                    'year' => old("entry_dates.$key.year", $reminder?->year !== null ? (string) $reminder->year : null),
+                    'month' => old("entry_dates.$key.month", $reminder?->month !== null ? (string) $reminder->month : null),
+                    'day' => old("entry_dates.$key.day", $reminder?->day !== null ? (string) $reminder->day : null),
                 ];
             }
         }
+        $recurrenceService = app(RecurrenceOptionsService::class);
         $options = $calendars->mapWithKeys(fn (Calendar $calendar) => [$calendar->id => [
             'months' => array_column($calendar->months ?? [], 'name'),
-            'recurrence' => app(RecurrenceOptionsService::class)->forSelect($calendar),
+            'recurrence' => $recurrenceService->forSelect($calendar),
             'current' => empty($calendar->date) ? null : [
                 'year' => $calendar->currentYear(),
                 'month' => $calendar->currentMonth(),

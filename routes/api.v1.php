@@ -29,8 +29,6 @@ use App\Http\Controllers\Api\v1\ProfileApiController;
 use App\Http\Controllers\Api\v1\RecentEntityApiController;
 use App\Http\Controllers\Api\v1\RelationApiController;
 use App\Http\Controllers\Api\v1\SearchApiController;
-use App\Http\Controllers\Api\v1\VisibilityController;
-
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -42,32 +40,30 @@ use App\Http\Controllers\Api\v1\VisibilityController;
 |
 */
 
-Route::scopeBindings()->group(function () {
-    Route::apiResources([
-        'campaigns.abilities' => 'AbilityApiController',
-        'campaigns.attribute_templates' => 'AttributeTemplateApiController',
-        'campaigns.calendars' => 'CalendarApiController',
-        'campaigns.characters' => 'CharacterApiController',
-        'campaigns.conversations' => 'ConversationApiController',
-        'campaigns.creatures' => 'CreatureApiController',
-        'campaigns.dice_rolls' => 'DiceRollApiController',
-        'campaigns.events' => 'EventApiController',
-        'campaigns.families' => 'FamilyApiController',
-        'campaigns.items' => 'ItemApiController',
-        'campaigns.journals' => 'JournalApiController',
-        'campaigns.locations' => 'LocationApiController',
-        'campaigns.maps' => 'MapApiController',
-        'campaigns.notes' => 'NoteApiController',
-        'campaigns.organisations' => 'OrganisationApiController',
-        'campaigns.quests' => 'QuestApiController',
-        'campaigns.races' => 'RaceApiController',
-        'campaigns.tags' => 'TagApiController',
-        'campaigns.timelines' => 'TimelineApiController',
-    ]);
-});
+use App\Http\Controllers\Api\v1\StandardApiController;
+use App\Http\Controllers\Api\v1\VisibilityController;
 
 Route::apiResources([
     'campaigns' => 'CampaignApiController',
+    'campaigns.abilities' => StandardApiController::class,
+    'campaigns.attribute_templates' => StandardApiController::class,
+    'campaigns.calendars' => StandardApiController::class,
+    'campaigns.characters' => StandardApiController::class,
+    'campaigns.conversations' => StandardApiController::class,
+    'campaigns.creatures' => StandardApiController::class,
+    'campaigns.dice_rolls' => StandardApiController::class,
+    'campaigns.events' => StandardApiController::class,
+    'campaigns.families' => StandardApiController::class,
+    'campaigns.items' => StandardApiController::class,
+    'campaigns.journals' => StandardApiController::class,
+    'campaigns.locations' => StandardApiController::class,
+    'campaigns.maps' => StandardApiController::class,
+    'campaigns.notes' => StandardApiController::class,
+    'campaigns.organisations' => StandardApiController::class,
+    'campaigns.quests' => StandardApiController::class,
+    'campaigns.races' => StandardApiController::class,
+    'campaigns.tags' => StandardApiController::class,
+    'campaigns.timelines' => StandardApiController::class,
     'campaigns.bookmarks' => 'BookmarkApiController',
     'campaigns.calendars.calendar_weather' => 'CalendarWeatherApiController',
     'campaigns.maps.map_layers' => 'MapLayerApiController',
@@ -168,9 +164,7 @@ Route::put('campaigns/{campaign}/families/{family}/tree', [FamilyTreeApiControll
 Route::delete('campaigns/{campaign}/families/{family}/tree', [FamilyTreeApiController::class, 'destroy']);
 
 Route::get('profile', [ProfileApiController::class, 'index']);
-Route::get('version', function () {
-    return config('app.version');
-});
+Route::get('version', [HealthController::class, 'version']);
 
 Route::get('health', [HealthController::class, 'index']);
 Route::get('entity-types', [EntityTypeApiController::class, 'index']);

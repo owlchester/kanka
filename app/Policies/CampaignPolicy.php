@@ -182,11 +182,11 @@ class CampaignPolicy
         }
 
         // If there are other admins
-        return $campaign->roles()
+        return ($campaign->roles()
             ->admin()
             ->first()
-            ->users
-            ->count() > 1;
+            ?->users()
+            ->count() ?? 0) > 1;
     }
 
     /**

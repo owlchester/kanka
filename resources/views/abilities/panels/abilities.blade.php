@@ -21,8 +21,8 @@ if (!empty($onload)) {
 ?>
 @if (!empty($onload))
     @php
-    $direct = $entity->descendants()->count();
-    $all = $entity->children()->count();
+    $direct = $entity->children()->count();
+    $all = $entity->descendants()->count();
     @endphp
 <div class="flex gap-2 items-center">
     <h3 class="text-xl grow">

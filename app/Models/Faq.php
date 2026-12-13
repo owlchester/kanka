@@ -2,9 +2,7 @@
 
 namespace App\Models;
 
-use App\Models\Concerns\Orderable;
 use App\Models\Concerns\Searchable;
-use App\Models\Concerns\Sortable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -25,9 +23,7 @@ use Illuminate\Support\Str;
  */
 class Faq extends Model
 {
-    use Orderable;
     use Searchable;
-    use Sortable;
 
     public $table = 'faq';
 

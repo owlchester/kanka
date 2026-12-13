@@ -87,9 +87,14 @@ class Tags extends Component
                 $this->tags[$tag->id] = $tag;
             }
         } elseif (! empty($this->options) && is_array($this->options)) {
-            foreach ($this->options as $tagId) {
-                if (! empty($tagId) && is_numeric($tagId)) {
-                    $tag = Tag::find($tagId);
+            $tagIds = array_values(array_unique(array_filter(
+                $this->options,
+                fn (mixed $tagId): bool => ! empty($tagId) && is_numeric($tagId),
+            )));
+            if ($tagIds !== []) {
+                $tagsById = Tag::whereIn('id', $tagIds)->with('entity')->get()->keyBy('id');
+                foreach ($tagIds as $tagId) {
+                    $tag = $tagsById->get((int) $tagId);
                     if ($tag && $tag->entity) {
                         $this->tags[$tag->id] = $tag;
                     }

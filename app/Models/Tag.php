@@ -3,13 +3,9 @@
 namespace App\Models;
 
 use App\Enums\EntityTypeCode;
-use App\Models\Concerns\Acl;
-use App\Models\Concerns\HasCampaign;
 use App\Models\Concerns\HasSlug;
 use App\Models\Concerns\Sanitizable;
-use App\Models\Concerns\SortableTrait;
 use App\Models\Scopes\TagScopes;
-use App\Traits\ExportableTrait;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -29,13 +25,9 @@ use Illuminate\Support\Collection;
  */
 class Tag extends MiscModel
 {
-    use Acl;
-    use ExportableTrait;
-    use HasCampaign;
     use HasFactory;
     use HasSlug;
     use Sanitizable;
-    use SortableTrait;
     use TagScopes;
 
     protected array $sortable = [
@@ -68,7 +60,6 @@ class Tag extends MiscModel
     ];
 
     protected array $sanitizable = [
-        'name',
         'colour',
         'icon',
     ];

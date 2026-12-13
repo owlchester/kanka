@@ -7,23 +7,15 @@ use App\Facades\Module;
 use App\Models\Character;
 use App\Models\Entity;
 use App\Models\Family;
-use App\Models\Journal;
 use App\Models\Location;
 use App\Models\Organisation;
 use App\Models\Race;
 use App\Models\Tag;
-use App\Models\User;
 use App\Traits\CampaignAware;
 use App\Traits\EntityTypeAware;
 use Illuminate\Support\Facades\Auth;
 
-/**
- * This abstract class sets up all the stuff needed for rendering filters on entity datagrids.
- * Each entity has a class that extends this class and in the constructor sets the fields available.
- * Filters that are re-used multiple times or have their own rendering logic are added as functions
- * directly on this class.
- */
-abstract class DatagridFilter
+class DatagridFilter
 {
     use CampaignAware;
     use EntityTypeAware;
@@ -31,7 +23,227 @@ abstract class DatagridFilter
     /** @var array Filters to be rendered */
     protected array $filters = [];
 
-    public function build() {}
+    public function buildFor(string $key): self
+    {
+        $this->filters = [];
+
+        match ($key) {
+            'ability', 'calendar', 'note', 'timeline', 'standard_tree' => $this
+                ->add('name')
+                ->add('type')
+                ->parent($this->entityType->id)
+                ->standardFilters(),
+            'attribute_template' => $this
+                ->add('name')
+                ->parent(EntityTypeCode::AttributeTemplate->id())
+                ->add('is_enabled')
+                ->isPrivate()
+                ->template()
+                ->archived()
+                ->hasAttributes()
+                ->tags()
+                ->attributes()
+                ->connections(),
+            'character' => $this
+                ->add('name')
+                ->add('title')
+                ->families()
+                ->locations()
+                ->races()
+                ->organisations()
+                ->add('type')
+                ->add('age')
+                ->add('sex')
+                ->add('pronouns')
+                ->add('status_id')
+                ->standardFilters(),
+            'conversation' => $this
+                ->add('name')
+                ->add('type')
+                ->add('is_closed')
+                ->isPrivate()
+                ->archived()
+                ->tags(),
+            'creature' => $this
+                ->add('name')
+                ->add('type')
+                ->parent(EntityTypeCode::Creature->id())
+                ->locations()
+                ->add('status_id')
+                ->standardFilters(),
+            'custom' => $this
+                ->add('name')
+                ->add('type')
+                ->add('status_id')
+                ->parent($this->entityType->id)
+                ->locations()
+                ->standardFilters(),
+            'dice_roll' => $this
+                ->add('name')
+                ->character()
+                ->isPrivate()
+                ->archived()
+                ->tags(),
+            'event' => $this
+                ->add('name')
+                ->add('type')
+                ->parent(EntityTypeCode::Event->id())
+                ->add('date')
+                ->locations()
+                ->add([
+                    'field' => 'participants',
+                    'label' => __('events.participants.title'),
+                    'type' => 'selectMultiple',
+                    'route' => route('search.entities-with-relations', $this->campaign),
+                    'placeholder' => __('crud.placeholders.search'),
+                    'model' => Entity::class,
+                    'multiple' => true,
+                ])
+                ->standardFilters(),
+            'family' => $this
+                ->add('name')
+                ->add('type')
+                ->parent(EntityTypeCode::Family->id())
+                ->locations()
+                ->character('member_id')
+                ->add('status_id')
+                ->standardFilters(),
+            'item' => $this
+                ->add('name')
+                ->add('type')
+                ->parent(EntityTypeCode::Item->id())
+                ->add('price')
+                ->add('size')
+                ->add('weight')
+                ->add('is_equipped')
+                ->locations()
+                ->character()
+                ->standardFilters(),
+            'journal' => $this
+                ->add('name')
+                ->add('type')
+                ->parent(EntityTypeCode::Journal->id())
+                ->dateRange()
+                ->add([
+                    'field' => 'author_id',
+                    'label' => __('journals.fields.author'),
+                    'type' => 'select2',
+                    'route' => route('search.entities-with-relations', $this->campaign),
+                    'placeholder' => __('journals.placeholders.author'),
+                    'model' => Entity::class,
+                ])
+                ->locations()
+                ->standardFilters(),
+            'location' => $this
+                ->add('name')
+                ->add('title')
+                ->add('type')
+                ->add('status_id')
+                ->parent(EntityTypeCode::Location->id())
+                ->standardFilters(),
+            'map' => $this
+                ->add('name')
+                ->add('type')
+                ->parent(EntityTypeCode::Map->id())
+                ->location()
+                ->standardFilters(),
+            'organisation' => $this
+                ->add('name')
+                ->add('type')
+                ->parent(EntityTypeCode::Organisation->id())
+                ->locations()
+                ->character('member_id')
+                ->add('status_id')
+                ->standardFilters(),
+            'quest' => $this
+                ->add('name')
+                ->add('type')
+                ->dateRange()
+                ->add('status_id')
+                ->add([
+                    'field' => 'instigator_id',
+                    'label' => __('quests.fields.instigator'),
+                    'type' => 'select2',
+                    'route' => route('search.entities-with-relations', $this->campaign),
+                    'placeholder' => __('search.placeholders.entry'),
+                    'model' => Entity::class,
+                ])
+                ->locations()
+                ->parent(EntityTypeCode::Quest->id())
+                ->add([
+                    'field' => 'quest_element_id',
+                    'label' => __('fields.entry.label'),
+                    'type' => 'select2',
+                    'route' => route('search.entities-with-relations', $this->campaign),
+                    'placeholder' => __('quests.placeholders.entity'),
+                    'model' => Entity::class,
+                ])
+                ->add('element_role')
+                ->standardFilters(),
+            'race' => $this
+                ->add('name')
+                ->add('type')
+                ->parent(EntityTypeCode::Race->id())
+                ->locations()
+                ->add('status_id')
+                ->standardFilters(),
+            'relation' => $this
+                ->add([
+                    'field' => 'owner_id',
+                    'label' => __('entities/relations.fields.owner'),
+                    'type' => 'select2',
+                    'route' => route('search.entities-with-relations', $this->campaign),
+                    'placeholder' => __('search.placeholders.entry'),
+                    'model' => Entity::class,
+                ])
+                ->add([
+                    'field' => 'target_id',
+                    'label' => __('entities/relations.fields.target'),
+                    'type' => 'select2',
+                    'route' => route('search.entities-with-relations', $this->campaign),
+                    'placeholder' => __('search.placeholders.entry'),
+                    'model' => Entity::class,
+                ])
+                ->add([
+                    'field' => 'relation',
+                    'label' => __('entities/relations.fields.role'),
+                    'type' => 'text',
+                    'placeholder' => __('entities/relations.placeholders.role'),
+                ])
+                ->add('attitude')
+                ->add('is_pinned'),
+            'tag' => $this
+                ->add('name')
+                ->add('type')
+                ->parent(EntityTypeCode::Tag->id())
+                ->add('is_auto_applied')
+                ->isPrivate()
+                ->template()
+                ->archived()
+                ->hasImage()
+                ->hasEntry()
+                ->hasPosts()
+                ->hasEntityFiles()
+                ->hasAttributes()
+                ->attributes()
+                ->connections(),
+            'whiteboard' => $this
+                ->add('name')
+                ->add('type')
+                ->parent(EntityTypeCode::Whiteboard->id())
+                ->isPrivate()
+                ->template()
+                ->hasImage()
+                ->hasEntityFiles()
+                ->hasAttributes()
+                ->tags()
+                ->attributes()
+                ->connections(),
+            default => null,
+        };
+
+        return $this;
+    }
 
     protected function standardFilters(): self
     {
@@ -66,16 +278,12 @@ abstract class DatagridFilter
         return $this;
     }
 
-    /**
-     * Add the location filters
-     */
     protected function location(): self
     {
         $name = Module::for(EntityTypeCode::Location)->customSingular();
-        $placeholder = __('crud.placeholders.location');
-        if (! empty($name)) {
-            $placeholder = __('crud.placeholders.fallback', ['module' => $name]);
-        }
+        $placeholder = ! empty($name)
+            ? __('crud.placeholders.fallback', ['module' => $name])
+            : __('crud.placeholders.location');
 
         $this->filters[] = [
             'field' => 'location_id',
@@ -90,95 +298,43 @@ abstract class DatagridFilter
         return $this;
     }
 
-    /**
-     * Add the locations filters
-     */
     protected function locations(): self
     {
-        $name = Module::for(EntityTypeCode::Location)->customPlural();
-        $placeholder = __('crud.placeholders.search');
-        if (! empty($name)) {
-            $placeholder = __('crud.placeholders.fallback', ['module' => $name]);
-        }
-        $this->filters[] = [
-            'field' => 'locations',
-            'label' => Module::for(EntityTypeCode::Location)->plural(),
-            'type' => 'selectMultiple',
-            'route' => route('search-list', [$this->campaign, EntityTypeCode::Location->id()]),
-            'placeholder' => $placeholder,
-            'model' => Location::class,
-            'multiple' => true,
-            'withChildren' => true,
-        ];
-
-        return $this;
+        return $this->entityMultiFilter(EntityTypeCode::Location, 'locations', Location::class);
     }
 
-    /**
-     * Add the races filters
-     */
     protected function races(): self
     {
-        $name = Module::for(EntityTypeCode::Race)->customPlural();
-        $placeholder = __('crud.placeholders.search');
-        if (! empty($name)) {
-            $placeholder = __('crud.placeholders.fallback', ['module' => $name]);
-        }
-        $this->filters[] = [
-            'field' => 'races',
-            'label' => Module::for(EntityTypeCode::Race)->plural(),
-            'type' => 'selectMultiple',
-            'route' => route('search-list', [$this->campaign, EntityTypeCode::Race->id()]),
-            'placeholder' => $placeholder,
-            'model' => Race::class,
-            'multiple' => true,
-            'withChildren' => true,
-        ];
-
-        return $this;
+        return $this->entityMultiFilter(EntityTypeCode::Race, 'races', Race::class);
     }
 
-    /**
-     * Add the organisations filters
-     */
     protected function organisations(): self
     {
-        $name = Module::for(EntityTypeCode::Organisation)->customPlural();
-        $placeholder = __('crud.placeholders.search');
-        if (! empty($name)) {
-            $placeholder = __('crud.placeholders.fallback', ['module' => $name]);
-        }
-        $this->filters[] = [
-            'field' => 'organisations',
-            'label' => Module::for(EntityTypeCode::Organisation)->plural(),
-            'type' => 'selectMultiple',
-            'route' => route('search-list', [$this->campaign, EntityTypeCode::Organisation->id()]),
-            'placeholder' => $placeholder,
-            'model' => Organisation::class,
-            'multiple' => true,
-            'withChildren' => true,
-        ];
-
-        return $this;
+        return $this->entityMultiFilter(EntityTypeCode::Organisation, 'organisations', Organisation::class);
     }
 
-    /**
-     * Add the families filters
-     */
     protected function families(): self
     {
-        $name = Module::for(EntityTypeCode::Family)->customPlural();
-        $placeholder = __('crud.placeholders.search');
-        if (! empty($name)) {
-            $placeholder = __('crud.placeholders.fallback', ['module' => $name]);
-        }
+        return $this->entityMultiFilter(EntityTypeCode::Family, 'families', Family::class);
+    }
+
+    /**
+     * @param  class-string  $model
+     */
+    protected function entityMultiFilter(EntityTypeCode $code, string $field, string $model): self
+    {
+        $name = Module::for($code)->customPlural();
+        $placeholder = ! empty($name)
+            ? __('crud.placeholders.fallback', ['module' => $name])
+            : __('crud.placeholders.search');
+
         $this->filters[] = [
-            'field' => 'families',
-            'label' => Module::for(EntityTypeCode::Family)->plural(),
+            'field' => $field,
+            'label' => Module::for($code)->plural(),
             'type' => 'selectMultiple',
-            'route' => route('search-list', [$this->campaign, EntityTypeCode::Family->id()]),
+            'route' => route('search-list', [$this->campaign, $code->id()]),
             'placeholder' => $placeholder,
-            'model' => Family::class,
+            'model' => $model,
             'multiple' => true,
             'withChildren' => true,
         ];
@@ -186,16 +342,13 @@ abstract class DatagridFilter
         return $this;
     }
 
-    /**
-     * Add the character filters
-     */
     protected function character(string $field = 'character_id'): self
     {
         $name = Module::for(EntityTypeCode::Character)->customSingular();
-        $placeholder = __('crud.placeholders.search');
-        if (! empty($name)) {
-            $placeholder = __('crud.placeholders.fallback', ['module' => $name]);
-        }
+        $placeholder = ! empty($name)
+            ? __('crud.placeholders.fallback', ['module' => $name])
+            : __('crud.placeholders.search');
+
         $this->filters[] = [
             'field' => $field,
             'label' => Module::for(EntityTypeCode::Character)->singular(),
@@ -208,38 +361,13 @@ abstract class DatagridFilter
         return $this;
     }
 
-    /**
-     * Add the character filters
-     */
-    protected function journal(): self
-    {
-        $name = Module::for(EntityTypeCode::Journal)->customSingular();
-        $placeholder = __('crud.placeholders.journal');
-        if (! empty($name)) {
-            $placeholder = __('crud.placeholders.fallback', ['module' => $name]);
-        }
-        $this->filters[] = [
-            'field' => 'journal_id',
-            'label' => Module::for(EntityTypeCode::Journal)->singular(),
-            'type' => 'select2',
-            'route' => route('search-list', [$this->campaign, EntityTypeCode::Journal->id()]),
-            'placeholder' => $placeholder,
-            'model' => Journal::class,
-        ];
-
-        return $this;
-    }
-
-    /**
-     * Add the tags filters
-     */
     protected function tags(): self
     {
         $name = Module::for(EntityTypeCode::Tag)->customSingular();
-        $placeholder = __('crud.placeholders.tag');
-        if (! empty($name)) {
-            $placeholder = __('crud.placeholders.fallback', ['module' => $name]);
-        }
+        $placeholder = ! empty($name)
+            ? __('crud.placeholders.fallback', ['module' => $name])
+            : __('crud.placeholders.tag');
+
         $this->filters[] = [
             'field' => 'tags',
             'label' => Module::for(EntityTypeCode::Tag)->plural(),
@@ -252,9 +380,6 @@ abstract class DatagridFilter
         return $this;
     }
 
-    /**
-     * Add the is_private
-     */
     protected function isPrivate(): self
     {
         // Add the is_private filter only for admins.
@@ -265,9 +390,6 @@ abstract class DatagridFilter
         return $this;
     }
 
-    /**
-     * Add the entity has an image
-     */
     protected function hasImage(): self
     {
         $this->filters[] = 'has_image';
@@ -275,9 +397,6 @@ abstract class DatagridFilter
         return $this;
     }
 
-    /**
-     * Add the entity parent filter as a select2 for the given entity type
-     */
     protected function parent(int $entityTypeId): self
     {
         $this->filters[] = [
@@ -292,9 +411,6 @@ abstract class DatagridFilter
         return $this;
     }
 
-    /**
-     * Add the entity has posts
-     */
     protected function hasPosts(): self
     {
         $this->filters[] = 'has_posts';
@@ -302,9 +418,6 @@ abstract class DatagridFilter
         return $this;
     }
 
-    /**
-     * Add the entity has entry
-     */
     protected function hasEntry(): self
     {
         $this->filters[] = 'has_entry';
@@ -312,9 +425,6 @@ abstract class DatagridFilter
         return $this;
     }
 
-    /**
-     * Add the entity has attributes
-     */
     protected function hasAttributes(): self
     {
         $this->filters[] = 'has_attributes';
@@ -323,9 +433,6 @@ abstract class DatagridFilter
         return $this;
     }
 
-    /**
-     * Add the has image
-     */
     protected function hasEntityFiles(): self
     {
         $this->filters[] = 'has_entity_files';
@@ -333,19 +440,6 @@ abstract class DatagridFilter
         return $this;
     }
 
-    /**
-     * Add the (real) date filter
-     */
-    protected function date(): self
-    {
-        $this->filters[] = 'date';
-
-        return $this;
-    }
-
-    /**
-     * Add the attributes selector
-     */
     protected function attributes(): self
     {
         $this->filters[] = 'attributes';
@@ -353,9 +447,6 @@ abstract class DatagridFilter
         return $this;
     }
 
-    /**
-     * Add the connection selector
-     */
     protected function connections(): self
     {
         $this->filters[] = 'connections';
@@ -363,43 +454,6 @@ abstract class DatagridFilter
         return $this;
     }
 
-    /**
-     * Add the created by selector
-     */
-    protected function createdBy(): self
-    {
-        $this->filters[] = [
-            'field' => 'created_by',
-            'label' => __('crud.fields.created_by'),
-            'type' => 'select2',
-            'route' => route('find.members', [$this->campaign]),
-            'placeholder' => __('crud.placeholders.user'),
-            'model' => User::class,
-        ];
-
-        return $this;
-    }
-
-    /**
-     * Add the updated by selector
-     */
-    protected function updatedBy(): self
-    {
-        $this->filters[] = [
-            'field' => 'updated_by',
-            'label' => __('crud.fields.updated_by'),
-            'type' => 'select2',
-            'route' => route('find.members', [$this->campaign]),
-            'placeholder' => __('crud.placeholders.user'),
-            'model' => User::class,
-        ];
-
-        return $this;
-    }
-
-    /**
-     * Add the date range filter
-     */
     protected function dateRange(): self
     {
         $this->filters[] = 'date_range';
@@ -407,9 +461,6 @@ abstract class DatagridFilter
         return $this;
     }
 
-    /**
-     * Add the is template filter
-     */
     protected function template(): self
     {
         $this->filters[] = 'template';
@@ -417,9 +468,6 @@ abstract class DatagridFilter
         return $this;
     }
 
-    /**
-     * Add the is archived filter
-     */
     protected function archived(): self
     {
         $this->filters[] = 'archived';

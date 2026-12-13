@@ -6,6 +6,7 @@ use App\Enums\EntityEventTypes;
 use App\Enums\EntityTypeCode;
 use App\Enums\Visibility;
 use App\Models\Entity;
+use App\Models\Reminder;
 use App\Models\Scopes\VisibilityIDScope;
 use App\Models\User;
 use App\Rules\EntryDates;
@@ -84,8 +85,54 @@ class EntryDateService
     public function editableReminder(Entity $entity, EntityEventTypes $type): bool
     {
         $all = $entity->reminders()->withoutGlobalScope(VisibilityIDScope::class)->where('type_id', $type)->count();
-        $visible = $entity->reminders()->where('type_id', $type)->first();
+        $visible = $entity->reminders()->where('type_id', $type)->with('calendar.entity')->first();
 
         return $all === 0 || ($all === 1 && $visible && $visible->calendar?->entity && auth()->user()->can('update', $visible));
+    }
+
+    /**
+     * Batch-resolve editability and visible reminders for all date types of an entity.
+     *
+     * @param  array<string, EntityEventTypes>  $types
+     * @return array<string, array{editable: bool, reminder: ?Reminder}>
+     */
+    public function editableReminders(Entity $entity, array $types): array
+    {
+        if ($types === []) {
+            return [];
+        }
+
+        $typeValues = array_map(fn (EntityEventTypes $type): int => $type->value, $types);
+        $allCounts = $entity->reminders()
+            ->withoutGlobalScope(VisibilityIDScope::class)
+            ->whereIn('type_id', $typeValues)
+            ->toBase()
+            ->selectRaw('type_id, COUNT(*) as aggregate')
+            ->groupBy('type_id')
+            ->pluck('aggregate', 'type_id');
+
+        $visibleByType = $allCounts->isNotEmpty()
+            ? $entity->reminders()
+                ->whereIn('type_id', $typeValues)
+                ->with('calendar.entity')
+                ->get()
+                ->groupBy(fn (Reminder $reminder): int => $reminder->type_id->value)
+            : collect();
+
+        $results = [];
+        foreach ($types as $key => $type) {
+            $all = (int) ($allCounts[$type->value] ?? 0);
+            /** @var ?Reminder $visible */
+            $visible = $visibleByType->get($type->value)?->first();
+            $editable = $all === 0
+                || ($all === 1 && $visible && $visible->calendar?->entity && auth()->user()->can('update', $visible));
+
+            $results[$key] = [
+                'editable' => $editable,
+                'reminder' => $editable ? $visible : null,
+            ];
+        }
+
+        return $results;
     }
 }

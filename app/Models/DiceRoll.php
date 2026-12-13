@@ -3,8 +3,6 @@
 namespace App\Models;
 
 use App\Enums\EntityTypeCode;
-use App\Models\Concerns\Acl;
-use App\Models\Concerns\HasCampaign;
 use App\Models\Concerns\Sanitizable;
 use App\Observers\DiceRollObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
@@ -21,8 +19,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[ObservedBy(DiceRollObserver::class)]
 class DiceRoll extends MiscModel
 {
-    use Acl;
-    use HasCampaign;
     use HasFactory;
     use Sanitizable;
 
@@ -57,7 +53,6 @@ class DiceRoll extends MiscModel
     ];
 
     protected array $sanitizable = [
-        'name',
         'parameters',
     ];
 

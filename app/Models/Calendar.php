@@ -3,12 +3,9 @@
 namespace App\Models;
 
 use App\Enums\EntityTypeCode;
-use App\Models\Concerns\Acl;
-use App\Models\Concerns\HasCampaign;
 use App\Models\Relations\CalendarRelations;
 use App\Observers\CalendarObserver;
 use App\Services\Calendars\CalendarChronology;
-use App\Traits\ExportableTrait;
 use App\ValueObjects\Calendars\CalendarDefinition;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -39,10 +36,7 @@ use InvalidArgumentException;
 #[ObservedBy(CalendarObserver::class)]
 class Calendar extends MiscModel
 {
-    use Acl;
     use CalendarRelations;
-    use ExportableTrait;
-    use HasCampaign;
     use HasFactory;
 
     protected $fillable = [

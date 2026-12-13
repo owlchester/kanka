@@ -26,7 +26,7 @@ abstract class MiscApiController extends ApiController
     /**
      * @template T of MiscModel
      *
-     * @param  HasMany<T, Campaign>  $relation
+     * @param  HasMany<covariant T, Campaign>  $relation
      * @param  class-string<JsonResource>  $resource
      */
     protected function listModels(Campaign $campaign, HasMany $relation, string $resource, bool $loadBeforeFiltering = false): AnonymousResourceCollection

@@ -6,12 +6,8 @@ use App\Enums\EntityTypeCode;
 use App\Enums\FilterOption;
 use App\Enums\OrganisationMemberPin;
 use App\Facades\CampaignLocalization;
-use App\Models\Concerns\Acl;
-use App\Models\Concerns\HasCampaign;
 use App\Models\Concerns\HasSuggestions;
 use App\Models\Concerns\Sanitizable;
-use App\Models\Concerns\SortableTrait;
-use App\Traits\ExportableTrait;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -41,13 +37,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Character extends MiscModel
 {
-    use Acl;
-    use ExportableTrait;
-    use HasCampaign;
     use HasFactory;
     use HasSuggestions;
     use Sanitizable;
-    use SortableTrait;
 
     protected $fillable = [
         'campaign_id',
@@ -104,7 +96,6 @@ class Character extends MiscModel
     protected array $searchableColumns = ['name', 'title'];
 
     protected array $sanitizable = [
-        'name',
         'sex',
         'pronouns',
         'title',

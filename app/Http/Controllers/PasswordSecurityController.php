@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\PasswordSecurity;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use PragmaRX\Google2FA\Google2FA;
 
@@ -45,5 +46,10 @@ class PasswordSecurityController extends Controller
     public function cancel2FA(Request $request)
     {
         return redirect()->route('login');
+    }
+
+    public function verify2fa(): RedirectResponse
+    {
+        return redirect()->route('home');
     }
 }

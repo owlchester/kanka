@@ -1,6 +1,6 @@
 <?php
 
-use App\Datagrids\Filters\CustomEntityFilter;
+use App\Datagrids\Filters\DatagridFilter;
 use App\Models\Campaign;
 use App\Models\Entity;
 use App\Models\EntityType;
@@ -41,10 +41,10 @@ it('includes locations in custom entity list columns and relation loading', func
 it('renders plural locations filter names for custom entity lists', function () {
     $this->asUser()->withCampaign()->withLocations();
     $type = makeGadgetEntityType();
-    $filter = app(CustomEntityFilter::class)
+    $filter = app(DatagridFilter::class)
         ->campaign(Campaign::findOrFail(1))
-        ->entityType($type);
-    $filter->build();
+        ->entityType($type)
+        ->buildFor('custom');
 
     $locationFilter = collect($filter->filters())->firstWhere('field', 'locations');
     expect($locationFilter)->not->toBeNull()

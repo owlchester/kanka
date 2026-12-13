@@ -90,7 +90,6 @@ it('creates renames searches and serializes misc models without child name colum
     }
 
     $last = $modelClass::factory()->create(['campaign_id' => 1, 'name' => 'Z last']);
-    expect($modelClass::query()->order([])->pluck($table . '.id')->all())->toBe([$model->id, $last->id]);
     if (method_exists($model, 'scopeSort')) {
         expect($modelClass::query()->sort(['k' => 'name', 'o' => 'desc'])->pluck($table . '.id')->all())
             ->toBe([$last->id, $model->id]);

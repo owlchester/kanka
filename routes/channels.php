@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Broadcast;
 // });
 
 Broadcast::channel('whiteboard.{id}', function (User $user, $id) {
-    $whiteboard = Whiteboard::withInvisible()->findOrFail($id);
+    $whiteboard = Whiteboard::findOrFail($id);
     $entity = $whiteboard->entity()->withInvisible()->firstOrFail();
 
     if ($user->can('member', $entity->campaign) && $user->can('view', $entity)) {
@@ -27,7 +27,7 @@ Broadcast::channel('whiteboard.{id}', function (User $user, $id) {
 });
 
 Broadcast::channel('map.{id}', function (User $user, $id) {
-    $map = Map::withInvisible()->findOrFail($id);
+    $map = Map::findOrFail($id);
     $entity = $map->entity()->withInvisible()->firstOrFail();
 
     if ($user->can('member', $entity->campaign) && $user->can('view', $entity)) {
@@ -44,7 +44,7 @@ Broadcast::channel('map.{id}', function (User $user, $id) {
 });
 
 Broadcast::channel('map.{id}.admin', function (User $user, $id) {
-    $map = Map::withInvisible()->findOrFail($id);
+    $map = Map::findOrFail($id);
     $entity = $map->entity()->withInvisible()->firstOrFail();
 
     return $user->can('member', $entity->campaign) && $user->can('update', $entity);

@@ -188,65 +188,6 @@ class FilterService
             $this->checkFilterData($key, $availableFilters);
         }
 
-        // If we have data but no "tags" array, it's empty
-        if (
-            ! empty($this->data) &&
-            in_array('tags', $availableFilters) &&
-            ! isset($this->data['tags'])
-        ) {
-            // Not calling from a page or order result, we can junk the filters
-            if (empty($this->data['page']) && empty($this->data['order']) && empty($this->data['k'])) {
-                unset($this->data['tags']);
-            }
-        }
-        // If we have data but no "locations" array, it's empty
-        if (
-            ! empty($this->data) &&
-            in_array('locations', $availableFilters) &&
-            ! isset($this->data['locations'])
-        ) {
-            // Not calling from a page or order result, we can junk the filters
-            if (empty($this->data['page']) && empty($this->data['order']) && empty($this->data['k'])) {
-                unset($this->data['locations']);
-            }
-        }
-
-        // If we have data but no "organisations" array, it's empty
-        if (
-            ! empty($this->data) &&
-            in_array('organisations', $availableFilters) &&
-            ! isset($this->data['organisations'])
-        ) {
-            // Not calling from a page or order result, we can junk the filters
-            if (empty($this->data['page']) && empty($this->data['order']) && empty($this->data['k'])) {
-                unset($this->data['organisations']);
-            }
-        }
-
-        // If we have data but no "races" array, it's empty
-        if (
-            ! empty($this->data) &&
-            in_array('races', $availableFilters) &&
-            ! isset($this->data['races'])
-        ) {
-            // Not calling from a page or order result, we can junk the filters
-            if (empty($this->data['page']) && empty($this->data['order']) && empty($this->data['k'])) {
-                unset($this->data['races']);
-            }
-        }
-
-        // If we have data but no "families" array, it's empty
-        if (
-            ! empty($this->data) &&
-            in_array('families', $availableFilters) &&
-            ! isset($this->data['families'])
-        ) {
-            // Not calling from a page or order result, we can junk the filters
-            if (empty($this->data['page']) && empty($this->data['order']) && empty($this->data['k'])) {
-                unset($this->data['families']);
-            }
-        }
-
         // Convert legacy tag_id to tags[] so it is treated like a normal tag filter
         if (isset($this->data['tag_id']) && in_array('tags', $availableFilters)) {
             $this->data['tags'] = array_merge(

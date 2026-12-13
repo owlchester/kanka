@@ -32,9 +32,15 @@ elseif(!empty($model) && !empty($model->entity)) {
         $selectedOption[$ability->id] = $ability;
     }
 } elseif (!empty($filterOptions)) {
-    foreach ($filterOptions as $abilityId) {
-        if (!empty($abilityId)) {
-            $ability = \App\Models\Ability::find($abilityId);
+    $abilityIds = array_values(array_unique(array_filter($filterOptions)));
+    if ($abilityIds !== []) {
+        $abilitiesById = \App\Models\Ability::whereIn('id', $abilityIds)
+            ->with('entity.parent')
+            ->has('entity')
+            ->get()
+            ->keyBy('id');
+        foreach ($abilityIds as $abilityId) {
+            $ability = $abilitiesById->get((int) $abilityId);
             if ($ability) {
                 $selectedOption[$ability->id] = $ability;
             }

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Datagrids\Actions\RelationDatagridActions;
-use App\Datagrids\Filters\RelationFilter;
 use App\Http\Requests\StoreRelation;
 use App\Http\Resources\Web\EntityResource;
 use App\Models\Campaign;
@@ -35,7 +34,7 @@ class RelationController extends CampaignTableController
 
     protected ?string $actionRoute = 'relations';
 
-    protected string $filter = RelationFilter::class;
+    protected string $filter = 'relation';
 
     public function __construct(FilterService $filterService, RelationService $relationService)
     {

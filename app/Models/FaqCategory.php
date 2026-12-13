@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Models\Concerns\Searchable;
-use App\Models\Concerns\Sortable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -23,7 +22,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class FaqCategory extends Model
 {
     use Searchable;
-    use Sortable;
 
     public $searchableColumns = ['name'];
 

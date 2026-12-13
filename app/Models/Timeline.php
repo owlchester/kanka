@@ -3,11 +3,6 @@
 namespace App\Models;
 
 use App\Enums\EntityTypeCode;
-use App\Models\Concerns\Acl;
-use App\Models\Concerns\HasCampaign;
-use App\Models\Concerns\Sanitizable;
-use App\Models\Concerns\SortableTrait;
-use App\Traits\ExportableTrait;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -21,12 +16,7 @@ use Illuminate\Support\Collection;
  */
 class Timeline extends MiscModel
 {
-    use Acl;
-    use ExportableTrait;
-    use HasCampaign;
     use HasFactory;
-    use Sanitizable;
-    use SortableTrait;
 
     public $fillable = [
         'campaign_id',
@@ -59,10 +49,6 @@ class Timeline extends MiscModel
     protected array $exportFields = [
         'base',
         'calendar_id',
-    ];
-
-    protected array $sanitizable = [
-        'name',
     ];
 
     protected array $apiWith = [

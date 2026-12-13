@@ -82,7 +82,6 @@ trait SubEntityScopes
                 // @phpstan-ignore-next-line
                 $join->where('e.type_id', '=', $this->entityTypeID())
                     ->whereRaw('e.campaign_id = ' . $this->getTable() . '.campaign_id');
-            })
-            ->groupBy($this->getTable() . '.id');
+            });
     }
 }

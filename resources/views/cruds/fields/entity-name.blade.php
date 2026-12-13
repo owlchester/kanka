@@ -10,7 +10,6 @@ $modelValue = htmlspecialchars(old('name', str_replace('&amp;', '&', $model->nam
 $label = $entityType->name();
 
 // Existing aliases serialised for the Vue component (empty on create)
-$entityAliasCount = isset($entity) && $entity->id ? $entity->aliases()->count() : 0;
 $existingAliases = isset($entity) && $entity->id
     ? $entity->aliases()->get()->map(fn (\App\Models\EntityAsset $a) => [
         'id'         => $a->id,
@@ -24,6 +23,7 @@ $existingAliases = isset($entity) && $entity->id
         },
     ])->toArray()
     : [];
+$entityAliasCount = count($existingAliases);
 
 // Compute effective alias limit for this entity's component.
 // null = unlimited (boosted campaign), integer = remaining slots for this entity.

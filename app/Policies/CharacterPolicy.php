@@ -2,16 +2,13 @@
 
 namespace App\Policies;
 
-use App\Enums\EntityTypeCode;
 use App\Models\Character;
 use App\Models\User;
+use Illuminate\Auth\Access\HandlesAuthorization;
 
-class CharacterPolicy extends MiscPolicy
+class CharacterPolicy
 {
-    public function entityTypeID(): int
-    {
-        return EntityTypeCode::Character->id();
-    }
+    use HandlesAuthorization;
 
     public function personality(User $user, Character $character): bool
     {

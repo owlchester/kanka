@@ -3,11 +3,6 @@
 namespace App\Models;
 
 use App\Enums\EntityTypeCode;
-use App\Models\Concerns\Acl;
-use App\Models\Concerns\HasCampaign;
-use App\Models\Concerns\Sanitizable;
-use App\Models\Concerns\SortableTrait;
-use App\Traits\ExportableTrait;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 /**
@@ -15,12 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
  */
 class Note extends MiscModel
 {
-    use Acl;
-    use ExportableTrait;
-    use HasCampaign;
     use HasFactory;
-    use Sanitizable;
-    use SortableTrait;
 
     protected $fillable = [
         'campaign_id',
@@ -40,10 +30,6 @@ class Note extends MiscModel
 
     protected array $exportFields = [
         'base',
-    ];
-
-    protected array $sanitizable = [
-        'name',
     ];
 
     /**

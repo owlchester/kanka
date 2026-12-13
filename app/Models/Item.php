@@ -3,11 +3,7 @@
 namespace App\Models;
 
 use App\Enums\EntityTypeCode;
-use App\Models\Concerns\Acl;
-use App\Models\Concerns\HasCampaign;
 use App\Models\Concerns\Sanitizable;
-use App\Models\Concerns\SortableTrait;
-use App\Traits\ExportableTrait;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -26,12 +22,8 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
  */
 class Item extends MiscModel
 {
-    use Acl;
-    use ExportableTrait;
-    use HasCampaign;
     use HasFactory;
     use Sanitizable;
-    use SortableTrait;
 
     protected $fillable = [
         'campaign_id',
@@ -51,7 +43,6 @@ class Item extends MiscModel
     ];
 
     protected array $sanitizable = [
-        'name',
         'size',
         'weight',
         'price',

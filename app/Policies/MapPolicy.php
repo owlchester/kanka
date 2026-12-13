@@ -2,17 +2,14 @@
 
 namespace App\Policies;
 
-use App\Enums\EntityTypeCode;
 use App\Models\Campaign;
 use App\Models\Map;
 use App\Models\User;
+use Illuminate\Auth\Access\HandlesAuthorization;
 
-class MapPolicy extends MiscPolicy
+class MapPolicy
 {
-    public function entityTypeID(): int
-    {
-        return EntityTypeCode::Map->id();
-    }
+    use HandlesAuthorization;
 
     public function addGroup(User $user, Map $map, Campaign $campaign): bool
     {
@@ -21,7 +18,7 @@ class MapPolicy extends MiscPolicy
             $max = config('limits.campaigns.maps.groups.premium');
         }
 
-        return $map->groups->count() < $max;
+        return $map->groups()->count() < $max;
     }
 
     public function addLayer(User $user, Map $map, Campaign $campaign): bool
@@ -31,6 +28,6 @@ class MapPolicy extends MiscPolicy
             $max = config('limits.campaigns.maps.layers.premium');
         }
 
-        return $map->layers->count() < $max;
+        return $map->layers()->count() < $max;
     }
 }

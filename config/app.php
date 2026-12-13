@@ -18,16 +18,7 @@ use App\Facades\Mentions;
 use App\Facades\Module;
 use App\Facades\UserCache;
 use App\Providers\AppServiceProvider;
-use App\Providers\CampaignLocalizationServiceProvider;
-use App\Providers\DatagridRendererProvider;
-use App\Providers\DatalayerServiceProvider;
-use App\Providers\EntitySetupServiceProvider;
 use App\Providers\EventServiceProvider;
-use App\Providers\ImgServiceProvider;
-use App\Providers\Logs\UserLoggerServiceProvider;
-use App\Providers\MentionsServiceProvider;
-use App\Providers\ModuleServiceProvider;
-use App\Providers\PermissionsServiceProvider;
 use App\Providers\RouteServiceProvider;
 use App\Services\Images\Avatar;
 use App\Services\Images\Img;
@@ -326,16 +317,6 @@ return [
         App\Providers\BroadcastServiceProvider::class,
         EventServiceProvider::class,
         RouteServiceProvider::class,
-        CampaignLocalizationServiceProvider::class,
-        MentionsServiceProvider::class,
-        App\Providers\CacheServiceProvider::class,
-        ImgServiceProvider::class,
-        DatalayerServiceProvider::class,
-        DatagridRendererProvider::class,
-        PermissionsServiceProvider::class,
-        EntitySetupServiceProvider::class,
-        ModuleServiceProvider::class,
-        UserLoggerServiceProvider::class,
 
     ],
 

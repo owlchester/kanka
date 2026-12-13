@@ -3,16 +3,17 @@
 namespace App\Models;
 
 use App\Models\Concerns\Copiable;
+use App\Models\Concerns\HasCampaign;
 use App\Models\Concerns\HasEntity;
 use App\Models\Concerns\HasFilters;
 use App\Models\Concerns\LastSync;
-use App\Models\Concerns\Orderable;
 use App\Models\Concerns\Paginatable;
 use App\Models\Concerns\Searchable;
-use App\Models\Concerns\Sortable;
+use App\Models\Concerns\SortableTrait;
 use App\Models\Concerns\TouchSilently;
 use App\Models\Scopes\ActiveEntityScope;
 use App\Models\Scopes\SubEntityScopes;
+use App\Traits\ExportableTrait;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -36,13 +37,14 @@ use Illuminate\Database\Eloquent\Relations\MorphOne;
 abstract class MiscModel extends Model
 {
     use Copiable;
+    use ExportableTrait;
+    use HasCampaign;
     use HasEntity;
     use HasFilters;
     use LastSync;
-    use Orderable;
     use Paginatable;
     use Searchable;
-    use Sortable;
+    use SortableTrait;
     use SubEntityScopes;
     use TouchSilently;
 

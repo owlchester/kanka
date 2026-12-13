@@ -2,16 +2,13 @@
 
 namespace App\Policies;
 
-use App\Enums\EntityTypeCode;
 use App\Models\Organisation;
 use App\Models\User;
+use Illuminate\Auth\Access\HandlesAuthorization;
 
-class OrganisationPolicy extends MiscPolicy
+class OrganisationPolicy
 {
-    public function entityTypeID(): int
-    {
-        return EntityTypeCode::Organisation->id();
-    }
+    use HandlesAuthorization;
 
     public function member(User $user, Organisation $organisation)
     {

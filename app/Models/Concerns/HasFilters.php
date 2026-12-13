@@ -2,7 +2,6 @@
 
 namespace App\Models\Concerns;
 
-use App\Enums\EntityTypeCode;
 use App\Enums\FilterOption;
 use App\Facades\CampaignLocalization;
 use App\Models\Entity;
@@ -142,15 +141,11 @@ trait HasFilters
                     $this->filterParticipants($query, $value);
                 } elseif (in_array($key, ['date_start', 'date_end'])) {
                     $this->filterDateRange($query, $key, $params);
-                } elseif ($key == 'races') {
-                    $this->filterRaces($query, $value);
                 } elseif ($key == 'location_id') {
                     $this->filterLocation($query, $value, $key);
                 } elseif ($key == 'tag_id') {
-                    $query
-                        ->joinEntity()
-                        ->leftJoin('entity_tags as et', 'et.entity_id', 'e.id')
-                        ->where('et.tag_id', $value);
+                    $query->joinEntity();
+                    $this->applyEntityTagsFilter($query, 'e', [$value], 'all');
                 } elseif (in_array($key, ['attribute_value', 'attribute_name'])) {
                     if ($key === 'attribute_name') {
                         $query->joinEntity();
@@ -172,9 +167,9 @@ trait HasFilters
                         );
                     }
                 } elseif ($key == 'race_id') {
-                    $this->filterRace($query, $value);
+                    $this->filterRaces($query, $value);
                 } elseif ($key == 'family_id') {
-                    $this->filterFamily($query, $value);
+                    $this->filterFamilies($query, $value);
                 } elseif ($key == 'member_id') {
                     $this->filterMember($query, $value);
                 } elseif ($key == 'quest_element_id') {
@@ -539,82 +534,6 @@ trait HasFilters
     }
 
     /**
-     * Filter characters on a single race
-     */
-    protected function filterRace(Builder $query, ?string $value = null): void
-    {
-        $campaign = CampaignLocalization::getCampaign();
-        $ids = [$value];
-        if ($this->filterOption('exclude')) {
-            if (auth()->check() && auth()->user()->can('admin', $campaign)) {
-                $query->whereRaw('(select count(*) from character_race as cr where cr.character_id = ' .
-                    $this->getTable() . '.id and cr.race_id = ' . ((int) $value) . ') = 0');
-            } else {
-                $query->whereRaw('(select count(*) from character_race as cr where cr.character_id = ' .
-                    $this->getTable() . '.id and cr.race_id = ' . ((int) $value) . ' and cr.is_private = 0) = 0');
-            }
-
-            return;
-        } elseif ($this->filterOption('children')) {
-            $ids = Entity::where('entity_id', $value)
-                ->where('type_id', EntityTypeCode::Race->id())
-                ->with('descendantsAndSelf')
-                ->get()
-                ->flatMap(fn ($e) => $e->descendantsAndSelf->pluck('entity_id')->toArray())
-                ->unique()
-                ->toArray();
-        }
-        $query
-            ->select($this->getTable() . '.*')
-            ->leftJoin('character_race as cr', function ($join) {
-                $join->on('cr.character_id', '=', $this->getTable() . '.id');
-            })->whereIn('cr.race_id', $ids);
-
-        if (auth()->guest() || ! auth()->user()->can('admin', $campaign)) {
-            $query->where('cr.is_private', false);
-        }
-        $query->distinct();
-    }
-
-    /**
-     * Filter characters on a single family
-     */
-    protected function filterFamily(Builder $query, ?string $value = null): void
-    {
-        $campaign = CampaignLocalization::getCampaign();
-        $privateConstraint = auth()->guest() || ! auth()->user()->can('admin', $campaign)
-            ? ' and cf.is_private = 0'
-            : '';
-        $ids = [$value];
-        if ($this->filterOption('exclude')) {
-            $query->whereRaw('(select count(*) from character_family as cf where cf.character_id = ' .
-                $this->getTable() . '.id and cf.family_id = ' . ((int) $value)
-                . $privateConstraint . ') = 0');
-
-            return;
-        } elseif ($this->filterOption('children')) {
-            $ids = Entity::where('entity_id', $value)
-                ->where('type_id', EntityTypeCode::Family->id())
-                ->with('descendantsAndSelf')
-                ->get()
-                ->flatMap(fn ($e) => $e->descendantsAndSelf->pluck('entity_id')->toArray())
-                ->unique()
-                ->toArray();
-        }
-        $query
-            ->select($this->getTable() . '.*')
-            ->leftJoin('character_family as cf', function ($join) {
-                $join->on('cf.character_id', '=', $this->getTable() . '.id');
-            })->whereIn('cf.family_id', $ids);
-
-        if ($privateConstraint !== '') {
-            $query->where('cf.is_private', false);
-        }
-
-        $query->distinct();
-    }
-
-    /**
      * Filter on entities with specific tags
      */
     protected function filterTags(Builder $query, null|string|array $value = null): void
@@ -673,32 +592,12 @@ trait HasFilters
     {
         $key = Str::beforeLast($key, '_option');
 
-        // Handle locations filter through entity_locations
-        if ($key === 'locations' && in_array('locations', $fields)) {
-            $query
-                ->joinEntity()
-                ->leftJoin('entity_locations as el_none', 'el_none.entity_id', 'e.id')
-                ->whereNull('el_none.location_id');
-
-            return;
-        }
-
-        if (in_array($key, ['races', 'families', 'organisations'])) {
-            $names = ['races' => 'race_id', 'families' => 'family_id', 'organisations' => 'organisation_id'];
-            $key = $names[$key];
-        }
         // Validate the key is a filter
         if (! in_array($key, $fields)) {
             return;
         }
         // Left join shenanigans
-        if ($key === 'participants' && in_array('participants', $fields)) {
-            $query->whereNotIn($this->getTable() . '.id', function ($subquery) {
-                $subquery->select('event_participants.event_id')->from('event_participants')
-                    ->join('entities as participant_entities', 'participant_entities.id', '=', 'event_participants.entity_id')
-                    ->where('participant_entities.campaign_id', CampaignLocalization::getCampaign()->id);
-            });
-        } elseif (! in_array($key, ['race_id', 'family_id', 'tags', 'quest_element_id', 'member_id'])) {
+        if (! in_array($key, ['race_id', 'family_id', 'tags', 'quest_element_id', 'member_id'])) {
             if ($this->hasEntityBackedFields()) {
                 $query->joinEntity();
             }

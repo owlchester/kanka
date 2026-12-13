@@ -15,6 +15,29 @@ use Illuminate\Support\Str;
  */
 trait SortableTrait
 {
+    /**
+     * Get a list of sortable columns, based on some defaults and custom properties
+     */
+    public function sortableColumns(): array
+    {
+        $base = ['name', 'type', 'is_private'];
+        // Nested models can sort by parent name
+        if (method_exists($this, 'parent')) {
+            $base[] = 'parent.name';
+        }
+
+        return array_merge($this->customSortableColumns(), $base);
+    }
+
+    protected function customSortableColumns(): array
+    {
+        if (! property_exists($this, 'sortableColumns')) {
+            return [];
+        }
+
+        return $this->sortableColumns;
+    }
+
     public function scopeSort(Builder $query, array $filters, array $defaultOrder = [], ?array $fields = null): Builder
     {
         if (empty($filters)) {

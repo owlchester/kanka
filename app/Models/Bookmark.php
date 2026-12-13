@@ -9,11 +9,9 @@ use App\Models\Concerns\HasCampaign;
 use App\Models\Concerns\HasFilters;
 use App\Models\Concerns\HasSuggestions;
 use App\Models\Concerns\LastSync;
-use App\Models\Concerns\Orderable;
 use App\Models\Concerns\Privatable;
 use App\Models\Concerns\Sanitizable;
 use App\Models\Concerns\Searchable;
-use App\Models\Concerns\Sortable;
 use App\Models\Concerns\SortableTrait;
 use App\Models\Concerns\Taggable;
 use App\Observers\BookmarkObserver;
@@ -61,11 +59,9 @@ class Bookmark extends Model
     use HasFilters;
     use HasSuggestions;
     use LastSync;
-    use Orderable;
     use Privatable;
     use Sanitizable;
     use Searchable;
-    use Sortable;
     use SortableTrait;
     use Taggable;
 

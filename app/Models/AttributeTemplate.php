@@ -3,8 +3,6 @@
 namespace App\Models;
 
 use App\Enums\EntityTypeCode;
-use App\Models\Concerns\Acl;
-use App\Models\Concerns\HasCampaign;
 use App\Services\Attributes\RandomService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -18,8 +16,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class AttributeTemplate extends MiscModel
 {
-    use Acl;
-    use HasCampaign;
     use HasFactory;
 
     protected $fillable = [

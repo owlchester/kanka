@@ -165,9 +165,9 @@ Route::post('/security/generate2faSecret', [PasswordSecurityController::class, '
     ->name('settings.security.generate-2fa');
 
 // Verify 2FA if User has it enabled
-Route::post('/security/verify2fa', function () {
-    return redirect()->route('home');
-})->name('auth.verify-2fa')->middleware('2fa');
+Route::post('/security/verify2fa', [PasswordSecurityController::class, 'verify2fa'])
+    ->name('auth.verify-2fa')
+    ->middleware('2fa');
 
 /*Route::get('/security/verify2fa', function() {
     return redirect(URL()->previous());

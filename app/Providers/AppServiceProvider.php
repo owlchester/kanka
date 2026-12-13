@@ -3,26 +3,43 @@
 namespace App\Providers;
 
 use App\Auth\PassportTokenGuard;
+use App\Facades\CampaignLocalization;
 use App\Http\Validators\HashValidator;
 use App\Jobs\Search\MakeSearchable;
 use App\Models\User;
+use App\Renderers\DatagridRenderer;
 use App\Services\AttributeMentionService;
 use App\Services\Auth\DeviceService;
+use App\Services\Auth\IpResolver;
 use App\Services\BreadcrumbService;
 use App\Services\Caches\AdCacheService;
 use App\Services\Caches\CampaignCacheService;
 use App\Services\Caches\UserCacheService;
 use App\Services\Campaign\EntityTypeRegistry;
 use App\Services\Campaign\Import\ImportIdMapper;
+use App\Services\Campaign\LocalisationService;
 use App\Services\Campaign\ModuleService;
 use App\Services\DashboardService;
 use App\Services\DomainService;
+use App\Services\Entity\LoggerService;
+use App\Services\ImagesService;
 use App\Services\LimitService;
 use App\Services\Logs\ApiLogService;
+use App\Services\Logs\UserLoggerService;
+use App\Services\Mentions\MentionEditorRenderer;
+use App\Services\Mentions\MentionRenderer;
+use App\Services\Mentions\MentionRepository;
+use App\Services\MentionsService;
+use App\Services\Permissions\EntityPermission;
+use App\Services\Permissions\PermissionService;
+use App\Services\Permissions\RolePermission;
+use App\Services\TOC\TocSlugify;
+use App\Services\Tracking\DatalayerService;
 use App\View\Composers\EntryWorkspaceComposer;
 use Exception;
 use Illuminate\Contracts\Encryption\Encrypter;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -40,6 +57,7 @@ use League\OAuth2\Server\ResourceServer;
 use Livewire\Livewire;
 use Symfony\Component\Console\Exception\InvalidOptionException;
 use Symfony\Component\Process\Process;
+use TOC\MarkupFixer;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -53,11 +71,86 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(DashboardService::class);
         $this->app->scoped(DeviceService::class);
         $this->app->scoped(DomainService::class);
+        $this->app->scoped(EntityPermission::class);
         $this->app->scoped(EntityTypeRegistry::class);
         $this->app->scoped(ImportIdMapper::class);
         $this->app->scoped(LimitService::class);
         $this->app->scoped(ModuleService::class);
+        $this->app->scoped(PermissionService::class);
+        $this->app->scoped(RolePermission::class);
         $this->app->scoped(UserCacheService::class);
+
+        $this->app->scoped(DatagridRenderer::class, function () {
+            $service = new DatagridRenderer;
+            if (CampaignLocalization::hasCampaign()) {
+                $service->campaign(CampaignLocalization::getCampaign());
+            }
+
+            return $service;
+        });
+
+        $this->app->singleton(LocalisationService::class, function ($app) {
+            $service = new LocalisationService;
+            $service->request($app->make(Request::class));
+
+            return $service;
+        });
+
+        $this->app->singleton(DatalayerService::class, function ($app) {
+            $service = new DatalayerService;
+            $service->request($app->make(Request::class));
+
+            return $service;
+        });
+
+        $this->app->singleton(LoggerService::class, function () {
+            $s = new LoggerService;
+            if (auth()->check()) {
+                $s->user(auth()->user());
+            }
+
+            return $s;
+        });
+
+        $this->app->singleton(ImagesService::class, function ($app) {
+            $service = new ImagesService;
+            if (CampaignLocalization::hasCampaign()) {
+                $service->campaign(CampaignLocalization::getCampaign());
+            }
+            $service->request($app->make(Request::class));
+
+            return $service;
+        });
+
+        $this->app->singleton(MentionsService::class, function () {
+            $repository = new MentionRepository;
+            $service = new MentionsService(
+                new MarkupFixer(null, new TocSlugify),
+                $repository,
+                new MentionRenderer($repository),
+                new MentionEditorRenderer($repository),
+            );
+            if (CampaignLocalization::hasCampaign()) {
+                $service->campaign(CampaignLocalization::getCampaign());
+            }
+
+            return $service;
+        });
+
+        $this->app->singleton(UserLoggerService::class, fn ($app) => new UserLoggerService($app->make(IpResolver::class)));
+
+        $this->app->alias(AdCacheService::class, 'adcache');
+        $this->app->alias(CampaignCacheService::class, 'campaigncache');
+        $this->app->alias(LocalisationService::class, 'campaignlocalization');
+        $this->app->alias(DatagridRenderer::class, 'datagrid');
+        $this->app->alias(DatalayerService::class, 'datalayer');
+        $this->app->alias(LoggerService::class, 'entitylogger');
+        $this->app->alias(ImagesService::class, 'images');
+        $this->app->alias(MentionsService::class, 'mentions');
+        $this->app->alias(ModuleService::class, 'module');
+        $this->app->alias(PermissionService::class, 'permissions');
+        $this->app->alias(UserLoggerService::class, 'user_logger');
+        $this->app->alias(UserCacheService::class, 'usercache');
     }
 
     /**

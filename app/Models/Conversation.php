@@ -4,9 +4,6 @@ namespace App\Models;
 
 use App\Enums\ConversationTarget;
 use App\Enums\EntityTypeCode;
-use App\Models\Concerns\Acl;
-use App\Models\Concerns\HasCampaign;
-use App\Models\Concerns\Sanitizable;
 use App\Observers\ConversationObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Collection;
@@ -28,10 +25,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[ObservedBy(ConversationObserver::class)]
 class Conversation extends MiscModel
 {
-    use Acl;
-    use HasCampaign;
     use HasFactory;
-    use Sanitizable;
 
     protected $fillable = [
         'campaign_id',
@@ -57,10 +51,6 @@ class Conversation extends MiscModel
     protected array $sortableColumns = [
         'target_id',
         'colour',
-    ];
-
-    protected array $sanitizable = [
-        'name',
     ];
 
     /**
