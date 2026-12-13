@@ -16,7 +16,7 @@ class OTP
      */
     public function handle($request, Closure $next)
     {
-        if (! config('google2fa.enabled')) {
+        if (! config('google2fa.enabled') || auth()->guest()) {
             return $next($request);
         }
         if ($request->is('settings/security/cancel2fa')) {

@@ -153,7 +153,8 @@ class Map extends MiscModel
     public function markers(): HasMany
     {
         return $this->hasMany(MapMarker::class, 'map_id', 'id')
-            ->with(['entity', 'entity.entityType', 'group', 'map', 'entity.image']);
+            ->with(['entity', 'entity.entityType', 'entity.child', 'group', 'entity.image'])
+            ->chaperone('map');
     }
 
     /**

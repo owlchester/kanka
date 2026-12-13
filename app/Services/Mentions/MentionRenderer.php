@@ -51,8 +51,8 @@ class MentionRenderer
 
     public function render(string $text, ?Campaign $campaign, MentionRenderOptions $options): string
     {
-        if ($text === '') {
-            return '';
+        if ($text === '' || ! str_contains($text, '[')) {
+            return $text;
         }
 
         $this->repository->preloadFromText($text, $campaign);

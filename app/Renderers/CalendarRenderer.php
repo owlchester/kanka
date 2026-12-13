@@ -711,7 +711,7 @@ class CalendarRenderer
             ->with([
                 'remindable' => function (MorphTo $morphTo) {
                     $morphTo->morphWith([
-                        Entity::class => ['entityType', 'tags', 'image'],
+                        Entity::class => ['entityType', 'tags', 'image', 'child'],
                         Post::class => ['tags', 'entity'],
                     ]);
                 },

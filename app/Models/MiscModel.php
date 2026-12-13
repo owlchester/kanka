@@ -96,6 +96,22 @@ abstract class MiscModel extends Model
     }
 
     /**
+     * Update the parent entity timestamp without triggering its observer cascade.
+     */
+    public function touchOwners(): void
+    {
+        if ($this->relationLoaded('entity')) {
+            $this->entity?->touchQuietly();
+
+            return;
+        }
+
+        $this->entity()->withoutGlobalScopes()->update([
+            'updated_at' => $this->freshTimestampString(),
+        ]);
+    }
+
+    /**
      * Determine if model inheriting miscModel has an actual entity
      */
     public function hasEntity(): bool

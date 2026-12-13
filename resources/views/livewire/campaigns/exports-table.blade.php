@@ -40,7 +40,7 @@
                 </th>
             </tr>
         </thead>
-        <tbody wire:poll.{{$updateInterval}}s>
+        <tbody @if ($hasActiveExports) wire:poll.{{ $updateInterval }}s @endif>
             @forelse ($campaignExports as $campaignExport)
                 <tr>
                     <td>{{ $this->status($campaignExport) }}</td>

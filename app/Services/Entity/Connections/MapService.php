@@ -180,30 +180,44 @@ class MapService
      */
     protected function addRelationsForEntities(iterable $entities): self
     {
-        $owners = [];
+        $ids = [];
         foreach ($entities as $entity) {
-            if (Arr::has($this->entityIds, (string) $entity->id)) {
+            $ids[] = $entity->id;
+        }
+
+        return $this->addRelationsForEntityIds($ids);
+    }
+
+    /**
+     * Load relations for multiple owner IDs in one query.
+     *
+     * @param  array<int, int>  $entityIds
+     */
+    protected function addRelationsForEntityIds(array $entityIds): self
+    {
+        $ownerIds = [];
+        foreach ($entityIds as $id) {
+            if (isset($this->entityIds[$id])) {
                 continue;
             }
 
-            $this->entityIds[$entity->id] = true;
-            $owners[$entity->id] = $entity;
+            $this->entityIds[$id] = true;
+            $ownerIds[] = $id;
         }
 
-        if ($owners === []) {
+        if ($ownerIds === []) {
             return $this;
         }
 
         $relations = Relation::query()
-            ->whereIn('owner_id', array_keys($owners))
+            ->whereIn('owner_id', $ownerIds)
             ->select('relations.*')
             ->with(['target', 'target.entityType', 'target.child', 'mirror', 'target.image'])
             ->has('target')
-            ->leftJoin('entities as t', 't.id', '=', 'relations.target_id')
             ->get()
             ->groupBy('owner_id');
 
-        foreach ($owners as $ownerId => $owner) {
+        foreach ($ownerIds as $ownerId) {
             foreach ($relations->get($ownerId, []) as $relation) {
                 if ($relation->target === null) {
                     continue;
@@ -216,7 +230,7 @@ class MapService
                     }
                 }
                 // Relation already loaded
-                if (in_array($relation->id, $this->relationIds)) {
+                if (isset($this->relationIds[$relation->id])) {
                     continue;
                 }
 
@@ -246,7 +260,7 @@ class MapService
                 if ($relation->isMirrored() && $relation->mirror && $relation->relation && $relation->relation == $relation->mirror->relation) {
                     $this->mirrors[$relation->id . '-' . $relation->mirror_id] = true;
                 }
-                $this->relationIds[] = $relation->id;
+                $this->relationIds[$relation->id] = true;
             }
         }
 
@@ -266,9 +280,11 @@ class MapService
         if (! $this->hasUser() || ! $this->user->can('admin', $this->campaign)) {
             $families->wherePivot('is_private', false);
         }
+        $collected = [];
         foreach ($families->get() as $family) {
-            $this->addFamilyRelations($family);
+            $collected = array_merge($collected, $this->addFamilyRelations($family));
         }
+        $this->addRelationsForEntities($collected);
 
         return $this;
     }
@@ -283,9 +299,10 @@ class MapService
         if (! $this->hasUser() || ! $this->user->can('admin', $this->campaign)) {
             $races->wherePivot('is_private', false);
         }
+        $collected = [];
         foreach ($races->get() as $race) {
-            $this->addEntity($race->entity)
-                ->addRelations($race->entity);
+            $this->addEntity($race->entity);
+            $collected[] = $race->entity;
 
             $this->relations[] = [
                 'source' => $this->entity->id,
@@ -297,19 +314,22 @@ class MapService
                 'shape' => 'none',
             ];
         }
+        $this->addRelationsForEntities($collected);
 
         return $this;
     }
 
     /**
      * Add the family or a character and the family's members
+     *
+     * @return array<int, Entity>
      */
-    protected function addFamilyRelations(Family $family)
+    protected function addFamilyRelations(Family $family): array
     {
         /** @var Family $family */
-        $this->addEntity($family->entity)->addRelations($family->entity);
+        $this->addEntity($family->entity);
 
-        $this->addFamilyMembers($family);
+        return array_merge([$family->entity], $this->collectFamilyMembers($family));
     }
 
     /**
@@ -342,9 +362,12 @@ class MapService
         }
         $this->addEntity($organisation->entity);
 
+        $collected = [];
         /** @var OrganisationMember $member */
         foreach ($organisation->members()->with(['character.entity', 'character.entity.image', 'character.entity.entityType'])->has('character.entity')->get() as $member) {
             if (empty($member->character->entity)) {
+                $this->addRelationsForEntities($collected);
+
                 return;
             }
             if (isset($this->orgMembers[$member->id])) {
@@ -365,8 +388,9 @@ class MapService
             ];
 
             // Show relations of org members if the target is shown here
-            $this->addRelations($member->character->entity);
+            $collected[] = $member->character->entity;
         }
+        $this->addRelationsForEntities($collected);
     }
 
     /**
@@ -426,8 +450,7 @@ class MapService
             ->loadRelations();
 
         if ($this->withRelated()) {
-            $this->relatedRelations()
-                ->addItems()
+            $this->addItems()
                 ->addFamilies()
                 ->addJournals()
                 ->addLocationQuests()
@@ -489,11 +512,21 @@ class MapService
      */
     protected function addFamilyMembers(Family $family): self
     {
+        $this->addRelationsForEntities($this->collectFamilyMembers($family));
+
+        return $this;
+    }
+
+    /**
+     * @return array<int, Entity>
+     */
+    protected function collectFamilyMembers(Family $family): array
+    {
+        $collected = [];
         /** @var Character $member */
         foreach ($family->members()->with(['entity', 'entity.image', 'entity.entityType'])->has('entity')->get() as $member) {
-            $this
-                ->addEntity($member->entity, Avatar::for($member->entity)->campaignDefault()->size(192)->thumbnail())
-                ->addRelations($member->entity);
+            $this->addEntity($member->entity, Avatar::for($member->entity)->campaignDefault()->size(192)->thumbnail());
+            $collected[] = $member->entity;
 
             // Add relation
             $this->relations[] = [
@@ -507,7 +540,7 @@ class MapService
             ];
         }
 
-        return $this;
+        return $collected;
     }
 
     /**
@@ -518,9 +551,9 @@ class MapService
         /** @var Location $location */
         $location = $this->entity->child;
 
-        foreach ($this->locationConnections->entities($location, Family::class, ['image', 'entityType']) as $family) {
+        $families = $this->locationConnections->entities($location, Family::class, ['image', 'entityType', 'child']);
+        foreach ($families as $family) {
             $this->addEntity($family);
-            $this->addRelations($family);
 
             $this->relations[] = [
                 'source' => $family->id,
@@ -532,6 +565,7 @@ class MapService
                 'shape' => 'triangle',
             ];
         }
+        $this->addRelationsForEntities($families);
 
         return $this;
     }
@@ -543,10 +577,10 @@ class MapService
 
         /** @var OrganisationMember[] $members */
         $members = $organisation->members()->with(['character', 'character.entity', 'character.entity.image', 'character.entity.entityType'])->has('character')->has('character.entity')->get();
+        $collected = [];
         foreach ($members as $member) {
-            $this
-                ->addEntity($member->character->entity, Avatar::for($member->character->entity)->campaignDefault()->size(192)->thumbnail())
-                ->addRelations($member->character->entity);
+            $this->addEntity($member->character->entity, Avatar::for($member->character->entity)->campaignDefault()->size(192)->thumbnail());
+            $collected[] = $member->character->entity;
 
             // Add relation
             $this->relations[] = [
@@ -559,6 +593,7 @@ class MapService
                 'shape' => 'none',
             ];
         }
+        $this->addRelationsForEntities($collected);
 
         return $this;
     }
@@ -708,7 +743,7 @@ class MapService
         }
 
         /** @var Entity $related */
-        foreach ($this->entity->children()->with(['image', 'entityType'])->get() as $related) {
+        foreach ($this->entity->children()->with(['image', 'entityType', 'child'])->get() as $related) {
             $this->addEntity($related);
             $this->relations[] = [
                 'target' => $this->entity->id,
@@ -767,7 +802,7 @@ class MapService
     protected function addMapMarkers(): self
     {
         /** @var MapMarker $related */
-        foreach ($this->entity->mapMarkers()->with(['map', 'map.entity', 'map.entity.image'])->has('map')->has('map.entity')->get() as $related) {
+        foreach ($this->entity->mapMarkers()->with(['map', 'map.entity', 'map.entity.image', 'map.entity.entityType'])->has('map')->has('map.entity')->get() as $related) {
             $this->addEntity($related->map->entity);
             $this->relations[] = [
                 'source' => $this->entity->id,
@@ -826,12 +861,13 @@ class MapService
     protected function addEntityLocations(): self
     {
         $locations = $this->entity->locations()
-            ->with(['entity.image'])
+            ->with(['entity', 'entity.image', 'entity.entityType'])
             ->get();
+        $collected = [];
         foreach ($locations as $location) {
             $entity = $location->entity;
             $this->addEntity($entity);
-            $this->addRelations($entity);
+            $collected[] = $entity;
 
             $this->relations[] = [
                 'source' => $entity->id,
@@ -843,6 +879,7 @@ class MapService
                 'shape' => 'triangle',
             ];
         }
+        $this->addRelationsForEntities($collected);
 
         return $this;
     }
@@ -884,9 +921,10 @@ class MapService
             return $this;
         }
 
+        $collected = [];
         foreach ($child->locations()->with(['entity', 'entity.image', 'entity.entityType'])->has('entity')->get() as $subrace) {
             $this->addEntity($subrace->entity);
-            $this->addRelations($subrace->entity);
+            $collected[] = $subrace->entity;
 
             $this->relations[] = [
                 'source' => $subrace->entity->id,
@@ -898,6 +936,7 @@ class MapService
                 'shape' => 'triangle',
             ];
         }
+        $this->addRelationsForEntities($collected);
 
         return $this;
     }
@@ -909,15 +948,11 @@ class MapService
     {
         // Go through the entities loaded and re-check their relations
         $relatedEntityIds = [];
-        /** @var Relation $relation */
         foreach ($this->relations as $relation) {
-            $relatedEntityIds[] = $relation['target'];
+            $relatedEntityIds[] = (int) $relation['target'];
         }
 
-        $entities = Entity::whereIn('id', $relatedEntityIds)->get();
-        $this->addRelationsForEntities($entities);
-
-        return $this;
+        return $this->addRelationsForEntityIds($relatedEntityIds);
     }
 
     /**
@@ -930,7 +965,7 @@ class MapService
         }
 
         /** @var EntityMention[] $mentions */
-        $mentions = $this->entity->targetMentions()->with(['entity', 'entity.image', 'entity.entityType'])
+        $mentions = $this->entity->targetMentions()->with(['entity', 'entity.image', 'entity.entityType', 'entity.child'])
             ->has('entity')
             ->whereNotNull('entity_id')
             ->get();
@@ -1008,10 +1043,11 @@ class MapService
             ->locations()
             ->with(['entity', 'entity.image', 'entity.entityType'])->has('entity')
             ->get();
+        $collected = [];
         /** @var Location $sub */
         foreach ($locations as $sub) {
             $this->addEntity($sub->entity);
-            $this->addRelations($sub->entity);
+            $collected[] = $sub->entity;
 
             $this->relations[] = [
                 'source' => $sub->entity->id,
@@ -1023,6 +1059,7 @@ class MapService
                 'shape' => 'triangle',
             ];
         }
+        $this->addRelationsForEntities($collected);
 
         return $this;
     }

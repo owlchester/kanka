@@ -156,6 +156,10 @@ class MentionsService
 
     protected function renderDisplay(string $text, MentionRenderOptions $options): string
     {
+        if ($text === '') {
+            return '';
+        }
+
         $campaign = isset($this->campaign) ? $this->campaign : null;
 
         $text = $this->renderer->render($text, $campaign, $options);
@@ -169,6 +173,10 @@ class MentionsService
 
     protected function renderAttributes(string $text): string
     {
+        if (stripos($text, '{attribute:') === false) {
+            return $text;
+        }
+
         $this->repository->preloadAttributesFromText($text);
 
         return (string) preg_replace_callback('`\{attribute:(.*?)\}`i', function (array $matches): string {
@@ -193,6 +201,10 @@ class MentionsService
      */
     protected function renderTableOfContents(string $text): string
     {
+        if (! str_contains($text, '{table-of-contents}') && ! preg_match('/<h[1-6]\b/i', $text)) {
+            return $text;
+        }
+
         $text = $this->markupFixer->fix($text);
 
         if (! Str::contains($text, '{table-of-contents}')) {

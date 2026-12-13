@@ -34,17 +34,27 @@ trait SubEntityScopes
             'entity.header',
             'entity.entityType',
             'entity.tags',
-            'entity.posts', 'entity.posts.permissions',
-            'entity.reminders',
-            'entity.relationships', 'entity.attributes', 'entity.inventories', 'entity.inventories',
-            'entity.assets',
-            'entity.abilities',
+            'entity.status',
         ];
 
-        if (method_exists($this, 'ancestors')) {
-            $relations[] = 'ancestors';
-            $relations[] = 'children';
+        if ((bool) request()->get('related', false)) {
+            $relations = array_merge($relations, [
+                'entity.posts',
+                'entity.posts.permissions',
+                'entity.reminders',
+                'entity.relationships',
+                'entity.attributes',
+                'entity.inventories',
+                'entity.assets',
+                'entity.abilities',
+            ]);
+
+            if (method_exists($this, 'ancestors')) {
+                $relations[] = 'entity.ancestors';
+                $relations[] = 'entity.children';
+            }
         }
+
         $relations = array_merge($relations, $this->apiRelations());
 
         return $query

@@ -12,7 +12,7 @@ class ReminderObserver
 {
     public function saving(Reminder $reminder)
     {
-        if ($reminder->comment !== null) {
+        if ($reminder->comment !== null && $reminder->isDirty('comment')) {
             $reminder->comment = Purify::clean($reminder->comment);
         }
 

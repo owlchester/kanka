@@ -69,32 +69,23 @@ class EntityMappingService
             ->entry();
     }
 
-    protected function createNewMention(int $target): void
+    protected function isSelfTarget(int $target): bool
     {
         if ($this->model instanceof Post) {
-            if ($this->model->entity_id == $target) {
-                return;
-            }
-        } elseif ($this->model instanceof TimelineElement) {
-            if ($this->model->timeline_id == $target) {
-                return;
-            }
-        } elseif ($this->model instanceof QuestElement) {
-            if ($this->model->quest_id == $target) {
-                return;
-            }
-        } elseif (! $this->model instanceof Campaign && ! $this->model instanceof MapMarker) {
+            return $this->model->entity_id == $target;
+        }
+        if ($this->model instanceof TimelineElement) {
+            return $this->model->timeline_id == $target;
+        }
+        if ($this->model instanceof QuestElement) {
+            return $this->model->quest_id == $target;
+        }
+        if (! $this->model instanceof Campaign && ! $this->model instanceof MapMarker) {
             // @phpstan-ignore-next-line
-            if ($this->model->id == $target) {
-                return;
-            }
+            return $this->model->id == $target;
         }
 
-        $mention = new EntityMention;
-        $mention->mentionable()->associate($this->model);
-        $mention->entity_id = $this->resolveEntityId();
-        $mention->target_id = $target;
-        $mention->save();
+        return false;
     }
 
     protected function resolveEntityId(): ?int
@@ -121,12 +112,14 @@ class EntityMappingService
         if (! method_exists($this->model, 'imageMentions')) {
             return $this;
         }
+
         $images = [];
         if ($this->model instanceof Entity) {
             $images = $this->extractImages($this->entity()->entry);
         } elseif ($this->model instanceof Post) {
             $images = $this->extractImages($this->post()->entry);
         }
+
         $this->existingTargets = [];
         if ($this->model instanceof Entity) {
             /** @var ImageMention $map */
@@ -139,45 +132,55 @@ class EntityMappingService
             }
         }
 
-        foreach ($images as $data) {
-            $id = $data;
+        $imageIds = array_values(array_unique(array_filter($images)));
+        if ($imageIds !== []) {
+            $campaignId = $this->model instanceof Post
+                ? $this->post()->entity->campaign_id
+                : $this->entity()->campaign_id;
 
-            // Determine the real campaign id from the model.
-            if ($this->model instanceof Post) {
-                $campaignId = $this->post()->entity->campaign_id;
-            } else {
-                $campaignId = $this->entity()->campaign_id;
-            }
+            $validIds = Image::where('campaign_id', $campaignId)
+                ->whereIn('id', $imageIds)
+                ->pluck('id')
+                ->all();
 
-            /** @var ?Image $target */
-            $target = Image::where([
-                'id' => $id,
-                'campaign_id' => $campaignId,
-            ])->first();
-            if (! $target) {
-                continue;
-            }
-            // Don't map the same image multiple times
-            if (! empty($this->existingTargets[$target->id])) {
-                if ($this->model instanceof Post && $this->existingTargets[$target->id]->post_id == $this->model->id) {
-                    unset($this->existingTargets[$target->id]);
-                    $this->updatedImages++;
+            $now = now();
+            $postId = $this->model instanceof Post ? $this->model->id : null;
+            $entityId = $this->model instanceof Post ? $this->model->entity_id : $this->model->id;
+            $toInsert = [];
 
-                    continue;
-                } elseif ($this->model instanceof Entity && ! $this->existingTargets[$target->id]->post_id) {
-                    unset($this->existingTargets[$target->id]);
-                    $this->updatedImages++;
+            foreach ($validIds as $targetId) {
+                if (! empty($this->existingTargets[$targetId])) {
+                    $existing = $this->existingTargets[$targetId];
+                    if (
+                        ($this->model instanceof Post && $existing->post_id == $this->model->id)
+                        || ($this->model instanceof Entity && ! $existing->post_id)
+                    ) {
+                        unset($this->existingTargets[$targetId]);
+                        $this->updatedImages++;
 
-                    continue;
+                        continue;
+                    }
                 }
+
+                $toInsert[] = [
+                    'image_id' => $targetId,
+                    'entity_id' => $entityId,
+                    'post_id' => $postId,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+                $this->createdImages++;
             }
-            $this->createNewImageMention($target->id);
+
+            if ($toInsert !== []) {
+                ImageMention::insert($toInsert);
+            }
         }
 
-        // Existing mappings that are no longer needed
-        foreach ($this->existingTargets as $targetId => $map) {
-            $map->delete();
-            $this->deletedImages++;
+        if ($this->existingTargets !== []) {
+            $staleIds = array_map(fn (ImageMention $map): int => $map->id, $this->existingTargets);
+            ImageMention::whereIn('id', $staleIds)->delete();
+            $this->deletedImages += count($staleIds);
         }
 
         return $this;
@@ -197,6 +200,11 @@ class EntityMappingService
         // @phpstan-ignore-next-line
         $tooltipMentions = $this->extract($this->model->{$this->model->tooltipFieldName()});
         $mentions = array_merge($tooltipMentions, $entryMentions);
+
+        $orderedTargets = [];
+        $entityIds = [];
+        $postIds = [];
+
         foreach ($mentions as $data) {
             $type = $data['type'];
             $id = $data['id'];
@@ -207,69 +215,91 @@ class EntityMappingService
                 continue;
             }
             $id = (int) $id;
-            if (empty($id)) {
+            if (empty($id) || $type == 'campaign') {
                 continue;
             }
 
-            $singularType = $type;
-
-            // If we're targeting a campaign, no support for auto-updates
-            if ($singularType == 'campaign') {
-                continue;
+            $isPost = $type === 'post';
+            $orderedTargets[] = ['id' => $id, 'is_post' => $isPost];
+            if ($isPost) {
+                $postIds[$id] = $id;
+            } else {
+                $entityIds[$id] = $id;
             }
-            $target = null;
-
-            /** @var ?Entity $target */
-            $target = $this->getTarget($id, $singularType === 'post');
-            if (! $target) {
-                continue;
-            }
-
-            // If already mentioned, don't create more mentions
-            if (in_array($target->id, $alreadyMentioned)) {
-                $alreadyMentioned[] = $target->id;
-
-                continue;
-            }
-            // Do we already have this mention mapped?
-            if (! empty($this->existingTargets[$target->id])) {
-                $alreadyMentioned[] = $target->id;
-                // $this->log("- already have mapping");
-                unset($this->existingTargets[$target->id]);
-
-                continue;
-            }
-            $alreadyMentioned[] = $target->id;
-
-            // If a same target is mentioned multiple times, don't create a new mention each time
-            $this->createNewMention($target->id);
         }
 
-        // Existing mappings that are no longer needed
-        foreach ($this->existingTargets as $targetId => $map) {
-            $map->delete();
+        if ($orderedTargets !== []) {
+            $campaignId = $this->campaignID();
+
+            $validEntityIds = $entityIds !== []
+                ? array_flip(
+                    Entity::where('campaign_id', $campaignId)
+                        ->whereIn('id', array_values($entityIds))
+                        ->pluck('id')
+                        ->all()
+                )
+                : [];
+
+            $postTargetMap = [];
+            if ($postIds !== []) {
+                $posts = Post::whereIn('id', array_values($postIds))
+                    ->with('entity:id,campaign_id')
+                    ->get();
+                foreach ($posts as $post) {
+                    if ($post->entity && $post->entity->campaign_id === $campaignId) {
+                        $postTargetMap[$post->id] = $post->entity->id;
+                    }
+                }
+            }
+
+            $now = now();
+            $resolvedEntityId = $this->resolveEntityId();
+            $mentionableType = $this->model->getMorphClass();
+            $mentionableId = $this->model->getKey();
+            $toInsert = [];
+
+            foreach ($orderedTargets as $entry) {
+                $targetId = $entry['is_post']
+                    ? ($postTargetMap[$entry['id']] ?? null)
+                    : (isset($validEntityIds[$entry['id']]) ? $entry['id'] : null);
+
+                if ($targetId === null || isset($alreadyMentioned[$targetId])) {
+                    continue;
+                }
+
+                $alreadyMentioned[$targetId] = true;
+
+                if (! empty($this->existingTargets[$targetId])) {
+                    unset($this->existingTargets[$targetId]);
+
+                    continue;
+                }
+
+                if ($this->isSelfTarget($targetId)) {
+                    continue;
+                }
+
+                $toInsert[] = [
+                    'mentionable_type' => $mentionableType,
+                    'mentionable_id' => $mentionableId,
+                    'entity_id' => $resolvedEntityId,
+                    'target_id' => $targetId,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
+
+            if ($toInsert !== []) {
+                EntityMention::insert($toInsert);
+            }
+        }
+
+        if ($this->existingTargets !== []) {
+            $staleIds = array_map(fn (EntityMention $map): int => $map->id, $this->existingTargets);
+            EntityMention::whereIn('id', $staleIds)->delete();
         }
 
         return $this;
-    }
-
-    protected function getTarget(int $id, bool $isPost = false): ?Entity
-    {
-        if ($isPost) {
-            $post = Post::with('entity')->where([
-                'id' => $id,
-            ])->first();
-            if ($post && $post->entity && $post->entity->campaign_id === $this->campaignID()) {
-                return $post->entity;
-            }
-
-            return null;
-        }
-
-        return Entity::where([
-            'id' => $id,
-            'campaign_id' => $this->campaignID(),
-        ])->first();
     }
 
     protected function campaignID(): int
@@ -289,22 +319,6 @@ class EntityMappingService
 
         // @phpstan-ignore-next-line
         return $this->model->campaign_id;
-    }
-
-    protected function createNewImageMention(string $target): void
-    {
-        $mention = new ImageMention;
-
-        // Determine what kind of entity this is
-        if ($this->model instanceof Post) {
-            $mention->post_id = $this->model->id;
-            $mention->entity_id = $this->model->entity_id;
-        } elseif ($this->model instanceof Entity) {
-            $mention->entity_id = $this->model->id;
-        }
-        $mention->image_id = $target;
-        $mention->save();
-        $this->createdImages++;
     }
 
     protected function log(?string $message = null)

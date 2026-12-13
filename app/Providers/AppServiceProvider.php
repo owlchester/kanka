@@ -7,6 +7,7 @@ use App\Http\Validators\HashValidator;
 use App\Jobs\Search\MakeSearchable;
 use App\Models\User;
 use App\Services\AttributeMentionService;
+use App\Services\Auth\DeviceService;
 use App\Services\BreadcrumbService;
 use App\Services\Caches\AdCacheService;
 use App\Services\Caches\CampaignCacheService;
@@ -50,6 +51,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(BreadcrumbService::class);
         $this->app->scoped(CampaignCacheService::class);
         $this->app->scoped(DashboardService::class);
+        $this->app->scoped(DeviceService::class);
         $this->app->scoped(DomainService::class);
         $this->app->scoped(EntityTypeRegistry::class);
         $this->app->scoped(ImportIdMapper::class);

@@ -3,7 +3,6 @@
 namespace App\Services\Caches;
 
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Log;
 
 /**
  * Class BaseCache
@@ -35,10 +34,6 @@ abstract class BaseCache
      */
     protected function put(string $key, $data, int $ttl): bool
     {
-        Log::info(class_basename($this), [
-            'put' => $key,
-        ]);
-
         return Cache::put($key, $data, $ttl);
     }
 
@@ -48,10 +43,6 @@ abstract class BaseCache
      */
     protected function forever(string $key, $data, int $days = 7): bool
     {
-        Log::info(class_basename($this), [
-            'forever' => $key,
-        ]);
-
         return Cache::put($key, $data, $days * 86400);
     }
 

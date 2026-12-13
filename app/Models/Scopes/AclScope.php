@@ -99,20 +99,42 @@ class AclScope implements Scope
      */
     protected function applyToEntity(Builder $query, Entity $model): Builder
     {
+        $table = $model->getTable();
+        $allowedTypes = Permissions::allowedEntityTypes();
+        $deniedEntities = Permissions::deniedEntities();
+
         if (auth()->check()) {
-            Permissions::createTemporaryTable();
+            $allowedEntities = Permissions::allowedEntities();
+            if ($allowedEntities === [] && $allowedTypes === []) {
+                // @phpstan-ignore-next-line
+                return $query->private(false)->whereRaw('1 = 0');
+            }
+
+            if ($allowedEntities !== []) {
+                Permissions::createTemporaryTable();
+            }
 
             // @phpstan-ignore-next-line
             return $query
                 ->private(false)
-                ->where(function ($subquery) use ($model) {
-                    return $subquery
-                        ->where(function ($sub) use ($model) {
-                            return $sub
-                                ->whereRaw(DB::raw('EXISTS (SELECT * FROM tmp_permissions as perm WHERE perm.id = ' . $model->getTable() . '.id)'))
-                                ->orWhereIn($model->getTable() . '.type_id', Permissions::allowedEntityTypes());
-                        })
-                        ->whereNotIn($model->getTable() . '.id', Permissions::deniedEntities());
+                ->where(function ($subquery) use ($table, $allowedEntities, $allowedTypes, $deniedEntities) {
+                    $subquery->where(function ($sub) use ($table, $allowedEntities, $allowedTypes) {
+                        if ($allowedEntities !== [] && $allowedTypes !== []) {
+                            $sub
+                                ->whereRaw(DB::raw('EXISTS (SELECT 1 FROM tmp_permissions as perm WHERE perm.id = ' . $table . '.id)'))
+                                ->orWhereIn($table . '.type_id', $allowedTypes);
+                        } elseif ($allowedEntities !== []) {
+                            $sub->whereRaw(DB::raw('EXISTS (SELECT 1 FROM tmp_permissions as perm WHERE perm.id = ' . $table . '.id)'));
+                        } else {
+                            $sub->whereIn($table . '.type_id', $allowedTypes);
+                        }
+                    });
+
+                    if ($deniedEntities !== []) {
+                        $subquery->whereNotIn($table . '.id', $deniedEntities);
+                    }
+
+                    return $subquery;
                 });
         }
 
@@ -122,15 +144,20 @@ class AclScope implements Scope
         // @phpstan-ignore-next-line
         return $query
             ->private(false)
-            ->where(function ($subquery) use ($model, $publicRoleId) {
-                return $subquery
-                    ->where(function ($sub) use ($model, $publicRoleId) {
-                        return $sub
-                            ->whereRaw(DB::raw('EXISTS (SELECT * FROM campaign_permissions as perm WHERE perm.entity_id = ' . $model->getTable() . '.id AND perm.access = 1 AND perm.campaign_role_id = ' . $publicRoleId . ')'))
-                            // ->orWhereIn($model->getTable() . '.id', Permissions::allowedEntities())
-                            ->orWhereIn($model->getTable() . '.type_id', Permissions::allowedEntityTypes());
-                    })
-                    ->whereNotIn($model->getTable() . '.id', Permissions::deniedEntities());
+            ->where(function ($subquery) use ($table, $publicRoleId, $allowedTypes, $deniedEntities) {
+                $subquery->where(function ($sub) use ($table, $publicRoleId, $allowedTypes) {
+                    $sub->whereRaw(DB::raw('EXISTS (SELECT * FROM campaign_permissions as perm WHERE perm.entity_id = ' . $table . '.id AND perm.access = 1 AND perm.campaign_role_id = ' . $publicRoleId . ')'));
+
+                    if ($allowedTypes !== []) {
+                        $sub->orWhereIn($table . '.type_id', $allowedTypes);
+                    }
+                });
+
+                if ($deniedEntities !== []) {
+                    $subquery->whereNotIn($table . '.id', $deniedEntities);
+                }
+
+                return $subquery;
             });
     }
 
