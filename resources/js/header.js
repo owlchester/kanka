@@ -5,15 +5,29 @@ import NavSwitcher from "./components/layout/NavSwitcher.vue";
 import CommandCenter from "./components/search/CommandCenter.vue";
 import MobileNavigation from "./components/layout/MobileNavigation.vue";
 import vClickOutside from "click-outside-vue3";
+import { extractElementProps } from "./utility/extractElementProps.js";
 
-const app = createApp({});
-app.component('nav-toggler', NavToggler);
-app.component('nav-search', NavSearch);
-app.component('nav-switcher', NavSwitcher);
-app.component('command-center', CommandCenter);
-app.component('mobile-navigation', MobileNavigation);
-app.use(vClickOutside);
-app.mount('header');
+const headerMounts = [
+    { selector: 'nav-toggler', component: NavToggler },
+    { selector: 'nav-search', component: NavSearch },
+    { selector: 'command-center', component: CommandCenter },
+    { selector: 'nav-switcher', component: NavSwitcher, plugins: [vClickOutside] },
+    { selector: 'mobile-navigation', component: MobileNavigation, plugins: [vClickOutside] },
+];
+
+const header = document.querySelector('header');
+if (header) {
+    headerMounts.forEach(({ selector, component, plugins = [] }) => {
+        const el = header.querySelector(selector);
+        if (!el) {
+            return;
+        }
+        el.classList.add('contents');
+        const app = createApp(component, extractElementProps(el, component));
+        plugins.forEach((plugin) => app.use(plugin));
+        app.mount(el);
+    });
+}
 
 const sidebarActionEvents = {
     toggle: 'sidebar:toggle',

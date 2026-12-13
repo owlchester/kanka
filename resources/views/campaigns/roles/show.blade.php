@@ -125,3 +125,10 @@
         </p>
     </x-dialog>
 @endsection
+
+@if ($role->isPublic())
+    @section('scripts')
+        @parent
+        @vite('resources/js/campaign.js')
+    @endsection
+@endif

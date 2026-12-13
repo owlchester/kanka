@@ -142,3 +142,9 @@
 
 
 @includeIf($name . '.forms._tutorial')
+
+@section('scripts')
+    @parent
+    @vite('resources/js/calendar.js')
+    @vite('resources/js/forms/calendar-date.js')
+@endsection

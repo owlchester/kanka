@@ -10,3 +10,8 @@
         @include('campaigns.entity-types._editor')
     </x-form>
 @endsection
+
+@section('scripts')
+    @parent
+    @vite('resources/js/forms/category-statuses.js')
+@endsection

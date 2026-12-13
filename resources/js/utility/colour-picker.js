@@ -3,6 +3,7 @@ import Coloris from "@melloware/coloris";
 
 const RECENT_COLORS_KEY = 'recent_colors';
 const MAX_COLORS = 10;
+let colorisInitialized = false;
 
 // Function to update the swatches in Coloris
 function updateSwatches(colors) {
@@ -15,14 +16,17 @@ function updateSwatches(colors) {
 /**
  * Initiate color for the various fields
  */
-function initColourPicker() {
+export function initColourPicker() {
     const stored = localStorage.getItem(RECENT_COLORS_KEY);
     let recentColors = stored ? JSON.parse(stored) : [];
 
     // Set initial swatches
     //updateSwatches(recentColors);
 
-    Coloris.init();
+    if (!colorisInitialized) {
+        Coloris.init();
+        colorisInitialized = true;
+    }
     Coloris({
         el: '.spectrum',
         format: 'hex',
@@ -44,7 +48,7 @@ function initColourPicker() {
             });
         });
         input.addEventListener('change', function (e) {
-            const color = event.target.value;
+            const color = e.target.value;
 
             // Add the new color to the beginning of the array, avoiding duplicates
             recentColors = [color, ...recentColors.filter(c => c !== color)];
@@ -65,9 +69,3 @@ function initColourPicker() {
         });
     });
 }
-
-
-window.onEvent(function() {
-    initColourPicker();
-});
-initColourPicker();

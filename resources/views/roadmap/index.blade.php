@@ -2,6 +2,7 @@
 @extends('layouts.front', [
     'title' => __('footer.roadmap'),
     'skipPerf' => true,
+    'livewire' => true,
 ])
 
 

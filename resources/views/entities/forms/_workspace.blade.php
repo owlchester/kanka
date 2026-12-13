@@ -95,6 +95,7 @@
 
 @section('scripts')
     @parent
+    @vite('resources/js/calendar.js')
     @vite('resources/js/forms/entry-workspace.js')
     @if ($entityType->isCharacter())
         @vite('resources/js/forms/character.js')

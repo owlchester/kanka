@@ -1,5 +1,3 @@
-import Sortable from "sortablejs";
-
 /**
  * Register Modules change for campaign settings
  */
@@ -128,29 +126,34 @@ const toggleAllPublicRoles = (e) => {
 };
 
 const registerSidebarSetup = () => {
-    let nestedSortables = [].slice.call(document.querySelectorAll('.nested-sortable'));
-
-    // Loop through each nested sortable element
-    for (let i = 0; i < nestedSortables.length; i++) {
-        new Sortable(nestedSortables[i], {
-            group: 'nested',
-            handle: '.dnd-handle',
-            animation: 150,
-            fallbackOnBody: true,
-            swapThreshold: 0.65,
-
-            // Attempt to drag a filtered element
-            onMove: function (/**Event*/evt, /**Event*/originalEvent) {
-                let self = evt.dragged;
-                let target = evt.related;
-                let targetParentIsFixed = target.parentNode.closest('.fixed-position') != null;
-                if (self.classList.contains('fixed-position') && targetParentIsFixed) {
-                    return false;
-                }
-                return true;
-            },
-        });
+    const nestedSortables = [].slice.call(document.querySelectorAll('.nested-sortable'));
+    if (nestedSortables.length === 0) {
+        return;
     }
+
+    import('sortablejs').then(({ default: Sortable }) => {
+        // Loop through each nested sortable element
+        for (let i = 0; i < nestedSortables.length; i++) {
+            new Sortable(nestedSortables[i], {
+                group: 'nested',
+                handle: '.dnd-handle',
+                animation: 150,
+                fallbackOnBody: true,
+                swapThreshold: 0.65,
+
+                // Attempt to drag a filtered element
+                onMove: function (/**Event*/evt, /**Event*/originalEvent) {
+                    let self = evt.dragged;
+                    let target = evt.related;
+                    let targetParentIsFixed = target.parentNode.closest('.fixed-position') != null;
+                    if (self.classList.contains('fixed-position') && targetParentIsFixed) {
+                        return false;
+                    }
+                    return true;
+                },
+            });
+        }
+    });
 };
 
 

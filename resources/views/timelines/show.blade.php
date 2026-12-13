@@ -21,3 +21,8 @@
         @include('entities.components.pins')
     </div>
 </div>
+
+@section('scripts')
+    @parent
+    @vite('resources/js/timelines.js')
+@endsection

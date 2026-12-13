@@ -18,3 +18,8 @@
         ])
     </x-form>
 @endsection
+
+@section('scripts')
+    @parent
+    @vite('resources/js/webhooks.js')
+@endsection

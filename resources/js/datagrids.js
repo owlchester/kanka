@@ -142,12 +142,12 @@ const treeViewInit = () => {
 };
 
 
+export const initDatagridsLegacy = () => {
+    registerBulkActions();
+    registerBulkDelete();
+};
+
 registerBulkDelete();
 registerBulkActions();
 toggleCrudMultiDelete();
 treeViewInit();
-
-window.onEvent(function() {
-    registerBulkActions();
-    registerBulkDelete();
-});

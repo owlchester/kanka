@@ -34,3 +34,8 @@
 @endsection
 
 @include('editors.editor')
+
+@section('scripts')
+    @parent
+    @vite('resources/js/bookmarks.js')
+@endsection

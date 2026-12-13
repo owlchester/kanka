@@ -63,6 +63,14 @@ export default defineConfig({
                 'resources/js/campaigns/theme-builder.js',
                 'resources/js/campaigns/style-editor.js',
                 'resources/js/campaigns/import.js',
+                'resources/js/campaigns/sidebar.js',
+                'resources/js/campaign.js',
+                'resources/js/timelines.js',
+                'resources/js/webhooks.js',
+                'resources/js/bookmarks.js',
+                'resources/js/forms/category-statuses.js',
+                'resources/js/calendar.js',
+                'resources/js/forms/calendar-date.js',
                 'resources/js/jquery.js',
 
                 'resources/css/app.css',
@@ -126,8 +134,5 @@ export default defineConfig({
             '@codemirror/state',
             '@codemirror/view',
         ],
-        alias: {
-            'vue': 'vue/dist/vue.esm-bundler',
-        },
     },
 });

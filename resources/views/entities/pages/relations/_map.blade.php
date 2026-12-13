@@ -24,9 +24,9 @@ $pageUrl = isset($isPost) ? '' : route('entities.relations.index', [$campaign, $
         url="{{ route('entities.relations_map', [$campaign, $entity, 'option' => $option]) }}"
         page-url="{{ $pageUrl }}"
         empty-label="{{ __('entities/relations.empty') }}"
-        :option="@js($option ?? '')"
-        :labels="@js($options)"
-        :embedded="@js($isPost ?? false)"
+        :option='@json($option ?? "")'
+        :labels='@json($options)'
+        :embedded='@json($isPost ?? false)'
     ></relations-map>
 </div>
 

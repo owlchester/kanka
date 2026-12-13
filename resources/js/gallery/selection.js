@@ -1,13 +1,14 @@
 import { createApp } from 'vue'
 import Selection from "./Selection.vue"
 import { mountOnce } from '../utility/mountOnce'
+import { extractElementProps } from '../utility/extractElementProps'
 
-const loadGalleryWidget = () => {
+export const loadGallerySelection = () => {
     document.querySelectorAll('.gallery-selection').forEach(element => {
-        mountOnce(element, () => createApp({}).component('gallery-selection', Selection))
+        const tag = element.querySelector('gallery-selection')
+        if (!tag) {
+            return
+        }
+        mountOnce(element, () => createApp(Selection, extractElementProps(tag, Selection)))
     })
 }
-
-loadGalleryWidget()
-
-window.onEvent(loadGalleryWidget)

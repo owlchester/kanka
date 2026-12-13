@@ -49,7 +49,6 @@ if (!empty($themeOverride) && in_array($themeOverride, ['dark', 'midnight', 'bas
 @includeWhen(!config('fontawesome.pro_url') && config('fontawesome.kit'), 'layouts.scripts.fontawesome')
 
 @yield('scripts')
-@livewireScripts
 @yield('modals')
 @includeWhen(config('tracking.consent'), 'partials.cookieconsent')
 </body>

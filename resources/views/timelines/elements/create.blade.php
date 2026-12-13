@@ -31,3 +31,8 @@
     </x-box>
     </x-form>
 @endsection
+
+@section('scripts')
+    @parent
+    @vite('resources/js/timelines.js')
+@endsection

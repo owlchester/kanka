@@ -1,22 +1,25 @@
 import Sortable from 'sortablejs';
 
-window.initSortable = function() {
-    let dragndropArea = document.querySelectorAll('.sortable-elements');
+export function initSortable() {
+    const dragndropArea = document.querySelectorAll('.sortable-elements');
     if (dragndropArea.length === 0) {
         return;
     }
     dragndropArea.forEach((el) => {
-        let options = {};
+        if (el.dataset.sortableInit === '1') {
+            return;
+        }
+        el.dataset.sortableInit = '1';
+
+        const options = {};
 
         // Handle?
-        let handle = el.dataset.handle;
+        const handle = el.dataset.handle;
         if (handle) {
             options.handle = handle;
         }
 
         Sortable.create(el, options);
     });
-};
-
-window.initSortable();
+}
 

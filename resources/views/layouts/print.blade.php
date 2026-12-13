@@ -73,7 +73,6 @@ if (!empty($themeOverride) && in_array($themeOverride, ['dark', 'midnight', 'bas
     </div>
 
     @includeWhen(!config('fontawesome.pro_url') && config('fontawesome.kit'), 'layouts.scripts.fontawesome')
-    @vite('resources/js/app.js')
     @yield('scripts')
 </body>
 </html>

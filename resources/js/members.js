@@ -1,11 +1,7 @@
 import TomSelect from 'tom-select';
 import { createRemotePagination } from './components/tomSelectPagination.js';
 
-window.onEvent(function () {
-    initFormMembersSelect();
-});
-
-const initFormMembersSelect = () => {
+export const initFormMembersSelect = () => {
     document.querySelectorAll('.form-members').forEach((form) => {
         if (form.tomselect) {
             return;

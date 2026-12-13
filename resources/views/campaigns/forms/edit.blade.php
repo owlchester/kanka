@@ -35,3 +35,8 @@
     @parent
     @includeWhen(!empty($editingUsers) && !empty($model), 'cruds.forms.edit_warning', ['model' => $model])
 @endsection
+
+@section('scripts')
+    @parent
+    @vite('resources/js/campaign.js')
+@endsection

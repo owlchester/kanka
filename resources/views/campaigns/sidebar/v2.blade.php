@@ -161,3 +161,8 @@
         @endif
     @endsection
 @endif
+
+@section('scripts')
+    @parent
+    @vite('resources/js/campaigns/sidebar.js')
+@endsection

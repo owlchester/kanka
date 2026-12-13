@@ -40,3 +40,9 @@ if (!empty($redirect)) {
     </div>
 </div>
 
+@section('scripts')
+    @parent
+    @vite('resources/js/calendar.js')
+    @vite('resources/js/forms/calendar-date.js')
+@endsection
+

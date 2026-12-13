@@ -221,9 +221,9 @@ const checkedModels = (datagrid) => {
     return models;
 };
 
+export const initDatagrids2 = () => {
+    initDatagrids();
+};
+
 initOnloadDatagrids();
 initDatagrids();
-
-window.onEvent(function() {
-    initDatagrids();
-});

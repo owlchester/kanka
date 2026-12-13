@@ -40,6 +40,7 @@
 
 @section('scripts')
     @parent
+    @vite('resources/js/timelines.js')
 @endsection
 
 @section('modals')

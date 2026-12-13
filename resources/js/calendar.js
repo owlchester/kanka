@@ -37,7 +37,10 @@ const initCalendarEventModal = () => {
     };
 
     // Use addEventListener instead of onchange property
-    recurring.addEventListener('change', toggleUntil);
+    if (recurring.dataset.loaded !== '1') {
+        recurring.dataset.loaded = '1';
+        recurring.addEventListener('change', toggleUntil);
+    }
 
     // Run immediately to sync UI with current value (e.g. editing an existing event)
     toggleUntil();
@@ -79,6 +82,4 @@ initCalendarEventBlock();
 registerKeyboardShortcuts();
 initCalendarEventModal();
 
-window.onEvent(function() {
-    initCalendarEventModal();
-});
+window.onEvent(initCalendarEventModal);

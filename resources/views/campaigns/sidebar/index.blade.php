@@ -157,3 +157,8 @@
     </x-dialog>
     </x-form>
 @endsection
+
+@section('scripts')
+    @parent
+    @vite('resources/js/campaign.js')
+@endsection

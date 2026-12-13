@@ -89,3 +89,9 @@
     @parent
     @includeWhen(!empty($editingUsers) && !empty($entity), 'cruds.forms.edit_warning', ['model' => $model])
 @endsection
+
+@section('scripts')
+    @parent
+    @vite('resources/js/calendar.js')
+    @vite('resources/js/forms/calendar-date.js')
+@endsection

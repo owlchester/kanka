@@ -1,6 +1,9 @@
 import { createApp } from 'vue'
 import Map from './components/relations/Map.vue'
+import { extractElementProps } from './utility/extractElementProps.js'
 
-const app = createApp({})
-app.component('relations-map', Map)
-app.mount('#relations-map')
+const container = document.getElementById('relations-map')
+const el = container?.querySelector('relations-map')
+if (container && el) {
+    createApp(Map, extractElementProps(el, Map)).mount(container)
+}

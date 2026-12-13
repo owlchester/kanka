@@ -114,3 +114,8 @@ use App\Facades\Datagrid ?>
     ]])
 
 @endsection
+
+@section('scripts')
+    @parent
+    @vite('resources/js/campaign.js')
+@endsection

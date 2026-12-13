@@ -17,3 +17,8 @@
 
 @include('editors.editor')
 
+@section('scripts')
+    @parent
+    @vite('resources/js/campaign.js')
+@endsection
+

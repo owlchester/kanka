@@ -5,9 +5,10 @@ let oldEra;
  */
 const registerElementForm = () => {
     const field = document.getElementById('element-era-id');
-    if (!field) {
+    if (!field || field.dataset.loaded === '1') {
         return;
     }
+    field.dataset.loaded = '1';
     oldEra = field.value;
     field.addEventListener('change', function () {
         // Load era list
@@ -47,3 +48,5 @@ const loadTimelineEra = (eraID) => {
 };
 
 registerElementForm();
+
+window.onEvent(registerElementForm);

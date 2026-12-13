@@ -15,39 +15,48 @@ import './keyboard';
 import './crud';
 import './entities';
 import './post';
-import './calendar';
-import './forms/calendar-date';
 import './keep-alive';
 import './quick-creator';
-import './datagrids';
-import './datagrids2';
 import './animations';
-import './bookmarks';
-import './webhooks';
-import './members';
-import './campaign';
 import './clipboard';
 import './toast';
 import './banner';
-import './timelines';
-import './utility/sortable';
 import './utility/formError';
 import './utility/dialog';
-import './utility/colour-picker';
 import './share';
 import './visibility-picker';
 
-if (document.getElementById('sidebar-v2-editor')) {
-    import('./campaigns/sidebar');
-}
-
 // VueJS elements
 import './header';
-import './gallery/selection';
-import './forms/entity-name';
-import './forms/category-statuses';
 import './utility/tippy';
 import './maintenance';
+
+window.initSortable = () => {
+    if (document.querySelector('.sortable-elements')) {
+        import('./utility/sortable').then((m) => m.initSortable());
+    }
+};
+
+const initDynamicModules = () => {
+    if (document.querySelector('.field-entity-name')) {
+        import('./forms/entity-name').then((m) => m.loadEntityName());
+    }
+    if (document.querySelector('.gallery-selection')) {
+        import('./gallery/selection').then((m) => m.loadGallerySelection());
+    }
+    if (document.querySelector('.spectrum')) {
+        import('./utility/colour-picker').then((m) => m.initColourPicker());
+    }
+    if (document.querySelector('.form-members')) {
+        import('./members').then((m) => m.initFormMembersSelect());
+    }
+    if (document.querySelector('[data-bulk-action], .bulk-print, input[name="model[]"], #datagrid-select-all, .list-treeview, .table-nested')) {
+        import('./datagrids').then((m) => m.initDatagridsLegacy());
+    }
+    if (document.querySelector('table[data-render="datagrid2"], [data-render="datagrid2-onload"]')) {
+        import('./datagrids2').then((m) => m.initDatagrids2());
+    }
+};
 
 import.meta.glob([
     '../images/**',
@@ -66,6 +75,7 @@ window.onEvent(function() {
     window.ajaxTooltip();
     window.initDropdowns();
     window.initSortable();
+    initDynamicModules();
     initAjaxPagination();
     initDynamicDelete();
     initImageRemoval();
@@ -108,6 +118,10 @@ const manageTabs = () => {
 
 const initImageRemoval = () => {
     document.querySelectorAll('[data-img="delete"]')?.forEach(function (preview) {
+        if (preview.dataset.loaded === '1') {
+            return;
+        }
+        preview.dataset.loaded = '1';
         preview.addEventListener('click', function (e) {
             e.preventDefault();
             document.querySelector('input[name=' + preview.dataset.target + ']').value = 1;
@@ -201,6 +215,10 @@ const initDynamicDelete = () => {
 const initDismissible = () => {
     const elements = document.querySelectorAll('[data-dismisses]');
     elements.forEach(el => {
+        if (el.dataset.loaded === '1') {
+            return;
+        }
+        el.dataset.loaded = '1';
         el.addEventListener('click', function (e) {
             e.preventDefault();
             let target = document.querySelector(this.dataset.dismisses);
@@ -216,9 +234,10 @@ const initDismissible = () => {
 
 const initPermBtn = () => {
     const btn = document.querySelector('.btn-manage-perm');
-    if (!btn) {
+    if (!btn || btn.dataset.loaded === '1') {
         return;
     }
+    btn.dataset.loaded = '1';
     btn.addEventListener('click', function (e) {
         e.preventDefault();
         window.closeDialog('primary-dialog');
@@ -230,6 +249,8 @@ const initPermBtn = () => {
 
 window.initForeignSelect();
 window.initDialogs();
+window.initSortable();
+initDynamicModules();
 
 manageTabs();
 

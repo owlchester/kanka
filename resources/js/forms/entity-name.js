@@ -2,15 +2,15 @@ import { createApp } from 'vue'
 import VueTippy from 'vue-tippy'
 import EntityName from "../components/fields/EntityName.vue"
 import { mountOnce } from '../utility/mountOnce'
+import { extractElementProps } from '../utility/extractElementProps'
 
-const loadWidget = () => {
+export const loadEntityName = () => {
     document.querySelectorAll('.field-entity-name').forEach(element => {
-        mountOnce(element, () => createApp({})
-            .use(VueTippy, { defaultProps: { interactive: true } })
-            .component('entity-name', EntityName))
+        const tag = element.querySelector('entity-name')
+        if (!tag) {
+            return
+        }
+        mountOnce(element, () => createApp(EntityName, extractElementProps(tag, EntityName))
+            .use(VueTippy, { defaultProps: { interactive: true } }))
     })
 }
-
-loadWidget()
-
-window.onEvent(loadWidget)

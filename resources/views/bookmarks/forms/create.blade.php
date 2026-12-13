@@ -35,3 +35,8 @@
 
 
 @includeIf($name . '.forms._tutorial')
+
+@section('scripts')
+    @parent
+    @vite('resources/js/bookmarks.js')
+@endsection

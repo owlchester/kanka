@@ -32,5 +32,6 @@
 
 @section('scripts')
     @parent
+    @vite('resources/js/campaign.js')
     @vite('resources/js/campaigns/style-editor.js')
 @endsection

@@ -1,8 +1,9 @@
 const initWebhooksForm = () => {
     let selector = document.getElementById('webhook-selector');
-    if (!selector) {
+    if (!selector || selector.dataset.loaded === '1') {
         return false;
     }
+    selector.dataset.loaded = '1';
     selector.addEventListener('change', function (e) {
         e.preventDefault();
         let selected = this.options[this.selectedIndex];
@@ -11,3 +12,5 @@ const initWebhooksForm = () => {
     });
 };
 initWebhooksForm();
+
+window.onEvent(initWebhooksForm);

@@ -2,7 +2,6 @@
 
 $cleanCanonical = \Illuminate\Support\Str::before(request()->fullUrl(), '%3');
 @endphp
-<html>
 <html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
@@ -63,7 +62,7 @@ $cleanCanonical = \Illuminate\Support\Str::before(request()->fullUrl(), '%3');
 
     @vite('resources/css/front.css')
     @includeWhen(config('fontawesome.pro_url') || !config('fontawesome.kit'), 'layouts.styles.fontawesome')
-    @livewireStyles
+    @if (!empty($livewire)) @livewireStyles @endif
     @yield('styles')
     @include('layouts.tracking.tracking', ['frontLayout' => true])
 </head>
@@ -84,6 +83,6 @@ $cleanCanonical = \Illuminate\Support\Str::before(request()->fullUrl(), '%3');
 <div id="dialog-backdrop" class="z-1000 fixed top-0 left-0 right-0 bottom-0 h-full w-full backdrop-blur-sm hidden" style="--tw-bg-opacity: 0.2"></div>
 @yield('modals')
 @yield('scripts')
-@livewireScripts
+@if (!empty($livewire)) @livewireScripts @endif
 </body>
 </html>

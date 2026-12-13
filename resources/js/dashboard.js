@@ -4,6 +4,7 @@ import VueTippy from 'vue-tippy'
 import OnboardingWidget from "./dashboards/widgets/onboarding-widget/OnboardingWidget.vue"
 import V4Walkthrough from "./dashboards/V4Walkthrough.vue"
 import vClickOutside from "click-outside-vue3"
+import { extractElementProps } from "./utility/extractElementProps.js"
 
 class DashboardManager {
     constructor() {
@@ -219,24 +220,24 @@ class DashboardManager {
 
     initOnboardingWidget() {
         const el = document.getElementById('onboarding-widget');
-        if (!el) {
+        const tag = el?.querySelector('onboarding-widget');
+        if (!el || !tag) {
             return;
         }
-        const app = createApp({});
-        app.use(VueTippy);
-        app.use(vClickOutside);
-        app.component('onboarding-widget', OnboardingWidget);
-        app.mount('#onboarding-widget');
+        createApp(OnboardingWidget, extractElementProps(tag, OnboardingWidget))
+            .use(VueTippy)
+            .use(vClickOutside)
+            .mount(el);
     }
 
     initV4Walkthrough() {
         const el = document.getElementById('v4-dashboard-welcome');
-        if (!el) {
+        const tag = el?.querySelector('v4-walkthrough');
+        if (!el || !tag) {
             return;
         }
-        const app = createApp({});
-        app.component('v4-walkthrough', V4Walkthrough);
-        app.mount('#v4-dashboard-welcome');
+        createApp(V4Walkthrough, extractElementProps(tag, V4Walkthrough))
+            .mount(el);
     }
 }
 
