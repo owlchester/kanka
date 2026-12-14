@@ -44,10 +44,13 @@ use App\Http\Controllers\Onboarding\QuickCreateController;
 use App\Http\Controllers\PresetController;
 use App\Http\Controllers\Templates\LoadController;
 use App\Http\Controllers\Widgets\CalendarWidgetController;
+use App\Http\Middleware\CachedResponse;
 use App\Models\PresetType;
 use Illuminate\Support\Facades\Route;
 
-Route::get('', [DashboardController::class, 'index'])->name('dashboard');
+Route::get('', [DashboardController::class, 'index'])
+    ->name('dashboard')
+    ->middleware(CachedResponse::class);
 
 Route::post('/follow', 'Campaign\FollowController@update')->name('campaign.follow');
 
