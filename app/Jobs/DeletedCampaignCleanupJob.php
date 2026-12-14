@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Models\Campaign;
+use App\Services\Search\SearchIndex;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -63,10 +64,12 @@ class DeletedCampaignCleanupJob implements ShouldQueue
             Storage::deleteDirectory('/campaigns/' . $this->campaignId);
         }
 
-        // Cleanup deleted campaign entries from meilisearch
-        $client = new Client(config('scout.meilisearch.host'), config('scout.meilisearch.key'));
-        $client->getKeys();
+        if (config('scout.driver') === 'meilisearch') {
+            // Cleanup deleted campaign entries from meilisearch
+            $client = new Client(config('scout.meilisearch.host'), config('scout.meilisearch.key'));
+            $client->getKeys();
 
-        $client->index('entities')->deleteDocuments(['filter' => 'campaign_id = ' . $this->campaignId]);
+            $client->index(SearchIndex::forCampaign($this->campaignId))->deleteDocuments(['filter' => 'campaign_id = ' . $this->campaignId]);
+        }
     }
 }

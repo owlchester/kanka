@@ -11,6 +11,12 @@ parameters to be set.
 
 While enabled, the full-text API endpoint (`/1.0/campaigns/{campaign}/fulltext-search`) returns HTTP `503` with a JSON `message` containing the localized maintenance notice. Before disabling the flag, confirm both queued jobs have drained and Meilisearch reports its index update tasks as successful.
 
+### Server Reinstall & Re-index Procedure
+
+1. **Reinstalling Meilisearch**: Set `SCOUT_DRIVER=null` and `SCOUT_SEARCH_MAINTENANCE=true` (refresh config cache with `sail artisan config:cache` or `sail artisan config:clear`, and restart queue workers) so neither search reads nor index writes/cleanups contact Meilisearch.
+2. **Re-indexing**: Set `SCOUT_DRIVER=meilisearch`, keep `SCOUT_SEARCH_MAINTENANCE=true` (and set `FULLTEXT_PREMIUM_ONLY=true` if only indexing premium campaigns), refresh config cache & restart workers, then run `sail artisan setup:meilisearch` and wait for queued jobs and Meilisearch tasks to finish.
+3. **Re-enabling search**: Set `SCOUT_SEARCH_MAINTENANCE=false` (refresh config cache & restart workers).
+
 `MEILISEARCH_HOST` is the url of the meilisearch server, where the requests will be sent to, by default its set to: `http://localhost:7700` which is usually the route for a local test setup.
 
 `MEILISEARCH_KEY` is the key/password which authorizes read/write to the meilisearch database, information on how to set it up can be found on Meilisearch's docs: `https://www.meilisearch.com/docs/learn/security/master_api_keys`.

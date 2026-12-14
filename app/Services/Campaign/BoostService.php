@@ -14,6 +14,8 @@ use App\Exceptions\Campaign\ExhaustedBoostsException;
 use App\Exceptions\Campaign\ExhaustedSuperboostsException;
 use App\Exceptions\TranslatableException;
 use App\Jobs\Campaigns\NotifyAdmins;
+use App\Jobs\Search\IndexCampaignSearchJob;
+use App\Jobs\Search\RemoveCampaignSearchJob;
 use App\Models\CampaignBoost;
 use App\Traits\CampaignAware;
 use App\Traits\UserAware;
@@ -54,6 +56,8 @@ class BoostService
             throw new TranslatableException('settings/premium.exceptions.out-of-stock');
         }
 
+        $wasPremium = $this->campaign->premium();
+
         if ($this->action == 'superboost' && $this->user->availableBenefits() < ($this->upgrade ? 2 : 3)) {
             throw new ExhaustedSuperboostsException;
         }
@@ -81,6 +85,9 @@ class BoostService
 
         if ($this->campaign->premium()) {
             app(CustomDomainService::class)->campaign($this->campaign)->handleCampaignRestoredPremium();
+            if (! $wasPremium && config('entities.fulltext_premium_only', false)) {
+                IndexCampaignSearchJob::dispatch($this->campaign->id);
+            }
         }
 
         $key = $this->action === 'superboost' ? 'boost.superboost' : 'boost.add';
@@ -110,6 +117,9 @@ class BoostService
 
         if ($this->campaign->premium()) {
             app(CustomDomainService::class)->campaign($this->campaign)->handleCampaignRestoredPremium();
+            if (config('entities.fulltext_premium_only', false)) {
+                IndexCampaignSearchJob::dispatch($this->campaign->id);
+            }
         }
 
         $this->notify('premium.add');
@@ -122,6 +132,7 @@ class BoostService
      */
     public function unboost(CampaignBoost $campaignBoost): self
     {
+        $wasPremium = $this->campaign->premium();
         $campaignBoost->delete();
 
         // Delete other boosts on the same campaign if the user is superboosting
@@ -142,6 +153,9 @@ class BoostService
 
         if (! $this->campaign->premium()) {
             app(CustomDomainService::class)->campaign($this->campaign)->handleCampaignLostPremium();
+            if ($wasPremium && config('entities.fulltext_premium_only', false)) {
+                RemoveCampaignSearchJob::dispatch($this->campaign->id);
+            }
         }
 
         if (isset($this->user)) {

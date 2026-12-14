@@ -61,6 +61,15 @@ return [
             'elemental' => env('APP_ELEMENTAL_MODULE_LIMIT', 20),
         ],
 
+        /**
+         * Number of custom styles allowed per subscription tier.
+         */
+        'styles' => [
+            'premium' => env('APP_STYLE_LIMIT', 45),
+            'wyvern' => env('APP_WYVERN_STYLE_LIMIT', 100),
+            'elemental' => env('APP_ELEMENTAL_STYLE_LIMIT', 100),
+        ],
+
         'export' => 6, // hours after which exports get deleted
         'maps' => [
             // Maximum number of groups per map

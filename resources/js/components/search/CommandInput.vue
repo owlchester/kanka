@@ -7,8 +7,9 @@
             <input
                 ref="inputRef"
                 type="text"
-                class="cmd-input max-md:min-h-11 focus-none! border-0! border-base-100 grow min-w-0 pr-12 md:pr-0"
+                class="cmd-input max-md:min-h-11 focus-none! border-0! border-base-100 grow min-w-0 pr-12 md:pr-0 disabled:opacity-50 disabled:cursor-not-allowed"
                 :placeholder="placeholder"
+                :disabled="inputDisabled"
                 v-model="query"
                 @input="onInput"
                 @keydown.up.prevent="$emit('navigate', -1)"
@@ -49,6 +50,7 @@ export default {
         placeholder: { type: String, default: 'Search…' },
         entitiesLabel: { type: String, default: 'Entities' },
         everywhereLabel: { type: String, default: 'Yoyo' },
+        inputDisabled: { type: Boolean, default: false },
     },
 
     emits: ['query-changed', 'mode-changed', 'navigate', 'submit'],
@@ -68,6 +70,9 @@ export default {
 
 
         onInput() {
+            if (this.inputDisabled) {
+                return;
+            }
             clearTimeout(this.debounceTimer);
             this.debounceTimer = setTimeout(() => {
                 this.$emit('query-changed', this.query);
@@ -81,6 +86,9 @@ export default {
             this.mode = newMode;
             localStorage.setItem('kanka_search_mode', this.mode);
             this.$emit('mode-changed', this.mode);
+            if (newMode === 'name') {
+                this.$nextTick(() => this.focus());
+            }
             if (this.query.length >= 2) {
                 this.$emit('query-changed', this.query);
             }
