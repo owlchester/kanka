@@ -73,7 +73,7 @@ return [
             ],
             'options' => [
                 'part_size' => 1024 * 1024 * 50,
-                'concurrency' => 10,             
+                'concurrency' => 10,
             ],
             'http' => [
                 'timeout' => 120,
