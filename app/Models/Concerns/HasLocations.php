@@ -4,6 +4,7 @@ namespace App\Models\Concerns;
 
 use App\Enums\FilterOption;
 use App\Models\Location;
+use App\Models\Scopes\ActiveEntityScope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -25,6 +26,7 @@ trait HasLocations
     {
         return $this->belongsToMany(Location::class, $this->getLocationPivotTableName())
             ->orderBy($this->getLocationPivotTableName() . '.id')
+            ->withoutGlobalScope(ActiveEntityScope::class)
             ->has('entity')
             ->with(['entity' => fn ($sub) => $sub->grid()]);
     }

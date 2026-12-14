@@ -59,6 +59,14 @@ class Organisation extends MiscModel
     public array $nullableForeignKeys = [
     ];
 
+    public function apiRelations(): array
+    {
+        return [
+            'entity.locations',
+            'members' => fn ($query) => $query->has('character'),
+        ];
+    }
+
     protected array $organisationAndDescendantIds;
 
     /**

@@ -4,7 +4,6 @@
  * @var \App\Models\CampaignDashboardWidget $widget
  */
 ?>
-<livewire:widgets.gallery-carousel
-    lazy
+<x-widgets.gallery-carousel
     :campaign="$campaign"
-    :widget="$widget"/>
+    :widget="$widget" />

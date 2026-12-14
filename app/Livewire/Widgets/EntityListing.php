@@ -4,7 +4,6 @@ namespace App\Livewire\Widgets;
 
 use App\Models\Campaign;
 use App\Models\CampaignDashboardWidget;
-use App\Models\Entity;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
@@ -12,9 +11,6 @@ use Livewire\Component;
 
 class EntityListing extends Component
 {
-    #[Locked]
-    public array $entityIds = [];
-
     #[Locked]
     public CampaignDashboardWidget $widget;
 
@@ -25,7 +21,7 @@ class EntityListing extends Component
     public int $pageNumber = 1;
 
     #[Locked]
-    public bool $hasMorePages;
+    public bool $hasMorePages = false;
 
     protected ?EloquentCollection $loadedEntities = null;
 
@@ -33,9 +29,8 @@ class EntityListing extends Component
     {
         $this->campaign = $campaign;
         $this->widget = $widget;
-        $entities = $widget->entities(1);
+        $entities = $widget->entities(1, 10);
         $this->loadedEntities = new EloquentCollection($entities->items());
-        $this->entityIds = $this->loadedEntities->modelKeys();
         $this->hasMorePages = $entities->hasMorePages();
     }
 
@@ -51,13 +46,10 @@ class EntityListing extends Component
     public function loadEntities(): void
     {
         $this->pageNumber += 1;
-        $entities = $this->widget->entities($this->pageNumber);
+        $entities = $this->widget->entities(1, $this->pageNumber * 10);
 
         $this->hasMorePages = $entities->hasMorePages();
-        $this->loadedEntities = null;
-
-        $newIds = (new EloquentCollection($entities->items()))->modelKeys();
-        $this->entityIds = array_values(array_unique(array_merge($this->entityIds, $newIds)));
+        $this->loadedEntities = new EloquentCollection($entities->items());
         unset($this->entities);
     }
 
@@ -68,36 +60,9 @@ class EntityListing extends Component
             return $this->loadedEntities;
         }
 
-        if ($this->entityIds === []) {
-            return new EloquentCollection;
-        }
-
-        $order = array_flip($this->entityIds);
-
-        return Entity::whereIn('entities.id', $this->entityIds)
-            ->select([
-                'entities.id',
-                'entities.campaign_id',
-                'entities.child_type',
-                'entities.status_id',
-                'entities.name',
-                'entities.is_private',
-                'entities.type_id',
-                'entities.entity_id',
-                'entities.image_path',
-                'entities.created_by',
-                'entities.updated_by',
-                'entities.updated_at',
-                'entities.image_uuid',
-            ])
-            ->with([
-                'image:campaign_id,id,ext,focus_x,focus_y,version',
-                'entityType:id,code,is_special,icon,campaign_id',
-                'status',
-            ])
-            ->get()
-            ->sortBy(fn (Entity $entity) => $order[$entity->id] ?? PHP_INT_MAX)
-            ->values();
+        return new EloquentCollection(
+            $this->widget->entities(1, $this->pageNumber * 10)->items()
+        );
     }
 
     public function render()

@@ -5,6 +5,7 @@ namespace App\Observers;
 use App\Enums\EntityTypeCode;
 use App\Models\EntityAbility;
 use Illuminate\Database\Query\JoinClause;
+use Illuminate\Support\Facades\DB;
 
 class EntityAbilityObserver
 {
@@ -18,7 +19,7 @@ class EntityAbilityObserver
     public function saved(EntityAbility $entityAbility)
     {
         // Position isn't empty, move the rest
-        if ($entityAbility->position !== null) {
+        if ($entityAbility->position !== null && ($entityAbility->wasRecentlyCreated || $entityAbility->wasChanged('position'))) {
             $position = $entityAbility->position;
             $abilities = EntityAbility::select('entity_abilities.*')
                 ->with(['ability', 'ability.entity'])
@@ -38,6 +39,7 @@ class EntityAbilityObserver
                 ->where('position', '>=', $position)
                 ->defaultOrder()
                 ->get();
+            $updates = [];
             /** @var EntityAbility $next */
             foreach ($abilities as $next) {
                 // No access, skip
@@ -49,8 +51,28 @@ class EntityAbilityObserver
                     continue;
                 }
                 $position++;
-                $next->position = $position;
-                $next->saveQuietly();
+                if ((int) $next->position !== $position) {
+                    $updates[(int) $next->id] = $position;
+                }
+            }
+
+            if ($updates !== []) {
+                $cases = [];
+                $bindings = [];
+                foreach ($updates as $id => $pos) {
+                    $cases[] = 'WHEN ? THEN ?';
+                    $bindings[] = $id;
+                    $bindings[] = $pos;
+                }
+                $ids = array_keys($updates);
+                $placeholders = implode(', ', array_fill(0, count($ids), '?'));
+                $bindings = array_merge($bindings, $ids);
+                $table = $entityAbility->getTable();
+
+                DB::update(
+                    "UPDATE {$table} SET position = CASE id " . implode(' ', $cases) . " END WHERE id IN ({$placeholders})",
+                    $bindings
+                );
             }
         }
 

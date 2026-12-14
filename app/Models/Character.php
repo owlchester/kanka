@@ -8,6 +8,7 @@ use App\Enums\OrganisationMemberPin;
 use App\Facades\CampaignLocalization;
 use App\Models\Concerns\HasSuggestions;
 use App\Models\Concerns\Sanitizable;
+use App\Models\Scopes\ActiveEntityScope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -128,7 +129,18 @@ class Character extends MiscModel
     /**
      * @var string[] Extra relations loaded for the API endpoint
      */
-    public array $apiWith = ['characterTraits', 'characterRaces', 'characterFamilies'];
+    public array $apiWith = ['characterTraits', 'characterRaces', 'characterFamilies', 'entity.locations'];
+
+    public function apiRelations(): array
+    {
+        $relations = $this->apiWith;
+
+        if ((bool) request()->get('related', false)) {
+            $relations['organisationMemberships'] = fn ($query) => $query->has('organisation');
+        }
+
+        return $relations;
+    }
 
     /**
      * Filter for characters in a specific list of organisations
@@ -417,6 +429,7 @@ class Character extends MiscModel
                 'entity.tags',
                 'entity.tags.entity' => fn ($sub) => $sub->grid(),
                 'entity.image', 'entity.locations', 'entity.status'])
+            ->withoutGlobalScope(ActiveEntityScope::class)
             ->has('entity');
     }
 

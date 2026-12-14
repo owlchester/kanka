@@ -2,6 +2,7 @@
 
 namespace App\Models\Concerns;
 
+use App\Models\Scopes\ActiveEntityScope;
 use App\Models\Tag;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -23,6 +24,7 @@ trait Taggable
             ->with(['entity' => function ($query) {
                 $query->select('entities.id', 'entities.name', 'entities.entity_id', 'entities.child_type', 'entities.type_id');
             }])
+            ->withoutGlobalScope(ActiveEntityScope::class)
             ->has('entity');
     }
 

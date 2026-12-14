@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EntityAssetType;
 use App\Enums\EntityTypeCode;
 use App\Facades\CampaignLocalization;
 use App\Models\Concerns\Acl;
@@ -295,7 +296,11 @@ class Entity extends Model
 
     public function hasLinks(): bool
     {
-        return $this->links()->count() > 0;
+        if ($this->relationLoaded('assets')) {
+            return $this->assets->contains('type_id', EntityAssetType::link);
+        }
+
+        return $this->assets()->where('type_id', EntityAssetType::link)->exists();
     }
 
     /**

@@ -2,7 +2,6 @@
 
 use App\Enums\EntityTypeCode;
 use App\Enums\Widget;
-use App\Livewire\Widgets\GalleryCarousel;
 use App\Livewire\Widgets\RandomEntity;
 use App\Models\Attribute;
 use App\Models\Calendar;
@@ -157,7 +156,7 @@ it('picks a random entity without ORDER BY RAND and handles empty results', func
         ->assertSee($character->name);
 });
 
-it('renders gallery carousel lazily on mount', function () {
+it('renders gallery carousel as a blade component without livewire', function () {
     $this->asUser()->withCampaign();
     $campaign = Campaign::findOrFail(1);
 
@@ -167,9 +166,11 @@ it('renders gallery carousel lazily on mount', function () {
         'config' => [],
     ]);
 
-    Livewire::test(GalleryCarousel::class, ['campaign' => $campaign, 'widget' => $widget])
-        ->assertSet('images', [])
-        ->assertSee(__('Nothing to show'));
+    $this->blade('<x-widgets.gallery-carousel :campaign="$campaign" :widget="$widget" />', [
+        'campaign' => $campaign,
+        'widget' => $widget,
+    ])->assertSee(__('Nothing to show'))
+        ->assertDontSee('wire:snapshot');
 });
 
 it('preloads gallery folders on dashboard setup without N+1 queries', function () {

@@ -14,7 +14,7 @@ class FeatureController extends Controller
     {
         $feature->loadCount('champions');
         if (auth()->check()) {
-            $feature->load('userChampion');
+            $feature->load(['userChampion', 'uservote']);
         }
 
         return view('roadmap.feature.show')

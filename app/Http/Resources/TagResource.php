@@ -21,7 +21,9 @@ class TagResource extends EntityResource
         return $this->entity([
             'colour' => $model->colour,
             'icon' => $model->icon,
-            'entities' => $model->entities()->distinct()->pluck('entities.id')->toArray(),
+            'entities' => $model->relationLoaded('entities')
+                ? $model->entities->pluck('id')->unique()->values()->toArray()
+                : $model->entities()->distinct()->pluck('entities.id')->toArray(),
             'is_auto_applied' => $model->is_auto_applied,
             'is_hidden' => $model->is_hidden,
         ]);

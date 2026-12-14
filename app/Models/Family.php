@@ -61,6 +61,14 @@ class Family extends MiscModel
     ];
 
     /**
+     * @var string[]
+     */
+    protected array $apiWith = [
+        'members',
+        'entity.locations',
+    ];
+
+    /**
      * Filter for family with specific member
      */
     public function scopeMember(Builder $query, ?string $value, FilterOption $filter): Builder

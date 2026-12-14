@@ -138,6 +138,22 @@ it('allows unchampioning via Champion component and Ideas banner', function () {
     Livewire::actingAs($elemental)
         ->test(Ideas::class)
         ->assertSee('Banner Idea')
+        ->call('toggleChampion', $feature->id)
+        ->assertDispatched('feature-champions-updated');
+
+    expect(FeatureChampion::count())->toBe(0);
+
+    Livewire::actingAs($elemental)
+        ->test(Ideas::class)
+        ->call('toggleChampion', $feature->id)
+        ->assertDispatched('feature-champions-updated')
+        ->call('upvote', $feature->id);
+
+    expect(FeatureChampion::count())->toBe(1)
+        ->and($feature->fresh()->upvote_count)->toBe(1);
+
+    Livewire::actingAs($elemental)
+        ->test(Ideas::class)
         ->call('unchampionActive')
         ->assertDispatched('feature-champions-updated');
 

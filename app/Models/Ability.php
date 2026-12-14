@@ -54,6 +54,13 @@ class Ability extends MiscModel
         'charges',
     ];
 
+    /**
+     * @var string[]
+     */
+    protected array $apiWith = [
+        'entity.descendants',
+    ];
+
     public function entities()
     {
         return $this

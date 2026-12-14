@@ -59,6 +59,13 @@ class Tag extends MiscModel
         'is_hidden',
     ];
 
+    public function apiRelations(): array
+    {
+        return [
+            'entities' => fn ($query) => $query->select('entities.id'),
+        ];
+    }
+
     protected array $sanitizable = [
         'colour',
         'icon',

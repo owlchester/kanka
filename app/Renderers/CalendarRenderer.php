@@ -350,6 +350,10 @@ class CalendarRenderer
             $julian += $passedMonthData['length'];
         }
 
+        $ordinal = $monthLength > 0
+            ? $this->chronology->toOrdinal(new CalendarDate($this->getYear(), $this->getMonth(), 1))
+            : 0;
+
         for ($day = 1; $day <= $monthLength; $day++) {
             if ($offset > 0) {
                 $week[] = null;
@@ -375,7 +379,6 @@ class CalendarRenderer
                     $this->dayData['isToday'] = true;
                 }
 
-                $ordinal = $this->chronology->toOrdinal(new CalendarDate($this->getYear(), $this->getMonth(), $day));
                 if ($this->moonService->has($ordinal)) {
                     $this->dayData['moons'] = $this->moonService->get($ordinal);
                 }
@@ -390,11 +393,16 @@ class CalendarRenderer
                 }
 
                 // Add recurring events that span multiple days from the previous call
-                $this->recurringReminders();
-                $this->addMoonReminders($day);
+                if (! empty($this->remainingRecurring)) {
+                    $this->recurringReminders();
+                }
+                if (! empty($this->recurring)) {
+                    $this->addMoonReminders($day);
+                }
 
                 $week[] = $this->dayData;
                 $julian++;
+                $ordinal++;
             }
 
             $weekLength++;
@@ -457,6 +465,9 @@ class CalendarRenderer
         // dump('Starting week number: ' . $weekNumber);
         $totalDay = 1;
         $weekday = 1;
+        $ordinal = ! empty($months)
+            ? $this->chronology->toOrdinal(new CalendarDate($this->getYear(), 1, 1))
+            : 0;
         foreach ($months as $month) {
             // dump('Month: ' . $month['name']);
             // if ($weekNumber)
@@ -486,6 +497,10 @@ class CalendarRenderer
             // Add each day of the month to the day thing
             $this->remainingRecurring = [];
             $endedWeek = false;
+            $ordinal = $monthLength > 0
+            ? $this->chronology->toOrdinal(new CalendarDate($this->getYear(), $this->getMonth(), 1))
+            : 0;
+
             for ($day = 1; $day <= $monthLength; $day++) {
                 $endedWeek = false;
                 $exact = $this->getYear() . '-' . $monthNumber . '-' . $day;
@@ -509,7 +524,6 @@ class CalendarRenderer
                     $this->dayData['isToday'] = true;
                 }
 
-                $ordinal = $this->chronology->toOrdinal(new CalendarDate($this->getYear(), $monthNumber, $day));
                 if ($this->moonService->has($ordinal)) {
                     $this->dayData['moons'] = $this->moonService->get($ordinal);
                 }
@@ -517,8 +531,12 @@ class CalendarRenderer
                     $this->dayData['weather'] = $this->weatherService->get($exact);
                 }
 
-                $this->recurringReminders();
-                $this->addMoonReminders($day);
+                if (! empty($this->remainingRecurring)) {
+                    $this->recurringReminders();
+                }
+                if (! empty($this->recurring)) {
+                    $this->addMoonReminders($day);
+                }
 
                 $monthday = $monthNumber . '-' . $day;
                 if ($this->seasonService->has($monthday)) {
@@ -527,6 +545,7 @@ class CalendarRenderer
                 $data[] = $this->dayData;
 
                 $totalDay++;
+                $ordinal++;
 
                 // If we're hitting the end of the week, go down
                 if ($weekday % $weekLength == 0 && Arr::get($month, 'type') != 'intercalary') {
@@ -829,9 +848,11 @@ class CalendarRenderer
         }
 
         $chronology = $this->chronology;
+        $fromOrdinal = $chronology->toOrdinal($from);
+        $toOrdinal = $chronology->toOrdinal($to);
         foreach ($occurrences as $occurrence) {
-            $start = max($chronology->toOrdinal($from), $chronology->toOrdinal($occurrence->start));
-            $end = min($chronology->toOrdinal($to), $chronology->toOrdinal($occurrence->end));
+            $start = max($fromOrdinal, $chronology->toOrdinal($occurrence->start));
+            $end = min($toOrdinal, $chronology->toOrdinal($occurrence->end));
             for ($day = $start; $day <= $end; $day++) {
                 $this->events[(string) $chronology->fromOrdinal($day)][] = $event;
             }

@@ -42,13 +42,18 @@ class RouteServiceProvider extends ServiceProvider
         Route::bind('campaign', function (string $value) {
             if (Domain::isCustom()) {
                 $customCampaign = Domain::customCampaign();
-                $matchesKey = $customCampaign !== null && (
-                    is_numeric($value)
+                $matchesKey = $customCampaign !== null
+                    && ! $customCampaign->trashed()
+                    && ($customCampaign->isPublic() || $customCampaign->isUnlisted())
+                    && (is_numeric($value)
                         ? (int) $value === $customCampaign->id
-                        : $value === $customCampaign->slug
-                );
+                        : $value === $customCampaign->slug);
 
                 abort_unless($matchesKey, 404);
+
+                URL::defaults(['campaign' => $customCampaign->getRouteKey()]);
+
+                return $customCampaign;
             }
 
             $campaign = Campaign::acl($value)->firstOrFail();

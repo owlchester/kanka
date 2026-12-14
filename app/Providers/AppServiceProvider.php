@@ -21,6 +21,7 @@ use App\Services\Campaign\LocalisationService;
 use App\Services\Campaign\ModuleService;
 use App\Services\DashboardService;
 use App\Services\DomainService;
+use App\Services\Entity\ColumnDefinitionService;
 use App\Services\Entity\LoggerService;
 use App\Services\ImagesService;
 use App\Services\LimitService;
@@ -68,6 +69,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(AttributeMentionService::class);
         $this->app->scoped(BreadcrumbService::class);
         $this->app->scoped(CampaignCacheService::class);
+        $this->app->scoped(ColumnDefinitionService::class);
         $this->app->scoped(DashboardService::class);
         $this->app->scoped(DeviceService::class);
         $this->app->scoped(DomainService::class);

@@ -1,45 +1,29 @@
 <?php
 
-namespace App\Livewire\Widgets;
+namespace App\View\Components\Widgets;
 
 use App\Models\Campaign;
 use App\Models\CampaignDashboardWidget;
 use App\Models\Image;
-use Livewire\Attributes\Locked;
-use Livewire\Component;
+use Illuminate\Contracts\View\View;
+use Illuminate\View\Component;
 
 class GalleryCarousel extends Component
 {
-    #[Locked]
-    public CampaignDashboardWidget $widget;
-
-    #[Locked]
-    public Campaign $campaign;
-
-    #[Locked]
+    /** @var array<int, array<string, mixed>> */
     public array $images = [];
 
-    #[Locked]
     public bool $showName = false;
 
-    public function mount(CampaignDashboardWidget $widget, Campaign $campaign): void
-    {
-        $this->widget = $widget;
-        $this->campaign = $campaign;
+    public function __construct(
+        public CampaignDashboardWidget $widget,
+        public Campaign $campaign,
+    ) {
         $this->showName = $this->widget->conf('show_name') == '1';
         $this->loadImages();
     }
 
-    public function placeholder(): string
-    {
-        return <<<'BLADE'
-            <div class="aspect-4/3">
-                <x-icon class="loading"></x-icon>
-            </div>
-        BLADE;
-    }
-
-    public function loadImages(): void
+    protected function loadImages(): void
     {
         $folderId = $this->widget->conf('folder_id');
         if (empty($folderId)) {
@@ -49,7 +33,6 @@ class GalleryCarousel extends Component
         $images = Image::where('campaign_id', $this->campaign->id)
             ->where('folder_id', $folderId)
             ->where('is_folder', false)
-            ->acl(true)
             ->orderBy('name', 'asc')
             ->limit(30)
             ->get();
@@ -66,8 +49,8 @@ class GalleryCarousel extends Component
             ->toArray();
     }
 
-    public function render()
+    public function render(): View
     {
-        return view('livewire.widgets.gallery-carousel');
+        return view('components.widgets.gallery-carousel');
     }
 }

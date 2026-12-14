@@ -34,20 +34,34 @@ trait HasMany
             }
         }
 
-        $orderedIds = [];
+        $candidateIds = [];
         $seen = [];
-        $find = new $classname;
         foreach ($values as $rawId) {
             $id = (int) $rawId;
             if ($id <= 0 || isset($seen[$id])) {
                 continue;
             }
-            if (! array_key_exists($id, $existingPrivates) && empty($find::find($id))) {
-                continue;
-            }
             $seen[$id] = true;
-            $orderedIds[] = $id;
+            $candidateIds[] = $id;
         }
+
+        $missingIds = array_values(array_filter(
+            $candidateIds,
+            fn (int $id) => ! array_key_exists($id, $existingPrivates)
+        ));
+
+        $validNewIds = [];
+        if ($missingIds !== []) {
+            $keyName = (new $classname)->getKeyName();
+            $validNewIds = array_flip(
+                $classname::whereIn($keyName, $missingIds)->pluck($keyName)->all()
+            );
+        }
+
+        $orderedIds = array_values(array_filter(
+            $candidateIds,
+            fn (int $id) => array_key_exists($id, $existingPrivates) || isset($validNewIds[$id])
+        ));
 
         if (! $hasDuplicates && $orderedIds === $currentOrder) {
             return;
@@ -58,8 +72,9 @@ trait HasMany
             && array_slice($orderedIds, 0, count($currentOrder)) === $currentOrder;
 
         if ($isAppendOnly) {
-            foreach (array_slice($orderedIds, count($currentOrder)) as $newId) {
-                $model->$relation()->attach($newId);
+            $toAttach = array_slice($orderedIds, count($currentOrder));
+            if ($toAttach !== []) {
+                $model->$relation()->attach($toAttach);
             }
             EntityLogger::dirty($relation, null);
 
@@ -70,11 +85,14 @@ trait HasMany
             $model->$relation()->detach();
         }
 
-        foreach ($orderedIds as $id) {
-            $pivotData = $hasPrivacyColumn && isset($existingPrivates[$id])
-                ? ['is_private' => $existingPrivates[$id]]
-                : [];
-            $model->$relation()->attach($id, $pivotData);
+        if ($orderedIds !== []) {
+            $attachMap = [];
+            foreach ($orderedIds as $id) {
+                $attachMap[$id] = $hasPrivacyColumn
+                    ? ['is_private' => (bool) ($existingPrivates[$id] ?? false)]
+                    : [];
+            }
+            $model->$relation()->attach($attachMap);
         }
 
         EntityLogger::dirty($relation, null);

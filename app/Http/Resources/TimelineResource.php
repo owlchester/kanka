@@ -19,7 +19,11 @@ class TimelineResource extends EntityResource
         $model = $this->resource;
 
         return $this->entity([
-            'eras' => TimelineEraResource::collection($model->eras()->with('elements')->get()),
+            'eras' => TimelineEraResource::collection(
+                $model->relationLoaded('eras')
+                    ? $model->eras
+                    : $model->eras()->with('elements')->get()
+            ),
             'revert_order' => $model->revert_order,
         ]);
     }

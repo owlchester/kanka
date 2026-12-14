@@ -59,6 +59,7 @@ trait SubEntityScopes
 
         return $query
             ->select($this->getTable() . '.*')
+            ->withoutGlobalScope(ActiveEntityScope::class)
             ->has('entity')
             ->with($relations);
     }

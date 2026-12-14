@@ -19,7 +19,9 @@ class FamilyResource extends EntityResource
         $model = $this->resource;
 
         return $this->entity([
-            'members' => $model->members()->pluck('character_id')->toArray(),
+            'members' => $model->relationLoaded('members')
+                ? $model->members->pluck('id')->toArray()
+                : $model->members()->pluck('character_id')->toArray(),
             'locations' => $model->entity->locations->pluck('id'),
         ]);
     }

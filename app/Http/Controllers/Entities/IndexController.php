@@ -18,6 +18,7 @@ use App\Services\FilterService;
 use App\Services\PaginationService;
 use App\Traits\Controllers\HasNested;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Session;
@@ -82,6 +83,7 @@ class IndexController extends Controller
             $parent = Entity::select([
                 'entities.id', 'entities.name', 'entities.type', 'entities.is_private',
                 'entities.type_id', 'entities.child_type', 'entities.parent_id', 'entities.entity_id',
+                'entities.campaign_id', 'entities.status_id', 'entities.image_path',
                 'entities.image_uuid', 'entities.focus_x', 'entities.focus_y',
             ])
                 ->inTypes([$entityType->id])->where('id', $request->get('parent_id'))->first();
@@ -173,7 +175,21 @@ class IndexController extends Controller
 
         $with = $relations;
         // All entity types: nesting uses entities.parent_id
-        $with['children'] = fn ($q) => $q->whereNull('archived_at')->with('image');
+        $with['children'] = fn ($q) => $q->select([
+            'entities.id',
+            'entities.parent_id',
+            'entities.name',
+            'entities.type_id',
+            'entities.campaign_id',
+            'entities.image_uuid',
+            'entities.image_path',
+            'entities.focus_x',
+            'entities.focus_y',
+        ])
+            ->whereNull('archived_at')
+            ->orderBy('entities.name')
+            ->limit(3)
+            ->with('image');
 
         $base = Entity::inTypes($entityType->id)
             ->select([
@@ -196,8 +212,10 @@ class IndexController extends Controller
             $parent = Entity::select([
                 'entities.id', 'entities.name', 'entities.type', 'entities.is_private',
                 'entities.type_id', 'entities.child_type', 'entities.parent_id', 'entities.entity_id',
+                'entities.campaign_id', 'entities.status_id', 'entities.image_path',
                 'entities.image_uuid', 'entities.focus_x', 'entities.focus_y',
             ])
+                ->with($relations)
                 ->inTypes([$entityType->id])->where('id', $request->get('parent_id'))->first();
             if ($parent) {
                 $base->where('entities.parent_id', $request->get('parent_id'));
@@ -239,7 +257,7 @@ class IndexController extends Controller
             return response()->json([
                 'error' => $loadError,
                 'parent' => $parent ? new ExploreResource($parent) : null,
-                'entities' => $models ? ExploreResource::collection($models)->response()->getData(true) : null,
+                'entities' => $models ? $this->paginatedEntities($models, $request) : null,
             ]);
         }
 
@@ -302,7 +320,7 @@ class IndexController extends Controller
         return response()->json([
             'error' => $loadError,
             'parent' => $parent ? new ExploreResource($parent) : null,
-            'entities' => $models ? ExploreResource::collection($models)->response()->getData(true) : null,
+            'entities' => $models ? $this->paginatedEntities($models, $request) : null,
             'nested' => $nested,
             'i18n' => $i18n,
             'bookmarkable' => $bookmarkable,
@@ -503,5 +521,31 @@ class IndexController extends Controller
         }
 
         return $default;
+    }
+
+    /**
+     * @param  LengthAwarePaginator<int, Entity>  $models
+     * @return array<string, mixed>
+     */
+    private function paginatedEntities(LengthAwarePaginator $models, Request $request): array
+    {
+        $paginated = $models->toArray();
+
+        return [
+            'data' => ExploreResource::collection($models)->resolve($request),
+            'links' => [
+                'first' => $paginated['first_page_url'] ?? null,
+                'last' => $paginated['last_page_url'] ?? null,
+                'prev' => $paginated['prev_page_url'] ?? null,
+                'next' => $paginated['next_page_url'] ?? null,
+            ],
+            'meta' => Arr::except($paginated, [
+                'data',
+                'first_page_url',
+                'last_page_url',
+                'prev_page_url',
+                'next_page_url',
+            ]),
+        ];
     }
 }

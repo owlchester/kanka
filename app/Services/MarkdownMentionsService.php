@@ -64,12 +64,85 @@ class MarkdownMentionsService
 
     protected function replaceForMarkdown(): string
     {
+        $text = (string) $this->text;
+        $this->preloadFromText($text);
+
         // Extract links from the entry to foreign
-        $this
-            ->parseMentions()
-            ->parseAttributes();
+        if (str_contains($text, '[')) {
+            $this->parseMentions();
+        }
+        if (stripos($text, '{attribute:') !== false) {
+            $this->parseAttributes();
+        }
 
         return (string) $this->text;
+    }
+
+    protected function preloadFromText(string $text): void
+    {
+        if (str_contains($text, '[') && preg_match_all(self::MENTION_PATTERN, $text, $matches, PREG_SET_ORDER)) {
+            $entityIds = [];
+            $postIds = [];
+            $aliasIds = [];
+
+            foreach ($matches as $match) {
+                $data = $this->extractData($match);
+                $id = (int) ($data['id'] ?? 0);
+                if ($id <= 0) {
+                    continue;
+                }
+
+                if (($data['type'] ?? null) === 'post') {
+                    if (! array_key_exists($id, $this->posts)) {
+                        $postIds[$id] = $id;
+                    }
+                } elseif (Arr::has($data, 'alias')) {
+                    if (! array_key_exists($id, $this->aliases)) {
+                        $aliasIds[$id] = $id;
+                    }
+                } elseif (! array_key_exists($id, $this->entities) && ! array_key_exists($id, $this->privateEntities)) {
+                    $entityIds[$id] = $id;
+                }
+            }
+
+            if ($entityIds !== []) {
+                $loaded = Entity::with(['entityType', 'child'])->whereIn('id', array_values($entityIds))->get()->keyBy('id');
+                foreach ($entityIds as $id) {
+                    $this->entities[$id] = $loaded->get($id);
+                }
+            }
+
+            if ($aliasIds !== []) {
+                $loaded = EntityAsset::with(['entity', 'entity.tags', 'entity.entityType'])->alias()->whereIn('id', array_values($aliasIds))->get()->keyBy('id');
+                foreach ($aliasIds as $id) {
+                    $this->aliases[$id] = $loaded->get($id);
+                }
+            }
+
+            if ($postIds !== []) {
+                $loaded = Post::with(['entity', 'entity.entityType', 'entity.child'])->has('entity')->whereIn('id', array_values($postIds))->get()->keyBy('id');
+                foreach ($postIds as $id) {
+                    $this->posts[$id] = $loaded->get($id);
+                }
+            }
+        }
+
+        if (stripos($text, '{attribute:') !== false && preg_match_all('`\{attribute:(.*?)\}`i', $text, $attrMatches)) {
+            $attributeIds = [];
+            foreach ($attrMatches[1] as $rawId) {
+                $id = (int) $rawId;
+                if ($id > 0 && ! array_key_exists($id, $this->attributes)) {
+                    $attributeIds[$id] = $id;
+                }
+            }
+
+            if ($attributeIds !== []) {
+                $loaded = Attribute::with(['entity', 'entity.entityType'])->whereIn('id', array_values($attributeIds))->get()->keyBy('id');
+                foreach ($attributeIds as $id) {
+                    $this->attributes[$id] = $loaded->get($id);
+                }
+            }
+        }
     }
 
     /**
@@ -276,42 +349,42 @@ class MarkdownMentionsService
 
     protected function entity(int $id): ?Entity
     {
-        if (! Arr::has($this->entities, (string) $id) && ! Arr::has($this->privateEntities, (string) $id)) {
-            $this->entities[$id] = Entity::with(['entityType'])->where(['id' => $id])->first();
+        if (! array_key_exists($id, $this->entities) && ! array_key_exists($id, $this->privateEntities)) {
+            $this->entities[$id] = Entity::with(['entityType', 'child'])->where(['id' => $id])->first();
         }
 
-        return Arr::get($this->entities, $id);
+        return $this->entities[$id] ?? null;
     }
 
     protected function alias(int $id): ?EntityAsset
     {
-        if (! Arr::has($this->aliases, (string) $id)) {
+        if (! array_key_exists($id, $this->aliases)) {
             $this->aliases[$id] = EntityAsset::with(['entity', 'entity.tags', 'entity.entityType'])
                 ->alias()
                 ->where(['id' => $id])->first();
         }
 
-        return Arr::get($this->aliases, $id);
+        return $this->aliases[$id] ?? null;
     }
 
     protected function attribute(int $id): ?Attribute
     {
-        if (! Arr::has($this->attributes, (string) $id)) {
+        if (! array_key_exists($id, $this->attributes)) {
             $this->attributes[$id] = Attribute::with(['entity', 'entity.entityType'])
                 ->where(['id' => $id])->first();
         }
 
-        return Arr::get($this->attributes, $id, null);
+        return $this->attributes[$id] ?? null;
     }
 
     protected function post(int $id): ?Post
     {
-        if (! Arr::has($this->posts, (string) $id)) {
-            $this->posts[$id] = Post::with(['entity', 'entity.entityType'])
+        if (! array_key_exists($id, $this->posts)) {
+            $this->posts[$id] = Post::with(['entity', 'entity.entityType', 'entity.child'])
                 ->has('entity')
                 ->find($id);
         }
 
-        return Arr::get($this->posts, $id);
+        return $this->posts[$id] ?? null;
     }
 }

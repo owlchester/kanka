@@ -2,7 +2,9 @@
 
 namespace App\Livewire\Roadmap;
 
+use App\Jobs\Discord\UpdateFeatureUpvotes;
 use App\Models\Feature;
+use App\Models\FeatureVote;
 use App\Services\Roadmap\FeatureChampionService;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
@@ -16,6 +18,10 @@ class Ideas extends Component
     #[Url]
     public string $search;
 
+    public ?int $authNoticeFeatureId = null;
+
+    public ?string $authNoticeType = null;
+
     public function open(Feature $feature)
     {
         $this->dispatch('open-idea', idea: $feature->id);
@@ -23,6 +29,81 @@ class Ideas extends Component
 
     #[On('feature-champions-updated')]
     public function refreshChampions(): void {}
+
+    public function upvote(int $featureId): void
+    {
+        if (auth()->guest()) {
+            $this->authNoticeFeatureId = $featureId;
+            $this->authNoticeType = 'guest';
+
+            return;
+        }
+
+        $feature = Feature::find($featureId);
+        if (! $feature) {
+            return;
+        }
+
+        if (! auth()->user()->can('vote', $feature)) {
+            $this->authNoticeFeatureId = $featureId;
+            $this->authNoticeType = 'unsubbed';
+
+            return;
+        }
+
+        $this->authNoticeFeatureId = null;
+        $this->authNoticeType = null;
+
+        /** @var FeatureVote $vote */
+        $vote = FeatureVote::where('user_id', auth()->user()->id)
+            ->where('feature_id', $feature->id)
+            ->firstOrNew();
+
+        if ($vote->exists) {
+            $vote->delete();
+            $feature->upvote_count--;
+            $feature->updateQuietly();
+        } else {
+            $vote->feature_id = $feature->id;
+            $vote->user_id = auth()->user()->id;
+            $vote->save();
+            $feature->upvote_count++;
+            $feature->updateQuietly();
+        }
+
+        UpdateFeatureUpvotes::dispatch($feature->id);
+    }
+
+    public function toggleChampion(int $featureId, FeatureChampionService $service): void
+    {
+        if (auth()->guest()) {
+            return;
+        }
+
+        $feature = Feature::find($featureId);
+        if (! $feature) {
+            return;
+        }
+
+        $user = auth()->user();
+        $isChampioned = $feature->userChampion()->exists();
+
+        if ($isChampioned) {
+            if (! $user->can('unchampion', $feature)) {
+                return;
+            }
+
+            $service->user($user)->unchampion($feature);
+        } else {
+            if (! $user->can('champion', $feature)) {
+                return;
+            }
+
+            $service->user($user)->champion($feature);
+        }
+
+        $this->dispatch('feature-champions-updated');
+    }
 
     public function unchampionActive(FeatureChampionService $service): void
     {

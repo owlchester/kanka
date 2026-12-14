@@ -27,6 +27,8 @@ class TimelineElementObserver
 
     public function saved(TimelineElement $timelineElement)
     {
-        $this->reorder($timelineElement);
+        if ($timelineElement->wasRecentlyCreated || $timelineElement->wasChanged(['position', 'era_id'])) {
+            $this->reorder($timelineElement);
+        }
     }
 }

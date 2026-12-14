@@ -18,9 +18,12 @@ class OrganisationResource extends EntityResource
         /** @var Organisation $model */
         $model = $this->resource;
         $locationIds = $model->entity->locations->pluck('id');
+        $members = $model->relationLoaded('members')
+            ? $model->members
+            : $model->members()->has('character')->get();
 
         return $this->entity([
-            'members' => OrganisationMemberResource::collection($model->members()->has('character')->with('character')->get()),
+            'members' => OrganisationMemberResource::collection($members),
             'locations' => $locationIds,
         ]);
     }

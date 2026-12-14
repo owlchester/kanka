@@ -269,9 +269,9 @@ class CampaignDashboardWidget extends Model
     /**
      * Get the entities of a widget
      */
-    public function entities(int $page = 1)
+    public function entities(int $page = 1, int $perPage = 10)
     {
-        if (isset($this->cachedEntities) && $this->cachedEntities->currentPage() === $page) {
+        if (isset($this->cachedEntities) && $this->cachedEntities->currentPage() === $page && $this->cachedEntities->perPage() === $perPage) {
             return $this->cachedEntities;
         }
         $base = new Entity;
@@ -343,7 +343,7 @@ class CampaignDashboardWidget extends Model
             ->inTags($this->tags->pluck('id')->toArray())
             ->inTypes($this->entityType?->id)
             ->with($relations)
-            ->simplePaginate(10, ['*'], 'page', $page);
+            ->simplePaginate($perPage, ['*'], 'page', $page);
 
         if ($this->conf('singular')) {
             $singularRelations = [

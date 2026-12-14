@@ -20,7 +20,9 @@ class AbilityResource extends EntityResource
 
         return $this->entity([
             'charges' => $ability->charges,
-            'abilities' => $ability->entity->descendants()->pluck('id')->toArray(),
+            'abilities' => $ability->entity->relationLoaded('descendants')
+                ? $ability->entity->descendants->pluck('id')->toArray()
+                : $ability->entity->descendants()->pluck('id')->toArray(),
         ]);
     }
 }

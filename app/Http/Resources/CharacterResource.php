@@ -44,7 +44,10 @@ class CharacterResource extends EntityResource
         ];
 
         if (request()->get('related', false)) {
-            $character['organisations'] = new CharacterOrganisationResource($model->organisationMemberships()->has('organisation')->get());
+            $memberships = $model->relationLoaded('organisationMemberships')
+                ? $model->organisationMemberships
+                : $model->organisationMemberships()->has('organisation')->get();
+            $character['organisations'] = new CharacterOrganisationResource($memberships);
         }
 
         return $this->entity($character);

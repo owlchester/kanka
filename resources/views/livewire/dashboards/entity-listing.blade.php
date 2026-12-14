@@ -5,7 +5,7 @@
     @if ($entity->entityType->isStandard() && empty($entity->entity_id))
         @continue
     @endif
-    <div class="flex items-center gap-2 justify-between" data-entity-type="{{ $entity->entityType->pluralCode() }}">
+    <div class="flex items-center gap-2 justify-between" wire:key="entity-{{ $entity->id }}" data-entity-type="{{ $entity->entityType->pluralCode() }}">
         <div class="flex items-center gap-2 overflow-hidden">
             @php
                 $thumb = Avatar::for($entity)->campaign($campaign)->campaignDefault()->size(80)->thumbnail();
