@@ -29,6 +29,7 @@ class ConversationMessageApiController extends ApiController
         return Resource::collection(
             $conversation
                 ->messages()
+                ->visibleTo(auth()->user())
                 ->lastSync(request()->get('lastSync'))
                 ->paginate()
         );
@@ -44,6 +45,7 @@ class ConversationMessageApiController extends ApiController
     ) {
         $this->authorize('access', $campaign);
         $this->authorize('view', $conversation->entity);
+        abort_unless($conversationMessage->isVisibleTo(auth()->user()), 404);
 
         return new Resource($conversationMessage);
     }
@@ -79,6 +81,7 @@ class ConversationMessageApiController extends ApiController
     ) {
         $this->authorize('access', $campaign);
         $this->authorize('update', $conversation->entity);
+        abort_unless($conversationMessage->isVisibleTo(auth()->user()), 404);
         $conversationMessage->update($requestMessage->all());
 
         return new Resource($conversationMessage);
@@ -97,6 +100,7 @@ class ConversationMessageApiController extends ApiController
     ) {
         $this->authorize('access', $campaign);
         $this->authorize('update', $conversation->entity);
+        abort_unless($conversationMessage->isVisibleTo(auth()->user()), 404);
         $conversationMessage->delete();
 
         return response()->json(null, 204);

@@ -152,7 +152,7 @@ class MentionRenderer
         $tagClasses = $this->tagClasses($entity);
         $cssClasses = ['entity-mention'];
 
-        if (! empty($data['field'])) {
+        if (! $options->inlineOnly && ! empty($data['field'])) {
             $renderedField = $this->applyOrRenderEntityField(
                 $entity,
                 $data,
@@ -398,7 +398,7 @@ class MentionRenderer
     protected function renderPost(array $data, ?Campaign $campaign, MentionRenderOptions $options): string
     {
         $post = $this->repository->post($data['id']);
-        $isTranscluding = Arr::get($data, 'text') === 'transclude';
+        $isTranscluding = ! $options->inlineOnly && Arr::get($data, 'text') === 'transclude';
 
         if (! $post) {
             if ($options->onlyName || $isTranscluding) {

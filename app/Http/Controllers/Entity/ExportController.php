@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers\Entity;
 
+use App\Enums\ConversationStyle;
 use App\Http\Controllers\Controller;
 use App\Models\Campaign;
+use App\Models\Conversation;
 use App\Models\Entity;
+use App\Services\Conversation\TranscriptService;
 use App\Services\Entity\ExportService;
 use App\Services\Entity\MarkdownExportService;
 use App\Traits\CampaignAware;
@@ -60,9 +63,19 @@ class ExportController extends Controller
             ->header('Content-disposition', 'attachment; filename="' . Str::slug($entity->name) . '.md"');
     }
 
-    public function html(Campaign $campaign, Entity $entity)
+    public function html(Campaign $campaign, Entity $entity, TranscriptService $transcript)
     {
+        abort_unless($entity->campaign_id === $campaign->id, 404);
         $this->campaign($campaign)->authEntityView($entity);
+
+        if ($entity->isConversation() && $entity->child instanceof Conversation) {
+            return response()->view('conversations.transcript', [
+                'campaign' => $campaign,
+                'entity' => $entity,
+                'style' => request()->enum('style', ConversationStyle::class) ?? $entity->child->style(),
+                'messages' => $transcript->campaign($campaign)->messages($entity->child, auth()->user()),
+            ])->header('Cache-Control', 'private, no-store');
+        }
 
         return view('entities.pages.print.print')
             ->with('campaign', $campaign)

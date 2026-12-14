@@ -30,6 +30,11 @@ class Avatar
         return new self($entity);
     }
 
+    public static function sceneArtwork(Entity $entity): ?string
+    {
+        return $entity->getHeaderUrl(1200, 675) ?? (self::for($entity)->size(1200, 675)->thumbnail() ?: null);
+    }
+
     public function campaign(Campaign $campaign): self
     {
         $this->campaign = $campaign;

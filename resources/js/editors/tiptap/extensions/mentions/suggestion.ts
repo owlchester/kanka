@@ -56,8 +56,9 @@ const updatePosition = (editor, element) => {
     })
 }
 
-export default (mentionsUrl: string, onEntityAdded?: (entity: any) => void) => {
+export default (mentionsUrl: string, onEntityAdded?: (entity: any) => void, options?: { allowNew?: boolean }) => {
     let abortController: AbortController | null = null
+    let isFetching = false
 
     return {
         char: '@',
@@ -65,6 +66,7 @@ export default (mentionsUrl: string, onEntityAdded?: (entity: any) => void) => {
         items: async ({ query }: { query: string }): Promise<MentionItem[]> => {
             // Only query if we have at least 3 characters
             if (query.length < 3) {
+                isFetching = false
                 return []
             }
 
@@ -73,14 +75,16 @@ export default (mentionsUrl: string, onEntityAdded?: (entity: any) => void) => {
                 abortController.abort()
             }
 
-            abortController = new AbortController()
+            const controller = new AbortController()
+            abortController = controller
+            isFetching = true
 
             try {
                 const url = new URL(mentionsUrl)
                 url.searchParams.set('q', query)
 
                 const response = await fetch(url.toString(), {
-                    signal: abortController.signal,
+                    signal: controller.signal,
                 })
 
                 if (!response.ok) {
@@ -135,7 +139,7 @@ export default (mentionsUrl: string, onEntityAdded?: (entity: any) => void) => {
                 }
 
                 // Map new entity suggestions
-                if (data.new?.length) {
+                if (options?.allowNew !== false && data.new?.length) {
                     data.new.forEach((item: any) => {
                         items.push({
                             name: item.name,
@@ -154,6 +158,10 @@ export default (mentionsUrl: string, onEntityAdded?: (entity: any) => void) => {
                 }
                 console.error('Error fetching mentions:', error)
                 return []
+            } finally {
+                if (abortController === controller) {
+                    isFetching = false
+                }
             }
         },
 
@@ -183,7 +191,7 @@ export default (mentionsUrl: string, onEntityAdded?: (entity: any) => void) => {
                                 // Execute the original command
                                 props.command(item)
                             },
-                            loading: props.query && props.query.length >= 3,
+                            loading: isFetching,
                             query: props.query || '',
                         },
                         editor: props.editor,
@@ -200,10 +208,16 @@ export default (mentionsUrl: string, onEntityAdded?: (entity: any) => void) => {
                     updatePosition(props.editor, component.element)
                 },
 
-                onUpdate(props: any) {
-                    // Determine loading state: loading if query is >= 3 chars and items haven't loaded yet
-                    const isLoading = props.query && props.query.length >= 3 && props.items.length === 0
+                onBeforeUpdate(props: any) {
+                    if (component && props.query && props.query.length >= 3) {
+                        component.updateProps({
+                            loading: true,
+                            query: props.query,
+                        })
+                    }
+                },
 
+                onUpdate(props: any) {
                     // Update the command wrapper with the new command
                     const wrappedCommand = (item: MentionItem) => {
                         // Only add to mentions for actual entities
@@ -224,7 +238,7 @@ export default (mentionsUrl: string, onEntityAdded?: (entity: any) => void) => {
                     component.updateProps({
                         items: props.items,
                         command: wrappedCommand,
-                        loading: isLoading,
+                        loading: isFetching,
                         query: props.query || '',
                     })
 

@@ -80,6 +80,18 @@ trait CampaignLimit
     }
 
     /**
+     * Get the maximum conversation message length for the campaign
+     */
+    public function conversationMessageLimit(): int
+    {
+        if ($this->premium()) {
+            return (int) config('limits.campaigns.conversations.message_length.premium', 10000);
+        }
+
+        return (int) config('limits.campaigns.conversations.message_length.standard', 4000);
+    }
+
+    /*
      * Get the custom style limit for the campaign
      */
     public function styleLimit(): int

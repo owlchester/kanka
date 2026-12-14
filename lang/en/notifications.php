@@ -62,6 +62,9 @@ return [
         'success'   => 'Notifications removed.',
         'title'     => 'Clear notifications',
     ],
+    'conversation'      => [
+        'new_message'   => ':author posted a new message in :conversation.',
+    ],
     'features'          => [
         'approved'  => 'Your idea :feature has been approved.',
         'finished'  => 'Your idea :feature is now available in Kanka!',
