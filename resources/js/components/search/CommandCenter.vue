@@ -175,7 +175,7 @@ export default {
                     this.searchAvailability = applySearchAvailability(
                         this.searchAvailability,
                         data.texts?.fulltext_search_available,
-                        '',
+                        data.texts?.fulltext_maintenance || '',
                     );
                 }
             } catch {

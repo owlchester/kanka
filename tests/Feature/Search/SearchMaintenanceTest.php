@@ -1,10 +1,13 @@
 <?php
 
+use App\Jobs\DeletedCampaignCleanupJob;
 use App\Models\Campaign;
 use App\Models\Character;
 use App\Models\Entity;
+use App\Services\Campaign\SearchCleanupService;
 use App\Services\Search\AdminPageService;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Passport\Passport;
 
 beforeEach(function () {
@@ -78,4 +81,27 @@ it('keeps SQL name search available while full-text maintenance is enabled', fun
         ->assertJsonMissingPath('maintenance')
         ->assertJsonFragment(['id' => $entity->id, 'name' => 'SQL Search Target']);
 
+});
+
+it('skips Meilisearch cleanup in SearchCleanupService when scout driver is not meilisearch', function () {
+    config([
+        'scout.driver' => null,
+        'scout.meilisearch.host' => 'http://127.0.0.1:1',
+    ]);
+
+    app(SearchCleanupService::class)->campaign($this->campaign)->cleanup();
+
+    expect(true)->toBeTrue();
+});
+
+it('skips Meilisearch cleanup in DeletedCampaignCleanupJob when scout driver is not meilisearch', function () {
+    Storage::fake();
+    config([
+        'scout.driver' => null,
+        'scout.meilisearch.host' => 'http://127.0.0.1:1',
+    ]);
+
+    (new DeletedCampaignCleanupJob($this->campaign))->handle();
+
+    expect(true)->toBeTrue();
 });

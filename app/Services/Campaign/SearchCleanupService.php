@@ -15,6 +15,10 @@ class SearchCleanupService
      */
     public function cleanup()
     {
+        if (config('scout.driver') !== 'meilisearch') {
+            return;
+        }
+
         // Cleanup deleted campaign entries from meilisearch
         $client = new Client(config('scout.meilisearch.host'), config('scout.meilisearch.key'));
         $client->getKeys();

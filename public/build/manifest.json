@@ -457,7 +457,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-DgmoIvKQ.js",
+    "file": "assets/app-3ejW2qpk.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -736,7 +736,7 @@
     ]
   },
   "resources/js/entities/reader.js": {
-    "file": "assets/reader-BiGPIPt8.js",
+    "file": "assets/reader-BqG5OZpI.js",
     "name": "reader",
     "src": "resources/js/entities/reader.js",
     "isDynamicEntry": true,
