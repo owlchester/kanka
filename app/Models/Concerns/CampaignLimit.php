@@ -78,4 +78,28 @@ trait CampaignLimit
 
         return $this->bookmarks()->count() < $limit;
     }
+
+    /**
+     * Get the custom style limit for the campaign
+     */
+    public function styleLimit(): int
+    {
+        if ($this->isElemental()) {
+            return (int) config('limits.campaigns.styles.elemental');
+        }
+
+        if ($this->isWyvern()) {
+            return (int) config('limits.campaigns.styles.wyvern');
+        }
+
+        return (int) config('limits.campaigns.styles.premium');
+    }
+
+    /**
+     * Determine if the campaign can have more styles added
+     */
+    public function canHaveMoreStyles(): bool
+    {
+        return $this->styles()->count() < $this->styleLimit();
+    }
 }
