@@ -3,10 +3,12 @@
 namespace App\Services\Entity;
 
 use App\Facades\CampaignLocalization;
+use App\Facades\Images;
 use App\Models\Entity;
 use App\Models\MiscModel;
 use App\Models\Scopes\ActiveEntityScope;
 use Exception;
+use Illuminate\Events\NullDispatcher;
 
 class PurgeService
 {
@@ -37,6 +39,11 @@ class PurgeService
 
         $this->entityIds[] = $entity->id;
         $entity->forceDelete();
+
+        $dispatcher = Entity::getEventDispatcher();
+        if ($dispatcher === null || $dispatcher instanceof NullDispatcher) {
+            Images::cleanupEntity($entity);
+        }
 
         $this->count++;
     }

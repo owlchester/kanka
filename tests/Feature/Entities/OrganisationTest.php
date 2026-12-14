@@ -44,6 +44,13 @@ it('ignores private visibility when a non-admin creates an organisation', functi
 
 it('ignores private visibility when a non-admin updates an organisation', function () {
     $this->asUser()->withCampaign()->withOrganisations()->asPlayer();
+    CampaignPermission::create([
+        'campaign_id' => 1,
+        'campaign_role_id' => 3,
+        'entity_type_id' => EntityTypeCode::Organisation->id(),
+        'action' => CampaignPermission::ACTION_EDIT,
+        'access' => true,
+    ]);
     $originalPrivacy = Organisation::findOrFail(1)->is_private;
 
     $this->putJson('/api/1.0/campaigns/1/organisations/1', [
