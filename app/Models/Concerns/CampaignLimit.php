@@ -90,7 +90,7 @@ trait CampaignLimit
 
         return (int) config('limits.campaigns.conversations.message_length.standard', 4000);
     }
-  
+
     /*
      * Get the custom style limit for the campaign
      */
