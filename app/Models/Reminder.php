@@ -281,7 +281,11 @@ class Reminder extends Model
             return $number;
         }
         $this->elapsed = $number;
-        $this->saveQuietly();
+
+        // Don't save on the replica db
+        if (auth()->check()) {
+            $this->saveQuietly();
+        }
 
         return $this->elapsed;
     }
