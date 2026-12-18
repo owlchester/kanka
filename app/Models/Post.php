@@ -19,6 +19,7 @@ use App\Models\Concerns\TouchSilently;
 use App\Observers\PostObserver;
 use App\Services\MentionsService;
 use App\Services\Search\SearchIndex;
+use App\Services\Search\SearchText;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
@@ -284,7 +285,7 @@ class Post extends Model
             'entity_id' => $this->entity_id,
             'name' => $this->name,
             'type' => 'post',
-            'entry' => mb_substr(strip_tags($this->entry), 0, 50000),
+            'entry' => SearchText::truncate($this->entry),
         ];
     }
 

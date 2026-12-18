@@ -10,6 +10,7 @@ use App\Models\Concerns\HasVisibility;
 use App\Models\Concerns\Sanitizable;
 use App\Observers\TimelineElementObserver;
 use App\Services\Search\SearchIndex;
+use App\Services\Search\SearchText;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -249,7 +250,7 @@ class TimelineElement extends Model
             'entity_id' => $this->timeline->entity->id,
             'name' => $this->name,
             'type' => 'timeline_element',
-            'entry' => mb_substr(strip_tags($this->entry), 0, 50000),
+            'entry' => SearchText::truncate($this->entry),
         ];
     }
 }

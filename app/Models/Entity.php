@@ -28,6 +28,7 @@ use App\Observers\EntityObserver;
 use App\Services\Entity\CustomStatusAssignmentService;
 use App\Services\Images\Img;
 use App\Services\Search\SearchIndex;
+use App\Services\Search\SearchText;
 use Carbon\Carbon;
 use Collator;
 use Exception;
@@ -571,7 +572,7 @@ class Entity extends Model
             'entity_id' => $this->id,
             'name' => $this->name,
             'type' => $this->type,
-            'entry' => mb_substr(strip_tags($this->entry), 0, 50000),
+            'entry' => SearchText::truncate($this->entry),
         ];
     }
 

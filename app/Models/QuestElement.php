@@ -10,6 +10,7 @@ use App\Models\Concerns\HasVisibility;
 use App\Models\Concerns\Sanitizable;
 use App\Models\Concerns\SimpleSortableTrait;
 use App\Services\Search\SearchIndex;
+use App\Services\Search\SearchText;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -186,7 +187,7 @@ class QuestElement extends Model
             'entity_id' => $this->quest->entity->id,
             'name' => $this->name,
             'type' => 'quest_element',
-            'entry' => mb_substr(strip_tags($this->entry), 0, 50000),
+            'entry' => SearchText::truncate($this->entry),
         ];
     }
 }

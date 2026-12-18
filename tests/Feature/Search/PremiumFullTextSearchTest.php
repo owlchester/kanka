@@ -133,7 +133,8 @@ it('removes Scout Searchable from Attribute and disables facetSearch across all 
         ->and(SearchIndex::all())->toHaveCount(8);
 
     foreach (SearchIndex::all() as $shardIndex) {
-        expect(config("scout.meilisearch.index-settings.{$shardIndex}.facetSearch"))->toBeFalse();
+        expect(config("scout.meilisearch.index-settings.{$shardIndex}.facetSearch"))->toBeFalse()
+            ->and(config("scout.meilisearch.index-settings.{$shardIndex}.filterableAttributes"))->toBe(['campaign_id']);
     }
 });
 
@@ -533,4 +534,42 @@ it('indexes all campaigns and skips boost transition search jobs when fulltext_p
     $cleanupMock = $this->mock(SearchCleanupService::class);
     $cleanupMock->shouldNotReceive('cleanup');
     (new RemoveCampaignSearchJob($freeCampaign->id))->handle($cleanupMock);
+});
+
+it('sanitizes and truncates entry text in toSearchableArray across indexed models', function () {
+    $this->asUser()->withCampaign(['boost_count' => 4]);
+    $campaign = Campaign::findOrFail(1);
+
+    $character = Character::factory()->create(['campaign_id' => $campaign->id]);
+    $entity = $character->entity;
+    $entity->entry = '<p>hello</p><p>world</p>';
+    expect($entity->toSearchableArray()['entry'])->toBe('hello world');
+
+    $entity->entry = null;
+    expect($entity->toSearchableArray()['entry'])->toBe('');
+
+    $post = Post::factory()->create(['entity_id' => $entity->id, 'entry' => '<p>hello</p><p>world</p>']);
+    expect($post->toSearchableArray()['entry'])->toBe('hello world');
+
+    $post->entry = null;
+    expect($post->toSearchableArray()['entry'])->toBe('');
+
+    $quest = Quest::factory()->create(['campaign_id' => $campaign->id]);
+    $questElement = QuestElement::factory()->create(['quest_id' => $quest->id, 'entry' => '<p>hello</p><p>world</p>']);
+    expect($questElement->toSearchableArray()['entry'])->toBe('hello world');
+
+    $questElement->entry = null;
+    expect($questElement->toSearchableArray()['entry'])->toBe('');
+
+    $timeline = Timeline::factory()->create(['campaign_id' => $campaign->id]);
+    $era = TimelineEra::factory()->create(['timeline_id' => $timeline->id]);
+    $timelineElement = TimelineElement::factory()->create([
+        'timeline_id' => $timeline->id,
+        'era_id' => $era->id,
+        'entry' => '<p>hello</p><p>world</p>',
+    ]);
+    expect($timelineElement->toSearchableArray()['entry'])->toBe('hello world');
+
+    $timelineElement->entry = null;
+    expect($timelineElement->toSearchableArray()['entry'])->toBe('');
 });
