@@ -4,21 +4,29 @@ namespace App\Models;
 
 use App\Services\Auth\DeviceService;
 use Exception;
+use Illuminate\Support\Facades\Cache;
 use PragmaRX\Google2FALaravel\Support\Authenticator;
 
 class OTPAuthentication extends Authenticator
 {
     protected function canPassWithoutCheckingOTP(): bool
     {
-        if (! isset($this->getUser()->passwordSecurity)) {
+        if ($this->noUserIsAuthenticated() || ! $this->isEnabled() || $this->twoFactorAuthStillValid()) {
             return true;
         }
 
-        return ! $this->getUser()->passwordSecurity->google2fa_enable
-            || ! $this->isEnabled()
-            || $this->noUserIsAuthenticated()
-            || $this->twoFactorAuthStillValid()
-            || $this->deviceIsVerified();
+        $user = $this->getUser();
+        $has2fa = Cache::remember(
+            PasswordSecurity::twoFactorCacheKey($user->id),
+            3600,
+            fn (): bool => (bool) $user->passwordSecurity?->google2fa_enable,
+        );
+
+        if (! $has2fa) {
+            return true;
+        }
+
+        return $this->deviceIsVerified();
     }
 
     public function login(): void
@@ -51,8 +59,11 @@ class OTPAuthentication extends Authenticator
 
     private function markDeviceVerified(): void
     {
-        $device = app(DeviceService::class)->findForUser($this->getUser());
+        $deviceService = app(DeviceService::class);
+        $device = $deviceService->findForUser($this->getUser());
 
-        $device?->update(['two_factor_verified_at' => now()]);
+        if ($device !== null) {
+            $deviceService->markTwoFactorVerified($device);
+        }
     }
 }

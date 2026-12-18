@@ -231,12 +231,12 @@ class Image extends Model
             return true;
         }
 
-        $entities = count($this->inEntities());
-        $mentions = $this->mentions()->count();
-        $layers = $this->mapLayers()->count();
-        $inventories = $this->inventories()->count();
-
-        return $entities || $mentions || $layers || $inventories;
+        return $this->entities()->exists()
+            || $this->headers()->exists()
+            || $this->entityAssets()->exists()
+            || $this->mentions()->exists()
+            || $this->mapLayers()->exists()
+            || $this->inventories()->exists();
     }
 
     /**

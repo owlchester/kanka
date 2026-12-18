@@ -15,8 +15,16 @@ class ColumnDefinitionService
     /** @var array<string, array<int, CategoryStatus>> */
     protected array $statusCache = [];
 
+    /** @var array<string, array<int, array<string, mixed>>> */
+    protected array $columnsCache = [];
+
     public function columns(EntityType $entityType, Campaign $campaign): array
     {
+        $cacheKey = $campaign->id . ':' . $entityType->id;
+        if (isset($this->columnsCache[$cacheKey])) {
+            return $this->columnsCache[$cacheKey];
+        }
+
         $method = Str::camel($entityType->code);
         if (method_exists($this, $method)) {
             $columns = $this->{$method}();
@@ -35,7 +43,7 @@ class ColumnDefinitionService
             }
         }
 
-        return $this->filterByModules($columns, $campaign);
+        return $this->columnsCache[$cacheKey] = $this->filterByModules($columns, $campaign);
     }
 
     /**

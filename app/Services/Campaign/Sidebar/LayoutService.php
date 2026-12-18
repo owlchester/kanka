@@ -172,6 +172,17 @@ class LayoutService
     public function target(?User $user): string
     {
         $layouts = Arr::get($this->campaign->ui_settings, 'sidebar_v2.layouts', []);
+        $hasRoleLayouts = false;
+        foreach ($layouts as $key => $value) {
+            if ($key !== 'default' && is_array($value)) {
+                $hasRoleLayouts = true;
+                break;
+            }
+        }
+        if (! $hasRoleLayouts) {
+            return 'default';
+        }
+
         $roles = $user ? CampaignRoleUser::where('user_id', $user->id)
             ->whereHas('campaignRole', fn ($query) => $query->where('campaign_id', $this->campaign->id))
             ->orderBy('position')->orderBy('id')->pluck('campaign_role_id')->all() : [];
