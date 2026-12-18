@@ -138,7 +138,7 @@ let mentionPopup = null
 
 function addEntityToMentions(entity) {
     if (!entity || entity.id == null) return
-    if (!mentions.value.some(item => item.id === entity.id)) {
+    if (!mentions.value.some(item => (item.type === 'post') === (entity.type === 'post') && item.id === entity.id)) {
         mentions.value.push(entity)
     }
 }
@@ -147,9 +147,9 @@ const mentionEntityLoader = createMentionEntityLoader({
     getEditor: () => editor.value,
     getEntities: () => mentions.value,
     addEntity: addEntityToMentions,
-    fetchEntities: async (ids) => {
+    fetchEntities: async (entityIds, postIds = []) => {
         if (!props.mentionUrl) return []
-        const { data } = await window.axios.post(props.mentionUrl, { entities: ids, posts: [] })
+        const { data } = await window.axios.post(props.mentionUrl, { entities: entityIds, posts: postIds })
         return data
     },
 })
@@ -172,7 +172,8 @@ if (props.mentionUrl) {
     const mentionSuggestion = suggestion(props.mentionUrl, addEntityToMentions, { allowNew: false })
     extensions.push(
         Mention.configure({
-            resolveEntity: id => (id === null ? null : mentions.value.find(item => item.id === Number(id)) || null),
+            resolveEntity: id => (id === null ? null : mentions.value.find(item => item.type !== 'post' && item.id === Number(id)) || null),
+            resolvePost: id => (id === null ? null : mentions.value.find(item => item.type === 'post' && item.id === Number(id)) || null),
             HTMLAttributes: {
                 class: 'mention',
             },

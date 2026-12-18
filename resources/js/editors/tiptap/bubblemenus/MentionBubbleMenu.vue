@@ -35,9 +35,10 @@ const updateMentionLabel = () => {
     let trimmedLabel = editingMentionLabel.value.trim()
     const mentionAttrs = props.editor.getAttributes('mention')
     const entityId = mentionAttrs?.id
+    const isPost = Boolean(mentionAttrs?.mention?.startsWith('post:'))
 
     // If the new name matches the entity's default name, clear the label
-    const entity = props.mentions.find(e => e.id === parseInt(entityId))
+    const entity = props.mentions.find(e => (e.type === 'post') === isPost && e.id === parseInt(entityId))
     if (trimmedLabel === entity?.name) {
         trimmedLabel = ''
     }
@@ -184,6 +185,7 @@ const handleMentionConfigKeydown = (event: KeyboardEvent) => {
                 </span>
             </template>
             <button
+                v-if="!editor.getAttributes('mention').mention?.startsWith('post:')"
                 @click.prevent="openMentionConfig"
                 class="hover:text-primary"
                 :class="{ 'text-primary': editor.getAttributes('mention').config }"

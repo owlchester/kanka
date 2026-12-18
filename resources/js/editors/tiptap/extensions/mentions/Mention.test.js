@@ -275,3 +275,82 @@ test('Mention suggestion command preserves active marks at the start boundary an
         ],
     })
 })
+
+test('MentionParser converts [post:123] into a mention node with post title without colliding with an entity of the same ID', () => {
+    const post = { id: 123, type: 'post', name: 'Backstory', url: '/characters/1#post-123' }
+    const parserSchema = getSchema([
+        StarterKit,
+        Mention.configure({
+            resolveEntity: id => id === '123' ? entity : null,
+            resolvePost: id => id === '123' ? post : null,
+        }),
+        MentionParser.configure({ entities: [entity, post] }),
+    ])
+
+    const plugin = MentionParser.config.addProseMirrorPlugins.call({
+        options: { entities: [entity, post] },
+    })[0]
+
+    const doc = parserSchema.node('doc', null, [
+        parserSchema.node('paragraph', null, [
+            parserSchema.text('See [post:123] and [character:123].'),
+        ]),
+    ])
+
+    let state = EditorState.create({
+        doc: parserSchema.node('doc', null, [parserSchema.node('paragraph')]),
+        schema: parserSchema,
+        plugins: [plugin],
+    })
+
+    state = state.apply(state.tr.replaceWith(0, state.doc.content.size, doc.content))
+
+    const mentions = []
+    state.doc.descendants(node => {
+        if (node.type.name === 'mention') {
+            mentions.push(node)
+        }
+    })
+
+    assert.equal(mentions.length, 2)
+    assert.equal(mentions[0].attrs.mention, 'post:123')
+    assert.equal(mentions[0].attrs.name, 'Backstory')
+    assert.equal(mentions[0].attrs.entity, post)
+    assert.equal(mentions[0].attrs.image, null)
+    assert.equal(mentions[1].attrs.mention, 'character:123')
+    assert.equal(mentions[1].attrs.name, 'Character')
+    assert.equal(mentions[1].attrs.entity, entity)
+})
+
+test('Mention HTML round trip with resolvePost resolves posts without colliding with resolveEntity and renders newspaper icon', () => {
+    const post = { id: 123, type: 'post', name: 'Chapter One', url: '/characters/1#post-123' }
+    const postSchema = getSchema([
+        StarterKit,
+        Mention.configure({
+            resolveEntity: id => id === '123' ? entity : null,
+            resolvePost: id => id === '123' ? post : null,
+        }),
+    ])
+    const postMention = postSchema.nodes.mention
+    const node = postMention.create({
+        id: '123',
+        mention: 'post:123',
+        name: 'Chapter One',
+        entity: post,
+        url: post.url,
+    })
+
+    const [element, htmlAttrs, spanContent] = postMention.spec.toDOM(node)
+    assert.equal(element, 'a')
+    assert.equal(htmlAttrs['data-mention'], '[post:123]')
+    assert.equal(spanContent[2][0], 'i')
+    assert.ok(spanContent[2][1].class.includes('fa-newspaper'))
+    assert.equal(spanContent[3], 'Chapter One')
+
+    const rule = postMention.spec.parseDOM.find(r => r.tag === 'a[data-mention]')
+    const parsedAttrs = rule.getAttrs({ getAttribute: name => htmlAttrs[name] ?? null })
+    const reparsed = postMention.create(parsedAttrs)
+    assert.equal(reparsed.attrs.entity, post)
+    assert.equal(reparsed.attrs.url, post.url)
+    assert.equal(reparsed.attrs.image, null)
+})

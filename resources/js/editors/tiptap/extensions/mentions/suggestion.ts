@@ -17,6 +17,8 @@ interface MentionItem {
     alias_id?: number
     inject?: string
     value?: string
+    entity_name?: string
+    is_current_entity?: boolean
     section: 'entities' | 'posts' | 'new' | 'attributes'
 }
 
@@ -119,6 +121,9 @@ export default (mentionsUrl: string, onEntityAdded?: (entity: any) => void, opti
                         items.push({
                             id: item.id,
                             name: item.name,
+                            entity_name: item.entity_name,
+                            is_current_entity: item.is_current_entity,
+                            url: item.url,
                             inject: item.inject,
                             section: 'posts',
                         })
@@ -167,30 +172,38 @@ export default (mentionsUrl: string, onEntityAdded?: (entity: any) => void, opti
 
         render: () => {
             let component
+            const wrapCommand = (command: (item: MentionItem) => void) => (item: MentionItem) => {
+                if (onEntityAdded && item.id) {
+                    if (item.section === 'entities') {
+                        onEntityAdded({
+                            id: parseInt(item.id),
+                            name: item.name,
+                            type: item.type,
+                            image: item.image,
+                            image_alt: item.image_alt,
+                            url: item.url,
+                            aliases: item.aliases,
+                        })
+                    } else if (item.section === 'posts') {
+                        onEntityAdded({
+                            id: parseInt(item.id),
+                            type: 'post',
+                            name: item.name,
+                            url: item.url,
+                            entity_name: item.entity_name,
+                        })
+                    }
+                }
+
+                command(item)
+            }
 
             return {
                 onStart: (props: any) => {
                     component = new VueRenderer(MentionList, {
                         props: {
                             items: props.items,
-                            command: (item: MentionItem) => {
-                                // Add entity to the mentions array if callback provided
-                                // Only for actual entities (not posts, new, or attributes)
-                                if (onEntityAdded && item.section === 'entities') {
-                                    onEntityAdded({
-                                        id: parseInt(item.id),
-                                        name: item.name,
-                                        type: item.type,
-                                        image: item.image,
-                                        image_alt: item.image_alt,
-                                        url: item.url,
-                                        aliases: item.aliases,
-                                    })
-                                }
-
-                                // Execute the original command
-                                props.command(item)
-                            },
+                            command: wrapCommand(props.command),
                             loading: isFetching,
                             query: props.query || '',
                         },
@@ -218,26 +231,9 @@ export default (mentionsUrl: string, onEntityAdded?: (entity: any) => void, opti
                 },
 
                 onUpdate(props: any) {
-                    // Update the command wrapper with the new command
-                    const wrappedCommand = (item: MentionItem) => {
-                        // Only add to mentions for actual entities
-                        if (onEntityAdded && item.section === 'entities') {
-                            onEntityAdded({
-                                id: parseInt(item.id),
-                                name: item.name,
-                                type: item.type,
-                                image: item.image,
-                                image_alt: item.image_alt,
-                                url: item.url,
-                                aliases: item.aliases,
-                            })
-                        }
-                        props.command(item)
-                    }
-
                     component.updateProps({
                         items: props.items,
-                        command: wrappedCommand,
+                        command: wrapCommand(props.command),
                         loading: isFetching,
                         query: props.query || '',
                     })

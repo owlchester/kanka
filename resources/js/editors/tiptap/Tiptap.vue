@@ -185,7 +185,7 @@
     }
 
     const addEntityToMentions = (entity: any) => {
-        const exists = mentions.value.find(e => e.id === entity.id)
+        const exists = mentions.value.find(e => (e.type === 'post') === (entity.type === 'post') && e.id === entity.id)
         if (!exists) {
             mentions.value.push(entity)
         }
@@ -195,8 +195,8 @@
         getEditor: () => editor.value,
         getEntities: () => mentions.value,
         addEntity: addEntityToMentions,
-        fetchEntities: async (ids) => {
-            const response = await axios.post(props.mentions, { entities: ids, posts: [] })
+        fetchEntities: async (entityIds, postIds = []) => {
+            const response = await axios.post(props.mentions, { entities: entityIds, posts: postIds })
             return response.data
         },
     })
@@ -286,7 +286,8 @@
     if (props.mentions) {
         extensions.push(
             Mention.configure({
-                resolveEntity: id => id === null ? null : mentions.value.find(e => e.id === Number(id)) || null,
+                resolveEntity: id => id === null ? null : mentions.value.find(e => e.type !== 'post' && e.id === Number(id)) || null,
+                resolvePost: id => id === null ? null : mentions.value.find(e => e.type === 'post' && e.id === Number(id)) || null,
                 HTMLAttributes: {
                     class: 'mention',
                 },
@@ -301,7 +302,7 @@
                     const type = mentionMatch ? mentionMatch[1] : null
 
                     if (type && id) {
-                        const entity = mentions.value.find(e => e.id === parseInt(id))
+                        const entity = mentions.value.find(e => (e.type === 'post') === (type === 'post') && e.id === parseInt(id))
                         const entityName = entity ? entity.name : null
                         const parts = [`${type}:${id}`]
 

@@ -61,14 +61,9 @@ class MentionService
         }
 
         if ($this->request->filled('posts')) {
-            $posts = Post::has('entity')->whereIn('id', $this->request->get('posts'))->get();
+            $posts = Post::with('entity')->whereHas('entity')->whereIn('id', $this->request->get('posts'))->get();
             foreach ($posts as $post) {
-                $results[] = [
-                    'type' => 'post',
-                    'id' => $post->id,
-                    'name' => $post->name,
-                    'inject' => "[post:{$post->id}]",
-                ];
+                $results[] = $this->formatPost($post);
             }
         }
 
@@ -231,17 +226,21 @@ class MentionService
 
     protected function posts(): self
     {
-        if (! isset($this->entity)) {
-            return $this;
-        }
+        $query = Post::query()
+            ->with('entity')
+            ->whereHas('entity', fn ($q) => $q->whereNull('archived_at'));
 
-        $query = $this->entity->posts();
         if (Str::startsWith($this->term, '=')) {
             $query->where('posts.name', $this->strippedTerm);
         } else {
             $query->where('posts.name', 'like', '%' . $this->term . '%');
         }
-        $posts = $query->limit($this->limit)->get();
+
+        if (isset($this->entity)) {
+            $query->orderByRaw('CASE WHEN posts.entity_id = ? THEN 0 ELSE 1 END ASC', [$this->entity->id]);
+        }
+
+        $posts = $query->orderBy('posts.name')->limit($this->limit)->get();
         if ($posts->isEmpty()) {
             return $this;
         }
@@ -256,10 +255,19 @@ class MentionService
 
     protected function addPost(Post $post): void
     {
-        $this->data['posts'][] = [
+        $this->data['posts'][] = $this->formatPost($post);
+    }
+
+    protected function formatPost(Post $post): array
+    {
+        return [
             'type' => 'post',
             'id' => $post->id,
             'name' => $post->name,
+            'entity_id' => $post->entity_id,
+            'entity_name' => $post->entity?->name,
+            'is_current_entity' => isset($this->entity) && $post->entity_id === $this->entity->id,
+            'url' => $post->entity ? route('entities.show', [$this->campaign, $post->entity]) . '#post-' . $post->id : null,
             'inject' => "[post:{$post->id}]",
         ];
     }

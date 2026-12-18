@@ -57,10 +57,6 @@ export const MentionParser = Extension.create<MentionParserOptions>({
                                 const module = match[1]
                                 const id = match[2]
 
-                                if (module === 'post') {
-                                    continue
-                                }
-
                                 const baseMention = `${module}:${id}`
 
                                 // Parse the parts after the pipe separator
@@ -118,8 +114,9 @@ export const MentionParser = Extension.create<MentionParserOptions>({
                                     // Check if mention node type exists
                                     const mentionType = newState.schema.nodes.mention
                                     if (mentionType) {
-                                        // Find entity by id to get the name and image
-                                        const entity = entities.find(e => e.id === parseInt(id))
+                                        // Find entity or post by type and id to avoid ID collisions
+                                        const isPost = module === 'post'
+                                        const entity = entities.find(e => (e.type === 'post') === isPost && e.id === parseInt(id))
                                         const defaultLabel = entity ? entity.name : `${module}:${id}`
                                         const label = customLabel || ''
                                         const image = entity?.image || null

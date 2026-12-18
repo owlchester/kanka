@@ -16,6 +16,8 @@ interface MentionItem {
     alias_id?: number
     inject?: string
     value?: string
+    entity_name?: string
+    is_current_entity?: boolean
     section: SectionType
 }
 
@@ -166,6 +168,7 @@ defineExpose({
                         </span>
                     </div>
                     <span v-if="item.type" class="mention-type text-neutral-content text-right" v-html="item.type"></span>
+                    <span v-else-if="item.entity_name" class="mention-type text-neutral-content text-right">{{ item.entity_name }}</span>
                     <span v-if="item.value" class="text-neutral-content text-right" v-html="item.value"></span>
                 </button>
             </div>
