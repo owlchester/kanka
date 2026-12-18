@@ -35,6 +35,7 @@ import './utility/formError';
 import './utility/dialog';
 import './utility/colour-picker';
 import './share';
+import { initSpoilers } from './spoiler';
 import './visibility-picker';
 
 if (document.getElementById('sidebar-v2-editor')) {
@@ -71,6 +72,7 @@ window.onEvent(function() {
     initImageRemoval();
     initDismissible();
     initPermBtn();
+    initSpoilers();
 });
 
 function initAdblocker() {
@@ -238,3 +240,4 @@ initDynamicDelete();
 initImageRemoval();
 initDismissible();
 initAdblocker();
+initSpoilers();

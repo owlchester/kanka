@@ -149,7 +149,7 @@ export const MentionParser = Extension.create<MentionParserOptions>({
                                             url: url,
                                             config: config || null,
                                             entity: entity
-                                        })
+                                        }, null, node.marks)
 
                                         tr.replaceWith(mappedStart, mappedEnd, mentionNode)
                                         modified = true

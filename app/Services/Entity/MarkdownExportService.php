@@ -14,6 +14,7 @@ use App\Models\Relation;
 use App\Models\Timeline;
 use App\Models\User;
 use App\Services\Abilities\AbilityService;
+use App\Services\Entity\MarkdownExport\SpoilerConverter;
 use App\Services\MarkdownMentionsService;
 use App\Traits\CampaignAware;
 use App\Traits\EntityAware;
@@ -60,6 +61,7 @@ class MarkdownExportService
         $converter->getConfig()->setOption('strip_tags', true);
         $converter->getEnvironment()->addConverter(new TableConverter);
         $converter->getEnvironment()->addConverter(new LinkConverter);
+        $converter->getEnvironment()->addConverter(new SpoilerConverter);
         $entityData = $this->entityData();
 
         if (! $this->isSingle) {
@@ -103,6 +105,7 @@ class MarkdownExportService
         $converter = new HtmlConverter;
         $converter->getConfig()->setOption('strip_tags', true);
         $converter->getEnvironment()->addConverter(new TableConverter);
+        $converter->getEnvironment()->addConverter(new SpoilerConverter);
 
         return Blade::render('campaigns.markdown', ['converter' => $converter, 'campaign' => $this->campaign]);
     }

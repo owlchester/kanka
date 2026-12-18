@@ -29,6 +29,7 @@ use App\Services\Entity\CustomStatusAssignmentService;
 use App\Services\Images\Img;
 use App\Services\Search\SearchIndex;
 use App\Services\Search\SearchText;
+use App\Services\SpoilerService;
 use Carbon\Carbon;
 use Collator;
 use Exception;
@@ -202,9 +203,9 @@ class Entity extends Model
     public function mappedPreview(Campaign $campaign): string
     {
         if ($campaign->boosted()) {
-            $boostedTooltip = strip_tags($this->tooltip);
+            $boostedTooltip = strip_tags(SpoilerService::strip((string) $this->tooltip));
             if (! empty(mb_trim($boostedTooltip))) {
-                $text = $this->parsedEntry();
+                $text = SpoilerService::strip($this->parsedEntry());
 
                 return (string) strip_tags($text);
             }
@@ -213,7 +214,7 @@ class Entity extends Model
             return '';
         }
 
-        return Str::limit(strip_tags($this->parsedEntry()), 500);
+        return Str::limit(strip_tags(SpoilerService::strip($this->parsedEntry())), 500);
     }
 
     /**

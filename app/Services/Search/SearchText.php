@@ -2,6 +2,8 @@
 
 namespace App\Services\Search;
 
+use App\Services\SpoilerService;
+
 class SearchText
 {
     public static function truncate(?string $html, int $limit = 50000, int $rawLimit = 500000): string
@@ -11,6 +13,7 @@ class SearchText
         }
 
         $text = mb_substr($html, 0, $rawLimit);
+        $text = SpoilerService::strip($text);
 
         // Replace block-level tags with spaces so </p><p> doesn't concatenate words,
         // without splitting inline formatting like <b>Un</b>known or <a>foo</a>.

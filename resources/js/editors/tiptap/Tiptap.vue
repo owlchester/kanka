@@ -31,6 +31,7 @@
     import { Color } from '@tiptap/extension-color'
     import Highlight from '@tiptap/extension-highlight'
     import TextAlign from '@tiptap/extension-text-align'
+    import { Spoiler, hydrateSpoilers, serializeSpoilers } from './extensions/Spoiler'
 
     // Bubble menus & toolbar
     import MentionBubbleMenu from './bubblemenus/MentionBubbleMenu.vue'
@@ -122,6 +123,7 @@
     const enterSourceMode = () => {
         // Remember which top-level block the cursor is in so source mode can scroll there
         sourceModeCursorBlock.value = editor.value?.state.selection.$from.index(0) ?? 0
+        html.value = serializeSpoilers(html.value)
         sourceMode.value = true
     }
 
@@ -142,7 +144,7 @@
 
     const exitSourceMode = (cursorBlockIndex = 0) => {
         // Sync HTML back to editor when exiting source mode
-        editor.value?.commands.setContent(html.value)
+        editor.value?.commands.setContent(hydrateSpoilers(html.value))
         sourceMode.value = false
         // Focus the editor after a short delay to ensure it's mounted, landing
         // back on the block the user was editing in source mode
@@ -268,6 +270,7 @@
         TextAlign.configure({
             types: ['heading', 'paragraph'],
         }),
+        Spoiler,
         window.tiptapCustomExtensions ?? [],
     ];
 
@@ -323,7 +326,7 @@
     }
 
     const editor = useEditor({
-        content: html.value,
+        content: hydrateSpoilers(html.value),
         extensions: extensions,
         onFocus: () => {
             isFocused.value = true
@@ -336,9 +339,11 @@
                 void mentionEntityLoader.load()
             }
             // Convert data-table-class to class for new tables, preserve existing classes
-            html.value = editor.getHTML().replace(
-                /<table([^>]*) data-table-class="([^"]+)"([^>]*)>/g,
-                '<table$1 class="$2"$3>'
+            html.value = serializeSpoilers(
+                editor.getHTML().replace(
+                    /<table([^>]*) data-table-class="([^"]+)"([^>]*)>/g,
+                    '<table$1 class="$2"$3>'
+                )
             )
             emit('update:modelValue', html.value)
             if (!isHydratingMentions) {
@@ -529,7 +534,7 @@
                     // Re-set content to trigger MentionParser with loaded mentions
                     isHydratingMentions = true
                     try {
-                        editor.value?.commands.setContent(props.content)
+                        editor.value?.commands.setContent(hydrateSpoilers(props.content))
                     } finally {
                         isHydratingMentions = false
                     }
@@ -907,6 +912,16 @@
     [data-resize-state='true'] [data-resize-wrapper] {
         outline: 2px solid hsl(var(--p)/1);
         border-radius: 0.125rem;
+    }
+
+    .spoiler {
+        background-color: hsl(var(--bc) / 0.12);
+        border-bottom: 1px dashed hsl(var(--bc) / 0.45);
+        border-radius: 0.25rem;
+        padding: 0.05em 0.25em;
+        color: inherit;
+        cursor: text;
+        user-select: text;
     }
 
 }

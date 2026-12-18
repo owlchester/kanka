@@ -7,6 +7,7 @@ use App\Models\Post;
 use App\Models\QuestElement;
 use App\Models\TimelineElement;
 use App\Services\Images\Avatar;
+use App\Services\SpoilerService;
 use App\Traits\CampaignAware;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -177,7 +178,7 @@ class EntitySearchService
                 }
             }
 
-            $rawSnippet = $hit['_formatted']['entry'] ?? '';
+            $rawSnippet = SpoilerService::strip($hit['_formatted']['entry'] ?? '');
             $snippet = strip_tags($rawSnippet, '<mark>');
             if (! empty($snippet)) {
                 $snippet = trim($snippet);

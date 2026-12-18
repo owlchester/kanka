@@ -174,6 +174,7 @@ class MentionsService
         $text = $this->renderer->render($text, $campaign, $options);
         $text = $this->renderAttributes($text);
         $text = $this->renderTableOfContents($text);
+        $text = SpoilerService::render($text);
         // Clean up weird ` chars that break the js
         $text = str_replace('`', '\'', $text);
 
