@@ -26,6 +26,7 @@ class EntryFormTabs
             $type->isStandardCode('calendar') => [
                 'calendar' => __('entries/workspace.settings'),
                 'eras' => __('calendars.panels.eras'),
+                'leap-years' => __('calendars.panels.leap_year'),
                 'months' => __('calendars.panels.months'),
                 'weeks' => __('calendars.panels.weeks'),
                 'moons' => __('calendars.fields.moons'),

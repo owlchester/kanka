@@ -19,8 +19,15 @@ final class CalendarChronology
 
     public function isLeapYear(int $year): bool
     {
+        $deltas = [];
         foreach ($this->definition->leapRules as $rule) {
             if ($rule->appliesTo($year)) {
+                $deltas[$rule->month] = ($deltas[$rule->month] ?? 0) + $rule->amount;
+            }
+        }
+
+        foreach ($deltas as $delta) {
+            if ($delta !== 0) {
                 return true;
             }
         }

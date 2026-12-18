@@ -279,14 +279,93 @@ class CalendarSanitizer
 
     protected function cleanLeap(array $months): self
     {
+        if ($this->request->hasAny(['leap_rules', 'leap_rules_configured', 'leap_rule_amount'])) {
+            $monthCount = max(1, count($months));
+            $rules = [];
+
+            if ($this->request->has('leap_rules')) {
+                foreach ((array) $this->request->post('leap_rules', []) as $rule) {
+                    if (! is_array($rule)) {
+                        continue;
+                    }
+                    $rules[] = [
+                        'amount' => (int) ($rule['amount'] ?? 0),
+                        'month' => max(1, min($monthCount, (int) ($rule['month'] ?? 1))),
+                        'interval' => max(1, (int) ($rule['interval'] ?? 1)),
+                        'start' => (int) ($rule['start'] ?? 0),
+                    ];
+                }
+            } else {
+                $amounts = (array) $this->request->post('leap_rule_amount', []);
+                $ruleMonths = (array) $this->request->post('leap_rule_month', []);
+                $intervals = (array) $this->request->post('leap_rule_interval', []);
+                $starts = (array) $this->request->post('leap_rule_start', []);
+                $rowCount = max(count($amounts), count($ruleMonths), count($intervals), count($starts));
+
+                for ($i = 0; $i < $rowCount; $i++) {
+                    $amount = $amounts[$i] ?? null;
+                    $month = $ruleMonths[$i] ?? null;
+                    $interval = $intervals[$i] ?? null;
+                    $start = $starts[$i] ?? null;
+
+                    if (($amount === null || $amount === '')
+                        && ($month === null || $month === '')
+                        && ($interval === null || $interval === '')
+                        && ($start === null || $start === '')) {
+                        continue;
+                    }
+
+                    $rules[] = [
+                        'amount' => (int) $amount,
+                        'month' => max(1, min($monthCount, (int) $month)),
+                        'interval' => max(1, (int) $interval),
+                        'start' => (int) $start,
+                    ];
+                }
+            }
+
+            $this->data['leap_rules'] = $rules;
+
+            if ($rules === []) {
+                $this->data['has_leap_year'] = false;
+                $this->data['leap_year_amount'] = null;
+                $this->data['leap_year_month'] = null;
+                $this->data['leap_year_offset'] = null;
+                $this->data['leap_year_start'] = null;
+            } else {
+                $first = $rules[0];
+                $this->data['has_leap_year'] = true;
+                $this->data['leap_year_amount'] = $first['amount'];
+                $this->data['leap_year_month'] = $first['month'] >= 1 && $first['month'] <= 255 ? $first['month'] : null;
+                $this->data['leap_year_offset'] = $first['interval'] >= 1 && $first['interval'] <= 255 ? $first['interval'] : null;
+                $this->data['leap_year_start'] = $first['start'] >= 0 && $first['start'] <= 255 ? $first['start'] : null;
+            }
+
+            return $this;
+        }
+
         if (! $this->request->filled('has_leap_year')) {
             return $this;
         }
 
-        if ($this->request->leap_year_month < 1) {
-            $this->data['leap_year_month'] = 1;
-        } elseif ($this->request->leap_year_month > count($months)) {
-            $this->data['leap_year_month'] = count($months);
+        $month = (int) $this->request->leap_year_month;
+        if ($month < 1) {
+            $month = 1;
+            $this->data['leap_year_month'] = $month;
+        } elseif ($month > count($months)) {
+            $month = count($months);
+            $this->data['leap_year_month'] = $month;
+        }
+
+        if ($this->request->boolean('has_leap_year')) {
+            $this->data['leap_rules'] = [[
+                'amount' => (int) $this->request->leap_year_amount,
+                'month' => max(1, $month),
+                'interval' => max(1, (int) $this->request->leap_year_offset),
+                'start' => (int) $this->request->leap_year_start,
+            ]];
+        } else {
+            $this->data['leap_rules'] = [];
         }
 
         return $this;

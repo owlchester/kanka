@@ -102,29 +102,6 @@
                 </div>
             @endforeach
         </div>
-
-        <hr class="m-0" />
-
-        <x-forms.field field="leap-year" :label="__('calendars.fields.leap_year')">
-            <input type="hidden" name="has_leap_year" value="0" />
-            <x-checkbox :text="__('calendars.hints.leap_year')">
-                <input type="checkbox" name="has_leap_year" id="has_leap_year" value="1" @if (old('has_leap_year', $source->child->has_leap_year ?? $model->has_leap_year ?? false)) checked="checked" @endif />
-            </x-checkbox>
-        </x-forms.field>
-        <div class="grid grid-cols-2 gap-2 md:gap-5 @if (isset($model) && $model->has_leap_year || request()->old('has_leap_year') || (isset($source) && $source->child->has_leap_year))@else hidden @endif" id="calendar-leap-year">
-            <x-forms.field field="year-amount" :label="__('calendars.fields.leap_year_amount')">
-                <input type="number" name="leap_year_amount" value="{{ FormCopy::field('leap_year_amount')->string(0) ?: old('leap_year_amount', $source->child->leap_year_amount ?? $model->leap_year_amount ?? null) }}" class="w-full" maxlength="191" placeholder="{{ __('calendars.placeholders.leap_year_amount') }}"/>
-            </x-forms.field>
-            <x-forms.field field="leap-month" :label="__('calendars.fields.leap_year_month')">
-                <input type="number" name="leap_year_month" value="{{ FormCopy::field('leap_year_month')->string(0) ?: old('leap_year_month', $source->child->leap_year_month ?? $model->leap_year_month ?? null) }}" class="w-full" maxlength="191" placeholder="{{ __('calendars.placeholders.leap_year_month') }}"/>
-            </x-forms.field>
-            <x-forms.field field="leap-offset" :label="__('calendars.fields.leap_year_offset')">
-                <input type="number" name="leap_year_offset" value="{{ FormCopy::field('leap_year_offset')->string(0) ?: old('leap_year_offset', $source->child->leap_year_offset ?? $model->leap_year_offset ?? null) }}" class="w-full" maxlength="191" placeholder="{{ __('calendars.placeholders.leap_year_offset') }}"/>
-            </x-forms.field>
-            <x-forms.field field="leap-start" :label="__('calendars.fields.leap_year_start')">
-                <input type="number" name="leap_year_start" value="{{ FormCopy::field('leap_year_start')->string(0) ?: old('leap_year_start', $source->child->leap_year_start ?? $model->leap_year_start ?? null) }}" class="w-full" maxlength="191" placeholder="{{ __('calendars.placeholders.leap_year_start') }}"/>
-            </x-forms.field>
-        </div>
     </div>
 </x-grid>
 

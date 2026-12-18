@@ -99,6 +99,30 @@ it('shows the eras workspace tab and selects it from the form-eras query', funct
         ->assertSee('id="form-eras"', false);
 });
 
+it('shows the leap years workspace tab and pre-populates legacy leap rule', function () {
+    $this->asUser()->withCampaign();
+    $user = auth()->user();
+    $user->settings = array_merge($user->settings ?? [], ['entry_form_layout' => 'modern']);
+    $user->save();
+    $calendar = Calendar::factory()->create([
+        'campaign_id' => 1,
+        'has_leap_year' => 1,
+        'leap_year_amount' => 1,
+        'leap_year_month' => 2,
+        'leap_year_offset' => 4,
+        'leap_year_start' => 4,
+        'leap_rules' => null,
+    ]);
+
+    $this->get(route('entities.edit', [1, $calendar->entity]) . '?tab=form-leap-years')
+        ->assertSuccessful()
+        ->assertSee('data-workspace-tab="leap-years"', false)
+        ->assertSee('tab-leap-years active', false)
+        ->assertSee('id="form-leap-years"', false)
+        ->assertSee('name="leap_rule_amount[]"', false)
+        ->assertSee('value="4"', false);
+});
+
 it('renders entry date calendar options with populated and null months', function () {
     $this->asUser()->withCampaign();
     $user = auth()->user();

@@ -584,3 +584,156 @@ it('displays custom formatted date on calendar page and dashboard widget', funct
         ->assertSuccessful()
         ->assertSee('January 5, 5 The Second Age');
 });
+
+it('exposes legacy single leap rule via resolvedLeapRules and API without breaking existing calendars', function () {
+    $this->asUser()->withCampaign();
+    $calendar = Calendar::factory()->create([
+        'campaign_id' => 1,
+        'has_leap_year' => 1,
+        'leap_year_amount' => 1,
+        'leap_year_month' => 2,
+        'leap_year_offset' => 4,
+        'leap_year_start' => 4,
+        'leap_rules' => null,
+    ]);
+
+    expect($calendar->resolvedLeapRules())->toBe([
+        ['amount' => 1, 'month' => 2, 'interval' => 4, 'start' => 4],
+    ]);
+
+    $this->getJson('/api/1.0/campaigns/1/calendars/' . $calendar->id)
+        ->assertSuccessful()
+        ->assertJsonPath('data.leap_rules.0', [
+            'amount' => 1,
+            'month' => 2,
+            'interval' => 4,
+            'start' => 4,
+        ]);
+});
+
+it('creates and updates a calendar with multiple leap rules via API including intervals above 255', function () {
+    $this->asUser()->withCampaign();
+
+    $response = $this->postJson('/api/1.0/campaigns/1/calendars', [
+        'name' => 'Gregorian',
+        'month_name' => ['January', 'February', 'March'],
+        'month_length' => [31, 28, 31],
+        'weekday' => ['Monday', 'Tuesday'],
+        'leap_rules' => [
+            ['amount' => 1, 'month' => 2, 'interval' => 400, 'start' => 400],
+            ['amount' => 1, 'month' => 2, 'interval' => 4, 'start' => 4],
+            ['amount' => -1, 'month' => 2, 'interval' => 100, 'start' => 100],
+        ],
+    ])->assertStatus(201);
+
+    $calendar = Calendar::findOrFail($response->json('data.id'));
+
+    expect($calendar->leap_rules)->toHaveCount(3)
+        ->and($calendar->leap_year_offset)->toBeNull()
+        ->and($calendar->leap_year_start)->toBeNull()
+        ->and($calendar->chronology()->daysInMonth(1900, 2))->toBe(28)
+        ->and($calendar->chronology()->daysInMonth(2000, 2))->toBe(29)
+        ->and($calendar->dayList(2))->toHaveCount(30);
+
+    $this->putJson('/api/1.0/campaigns/1/calendars/' . $calendar->id, [
+        'name' => 'Gregorian Legacy Update',
+        'month_name' => ['January', 'February', 'March'],
+        'month_length' => [31, 28, 31],
+        'weekday' => ['Monday', 'Tuesday'],
+        'has_leap_year' => 1,
+        'leap_year_amount' => 2,
+        'leap_year_month' => 2,
+        'leap_year_offset' => 8,
+        'leap_year_start' => 8,
+    ])->assertSuccessful();
+
+    expect($calendar->fresh()->resolvedLeapRules())->toBe([
+        ['amount' => 2, 'month' => 2, 'interval' => 8, 'start' => 8],
+    ]);
+});
+
+it('rejects combined negative leap rules that reduce a month below one day', function () {
+    $this->asUser()->withCampaign();
+
+    $this->postJson('/api/1.0/campaigns/1/calendars', [
+        'name' => 'Broken',
+        'month_name' => ['January', 'February'],
+        'month_length' => [31, 10],
+        'weekday' => ['Monday', 'Tuesday'],
+        'leap_rules' => [
+            ['amount' => -6, 'month' => 2, 'interval' => 4, 'start' => 4],
+            ['amount' => -4, 'month' => 2, 'interval' => 100, 'start' => 100],
+        ],
+    ])->assertStatus(422)
+        ->assertJsonValidationErrors('leap_rules', 'fields');
+});
+
+it('saves multiple leap rules from the web form and renders Gregorian leap years', function () {
+    $this->asUser()->withCampaign();
+    $calendar = Calendar::factory()->create([
+        'campaign_id' => 1,
+        'date' => '2000-2-28',
+        'months' => [
+            ['name' => 'January', 'length' => 31, 'type' => 'standard', 'alias' => ''],
+            ['name' => 'February', 'length' => 28, 'type' => 'standard', 'alias' => ''],
+            ['name' => 'March', 'length' => 31, 'type' => 'standard', 'alias' => ''],
+        ],
+    ]);
+
+    $this->patch(route('entities.update', [$calendar->campaign, $calendar->entity]), [
+        'name' => $calendar->entity->name,
+        'month_name' => ['January', 'February', 'March'],
+        'month_length' => [31, 28, 31],
+        'weekday' => ['Monday', 'Tuesday'],
+        'leap_rules_configured' => 1,
+        'leap_rule_amount' => [1, -1, 1],
+        'leap_rule_month' => [2, 2, 2],
+        'leap_rule_interval' => [4, 100, 400],
+        'leap_rule_start' => [4, 100, 400],
+    ])->assertRedirect();
+
+    $calendar->refresh();
+    expect($calendar->leap_rules)->toBe([
+        ['amount' => 1, 'month' => 2, 'interval' => 4, 'start' => 4],
+        ['amount' => -1, 'month' => 2, 'interval' => 100, 'start' => 100],
+        ['amount' => 1, 'month' => 2, 'interval' => 400, 'start' => 400],
+    ]);
+
+    $this->get(route('entities.show', [$calendar->campaign, $calendar->entity, 'month' => 2, 'year' => 1900]))
+        ->assertSuccessful()
+        ->assertDontSee('data-date="1900-2-29"', false);
+
+    $this->get(route('entities.show', [$calendar->campaign, $calendar->entity, 'month' => 2, 'year' => 2000]))
+        ->assertSuccessful()
+        ->assertSee('data-date="2000-2-29"', false);
+});
+
+it('imports calendars with json-encoded leap_rules via CalendarMapper', function () {
+    $this->asUser()->withCampaign();
+    $campaign = Campaign::findOrFail(1);
+
+    app(CalendarMapper::class)
+        ->campaign($campaign)
+        ->user(auth()->user())
+        ->data([
+            'id' => 999,
+            'entity' => ['id' => 456, 'name' => 'Imported Calendar'],
+            'date' => '2000-1-1',
+            'months' => json_encode([
+                ['name' => 'January', 'length' => 31, 'type' => 'standard', 'alias' => ''],
+                ['name' => 'February', 'length' => 28, 'type' => 'standard', 'alias' => ''],
+            ]),
+            'weekdays' => json_encode(['Monday', 'Tuesday']),
+            'leap_rules' => json_encode([
+                ['amount' => 1, 'month' => 2, 'interval' => 4, 'start' => 4],
+                ['amount' => -1, 'month' => 2, 'interval' => 100, 'start' => 100],
+            ]),
+        ])
+        ->first();
+
+    $imported = Calendar::firstOrFail();
+    expect($imported->leap_rules)->toBe([
+        ['amount' => 1, 'month' => 2, 'interval' => 4, 'start' => 4],
+        ['amount' => -1, 'month' => 2, 'interval' => 100, 'start' => 100],
+    ]);
+});
