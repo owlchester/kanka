@@ -167,3 +167,111 @@ test('MentionParser converts mentions with underscores, hyphens, and digits whil
     ])
     assert.ok(plainText.includes('[12:30]'))
 })
+
+test('MentionParser preserves inline marks on mention nodes and surrounding text', () => {
+    const parserSchema = getSchema([
+        StarterKit,
+        Mention.configure({ resolveEntity: id => id === '123' ? entity : null }),
+        MentionParser.configure({ entities: [entity] }),
+    ])
+
+    const plugin = MentionParser.config.addProseMirrorPlugins.call({
+        options: { entities: [entity] },
+    })[0]
+
+    const boldMark = parserSchema.marks.bold.create()
+    const doc = parserSchema.node('doc', null, [
+        parserSchema.node('paragraph', null, [
+            parserSchema.text('Before '),
+            parserSchema.text('bold [note:123].', [boldMark]),
+        ]),
+    ])
+
+    let state = EditorState.create({
+        doc: parserSchema.node('doc', null, [parserSchema.node('paragraph')]),
+        schema: parserSchema,
+        plugins: [plugin],
+    })
+
+    state = state.apply(state.tr.replaceWith(0, state.doc.content.size, doc.content))
+
+    const paragraph = state.doc.firstChild
+    assert.equal(paragraph.childCount, 4)
+    assert.equal(paragraph.child(0).text, 'Before ')
+    assert.equal(paragraph.child(0).marks.length, 0)
+    assert.equal(paragraph.child(1).text, 'bold ')
+    assert.deepEqual(paragraph.child(1).marks.map(m => m.type.name), ['bold'])
+    assert.equal(paragraph.child(2).type.name, 'mention')
+    assert.equal(paragraph.child(2).attrs.mention, 'note:123')
+    assert.deepEqual(paragraph.child(2).marks.map(m => m.type.name), ['bold'])
+    assert.equal(paragraph.child(3).text, '.')
+    assert.deepEqual(paragraph.child(3).marks.map(m => m.type.name), ['bold'])
+})
+
+test('Mention suggestion command preserves active marks at the start boundary and omits marks when unformatted', () => {
+    const command = Mention.config.addOptions.call({ name: 'mention' }).suggestion.command
+    const boldMark = schema.marks.bold.create()
+
+    const createMockEditor = (doc) => {
+        let inserted = null
+        const state = EditorState.create({ doc, schema })
+        const chain = () => ({
+            focus: () => chain(),
+            insertContentAt: (range, content) => {
+                inserted = { range, content }
+                return chain()
+            },
+            run: () => true,
+        })
+        return {
+            state,
+            view: { state },
+            chain: () => chain(),
+            getInserted: () => inserted,
+        }
+    }
+
+    // Start boundary of a bold run: doc.resolve(range.from).marks() is empty,
+    // while doc.nodeAt(range.from).marks has bold.
+    const boldDoc = schema.node('doc', null, [
+        schema.node('paragraph', null, [
+            schema.text('hello '),
+            schema.text('@foo', [boldMark]),
+        ]),
+    ])
+    const boldEditor = createMockEditor(boldDoc)
+    command({
+        editor: boldEditor,
+        range: { from: 7, to: 11 },
+        props: { section: 'entities', mention: '[character:123]' },
+    })
+
+    assert.deepEqual(boldEditor.getInserted(), {
+        range: { from: 7, to: 11 },
+        content: [
+            { type: 'text', text: '[character:123]', marks: [{ type: 'bold' }] },
+            { type: 'text', text: ' ', marks: [{ type: 'bold' }] },
+        ],
+    })
+
+    // Unformatted text: no marks property should be added.
+    const plainDoc = schema.node('doc', null, [
+        schema.node('paragraph', null, [
+            schema.text('hello @foo'),
+        ]),
+    ])
+    const plainEditor = createMockEditor(plainDoc)
+    command({
+        editor: plainEditor,
+        range: { from: 7, to: 11 },
+        props: { section: 'posts', inject: '[post:456]' },
+    })
+
+    assert.deepEqual(plainEditor.getInserted(), {
+        range: { from: 7, to: 11 },
+        content: [
+            { type: 'text', text: '[post:456]' },
+            { type: 'text', text: ' ' },
+        ],
+    })
+})

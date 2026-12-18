@@ -47,23 +47,30 @@ export const Mention = Node.create<MentionOptions>({
 
                     // Use inject for posts, new, and attributes; mention for entities
                     const textToInsert = props.section === 'entities' ? props.mention : props.inject
+                    const activeMarks = (
+                        (range.from < range.to ? editor.state.doc.nodeAt(range.from)?.marks : null)
+                        ?? editor.state.storedMarks
+                        ?? editor.state.doc.resolve(range.from).marks()
+                    ).map(mark => mark.toJSON())
+
+                    const textNode = (text: string) => (
+                        activeMarks.length > 0
+                            ? { type: 'text', text, marks: activeMarks }
+                            : { type: 'text', text }
+                    )
 
                     editor
                         .chain()
                         .focus()
                         .insertContentAt(range, [
-                            {
-                                type: 'text',
-                                text: textToInsert,
-                            },
-                            {
-                                type: 'text',
-                                text: ' ',
-                            },
+                            textNode(textToInsert),
+                            textNode(' '),
                         ])
                         .run()
 
-                    window.getSelection()?.collapseToEnd()
+                    if (typeof window !== 'undefined') {
+                        window.getSelection()?.collapseToEnd()
+                    }
                 },
                 allow: ({ state, range }) => {
                     const $from = state.doc.resolve(range.from)
