@@ -13,6 +13,9 @@ class PurifiableObserver
         // @phpstan-ignore-next-line
         $fields = $model->getPurifiableFields();
         foreach ($fields as $field) {
+            if (! $model->isDirty($field)) {
+                continue;
+            }
             $model->{$field} = $this->purify(
                 $model->{$field}
             );

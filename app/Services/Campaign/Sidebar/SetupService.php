@@ -9,6 +9,7 @@ use App\Traits\RequestAware;
 use App\Traits\UserAware;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 
 class SetupService
 {
@@ -270,7 +271,9 @@ class SetupService
                 $rewrite[] = 'game';
             }
             if (! isset($this->elements[$name])) {
-                dd('E601 - cant find element ' . $name);
+                Log::warning('Sidebar element missing from setup elements', ['element' => $name, 'campaign_id' => $this->campaign->id]);
+
+                continue;
             }
             $element = $this->customElement($name);
             // Add a route if it should have one
@@ -378,7 +381,7 @@ class SetupService
             }
 
             if (! $found) {
-                dd('E637: Couldn\'t place sidebar element ' . $element);
+                Log::warning('Sidebar custom layout could not place element', ['element' => $element, 'campaign_id' => $this->campaign->id]);
             }
         }
 

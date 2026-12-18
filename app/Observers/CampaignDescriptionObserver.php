@@ -14,13 +14,17 @@ class CampaignDescriptionObserver
 
     public function saving(CampaignDescription $description): void
     {
-        $attributes = $description->getAttributes();
+        $dirtyFields = array_filter(
+            ['description', 'excerpt'],
+            fn (string $field): bool => $description->isDirty($field),
+        );
+        if ($dirtyFields === []) {
+            return;
+        }
+
         $campaign = $description->campaign;
 
-        foreach (['description', 'excerpt'] as $field) {
-            if (! array_key_exists($field, $attributes)) {
-                continue;
-            }
+        foreach ($dirtyFields as $field) {
             $service = $this->saveService->campaign($campaign);
             $service = auth()->check()
                 ? $service->user(auth()->user())

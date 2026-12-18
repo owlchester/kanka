@@ -120,19 +120,27 @@ class EntityPermission
             return $campaign;
         }
 
-        if ($entity instanceof Entity && $entity->campaign) {
-            return $entity->campaign;
+        $localized = CampaignLocalization::hasCampaign()
+            ? CampaignLocalization::getCampaign()
+            : null;
+
+        if ($entity instanceof Entity) {
+            if ($localized && $entity->campaign_id === $localized->id) {
+                return $localized;
+            }
+
+            return $entity->campaign ?? $localized;
         }
 
-        if ($entity instanceof MiscModel && $entity->entity?->campaign) {
-            return $entity->entity->campaign;
+        if ($entity instanceof MiscModel) {
+            if ($localized && $entity->campaign_id === $localized->id) {
+                return $localized;
+            }
+
+            return $entity->entity ? ($entity->entity->campaign ?? $localized) : $localized;
         }
 
-        if (CampaignLocalization::hasCampaign()) {
-            return CampaignLocalization::getCampaign();
-        }
-
-        return null;
+        return $localized;
     }
 
     /**

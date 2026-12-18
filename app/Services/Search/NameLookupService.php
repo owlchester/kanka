@@ -181,30 +181,44 @@ class NameLookupService
     public function find()
     {
         // Figure out what kind of entities we want.
-        $availableEntityTypes = $this->entityTypeService
-            ->campaign($this->campaign)
-            ->available()
-            ->pluck('id')
-            ->toArray();
+        $availableEntityTypes = ! empty($this->onlyTypes)
+            ? $this->onlyTypes
+            : $this->entityTypeService
+                ->campaign($this->campaign)
+                ->available()
+                ->pluck('id')
+                ->toArray();
 
-        // If a list of types are provided, use those
-        if (! empty($this->onlyTypes)) {
-            $availableEntityTypes = $this->onlyTypes;
-        }
         // If a list of excluded types are provided, remove them from the results
         if (! empty($this->excludedTypes)) {
             $availableEntityTypes = array_diff($availableEntityTypes, $this->excludedTypes);
         }
+
+        $entityColumns = [
+            'entities.id',
+            'entities.campaign_id',
+            'entities.entity_id',
+            'entities.child_type',
+            'entities.type_id',
+            'entities.name',
+            'entities.is_private',
+            'entities.image_uuid',
+            'entities.image_path',
+            'entities.focus_x',
+            'entities.focus_y',
+            'entities.updated_at',
+        ];
 
         $cleanTerm = mb_ltrim(str_replace('_', ' ', $this->term), '=');
         $query = Entity::inTypes($availableEntityTypes)
             ->where('entities.campaign_id', $this->campaign->id)
             ->whereNull('archived_at');
         if (empty($this->term)) {
-            $query->orderBy('updated_at', 'desc');
+            $query->select($entityColumns)
+                ->orderBy('updated_at', 'desc');
         } else {
             $query
-                ->select(['entities.*', 'ea.id as alias_id', 'ea.name as alias_name'])
+                ->select([...$entityColumns, 'ea.id as alias_id', 'ea.name as alias_name'])
                 ->distinct()
                 ->leftJoinSub(EntityAsset::alias()->select(['id', 'entity_id', 'name']), 'ea', function ($join) use ($cleanTerm) {
                     $join->on('ea.entity_id', '=', 'entities.id');

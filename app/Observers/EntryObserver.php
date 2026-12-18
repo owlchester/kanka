@@ -14,13 +14,12 @@ class EntryObserver
 
     public function saving(Model $model)
     {
-        // When creating modules through the API, there might be no entry, which is why we need to
-        // check if they are in the attributes of the model before interacting with it;
-        $attributes = $model->getAttributes();
         // @phpstan-ignore-next-line
-        if (! array_key_exists($model->entryFieldName(), $attributes)) {
+        $field = $model->entryFieldName();
+        if (! $model->isDirty($field)) {
             return;
         }
+        $attributes = $model->getAttributes();
         /** @var SaveService $service */
         $service = app()->make(SaveService::class);
         $campaign = CampaignLocalization::getCampaign();
@@ -28,23 +27,21 @@ class EntryObserver
         if ($campaign) {
             $service->campaign($campaign);
         }
-        // @phpstan-ignore-next-line
-        $model->{$model->entryFieldName()} = $this->purify(
+        $model->{$field} = $this->purify(
             $service
                 ->user(auth()->user())
-                // @phpstan-ignore-next-line
-                ->text($model->{$model->entryFieldName()})
+                ->text($model->{$field})
                 ->save()
         );
 
-        //        dd($model->{$model->entryFieldName()});
+        //        dd($model->{$field});
 
         // Word count
         if (! Arr::exists($attributes, 'words')) {
             return;
         }
         // @phpstan-ignore-next-line
-        $model->words = str_word_count(strip_tags($model->{$model->entryFieldName()}));
+        $model->words = str_word_count(strip_tags($model->{$field}));
     }
 
     public function saved(Model $model)

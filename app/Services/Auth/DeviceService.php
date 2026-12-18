@@ -5,6 +5,7 @@ namespace App\Services\Auth;
 use App\Models\User;
 use App\Models\UserDevice;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
@@ -14,6 +15,13 @@ class DeviceService
     public const COOKIE_NAME = 'kanka_trusted_device';
 
     public const COOKIE_DAYS = 30;
+
+    /**
+     * Per-request memoized devices keyed by "{userId}:{token}".
+     *
+     * @var array<string, UserDevice|null>
+     */
+    protected array $resolvedDevices = [];
 
     public function __construct(
         protected Request $request,
@@ -41,6 +49,7 @@ class DeviceService
                 ]);
 
                 $this->queueCookie($token);
+                $this->forgetDeviceCache($user->id, $token);
 
                 return $device;
             }
@@ -57,6 +66,7 @@ class DeviceService
         ]);
 
         $this->queueCookie($token);
+        $this->forgetDeviceCache($user->id, $token);
 
         return $device;
     }
@@ -86,9 +96,30 @@ class DeviceService
             return null;
         }
 
-        return UserDevice::query()->where('token', $token)
+        $memoKey = $user->id . ':' . $token;
+        if (array_key_exists($memoKey, $this->resolvedDevices)) {
+            return $this->resolvedDevices[$memoKey];
+        }
+
+        $cacheKey = $this->cacheKey($user->id, $token);
+        if (! app()->environment('testing')) {
+            $cached = Cache::get($cacheKey);
+            if (is_array($cached)) {
+                $device = (new UserDevice)->newFromBuilder($cached);
+
+                return $this->resolvedDevices[$memoKey] = $device;
+            }
+        }
+
+        $device = UserDevice::query()->where('token', $token)
             ->where('user_id', $user->id)
             ->first();
+
+        if ($device !== null && ! app()->environment('testing')) {
+            Cache::put($cacheKey, $device->getAttributes(), 300);
+        }
+
+        return $this->resolvedDevices[$memoKey] = $device;
     }
 
     /**
@@ -102,9 +133,17 @@ class DeviceService
                 'ip_address' => $this->ipResolver->resolve(),
                 'last_active_at' => now(),
             ]);
+            $this->forgetDeviceCache($device->user_id, $device->token);
         } elseif ($device->session_id !== Session::getId()) {
             $device->updateQuietly(['session_id' => Session::getId()]);
+            $this->forgetDeviceCache($device->user_id, $device->token);
         }
+    }
+
+    public function markTwoFactorVerified(UserDevice $device): void
+    {
+        $device->update(['two_factor_verified_at' => now()]);
+        $this->forgetDeviceCache($device->user_id, $device->token);
     }
 
     /**
@@ -116,7 +155,23 @@ class DeviceService
             Session::getHandler()->destroy($device->session_id);
         }
 
+        $this->forgetDeviceCache($device->user_id, $device->token);
         $device->delete();
+    }
+
+    private function cacheKey(int $userId, string $token): string
+    {
+        return 'user_device:' . $userId . ':' . hash('sha256', $token);
+    }
+
+    private function forgetDeviceCache(int $userId, ?string $token): void
+    {
+        if (! $token) {
+            return;
+        }
+
+        unset($this->resolvedDevices[$userId . ':' . $token]);
+        Cache::forget($this->cacheKey($userId, $token));
     }
 
     /**
