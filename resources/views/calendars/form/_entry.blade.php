@@ -37,8 +37,3 @@
 @if (request()->has('redirect'))
     <input type="hidden" name="redirect" value="{{ request()->get('redirect') }}"/>
 @endif
-
-@section('scripts')
-    @parent
-    @vite('resources/js/forms/calendar.js')
-@endsection

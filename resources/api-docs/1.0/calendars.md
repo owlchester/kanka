@@ -109,6 +109,14 @@ The list of returned entities can be filtered. The available filters are [availa
             "leap_year_month": 2,
             "leap_year_offset": 3,
             "leap_year_start": 233,
+            "leap_rules": [
+                {
+                    "amount": 4,
+                    "month": 2,
+                    "interval": 3,
+                    "start": 233
+                }
+            ],
             "skip_year_zero": true
         }
     ],
@@ -219,6 +227,14 @@ To get the details of a single calendar, use the following endpoint.
         "leap_year_month": 2,
         "leap_year_offset": 3,
         "leap_year_start": 233,
+        "leap_rules": [
+            {
+                "amount": 4,
+                "month": 2,
+                "interval": 3,
+                "start": 233
+            }
+        ],
         "skip_year_zero": true
     }
 
@@ -268,6 +284,7 @@ To create a calendar, use the following endpoint.
 | `leap_year_amount` | `integer` | The amount of leap days |
 | `leap_year_offset` | `integer` | Every how many years the leap days occur |
 | `leap_year_start` | `integer` | The year from which the leap days start occurring  |
+| `leap_rules` | `array` | Array of leap year rules, each with `amount`, `month`, `interval`, and `start`. Replaces the legacy single-rule fields when provided. |
 | `tags` | `array` | Array of tag ids |
 | `skip_year_zero` | `boolean` | Whether the calendar skips year zero to start in year one |
 | `entity_image_uuid` | `string` | Gallery image UUID for the entity image                                 |

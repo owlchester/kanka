@@ -29,6 +29,7 @@ use InvalidArgumentException;
  * @property array $month_aliases
  * @property array $seasons
  * @property array $moons
+ * @property ?array $leap_rules
  * @property string $reset
  * @property string $format
  * @property string $suffix
@@ -73,6 +74,7 @@ class Calendar extends MiscModel
         'leap_year_month', // At the end of month X
         'leap_year_offset', // every X years
         'leap_year_start', // X year is a leap year
+        'leap_rules',
 
     ];
 
@@ -87,6 +89,7 @@ class Calendar extends MiscModel
         'moons' => 'array',
         'week_names' => 'array',
         'month_aliases' => 'array',
+        'leap_rules' => 'array',
     ];
 
     protected array $foreignExport = [
@@ -294,18 +297,57 @@ class Calendar extends MiscModel
             $days[$i] = $i;
         }
 
-        // No leaps days, or not on this month
-        if (! $this->has_leap_year || $this->leap_year_month != $month) {
-            return $days;
+        $extraDays = 0;
+        foreach ($this->resolvedLeapRules() as $rule) {
+            if ($rule['month'] === (int) $month && $rule['amount'] > 0) {
+                $extraDays += $rule['amount'];
+            }
         }
+
         // We might be on a year with leap years, but the js is too complex so let's just assume
         $start = count($days);
-        for ($i = 1; $i <= $this->leap_year_amount; $i++) {
+        for ($i = 1; $i <= $extraDays; $i++) {
             $day = $start + $i;
             $days[$day] = $day;
         }
 
         return $days;
+    }
+
+    /**
+     * Resolve leap rules from the JSON column or fall back to legacy single-rule columns.
+     *
+     * @return list<array{amount: int, month: int, interval: int, start: int}>
+     */
+    public function resolvedLeapRules(): array
+    {
+        if ($this->leap_rules !== null) {
+            $rules = [];
+            foreach ($this->leap_rules as $rule) {
+                if (! is_array($rule)) {
+                    continue;
+                }
+                $rules[] = [
+                    'amount' => (int) ($rule['amount'] ?? 0),
+                    'month' => (int) ($rule['month'] ?? 1),
+                    'interval' => max(1, (int) ($rule['interval'] ?? 1)),
+                    'start' => (int) ($rule['start'] ?? 0),
+                ];
+            }
+
+            return $rules;
+        }
+
+        if (! (bool) $this->has_leap_year) {
+            return [];
+        }
+
+        return [[
+            'amount' => (int) $this->leap_year_amount,
+            'month' => (int) $this->leap_year_month,
+            'interval' => max(1, (int) $this->leap_year_offset),
+            'start' => (int) $this->leap_year_start,
+        ]];
     }
 
     /**

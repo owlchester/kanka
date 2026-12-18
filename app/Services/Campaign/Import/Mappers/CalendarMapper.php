@@ -15,7 +15,7 @@ class CalendarMapper extends StandardTreeMapper
 
     public function first(): void
     {
-        foreach (['months', 'weekdays', 'years', 'eras', 'seasons', 'moons', 'week_names', 'month_aliases'] as $field) {
+        foreach (['months', 'weekdays', 'years', 'eras', 'seasons', 'moons', 'week_names', 'month_aliases', 'leap_rules'] as $field) {
             if (! isset($this->data[$field]) || ! is_string($this->data[$field])) {
                 continue;
             }

@@ -78,6 +78,20 @@ class StoreCalendar extends FormRequest
             'reset' => 'nullable|in:month,year',
             'is_incrementing' => 'nullable|boolean',
             'leap_year_month' => 'nullable|integer|min:1',
+            'leap_rules' => 'nullable|array',
+            'leap_rules_configured' => 'nullable|boolean',
+            'leap_rules.*.amount' => 'required|integer|min:-128|max:128|not_in:0',
+            'leap_rules.*.month' => 'required|integer|min:1',
+            'leap_rules.*.interval' => 'required|integer|min:1|max:1000000',
+            'leap_rules.*.start' => 'required|integer',
+            'leap_rule_amount' => 'nullable|array',
+            'leap_rule_amount.*' => 'nullable|integer|min:-128|max:128|not_in:0',
+            'leap_rule_month' => 'nullable|array',
+            'leap_rule_month.*' => 'nullable|integer|min:1',
+            'leap_rule_interval' => 'nullable|array',
+            'leap_rule_interval.*' => 'nullable|integer|min:1|max:1000000',
+            'leap_rule_start' => 'nullable|array',
+            'leap_rule_start.*' => 'nullable|integer',
             'show_birthdays' => 'boolean',
             'format' => ['nullable', 'bail', 'string', 'max:20', new CalendarFormat],
             //            'moon_offset' => [
@@ -86,9 +100,9 @@ class StoreCalendar extends FormRequest
         ];
 
         $rules['has_leap_year'] = 'boolean';
-        $rules['leap_year_amount'] = 'exclude_if:has_leap_year,0|numeric|min:-128|max:128';
-        $rules['leap_year_offset'] = 'exclude_if:has_leap_year,0|numeric|min:1|max:255';
-        $rules['leap_year_start'] = 'exclude_if:has_leap_year,0|numeric|min:1|max:255';
+        $rules['leap_year_amount'] = 'exclude_if:has_leap_year,0|exclude_with:leap_rules,leap_rules_configured|numeric|min:-128|max:128';
+        $rules['leap_year_offset'] = 'exclude_if:has_leap_year,0|exclude_with:leap_rules,leap_rules_configured|numeric|min:1|max:255';
+        $rules['leap_year_start'] = 'exclude_if:has_leap_year,0|exclude_with:leap_rules,leap_rules_configured|numeric|min:1|max:255';
 
         return $this->entityRules($rules);
     }
@@ -145,7 +159,91 @@ class StoreCalendar extends FormRequest
                     $validator->errors()->add("eras.{$ranges[$i]['index']}.start_year", __('calendars.validators.era_overlap'));
                 }
             }
+
+            $this->validateLeapRules($validator);
         });
+    }
+
+    protected function validateLeapRules($validator): void
+    {
+        $leapRules = $this->input('leap_rules');
+        $isArrayPayload = is_array($leapRules);
+
+        if (! $isArrayPayload) {
+            $amounts = (array) $this->input('leap_rule_amount', []);
+            $months = (array) $this->input('leap_rule_month', []);
+            $intervals = (array) $this->input('leap_rule_interval', []);
+            $starts = (array) $this->input('leap_rule_start', []);
+            $rowCount = max(count($amounts), count($months), count($intervals), count($starts));
+            $leapRules = [];
+
+            for ($i = 0; $i < $rowCount; $i++) {
+                $row = [
+                    'amount' => $amounts[$i] ?? null,
+                    'month' => $months[$i] ?? null,
+                    'interval' => $intervals[$i] ?? null,
+                    'start' => $starts[$i] ?? null,
+                ];
+                if ($row['amount'] === null && $row['month'] === null && $row['interval'] === null && $row['start'] === null) {
+                    continue;
+                }
+                if ($row['amount'] === '' && $row['month'] === '' && $row['interval'] === '' && $row['start'] === '') {
+                    continue;
+                }
+                $leapRules[$i] = $row;
+            }
+        }
+
+        if ($leapRules === []) {
+            return;
+        }
+
+        $monthLengths = [];
+        $rawLengths = (array) $this->input('month_length', []);
+        $monthIndex = 0;
+        foreach ((array) $this->input('month_name', []) as $name) {
+            if (empty($name)) {
+                continue;
+            }
+            $monthLengths[] = max((int) ($rawLengths[$monthIndex] ?? 1), 1);
+            $monthIndex++;
+        }
+
+        $monthCount = count($monthLengths);
+        $negativeTotals = [];
+
+        foreach ($leapRules as $index => $rule) {
+            if (! is_array($rule)) {
+                continue;
+            }
+
+            if (! $isArrayPayload) {
+                foreach (['amount', 'month', 'interval', 'start'] as $field) {
+                    if ($rule[$field] === null || $rule[$field] === '') {
+                        $validator->errors()->add("leap_rules.{$index}.{$field}", __('validation.required', ['attribute' => $field]));
+                    }
+                }
+            }
+
+            $month = isset($rule['month']) && $rule['month'] !== '' ? (int) $rule['month'] : null;
+            $amount = isset($rule['amount']) && $rule['amount'] !== '' ? (int) $rule['amount'] : null;
+
+            if ($month !== null && $monthCount > 0 && ($month < 1 || $month > $monthCount)) {
+                $validator->errors()->add("leap_rules.{$index}.month", __('validation.max.numeric', ['attribute' => 'month', 'max' => $monthCount]));
+
+                continue;
+            }
+
+            if ($month !== null && $amount !== null && $amount < 0) {
+                $negativeTotals[$month] = ($negativeTotals[$month] ?? 0) + $amount;
+            }
+        }
+
+        foreach ($negativeTotals as $month => $negativeSum) {
+            if (isset($monthLengths[$month - 1]) && $monthLengths[$month - 1] + $negativeSum < 1) {
+                $validator->errors()->add('leap_rules', __('calendars.validators.leap_rule_month_length'));
+            }
+        }
     }
 
     public function quickCreatorRules(): array
