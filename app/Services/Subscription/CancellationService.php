@@ -11,6 +11,8 @@ use App\Jobs\SubscriptionEndJob;
 use App\Models\SubscriptionCancellation;
 use App\Traits\UserAware;
 use Carbon\Carbon;
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Support\Facades\Cache;
 use Laravel\Cashier\Subscription;
 
 class CancellationService
@@ -30,50 +32,62 @@ class CancellationService
 
     public function cancel(): void
     {
-        if (! $this->user->subscribed('kanka')) {
-            throw new TranslatableException('subscription/cancellation.errors.not_subscribed');
-        }
-
-        /** @var Subscription $subscription */
-        $subscription = $this->user->subscription('kanka');
-
         try {
-            $this->cancelSubscription($subscription);
-            if ($subscription->getAttribute('paused_until') !== null) {
-                $subscription->forceFill(['paused_until' => null])->save();
-            }
-        } catch (\Exception $e) {
-            if (app()->isLocal()) {
-                // On local machines, subs get dropped from stripe and it causes issues
-                $subscription->delete();
-            } else {
-                throw $e;
-            }
-        }
+            Cache::lock('subscription:cancel:' . $this->user->id, 30)->block(15, function (): void {
+                $this->user->unsetRelation('subscriptions');
 
-        app(YearlyNudgeService::class)->user($this->user)->forgetCache();
+                if (! $this->user->subscribed('kanka')) {
+                    throw new TranslatableException('subscription/cancellation.errors.not_subscribed');
+                }
 
-        UserLogger::user($this->user)->log(UserAction::subCancel);
-        if ($this->webhook) {
+                /** @var Subscription $subscription */
+                $subscription = $this->user->subscription('kanka');
+
+                if ($subscription->canceled()) {
+                    return;
+                }
+
+                try {
+                    $this->cancelSubscription($subscription);
+                    if ($subscription->getAttribute('paused_until') !== null) {
+                        $subscription->forceFill(['paused_until' => null])->save();
+                    }
+                } catch (\Exception $e) {
+                    if (app()->isLocal()) {
+                        // On local machines, subs get dropped from stripe and it causes issues
+                        $subscription->delete();
+                    } else {
+                        throw $e;
+                    }
+                }
+
+                app(YearlyNudgeService::class)->user($this->user)->forgetCache();
+
+                UserLogger::user($this->user)->log(UserAction::subCancel);
+                if ($this->webhook) {
+                    return;
+                }
+                $cancellation = SubscriptionCancellation::create([
+                    'user_id' => $this->user->id,
+                    'reason' => $this->request->reason,
+                    'secondary' => $this->request->reason_secondary,
+                    'custom' => $this->request->reason_custom,
+                    'tier' => $this->user->pledge ?? 'Owlbear',
+                    'duration' => $subscription->created_at->diffInDays(Carbon::now()),
+                ]);
+
+                // Anything that can fail, send to a queue
+                SubscriptionCancelEmailJob::dispatch($cancellation);
+
+                // Dispatch the job when the subscription actually ends
+                SubscriptionEndJob::dispatch($this->user)
+                    ->delay(
+                        $subscription->ends_at
+                    );
+            });
+        } catch (LockTimeoutException) {
             return;
         }
-        $cancellation = SubscriptionCancellation::create([
-            'user_id' => $this->user->id,
-            'reason' => $this->request->reason,
-            'secondary' => $this->request->reason_secondary,
-            'custom' => $this->request->reason_custom,
-            'tier' => $this->user->pledge ?? 'Owlbear',
-            'duration' => $subscription->created_at->diffInDays(Carbon::now()),
-        ]);
-
-        // Anything that can fail, send to a queue
-        SubscriptionCancelEmailJob::dispatch($cancellation);
-
-        // Dispatch the job when the subscription actually ends
-        SubscriptionEndJob::dispatch($this->user)
-            ->delay(
-                $subscription->ends_at
-            );
     }
 
     protected function cancelSubscription(Subscription $subscription): void
