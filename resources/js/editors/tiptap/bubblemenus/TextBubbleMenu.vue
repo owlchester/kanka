@@ -250,6 +250,14 @@ const clearFormatting = () => {
     >
         <i class="fa-regular fa-code" :aria-label="t('inline_code', 'Inline code')" />
     </button>
+    <button
+        type="button"
+        @click.prevent="editor.chain().focus().toggleSpoiler().run()"
+        :class="buttonClass(editor.isActive('spoiler'))"
+        :title="t('spoiler', 'Spoiler')"
+    >
+        <i class="fa-regular fa-eye-slash" :aria-label="t('spoiler', 'Spoiler')" />
+    </button>
 
     <div class="flex items-center gap-0.5 border-r border-base-300 pr-2 mr-1">
         <ColorPicker
