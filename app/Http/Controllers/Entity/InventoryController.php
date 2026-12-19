@@ -41,12 +41,9 @@ class InventoryController extends Controller
             );
         }
 
-        $inventory = $entity->orderedInventory();
-
         return view('entities.pages.inventory.index', compact(
             'campaign',
             'entity',
-            'inventory',
         ));
     }
 

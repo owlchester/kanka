@@ -46,9 +46,9 @@
                 @endif
             </td>
             <td>
-                @if ($item->item)
+                @if ($item->item?->entity)
                     <x-entity-link
-                        :entity="$item->entity"
+                        :entity="$item->item->entity"
                         :campaign="$campaign">
                         {!! $item->name !!}
                     </x-entity-link>

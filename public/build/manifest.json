@@ -339,7 +339,7 @@
     "isDynamicEntry": true
   },
   "resources/css/app.css": {
-    "file": "assets/app-CW9ukx0v.css",
+    "file": "assets/app-C3zd1Ddh.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -348,7 +348,7 @@
     ]
   },
   "resources/css/auth.css": {
-    "file": "assets/auth-C8ovxQyh.css",
+    "file": "assets/auth-BNnL2D4T.css",
     "src": "resources/css/auth.css",
     "isEntry": true,
     "name": "auth",
@@ -375,7 +375,7 @@
     ]
   },
   "resources/css/front.css": {
-    "file": "assets/front-CjBJZ0GR.css",
+    "file": "assets/front-BwjBWBS2.css",
     "src": "resources/css/front.css",
     "isEntry": true,
     "name": "front",
@@ -875,6 +875,19 @@
     "name": "history",
     "src": "resources/js/history.js",
     "isEntry": true
+  },
+  "resources/js/inventory/inventory.js": {
+    "file": "assets/inventory-CRhoXvdT.js",
+    "name": "inventory",
+    "src": "resources/js/inventory/inventory.js",
+    "isEntry": true,
+    "imports": [
+      "_vue.esm-bundler-D4_bmmOZ.js",
+      "_vue-tippy.esm-browser-7QKqXHZC.js",
+      "_v-click-outside.umd-Cl-Y_A58.js",
+      "_vue-draggable-next.esm-bundler-BgPUF2tz.js",
+      "__commonjsHelpers-Cpj98o6Y.js"
+    ]
   },
   "resources/js/jquery.js": {
     "file": "assets/jquery-DQ5adtxY.js",
