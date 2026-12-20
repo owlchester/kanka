@@ -16,6 +16,10 @@ class OTP
      */
     public function handle($request, Closure $next)
     {
+        if (config('auth.driver') === 'sso' || $request->routeIs('sso.callback')) {
+            return $next($request);
+        }
+
         if (! config('google2fa.enabled') || auth()->guest()) {
             return $next($request);
         }

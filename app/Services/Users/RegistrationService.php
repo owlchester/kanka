@@ -58,4 +58,52 @@ class RegistrationService
 
         return $user;
     }
+
+    /**
+     * Complete post-registration onboarding hooks for users created via SSO.
+     */
+    public function completeSsoRegistration(User $user): void
+    {
+        $settings = is_array($user->settings) ? $user->settings : [];
+        $dirty = false;
+
+        if (session()->has('tracking')) {
+            $settings['tracking'] = session()->pull('tracking');
+            $dirty = true;
+        }
+
+        if (session()->has('invite_token')) {
+            $settings['invited'] = true;
+            $dirty = true;
+        }
+
+        if ($dirty) {
+            $user->settings = $settings;
+        }
+
+        if ($user->referred_by === null) {
+            $referrer = $this->referralService->referrer();
+            if ($referrer !== null) {
+                $user->forceFill(['referred_by' => $referrer]);
+                $dirty = true;
+            }
+        }
+
+        if ($dirty) {
+            $user->save();
+        }
+
+        $this->referralService->event($user, ReferralEventType::register);
+
+        if (! app()->environment('testing')) {
+            WelcomeEmailJob::dispatch($user->id)
+                ->delay(now()->addMinutes(1));
+        }
+
+        session()->put('user_registered', true);
+
+        if (! empty($settings['mail_release'])) {
+            MailSettingsChangeJob::dispatch($user, true);
+        }
+    }
 }
