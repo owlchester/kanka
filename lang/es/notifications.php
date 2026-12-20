@@ -62,6 +62,9 @@ return [
         'success'   => 'Se han eliminado las notificaciones.',
         'title'     => 'Borrar notificaciones',
     ],
+    'conversation'      => [
+        'new_message'   => ':author publicó un nuevo mensaje en :conversation.',
+    ],
     'features'          => [
         'approved'  => 'Tu idea :feature ha sido aprobada.',
         'finished'  => '¡Tu idea :feature ya está disponible en Kanka!',

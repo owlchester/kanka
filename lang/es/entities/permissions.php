@@ -31,6 +31,9 @@ return [
         'remove'                => 'Quitar permiso personalizado',
         'roles_title'           => 'Roles',
         'view'                  => 'Puede ver',
+        'view_as_empty'         => 'No se encontraron miembros que coincidan.',
+        'view_as_filter'        => 'Filtrar miembros…',
+        'view_as_truncated'     => 'Se muestran :shown de :total miembros. Escribe para filtrar.',
     ],
     'toggle'    => [
         'current'   => 'Actual',
