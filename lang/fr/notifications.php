@@ -62,6 +62,9 @@ return [
         'success'   => 'Notifications supprimées.',
         'title'     => 'Vider les notifications',
     ],
+    'conversation'      => [
+        'new_message'   => ':author a publié un nouveau message dans :conversation.',
+    ],
     'features'          => [
         'approved'  => 'Ton idée :feature a été acceptée.',
         'finished'  => 'Ton idée :feature est maintenant disponible dans Kanka!',
