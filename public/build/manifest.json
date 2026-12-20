@@ -157,8 +157,8 @@
     "file": "assets/jquery-CEMonh9Y.js",
     "name": "jquery"
   },
-  "_jspdf.es.min-CvWVVc8R.js": {
-    "file": "assets/jspdf.es.min-CvWVVc8R.js",
+  "_jspdf.es.min-yJHPRgCv.js": {
+    "file": "assets/jspdf.es.min-yJHPRgCv.js",
     "name": "jspdf.es.min",
     "isDynamicEntry": true,
     "imports": [
@@ -267,13 +267,13 @@
     "src": "node_modules/@fontsource-variable/roboto/files/roboto-vietnamese-wdth-normal.woff2"
   },
   "node_modules/canvg/lib/index.es.js": {
-    "file": "assets/index.es-uoASq0WC.js",
+    "file": "assets/index.es-C6DriSuB.js",
     "name": "index.es",
     "src": "node_modules/canvg/lib/index.es.js",
     "isDynamicEntry": true,
     "imports": [
       "__commonjsHelpers-Cpj98o6Y.js",
-      "_jspdf.es.min-CvWVVc8R.js",
+      "_jspdf.es.min-yJHPRgCv.js",
       "_preload-helper-oofcKs94.js"
     ]
   },
@@ -293,7 +293,7 @@
     "isDynamicEntry": true
   },
   "node_modules/dompurify/dist/purify.es.mjs": {
-    "file": "assets/purify.es-18JuyMri.js",
+    "file": "assets/purify.es-CvZeefXj.js",
     "name": "purify.es",
     "src": "node_modules/dompurify/dist/purify.es.mjs",
     "isDynamicEntry": true
@@ -339,7 +339,7 @@
     "isDynamicEntry": true
   },
   "resources/css/app.css": {
-    "file": "assets/app-CW9ukx0v.css",
+    "file": "assets/app-B8aSo0gf.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -348,7 +348,7 @@
     ]
   },
   "resources/css/auth.css": {
-    "file": "assets/auth-C8ovxQyh.css",
+    "file": "assets/auth-D3E86zYH.css",
     "src": "resources/css/auth.css",
     "isEntry": true,
     "name": "auth",
@@ -375,7 +375,7 @@
     ]
   },
   "resources/css/front.css": {
-    "file": "assets/front-CjBJZ0GR.css",
+    "file": "assets/front-DqGSc_rt.css",
     "src": "resources/css/front.css",
     "isEntry": true,
     "name": "front",
@@ -482,7 +482,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-DCmbt7Nw.js",
+    "file": "assets/app-mOhJ9T9L.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -512,7 +512,7 @@
     ]
   },
   "resources/js/attributes-manager.js": {
-    "file": "assets/attributes-manager-Cd3CnUWq.js",
+    "file": "assets/attributes-manager-DH0ttGDQ.js",
     "name": "attributes-manager",
     "src": "resources/js/attributes-manager.js",
     "isEntry": true,
@@ -601,7 +601,7 @@
     ]
   },
   "resources/js/connections/web.js": {
-    "file": "assets/web-JvfjBWe0.js",
+    "file": "assets/web-CCw9a1_P.js",
     "name": "web",
     "src": "resources/js/connections/web.js",
     "isEntry": true,
@@ -618,7 +618,7 @@
       "node_modules/cytoscape/dist/cytoscape.esm.mjs",
       "_cytoscape-cose-bilkent-DRrwnnKV.js",
       "_cytoscape-panzoom-Db_DL3W9.js",
-      "_jspdf.es.min-CvWVVc8R.js"
+      "_jspdf.es.min-yJHPRgCv.js"
     ],
     "css": [
       "assets/web-C9wt4HvN.css"
@@ -664,7 +664,7 @@
     ]
   },
   "resources/js/editors/summernote.js": {
-    "file": "assets/summernote-pRgRKjcb.js",
+    "file": "assets/summernote-Bs3mfoao.js",
     "name": "summernote",
     "src": "resources/js/editors/summernote.js",
     "isDynamicEntry": true
@@ -777,7 +777,7 @@
     ]
   },
   "resources/js/entities/reader.js": {
-    "file": "assets/reader-BLOwyjiN.js",
+    "file": "assets/reader-COdksH55.js",
     "name": "reader",
     "src": "resources/js/entities/reader.js",
     "isDynamicEntry": true,
@@ -802,7 +802,7 @@
     ]
   },
   "resources/js/events/participants.js": {
-    "file": "assets/participants-Czxx8_5S.js",
+    "file": "assets/participants-DIud7CTJ.js",
     "name": "participants",
     "src": "resources/js/events/participants.js",
     "isDynamicEntry": true,
@@ -877,7 +877,7 @@
     "isEntry": true
   },
   "resources/js/jquery.js": {
-    "file": "assets/jquery-DQ5adtxY.js",
+    "file": "assets/jquery-Br3KU4tm.js",
     "name": "jquery",
     "src": "resources/js/jquery.js",
     "isEntry": true,
@@ -979,7 +979,7 @@
     ]
   },
   "resources/js/settings.js": {
-    "file": "assets/settings-HvUxJh5V.js",
+    "file": "assets/settings-DZW-yXxd.js",
     "name": "settings",
     "src": "resources/js/settings.js",
     "isEntry": true
@@ -997,7 +997,7 @@
     "isEntry": true
   },
   "resources/js/whiteboards.js": {
-    "file": "assets/whiteboards-DSF7GCZ2.js",
+    "file": "assets/whiteboards-CxztwJXj.js",
     "name": "whiteboards",
     "src": "resources/js/whiteboards.js",
     "isEntry": true,
