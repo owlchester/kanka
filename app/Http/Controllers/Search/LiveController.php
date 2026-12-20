@@ -27,24 +27,15 @@ class LiveController extends Controller
         if (auth()->check()) {
             $this->searchService->user(auth()->user());
         }
-        if (request()->has('new')) {
-            $this->searchService->new(true);
-        }
-        if ($request->get('v2') === 'true') {
-            $this->searchService->v2();
-        }
-        if ($request->has('posts')) {
-            $this->searchService->posts()->new();
-        }
         if ($request->has('thumb')) {
             $size = min(max($request->get('thumb'), 64), 512);
             $this->searchService->thumb($size);
         }
 
         $this->searchService
+            ->v2()
             ->term($term)
             ->campaign($campaign)
-            ->full()
             ->excludeIds($exclude);
 
         return response()->json(

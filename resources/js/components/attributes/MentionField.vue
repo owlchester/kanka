@@ -38,8 +38,7 @@
                     :key="suggestion.id"
                     :class="suggestionClass(id)"
                     @click="selectSuggestion(suggestion)"
-                    v-html="suggestion.name">
-                </li>
+                >{{ suggestion.name }}</li>
             </ul>
         </Teleport>
     </div>
@@ -97,11 +96,11 @@ const onInput = (event) => {
 
     mentionTargetField.value = event.target.dataset.type;
     if (mentionMatch) {
-        let url = props.mentionApi + '?q=' +  mentionMatch[1];
+        let url = props.mentionApi + '?q=' + encodeURIComponent(mentionMatch[1]);
         fetch (url)
             .then(response => response.json())
             .then(response => {
-                suggestions.value = response
+                suggestions.value = response.entities ?? []
                 highlightedIndex.value = 0
             });
     } else {
@@ -166,7 +165,7 @@ const selectSuggestion = (suggestion) => {
         const mentionText = `@${mentionMatch[1]}`;
         const start = textBeforeCursor.lastIndexOf(mentionText);
 
-        const replace = `[${suggestion.model_type}:${suggestion.id}] `
+        const replace = `${suggestion.mention} `
         props.attribute[props.property] = props.attribute[props.property].replace(mentionText, replace);
         suggestions.value = [];
         highlightedIndex.value = -1;

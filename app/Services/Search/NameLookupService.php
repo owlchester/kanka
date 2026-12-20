@@ -2,12 +2,9 @@
 
 namespace App\Services\Search;
 
-use App\Facades\Mentions;
 use App\Models\Entity;
 use App\Models\EntityAsset;
-use App\Models\EntityType;
 use App\Models\MiscModel;
-use App\Services\Entity\NewService;
 use App\Services\EntityTypeService;
 use App\Services\Images\Avatar;
 use App\Traits\CampaignAware;
@@ -48,30 +45,14 @@ class NameLookupService
     protected bool $includePages = true;
 
     /**
-     * Set to true for a full result (rather than id => name)
-     */
-    protected bool $full = false;
-
-    /**
      * Thumb size
      */
     protected int $thumbSize = 64;
-
-    /**
-     * Set to true to return new entity options
-     */
-    protected bool $new = false;
-
-    /**
-     * Set to true to return posts
-     */
-    protected bool $posts = false;
 
     protected Collection $pages;
 
     public function __construct(
         protected EntityTypeService $entityTypeService,
-        protected NewService $newService
     ) {}
 
     /**
@@ -110,20 +91,6 @@ class NameLookupService
         if (! empty($type)) {
             $this->onlyTypes = [$type];
         }
-
-        return $this;
-    }
-
-    public function new(bool $new = false): self
-    {
-        $this->new = $new;
-
-        return $this;
-    }
-
-    public function posts(bool $posts = true): self
-    {
-        $this->posts = $posts;
 
         return $this;
     }
@@ -172,16 +139,6 @@ class NameLookupService
             return $this;
         }
         $this->onlyTypes = is_array($types) ? $types : [$types];
-
-        return $this;
-    }
-
-    /**
-     * Set the result as full (live search, mentions)
-     */
-    public function full(): self
-    {
-        $this->full = true;
 
         return $this;
     }
@@ -285,9 +242,6 @@ class NameLookupService
         if ($this->v2) {
             $with[] = 'aliases';
         }
-        if ($this->posts) {
-            $with[] = 'posts';
-        }
         $query->with($with);
 
         if ($this->page !== null) {
@@ -314,136 +268,27 @@ class NameLookupService
 
                 continue;
             }
-            $img = '';
-            if ($model->hasImage()) {
-                $img = '<span class="entity-image cover-background w-8 h-8" style="background-image: url(\''
-                    . Avatar::for($model)->size(192)->thumbnail() . '\');"></span> ';
-            }
 
             $parsedName = str_replace(['&#039;', '&amp;'], ['\'', '&'], $model->name);
-            $parsedNameAlias = $parsedName;
-
-            // @phpstan-ignore-next-line
-            if ($model->alias_name) {
-                $parsedNameAlias = $parsedName . ' - ' . str_replace(['&#039;', '&amp;'], ['\'', '&'], e($model->alias_name));
-            }
-
-            if (! $this->full) {
-                $searchResults[] = [
-                    'id' => $model->id,
-                    'text' => $parsedName . ' (' . $model->entityType->name() . ')',
-                ];
-                $foundEntityIds[] = $model->id;
-
-                continue;
-            }
-
             $searchResults[] = [
                 'id' => $model->id,
-                'fullname' => $parsedNameAlias,
-                'image' => $img,
-                'name' => $parsedName,
-                'type' => $model->entityType->name(),
-                'model_type' => $model->entityType->code,
-                'url' => $model->url(),
-                'alias_id' => $model->alias_id, // @phpstan-ignore-line
-                'advanced_mention' => Mentions::advancedMentionHelper($model->name),
-                'advanced_mention_alias' => $model->alias_name ? Mentions::advancedMentionHelper($model->alias_name) : null,
+                'text' => $parsedName . ' (' . $model->entityType->name() . ')',
             ];
             $foundEntityIds[] = $model->id;
-
-            // If the result is a map, also add its explore page as a result.
-            // @phpstan-ignore-next-line
-            if (! $this->posts && ! $this->new && $model->isMap() && $model->child->explorable()) {
-                $searchResults[] = [
-                    'id' => $model->id,
-                    'fullname' => $parsedName,
-                    'image' => $img,
-                    'name' => $parsedName,
-                    'type' => __('maps.actions.explore'),
-                    'model_type' => $model->entityType->code,
-                    'url' => route('entities.map', [$this->campaign, $model]),
-                    'alias_id' => $model->alias_id, // @phpstan-ignore-line
-                    'advanced_mention' => Mentions::advancedMentionHelper($model->name),
-                    'advanced_mention_alias' => $model->alias_name ? Mentions::advancedMentionHelper($model->alias_name) : null,
-                ];
-            }
-
-            if (! $this->posts) {
-                continue;
-            }
-            foreach ($model->posts as $post) {
-                $postName = str_replace(['&#039;', '&amp;'], ['\'', '&'], $post->name);
-                $searchResults[] = [
-                    'id' => $post->id,
-                    'fullname' => $postName,
-                    'image' => null,
-                    'name' => $postName,
-                    'type' => '',
-                    'model_type' => 'post',
-                    'url' => route('entities.show', [$this->campaign, $model, '#post-' . $post->id]),
-                    'alias_id' => null,
-                    'advanced_mention' => Mentions::advancedMentionHelper($post->name),
-                    'advanced_mention_alias' => null,
-                ];
-            }
-        }
-        if (! $this->new) {
-            if ($this->v2) {
-                return [
-                    'entities' => $searchResults,
-                    'pages' => $this->includePages ? $this->pages() : [],
-                ];
-            }
-
-            if ($this->page !== null) {
-                return DropdownPaginator::formatResponse($searchResults, $this->page, DropdownPaginator::DEFAULT_PER_PAGE, $total);
-            }
-
-            return $searchResults;
-        } elseif (empty($searchResults)) {
-            return $this->newOptions();
         }
 
-        $lowerCleanTerm = mb_strtolower($cleanTerm);
-        foreach ($searchResults as $result) {
-            if (mb_strtolower($result['name']) == $lowerCleanTerm) {
-                return $searchResults;
-            }
-        }
-
-        // @phpstan-ignore-next-line
-        return array_merge(array_values($searchResults), array_values($this->newOptions()));
-    }
-
-    /**
-     * List of elements that can be created on the fly
-     */
-    protected function newOptions(): array
-    {
-        $options = [];
-        if (! isset($this->user)) {
-            return $options;
-        }
-        $term = str_replace('_', ' ', $this->term);
-        $available = $this->newService->campaign($this->campaign)->user($this->user)->available();
-
-        // Re-order alphabetically and in groups of custom vs default
-
-        $available = $available->sortBy(fn (EntityType $a) => $a->isStandard() . '.' . $a->name());
-
-        foreach ($available as $entityType) {
-            $options[] = [
-                'new' => true,
-                'inject' => '[new:' . $entityType->code . '|' . $term . ']',
-                'fullname' => $term,
-                'type' => __('crud.titles.new', ['module' => $entityType->name()]),
-                'text' => $term,
-                'name' => $term,
+        if ($this->v2) {
+            return [
+                'entities' => $searchResults,
+                'pages' => $this->includePages ? $this->pages() : [],
             ];
         }
 
-        return $options;
+        if ($this->page !== null) {
+            return DropdownPaginator::formatResponse($searchResults, $this->page, DropdownPaginator::DEFAULT_PER_PAGE, $total);
+        }
+
+        return $searchResults;
     }
 
     /**

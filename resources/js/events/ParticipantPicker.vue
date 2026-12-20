@@ -57,7 +57,7 @@ async function search() {
     failed.value = false;
     try {
         const response = await window.axios.get(props.searchUrl, {
-            params: { q: query.value.trim(), v2: 'true' },
+            params: { q: query.value.trim() },
             signal: request.signal,
         });
         if (request.signal.aborted) return;
