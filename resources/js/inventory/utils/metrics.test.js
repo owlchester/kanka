@@ -52,3 +52,12 @@ test('parseCharges and stepCharges handle fraction and single integer charges', 
     assert.equal(stepCharges('0', -1), '0');
     assert.equal(stepCharges('daily', 1), null);
 });
+
+test('decimal commas are not mistaken for thousands separators', () => {
+    assert.equal(parseMetric('1,5 kg').value, 1.5);
+    assert.equal(parseMetric('0,125 kg').value, 0.125);
+    assert.equal(parseMetric('€ 1.234,50').value, 1234.5);
+    assert.equal(parseMetric('$1,234.50').value, 1234.5);
+    assert.equal(parseMetric('1,,2 kg'), null);
+    assert.equal(parseMetric('12,34,56 gp'), null);
+});

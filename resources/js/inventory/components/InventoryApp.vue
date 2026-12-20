@@ -1,5 +1,5 @@
 <template>
-    <div class="flex flex-col gap-3 w-full" :class="!embedded ? 'pb-20' : ''">
+    <div class="flex flex-col gap-3 w-full text-base-content" :class="!embedded ? 'pb-20' : ''">
         <!-- Loading -->
         <div v-if="loading" class="bg-base-100 rounded-xl p-8 text-center text-2xl text-neutral-content">
             <i class="fa-solid fa-spinner fa-spin" aria-label="Loading"></i>
@@ -72,9 +72,20 @@
                 <p class="text-base font-semibold">
                     {{ hasActiveFilters ? t('workspace.empty.no_matches') : t('workspace.empty.title') }}
                 </p>
-                <p v-if="!hasActiveFilters" class="text-sm text-neutral-content max-w-md">
+                <p v-if="!hasActiveFilters && meta.can_manage && !embedded" class="text-sm text-neutral-content max-w-md">
                     {{ t('workspace.empty.subtitle', { name: meta.entity_name }) }}
                 </p>
+                <div v-if="!hasActiveFilters && meta.can_manage && !embedded" class="flex flex-wrap gap-2 justify-center">
+                    <button type="button" class="btn2 btn-primary" @click="openAddForSection('')">
+                        <i class="fa-regular fa-plus" aria-hidden="true"></i>{{ t('create.title') }}
+                    </button>
+                    <button type="button" class="btn2 btn-outline" @click="generateOpen = true">
+                        <i class="fa-regular fa-dice" aria-hidden="true"></i>{{ t('actions.generate') }}
+                    </button>
+                    <button type="button" class="btn2 btn-outline" @click="copyOpen = true">
+                        <i class="fa-regular fa-copy" aria-hidden="true"></i>{{ t('actions.copy_inventory') }}
+                    </button>
+                </div>
                 <a
                     v-if="!hasActiveFilters && urls.docs"
                     :href="urls.docs"
@@ -126,6 +137,17 @@
                 />
             </div>
 
+            <Teleport to="body">
+                <div v-if="feedback" role="status" class="fixed z-40 left-1/2 -translate-x-1/2 bottom-[calc(var(--mobile-navigation-height,0px)+6rem)] md:bottom-24 flex items-center gap-3 w-max max-w-[92vw] px-4 py-2 rounded-xl shadow-xl bg-base-100 text-base-content text-sm">
+                    <span class="min-w-0 break-words">{{ feedback.message }}</span>
+                    <button v-if="feedback.undo" class="btn2 btn-primary btn-sm" type="button" @click="undoUse">{{ t('workspace.undo') }}</button>
+                    <a v-if="feedback.url" class="text-link hover:underline" :href="feedback.url">{{ t('workspace.transfer_modal.open_recipient') }}</a>
+                    <button type="button" class="btn2 btn-ghost btn-xs" @click="feedback = null" :aria-label="t('workspace.dock.close')">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </Teleport>
+
             <!-- Floating Bottom Dock (full inventory page only) -->
             <InventoryDock
                 v-if="!embedded"
@@ -140,9 +162,11 @@
                 :can-manage="meta.can_manage"
                 :urls="urls"
                 :on-create="handleCreate"
+                :on-paste="pasteItems"
                 :preset-position="quickAddPresetPosition"
                 :open-add-signal="openAddSignal"
                 :t="t"
+                @open-popover="feedback = null"
                 @update:q="v => (filters.q = v)"
                 @update:equipped="v => (filters.equipped = v)"
                 @update:source="v => (filters.source = v)"
@@ -173,6 +197,7 @@
                 :can-manage="meta.can_manage"
                 :can-create-item="meta.can_create_item"
                 :loading-detail="loadingDetail"
+                @use-one="item => { inspectedId = null; stepAmount(item, -1); }"
                 :on-update="updateItem"
                 :on-promote="promoteItem"
                 :t="t"
@@ -187,6 +212,10 @@
                 :items="transferTargets"
                 :entity-id="entityId"
                 :search-url="urls.search_entities"
+                :preview-url="urls.transfer_preview"
+                :campaign-id="meta.campaign_id"
+                :user-id="meta.user_id"
+                :source="{ id: meta.entity_id, name: meta.entity_name, image: meta.entity_image }"
                 :on-submit="handleTransferSubmit"
                 :t="t"
                 @close="transferOpen = false"
@@ -216,7 +245,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, onUpdated, ref } from 'vue';
+import { computed, onMounted, onUpdated, ref, watch } from 'vue';
 import { useInventory } from '../composables/useInventory';
 import InventoryDock from './InventoryDock.vue';
 import EmbeddedToolbar from './EmbeddedToolbar.vue';
@@ -260,6 +289,10 @@ const {
     toggleEquipped,
     stepItemCharges,
     createItem,
+    pasteItems,
+    feedback,
+    undoUse,
+    waitForChanges,
     fetchItemDetail,
     deleteItem,
     commitDragOrder,
@@ -284,6 +317,12 @@ const transferOpen = ref(false);
 const transferTargets = ref([]);
 const generateOpen = ref(false);
 const copyOpen = ref(false);
+
+watch(feedback, (notice, previous, onCleanup) => {
+    if (!notice) return;
+    const timer = setTimeout(() => { feedback.value = null; }, 8000);
+    onCleanup(() => clearTimeout(timer));
+});
 
 const inspectedItem = computed(() => {
     if (!inspectedId.value) return null;
@@ -326,9 +365,11 @@ async function handleDeleteFromInspector(id) {
     }
 }
 
-function openTransfer(targetItems) {
-    transferTargets.value = targetItems;
-    transferOpen.value = true;
+async function openTransfer(targetItems) {
+    const ids = new Set(targetItems.map(item => item.id));
+    await waitForChanges([...ids]);
+    transferTargets.value = items.value.filter(item => ids.has(item.id));
+    transferOpen.value = transferTargets.value.length > 0;
 }
 
 function openBulkTransfer() {
@@ -338,12 +379,11 @@ function openBulkTransfer() {
     }
 }
 
-async function handleTransferSubmit(targetEntityId, targetPosition, entries) {
-    await transferItems(targetEntityId, targetPosition, entries);
+async function handleTransferSubmit(targetEntityId, targetPosition, entries, previewVersion) {
+    const result = await transferItems(targetEntityId, targetPosition, entries, previewVersion);
     transferOpen.value = false;
-    if (inspectedId.value && !items.value.some((i) => i.id === inspectedId.value)) {
-        inspectedId.value = null;
-    }
+    inspectedId.value = null;
+    return result;
 }
 
 onMounted(() => {

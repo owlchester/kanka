@@ -10,29 +10,39 @@
         <div
             v-for="item in localItems"
             :key="item.id"
-            class="group relative rounded-xl bg-base-200/70 hover:bg-base-200 shadow-xs hover:shadow-md transition-all overflow-hidden flex flex-col cursor-pointer"
+            class="inventory-card relative rounded-xl bg-base-200/70 hover:bg-base-200 shadow-xs hover:shadow-md transition-all overflow-hidden flex flex-col cursor-pointer"
             :class="selectedIds.includes(item.id) ? 'ring-2 ring-primary' : ''"
             @click="$emit('inspect', item)"
         >
             <!-- Top Badges & Selection -->
             <div class="absolute top-2 left-2 right-2 z-10 flex items-center justify-between gap-1 pointer-events-none">
-                <div class="flex items-center gap-1 pointer-events-auto">
-                    <input
-                        v-if="selectable"
-                        type="checkbox"
-                        class="rounded opacity-80 group-hover:opacity-100"
-                        :class="selectedIds.includes(item.id) ? 'opacity-100' : ''"
-                        :checked="selectedIds.includes(item.id)"
-                        @click.stop
-                        @change="$emit('toggle-select', item.id)"
-                        :aria-label="item.display_name"
-                    />
+                <input
+                    v-if="selectable"
+                    type="checkbox"
+                    class="rounded pointer-events-auto cursor-pointer"
+                    :class="{ 'inventory-reveal': !selectedIds.length }"
+                    :checked="selectedIds.includes(item.id)"
+                    @click.stop
+                    @change="$emit('toggle-select', item.id)"
+                    :aria-label="item.display_name"
+                />
+                <div class="ml-auto flex items-center gap-1 pointer-events-auto">
+                    <div
+                        v-if="isAuthenticated && item.visibility && !item.visibility.is_all"
+                        class="w-6 h-6 rounded-full bg-warning flex items-center justify-center text-xs text-warning-content shadow-xs"
+                        v-tippy="item.visibility.label"
+                    >
+                        <i :class="item.visibility.icon?.class" aria-hidden="true"></i>
+                    </div>
                     <button
                         v-if="canManage || item.is_equipped"
                         type="button"
-                        class="w-6 h-6 rounded-full bg-base-100/90 flex items-center justify-center text-xs shadow-xs"
+                        class="size-9 sm:size-7 rounded-full bg-base-100/90 flex items-center justify-center text-sm shadow-xs"
+                        :aria-label="t('workspace.equip', { name: item.display_name })"
+                        :aria-pressed="item.is_equipped"
+                        :disabled="!canManage"
                         :class="[
-                            item.is_equipped ? 'text-primary' : 'text-neutral-content/40 opacity-0 group-hover:opacity-100',
+                            item.is_equipped ? 'text-primary ring-2 ring-primary' : 'text-neutral-content',
                             canManage ? 'cursor-pointer' : 'cursor-default'
                         ]"
                         v-tippy="t('fields.is_equipped')"
@@ -41,50 +51,36 @@
                         <i class="fa-regular fa-backpack" aria-hidden="true"></i>
                     </button>
                 </div>
-
-                <div
-                    v-if="isAuthenticated && item.visibility && !item.visibility.is_all"
-                    class="w-6 h-6 rounded-full bg-base-100/90 flex items-center justify-center text-xs text-warning shadow-xs"
-                    v-tippy="item.visibility.label"
-                >
-                    <i :class="item.visibility.icon?.class" aria-hidden="true"></i>
-                </div>
             </div>
 
             <!-- Image / Placeholder -->
             <div class="aspect-square bg-base-200 flex items-center justify-center overflow-hidden relative">
-                <img
-                    v-if="item.image_url"
-                    :src="item.image_url"
-                    :alt="item.display_name"
-                    loading="lazy"
-                    class="w-full h-full object-cover"
-                />
-                <i v-else class="fa-regular fa-treasure-chest text-3xl text-neutral-content/40" aria-hidden="true"></i>
+                <InventoryArt :item="item" class="size-full text-4xl sm:text-5xl" />
 
                 <!-- Quantity pill -->
                 <div
-                    v-if="prefs.showQuantity && (canManage || item.amount > 1)"
-                    class="absolute bottom-2 right-2 z-10 flex items-center gap-1 rounded-full bg-base-100/95 px-2 py-0.5 text-xs font-semibold shadow-xs"
+                    v-if="prefs.showQuantity && (canManage || item.amount !== 1)"
+                    class="absolute bottom-2 right-2 z-10 flex items-center rounded-full bg-base-100/95 px-1 text-xs font-semibold shadow-xs"
                     @click.stop
                 >
                     <button
                         v-if="canManage"
                         type="button"
-                        class="hover:text-primary px-0.5 cursor-pointer"
+                        class="inventory-reveal btn2 btn-ghost btn-xs px-1.5! min-h-0! h-6! disabled:opacity-40"
                         :disabled="item.amount <= 0"
                         @click="$emit('step-amount', item, -1)"
-                        aria-label="Decrease"
+                        :aria-label="t('workspace.use_one', { name: item.display_name })"
+                        v-tippy="t('workspace.use_one', { name: item.display_name })"
                     >
                         −
                     </button>
-                    <span>×{{ item.amount }}</span>
+                    <span class="px-1 py-1 tabular-nums">×{{ item.amount }}</span>
                     <button
                         v-if="canManage"
                         type="button"
-                        class="hover:text-primary px-0.5 cursor-pointer"
+                        class="inventory-reveal btn2 btn-ghost btn-xs px-1.5! min-h-0! h-6! disabled:opacity-40"
                         @click="$emit('step-amount', item, 1)"
-                        aria-label="Increase"
+                        :aria-label="t('workspace.increase', { name: item.display_name })"
                     >
                         +
                     </button>
@@ -93,9 +89,9 @@
 
             <!-- Card Footer -->
             <div class="p-2.5 flex flex-col gap-1 bg-base-100 grow">
-                <div class="font-medium text-sm leading-tight line-clamp-2" :title="item.display_name">
+                <button type="button" class="font-medium text-left text-sm leading-tight line-clamp-2 cursor-pointer" :title="item.display_name" @click.stop="$emit('inspect', item)">
                     {{ item.display_name }}
-                </div>
+                </button>
 
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-neutral-content mt-auto">
                     <span v-if="prefs.showPrice && item.effective_price" class="inline-flex items-center gap-1">
@@ -110,10 +106,7 @@
                         <i class="fa-duotone fa-up-right-and-down-left-from-center text-accent" aria-hidden="true"></i>
                         {{ item.effective_size }}
                     </span>
-                    <span v-if="prefs.showCharges && item.charges" class="inline-flex items-center gap-1">
-                        <i class="fa-regular fa-bolt text-accent" aria-hidden="true"></i>
-                        {{ item.charges }}
-                    </span>
+                    <ChargeMeter v-if="prefs.showCharges && item.charges" :charges="item.charges" />
                 </div>
             </div>
         </div>
@@ -122,6 +115,8 @@
 
 <script setup>
 import { ref, watch } from 'vue';
+import InventoryArt from './InventoryArt.vue';
+import ChargeMeter from './ChargeMeter.vue';
 import { VueDraggableNext as Draggable } from 'vue-draggable-next';
 
 const props = defineProps({
@@ -160,3 +155,13 @@ function onDragChange(event) {
     }
 }
 </script>
+
+<style scoped>
+/* Keep controls in the tab order and always available on touch screens without shifting pill width. */
+@media (min-width: 48rem) and (hover: hover) and (pointer: fine) {
+    .inventory-card:not(:hover):not(:has(:focus-visible)) .inventory-reveal {
+        opacity: 0;
+        pointer-events: none;
+    }
+}
+</style>

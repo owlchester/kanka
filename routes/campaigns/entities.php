@@ -369,6 +369,8 @@ Route::post('/entities/{entity}/inventory/api/bulk', [App\Http\Controllers\Entit
     ->name('entities.inventory.api.bulk');
 Route::post('/entities/{entity}/inventory/api/transfer', [App\Http\Controllers\Entity\Inventory\ApiController::class, 'transfer'])
     ->name('entities.inventory.api.transfer');
+Route::post('/entities/{entity}/inventory/api/transfer/preview', [App\Http\Controllers\Entity\Inventory\ApiController::class, 'previewTransfer'])
+    ->name('entities.inventory.api.transfer.preview');
 Route::patch('/entities/{entity}/inventory/api/sections/rename', [App\Http\Controllers\Entity\Inventory\ApiController::class, 'renameSection'])
     ->name('entities.inventory.api.sections.rename');
 Route::delete('/entities/{entity}/inventory/api/sections', [App\Http\Controllers\Entity\Inventory\ApiController::class, 'deleteSection'])
@@ -377,6 +379,10 @@ Route::post('/entities/{entity}/inventory/api/generate', [App\Http\Controllers\E
     ->name('entities.inventory.api.generate');
 Route::post('/entities/{entity}/inventory/api/copy', [App\Http\Controllers\Entity\Inventory\ApiController::class, 'copy'])
     ->name('entities.inventory.api.copy');
+Route::post('/entities/{entity}/inventory/api/paste/preview', [App\Http\Controllers\Entity\Inventory\ApiController::class, 'previewPaste'])
+    ->name('entities.inventory.api.paste.preview');
+Route::post('/entities/{entity}/inventory/api/paste', [App\Http\Controllers\Entity\Inventory\ApiController::class, 'paste'])
+    ->name('entities.inventory.api.paste');
 Route::get('/entities/{entity}/inventory/api/{inventory}', [App\Http\Controllers\Entity\Inventory\ApiController::class, 'show'])
     ->name('entities.inventory.api.show');
 Route::patch('/entities/{entity}/inventory/api/{inventory}', [App\Http\Controllers\Entity\Inventory\ApiController::class, 'update'])

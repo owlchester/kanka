@@ -1,5 +1,5 @@
 import { computed, reactive, ref } from 'vue';
-import { aggregateMetrics, numericMetricValue, stepCharges } from '../utils/metrics';
+import { aggregateMetrics, numericMetricValue, stepCharges } from '../utils/metrics.js';
 
 const PREFS_KEY = 'kanka.inventory.prefs.v1';
 
@@ -44,7 +44,7 @@ export function useInventory(apiUrl, entityId) {
         showPrice: stored.showPrice ?? null,
         showWeight: stored.showWeight ?? false,
         showSize: stored.showSize ?? false,
-        showCharges: stored.showCharges ?? false,
+        showCharges: stored.showCharges ?? true,
         showQuantity: stored.showQuantity ?? true,
         equippedSummaryOnly: stored.equippedSummaryOnly ?? false,
         collapsedSections: stored.collapsedSections || {},
@@ -247,7 +247,7 @@ export function useInventory(apiUrl, entityId) {
                 return bv - av;
             });
         }
-        return copy.sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || a.id - b.id);
+        return copy.sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || a.display_name.localeCompare(b.display_name) || a.id - b.id);
     }
 
     const sections = computed(() => {
@@ -289,14 +289,13 @@ export function useInventory(apiUrl, entityId) {
     });
 
     const summary = computed(() => {
-        const pool = prefs.equippedSummaryOnly
-            ? items.value.filter((i) => i.is_equipped)
-            : items.value;
+        const equipped = items.value.filter(i => i.is_equipped);
+        const pool = prefs.equippedSummaryOnly && equipped.length ? equipped : items.value;
 
         return {
             stacks: pool.length,
             totalQty: pool.reduce((sum, i) => sum + Math.max(0, Number(i.amount ?? 0)), 0),
-            equippedCount: items.value.filter((i) => i.is_equipped).length,
+            equippedCount: equipped.length,
             weight: aggregateMetrics(pool, 'effective_weight'),
             value: aggregateMetrics(pool, 'effective_price'),
         };
@@ -332,29 +331,72 @@ export function useInventory(apiUrl, entityId) {
         }
     }
 
-    async function updateItem(id, patch, { silent = false } = {}) {
-        const idx = items.value.findIndex((i) => i.id === id);
-        if (idx === -1) return null;
-        const snapshot = { ...items.value[idx] };
-        items.value.splice(idx, 1, { ...snapshot, ...patch });
+    // Serialize writes for each stack, but keep rapid taps visible while requests are pending.
+    const writes = new Map();
+    const feedback = ref(null);
+    const currentItem = id => items.value.find(row => row.id === id);
 
-        try {
-            const { data } = await window.axios.patch(`${urls.value.base}/${id}`, patch);
-            replaceItemInState(data.data);
-            return data.data;
-        } catch (err) {
-            items.value.splice(idx, 1, snapshot);
-            if (!silent) {
-                notify(err?.response?.data?.message || t('workspace.errors.save'), 'error');
+    async function updateItem(id, patch, { onError } = {}) {
+        const current = currentItem(id);
+        if (!current) return null;
+        if (feedback.value?.undo?.id === id) feedback.value = null;
+
+        const queue = writes.get(id) || { confirmed: current, pending: [], tail: Promise.resolve() };
+        writes.set(id, queue);
+        queue.pending.push(patch);
+        replaceItemInState({ ...current, ...patch });
+
+        queue.tail = queue.tail.then(async () => {
+            try {
+                const { data } = await window.axios.patch(`${urls.value.base}/${id}`, patch);
+                queue.confirmed = data.data;
+                return data.data;
+            } catch (err) {
+                const message = err?.response?.data?.message || t('workspace.errors.save');
+                if (typeof onError === 'function') {
+                    onError(message);
+                } else {
+                    notify(message, 'error');
+                }
+                return null;
+            } finally {
+                queue.pending.shift();
+                if (currentItem(id)) {
+                    replaceItemInState(Object.assign({}, queue.confirmed, ...queue.pending));
+                }
+                if (!queue.pending.length) writes.delete(id);
             }
-            return null;
+        });
+        return queue.tail;
+    }
+
+    async function waitForChanges(ids) {
+        await Promise.all(ids.map(id => writes.get(id)?.tail));
+    }
+
+    let latestUse = 0;
+
+    async function stepAmount(item, delta) {
+        const current = currentItem(item.id);
+        if (!current) return;
+        const next = Math.max(0, current.amount + delta);
+        if (next === current.amount) return;
+        const use = ++latestUse;
+        const updated = await updateItem(item.id, { amount: next });
+        if (delta === -1 && use === latestUse && updated && currentItem(item.id)?.amount === next) {
+            feedback.value = {
+                message: t('workspace.used', { name: current.display_name, count: next }),
+                undo: { id: item.id, remaining: next },
+            };
         }
     }
 
-    async function stepAmount(item, delta) {
-        const next = Math.max(0, Number(item.amount ?? 1) + delta);
-        if (next === Number(item.amount ?? 1)) return;
-        await updateItem(item.id, { amount: next });
+    async function undoUse() {
+        const undo = feedback.value?.undo;
+        feedback.value = null;
+        if (!undo) return;
+        const row = currentItem(undo.id);
+        if (row?.amount === undo.remaining) await stepAmount(row, 1);
     }
 
     async function setAmount(item, amount) {
@@ -364,18 +406,27 @@ export function useInventory(apiUrl, entityId) {
     }
 
     async function toggleEquipped(item) {
-        await updateItem(item.id, { is_equipped: !item.is_equipped });
+        await updateItem(item.id, { is_equipped: !currentItem(item.id).is_equipped });
     }
 
     async function stepItemCharges(item, delta) {
-        const next = stepCharges(item.charges, delta);
-        if (next === null || next === item.charges) return;
+        const charges = currentItem(item.id)?.charges;
+        const next = stepCharges(charges, delta);
+        if (next === null || next === charges) return;
         await updateItem(item.id, { charges: next });
     }
 
     async function createItem(payload) {
         const { data } = await window.axios.post(urls.value.base, payload);
-        const created = data.data || [];
+        return appendRows(data.data || []);
+    }
+
+    async function pasteItems(payload) {
+        const { data } = await window.axios.post(urls.value.paste, payload);
+        return appendRows(data.data.items);
+    }
+
+    function appendRows(created) {
         for (const row of created) {
             items.value.push(row);
             if (row.position) {
@@ -389,12 +440,16 @@ export function useInventory(apiUrl, entityId) {
     }
 
     async function fetchItemDetail(id) {
+        await waitForChanges([id]);
+        const snapshot = currentItem(id);
+        if (!snapshot) return;
         const { data } = await window.axios.get(`${urls.value.base}/${id}`);
-        replaceItemInState(data.data);
+        if (currentItem(id) === snapshot) replaceItemInState(data.data);
         return data.data;
     }
 
     async function deleteItem(id) {
+        await waitForChanges([id]);
         const idx = items.value.findIndex((i) => i.id === id);
         const snapshot = idx !== -1 ? items.value[idx] : null;
         if (idx !== -1) {
@@ -465,9 +520,11 @@ export function useInventory(apiUrl, entityId) {
 
     async function bulkAction(action, extra = {}) {
         if (selectedIds.value.length === 0) return;
+        const ids = [...selectedIds.value];
+        await waitForChanges(ids);
         const { data } = await window.axios.post(urls.value.bulk, {
             action,
-            ids: selectedIds.value,
+            ids,
             ...extra,
         });
         const result = data.data;
@@ -484,11 +541,12 @@ export function useInventory(apiUrl, entityId) {
         return result;
     }
 
-    async function transferItems(targetEntityId, targetPosition, entries) {
+    async function transferItems(targetEntityId, targetPosition, entries, previewVersion) {
         const { data } = await window.axios.post(urls.value.transfer, {
             target_entity_id: targetEntityId,
             target_position: targetPosition || null,
             items: entries,
+            preview_version: previewVersion,
         });
         const result = data.data;
         if (result.removed_ids?.length) {
@@ -501,17 +559,21 @@ export function useInventory(apiUrl, entityId) {
                 replaceItemInState(updated);
             }
         }
-        notify(
-            t('workspace.transfer_modal.success', {
-                count: result.transferred_count,
+        clearSelection();
+        feedback.value = {
+            message: t('workspace.transfer_modal.success', {
                 target: result.target?.name || '',
-            })
-        );
+            }),
+            url: result.target?.url,
+        };
         return result;
     }
 
-    async function promoteItem(id) {
-        const { data } = await window.axios.post(`${urls.value.base}/${id}/promote`);
+    async function promoteItem(id, includeDescription) {
+        await waitForChanges([id]);
+        const { data } = await window.axios.post(`${urls.value.base}/${id}/promote`, {
+            include_description: includeDescription,
+        });
         replaceItemInState(data.data);
         notify(t('workspace.inspector.promoted'));
         return data.data;
@@ -557,20 +619,22 @@ export function useInventory(apiUrl, entityId) {
         return data.data.preview || [];
     }
 
+    function applyImport(result) {
+        if (result.replaced) {
+            clearSelection();
+            feedback.value = null;
+            items.value = [];
+        }
+        return appendRows(result.items || []);
+    }
+
     async function generateCommit(options) {
         const { data } = await window.axios.post(urls.value.generate, {
             ...options,
             preview: false,
         });
         const result = data.data;
-        if (result.replaced) {
-            items.value = result.items || [];
-        } else if (result.items?.length) {
-            for (const row of result.items) {
-                items.value.push(row);
-            }
-        }
-        return result.items || [];
+        return applyImport(result);
     }
 
     async function copyFromEntity(sourceEntityId, replace = false) {
@@ -579,14 +643,7 @@ export function useInventory(apiUrl, entityId) {
             replace,
         });
         const result = data.data;
-        if (result.replaced) {
-            items.value = result.items || [];
-        } else if (result.items?.length) {
-            for (const row of result.items) {
-                items.value.push(row);
-            }
-        }
-        return result.items || [];
+        return applyImport(result);
     }
 
     return {
@@ -621,6 +678,10 @@ export function useInventory(apiUrl, entityId) {
         toggleEquipped,
         stepItemCharges,
         createItem,
+        pasteItems,
+        feedback,
+        undoUse,
+        waitForChanges,
         fetchItemDetail,
         deleteItem,
         commitDragOrder,

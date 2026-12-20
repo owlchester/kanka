@@ -13,9 +13,10 @@ use App\Services\Images\Avatar;
 use App\Traits\CampaignAware;
 use App\Traits\EntityAware;
 use App\Traits\UserAware;
-use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class InventoryWorkspaceService
 {
@@ -65,8 +66,11 @@ class InventoryWorkspaceService
             'items' => $items->map(fn (Inventory $inv) => $this->serializeItem($inv, includeParsedEntry: false, canManage: $canManage))->values()->all(),
             'positions' => $positions,
             'meta' => [
+                'campaign_id' => $this->campaign->id,
+                'user_id' => $this->user?->id,
                 'entity_id' => $this->entity->id,
                 'entity_name' => $this->entity->name,
+                'entity_image' => $canManage ? $this->transferEntity($this->entity)['image'] : null,
                 'is_location' => $this->entity->isLocation(),
                 'can_manage' => $canManage,
                 'can_create_item' => $canCreateItem,
@@ -78,10 +82,13 @@ class InventoryWorkspaceService
                 'reorder' => route('entities.inventory.api.reorder', [$this->campaign, $this->entity]),
                 'bulk' => route('entities.inventory.api.bulk', [$this->campaign, $this->entity]),
                 'transfer' => route('entities.inventory.api.transfer', [$this->campaign, $this->entity]),
+                'transfer_preview' => route('entities.inventory.api.transfer.preview', [$this->campaign, $this->entity]),
                 'sections_rename' => route('entities.inventory.api.sections.rename', [$this->campaign, $this->entity]),
                 'sections_delete' => route('entities.inventory.api.sections.delete', [$this->campaign, $this->entity]),
                 'generate' => route('entities.inventory.api.generate', [$this->campaign, $this->entity]),
                 'copy' => route('entities.inventory.api.copy', [$this->campaign, $this->entity]),
+                'paste_preview' => route('entities.inventory.api.paste.preview', [$this->campaign, $this->entity]),
+                'paste' => route('entities.inventory.api.paste', [$this->campaign, $this->entity]),
                 'search_items' => route('search-list', [$this->campaign, EntityTypeCode::Item->id()]),
                 'search_entities' => route('search.live', $this->campaign),
                 'search_images' => route('images.find', $this->campaign),
@@ -150,6 +157,7 @@ class InventoryWorkspaceService
             'effective_price' => $inventory->effectivePrice(),
             'effective_weight' => $inventory->effectiveWeight(),
             'effective_size' => $inventory->effectiveSize(),
+            'promote_private' => $canManage && ! $inventory->item_id && $this->privateOnPromotion($inventory),
             'has_item_entry' => $itemEntity !== null && filled($itemEntity->entry),
             'parsed_entry' => $parsedEntry,
             'item' => $item && $itemEntity ? [
@@ -192,7 +200,7 @@ class InventoryWorkspaceService
             'amount' => max(0, (int) ($validated['amount'] ?? 1)),
             'position' => $position,
             'description' => $validated['description'] ?? null,
-            'visibility_id' => $validated['visibility_id'] ?? Visibility::All->value,
+            'visibility_id' => $validated['visibility_id'] ?? $this->campaign->defaultVisibility()->value,
             'is_equipped' => (bool) ($validated['is_equipped'] ?? false),
             'copy_item_entry' => (bool) ($validated['copy_item_entry'] ?? false),
             'image_uuid' => filled($validated['image_uuid'] ?? null) ? $validated['image_uuid'] : null,
@@ -254,6 +262,104 @@ class InventoryWorkspaceService
         $inventory->load($this->eagerRelations());
 
         return new Collection([$inventory]);
+    }
+
+    public function previewPaste(array $names): array
+    {
+        $keys = array_unique(array_map(mb_strtolower(...), $names));
+        $objects = $this->pasteObjects()
+            ->where(fn ($query) => $query
+                ->whereIn('entities.name', $names)
+                ->orWhereIn(DB::raw('lower(entities.name)'), $keys))
+            ->orderBy('entities.id')
+            ->get(['id', 'name', 'entity_id', 'campaign_id', 'type_id'])
+            ->groupBy(fn (Entity $object) => mb_strtolower($object->name));
+
+        return array_map(fn (string $name) => [
+            'name' => $name,
+            'objects' => $objects->get(mb_strtolower($name), collect())
+                ->map(fn (Entity $object) => [
+                    'id' => (int) $object->entity_id,
+                    'name' => $object->name,
+                    'url' => route('entities.show', [$this->campaign, $object]),
+                ])
+                ->all(),
+        ], $names);
+    }
+
+    /** @return Collection<int, Inventory> */
+    public function pasteItems(array $items, ?string $position): Collection
+    {
+        return DB::transaction(function () use ($items, $position): Collection {
+            Entity::whereKey($this->entity->id)->lockForUpdate()->firstOrFail();
+
+            $objectIds = array_unique(array_filter(array_column($items, 'item_id')));
+            $objects = $this->pasteObjects()->whereIntegerInRaw('entities.entity_id', $objectIds)
+                ->pluck('entities.entity_id')->flip();
+
+            $position = $this->normalizePosition(strip_tags($position ?? ''));
+            $visibility = $this->campaign->defaultVisibility()->value;
+            $timestamp = now();
+            $lastId = (int) Inventory::withoutGlobalScopes()
+                ->where('entity_id', $this->entity->id)
+                ->max('id');
+            $sortOrder = $this->nextSortOrder($position);
+
+            $rows = [];
+            foreach ($items as $index => $item) {
+                $itemId = $item['item_id'] ?? null;
+                if ($itemId !== null && ! $objects->has($itemId)) {
+                    throw ValidationException::withMessages([
+                        "items.$index.item_id" => __('entities/inventories.workspace.paste.object_unavailable'),
+                    ]);
+                }
+
+                $name = $itemId === null ? mb_trim(strip_tags($item['name'])) : null;
+                if ($name === '') {
+                    throw ValidationException::withMessages([
+                        "items.$index.name" => __('validation.required', ['attribute' => __('entities/inventories.fields.name')]),
+                    ]);
+                }
+                if ($name !== null && mb_strlen($name) > 45) {
+                    throw ValidationException::withMessages([
+                        "items.$index.name" => __('entities/inventories.workspace.paste.custom_name_length', ['name' => $name]),
+                    ]);
+                }
+
+                $rows[] = [
+                    'entity_id' => $this->entity->id,
+                    'item_id' => $itemId,
+                    'name' => $name,
+                    'amount' => (int) $item['amount'],
+                    'position' => $position,
+                    'visibility_id' => $visibility,
+                    'created_by' => $this->user?->id,
+                    'sort_order' => ++$sortOrder,
+                    'created_at' => $timestamp,
+                    'updated_at' => $timestamp,
+                ];
+            }
+
+            Inventory::insert($rows);
+            $this->entity->touchQuietly();
+
+            return $this->entity->inventories()
+                ->where('id', '>', $lastId)
+                ->where('created_by', $this->user->id)
+                ->with($this->eagerRelations())
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get();
+        });
+    }
+
+    /** @return Builder<Entity> */
+    protected function pasteObjects(): Builder
+    {
+        return Entity::query()
+            ->whereBelongsTo($this->campaign)
+            ->where('entities.type_id', EntityTypeCode::Item->id())
+            ->whereHasMorph('child', [Item::class], fn ($query) => $query->whereBelongsTo($this->campaign));
     }
 
     public function updateItem(Inventory $inventory, array $validated): Inventory
@@ -421,82 +527,87 @@ class InventoryWorkspaceService
         ];
     }
 
-    public function transfer(Entity $target, ?string $targetPosition, array $entries): array
+    public function previewTransfer(Entity $target, ?string $targetPosition, array $entries): array
     {
-        $normalizedTargetPos = $this->normalizePosition($targetPosition);
-        $requestedIds = array_values(array_unique(array_map(fn (array $e) => (int) $e['id'], $entries)));
-        $qtyMap = [];
-        foreach ($entries as $entry) {
-            $qtyMap[(int) $entry['id']] = max(1, (int) $entry['amount']);
-        }
+        $plan = $this->planTransfer($target, $targetPosition, $entries);
 
-        $updatedIds = [];
-        $removedIds = [];
-        $transferredCount = 0;
+        return [
+            'source' => $this->transferEntity($this->entity),
+            'target' => $this->transferEntity($target),
+            'positions' => $plan['positions'],
+            'items' => array_values($plan['items']),
+            'version' => $plan['version'],
+        ];
+    }
 
-        DB::transaction(function () use ($target, $normalizedTargetPos, $requestedIds, $qtyMap, &$updatedIds, &$removedIds, &$transferredCount): void {
-            /** @var EloquentCollection<int, Inventory> $sources */
-            $sources = Inventory::where('entity_id', $this->entity->id)
-                ->whereIn('id', $requestedIds)
-                ->get();
+    public function transfer(Entity $target, ?string $targetPosition, array $entries, ?string $previewVersion = null): array
+    {
+        [$updatedIds, $removedIds] = DB::transaction(function () use ($target, $targetPosition, $entries, $previewVersion): array {
+            $entities = Entity::whereKey([$this->entity->id, $target->id])
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get(['id']);
+            abort_if($entities->count() !== 2, 404);
 
-            $targetExisting = Inventory::where('entity_id', $target->id)->get();
-            $nextTargetOrder = (int) $targetExisting
-                ->filter(fn (Inventory $inv) => $this->normalizePosition($inv->position) === $normalizedTargetPos)
-                ->max('sort_order');
+            $plan = $this->planTransfer($target, $targetPosition, $entries, lock: true);
+            abort_if(
+                $previewVersion !== null && $previewVersion !== $plan['version'],
+                409,
+                __('entities/inventories.workspace.transfer_modal.changed'),
+            );
 
-            foreach ($sources as $source) {
-                $sourceAmount = max(1, (int) ($source->amount ?? 1));
-                $moveQty = min($sourceAmount, $qtyMap[$source->id] ?? $sourceAmount);
-                $transferredCount++;
-
-                $matchingTarget = $this->findMatchingTargetStack($targetExisting, $source, $normalizedTargetPos);
-
-                if ($moveQty >= $sourceAmount) {
-                    if ($matchingTarget) {
-                        $matchingTarget->amount = (int) ($matchingTarget->amount ?? 0) + $sourceAmount;
-                        $matchingTarget->saveQuietly();
-                        $source->delete();
+            $movedIds = [];
+            foreach ($plan['destinations'] as $destination) {
+                $stack = $destination['stack'];
+                if ($stack === null) {
+                    $firstId = $destination['first_source_id'];
+                    $firstSource = $plan['sources']->get($firstId);
+                    if ($plan['items'][$firstId]['source_removed']) {
+                        $stack = $firstSource;
+                        $movedIds[] = $firstId;
                     } else {
-                        $nextTargetOrder++;
-                        $source->entity_id = $target->id;
-                        $source->position = $normalizedTargetPos;
-                        $source->is_equipped = false;
-                        $source->sort_order = $nextTargetOrder;
-                        $source->saveQuietly();
-                        $targetExisting->push($source);
+                        $stack = $firstSource->replicate();
                     }
-                    $removedIds[] = $source->id;
-                } else {
-                    $source->amount = $sourceAmount - $moveQty;
-                    $source->saveQuietly();
-                    $updatedIds[] = $source->id;
 
-                    if ($matchingTarget) {
-                        $matchingTarget->amount = (int) ($matchingTarget->amount ?? 0) + $moveQty;
-                        $matchingTarget->saveQuietly();
-                    } else {
-                        $nextTargetOrder++;
-                        $clone = $source->replicate(['entity_id']);
-                        $clone->entity_id = $target->id;
-                        $clone->amount = $moveQty;
-                        $clone->position = $normalizedTargetPos;
-                        $clone->is_equipped = false;
-                        $clone->sort_order = $nextTargetOrder;
-                        $clone->saveQuietly();
-                        $targetExisting->push($clone);
-                    }
+                    $stack->entity_id = $target->id;
+                    $stack->position = $plan['position'];
+                    $stack->is_equipped = false;
+                    $stack->sort_order = ++$plan['sort_order'];
                 }
+                $stack->amount = $destination['amount'];
+                $stack->saveQuietly();
+            }
+
+            $updatedIds = [];
+            $removedIds = [];
+            foreach ($plan['items'] as $id => $item) {
+                if ($item['source_removed']) {
+                    $removedIds[] = $id;
+
+                    continue;
+                }
+
+                $source = $plan['sources']->get($id);
+                $source->amount = $item['source_remaining'];
+                $source->saveQuietly();
+                $updatedIds[] = $id;
+            }
+
+            $deletedIds = array_diff($removedIds, $movedIds);
+            if ($deletedIds !== []) {
+                Inventory::where('entity_id', $this->entity->id)->whereKey($deletedIds)->delete();
             }
 
             $this->entity->touchQuietly();
             $target->touchQuietly();
-        });
+
+            return [$updatedIds, $removedIds];
+        }, attempts: 3);
 
         $updated = $updatedIds === []
             ? []
             : Inventory::where('entity_id', $this->entity->id)
-                ->whereIn('id', $updatedIds)
+                ->whereKey($updatedIds)
                 ->with($this->eagerRelations())
                 ->get()
                 ->map(fn (Inventory $inv) => $this->serializeItem($inv))
@@ -504,28 +615,140 @@ class InventoryWorkspaceService
                 ->all();
 
         return [
-            'transferred_count' => $transferredCount,
-            'target' => [
-                'id' => $target->id,
-                'name' => $target->name,
-                'url' => route('entities.inventory', [$this->campaign, $target]),
-            ],
+            'transferred_count' => count($updatedIds) + count($removedIds),
+            'target' => $this->transferEntity($target),
             'updated' => $updated,
             'removed_ids' => $removedIds,
         ];
     }
 
-    public function promoteToItem(Inventory $inventory): Inventory
+    protected function planTransfer(Entity $target, ?string $targetPosition, array $entries, bool $lock = false): array
+    {
+        $position = $this->normalizePosition(strip_tags($targetPosition ?? ''));
+        $quantities = array_column($entries, 'amount', 'id');
+        $sources = Inventory::where('entity_id', $this->entity->id)
+            ->whereKey(array_keys($quantities))
+            ->where(fn ($query) => $query->whereNull('item_id')->orWhereHas('item.entity'))
+            ->orderBy('id')
+            ->when($lock, fn ($query) => $query->lockForUpdate())
+            ->get()
+            ->keyBy('id');
+
+        abort_if($sources->count() !== count($quantities), 409, __('entities/inventories.workspace.transfer_modal.changed'));
+
+        $targetItems = Inventory::where('entity_id', $target->id)
+            ->where(fn ($query) => $query->whereNull('item_id')->orWhereHas('item.entity'))
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->when($lock, fn ($query) => $query->lockForUpdate())
+            ->get();
+        $byStack = [];
+        $positions = [];
+        $sortOrder = 0;
+        foreach ($targetItems as $item) {
+            $itemPosition = $this->normalizePosition($item->position);
+            if ($itemPosition !== null) {
+                $positions[] = $itemPosition;
+            }
+            if ($itemPosition === $position) {
+                $sortOrder = max($sortOrder, $item->sort_order);
+                if (! $item->is_equipped) {
+                    $byStack[$this->transferStackKey($item)] ??= $item;
+                }
+            }
+        }
+
+        $destinations = [];
+        $items = [];
+        $stackKeys = [];
+        foreach ($sources as $id => $source) {
+            $before = $source->amount ?? 1;
+            $amount = (int) $quantities[$id];
+            abort_if(
+                $amount > $before || ($amount === 0 && $before !== 0),
+                409,
+                __('entities/inventories.workspace.transfer_modal.changed'),
+            );
+
+            $stackKey = $this->transferStackKey($source);
+            $destination = $byStack[$stackKey] ?? null;
+            $destinations[$stackKey] ??= [
+                'stack' => $destination,
+                'first_source_id' => $id,
+                'before' => $destination === null ? 0 : ($destination->amount ?? 1),
+                'amount' => $destination === null ? 0 : ($destination->amount ?? 1),
+                'stack_count' => (int) ($destination !== null),
+            ];
+            $destinations[$stackKey]['amount'] += $amount;
+            $destinations[$stackKey]['stack_count']++;
+            abort_if(
+                $destinations[$stackKey]['amount'] > 4294967295,
+                422,
+                __('entities/inventories.workspace.transfer_modal.quantity_limit'),
+            );
+
+            $stackKeys[$id] = $stackKey;
+            $items[$id] = [
+                'id' => $id,
+                'source_amount' => $before,
+                'amount' => $amount,
+                'source_remaining' => $before - $amount,
+                'source_removed' => $before === $amount,
+            ];
+        }
+
+        $targetIds = [];
+        foreach ($items as $id => &$item) {
+            $destination = $destinations[$stackKeys[$id]];
+            $item['target_before'] = $destination['before'];
+            $item['target_after'] = $destination['amount'];
+            $item['merged'] = $destination['stack_count'] > 1;
+            $targetIds[$id] = $destination['stack']?->id;
+        }
+        unset($item);
+
+        return [
+            'position' => $position,
+            'positions' => array_values(collect($positions)->unique()->sort(SORT_NATURAL | SORT_FLAG_CASE)->all()),
+            'sort_order' => $sortOrder,
+            'sources' => $sources,
+            'destinations' => $destinations,
+            'items' => $items,
+            'version' => hash('sha256', serialize([$target->id, $position, $items, $stackKeys, $targetIds])),
+        ];
+    }
+
+    protected function transferEntity(Entity $entity): array
+    {
+        $entity->loadMissing('image');
+
+        return [
+            'id' => $entity->id,
+            'name' => $entity->name,
+            'image' => Avatar::for($entity)->size(96)->thumbnail() ?: null,
+            'url' => route('entities.inventory', [$this->campaign, $entity]),
+        ];
+    }
+
+    private function privateOnPromotion(Inventory $inventory): bool
+    {
+        return $this->entity->is_private || $this->campaign->entity_visibility || ! $inventory->isVisibleAll();
+    }
+
+    public function promoteToItem(Inventory $inventory, bool $includeDescription): Inventory
     {
         $itemType = EntityType::findOrFail(EntityTypeCode::Item->id());
 
-        return DB::transaction(function () use ($inventory, $itemType): Inventory {
+        return DB::transaction(function () use ($inventory, $itemType, $includeDescription): Inventory {
+            $inventory = $this->entity->inventories()->whereKey($inventory->id)->lockForUpdate()->firstOrFail();
+            abort_if($inventory->item_id !== null, 422, __('entities/inventories.workspace.inspector.already_linked'));
+
             $data = [
                 'name' => $inventory->itemName(),
                 'price' => $inventory->price,
                 'weight' => $inventory->weight,
                 'image_uuid' => $inventory->image_uuid,
-                'is_private' => ! $inventory->isVisibleAll(),
+                'is_private' => $this->privateOnPromotion($inventory),
             ];
 
             /** @var Item $item */
@@ -535,7 +758,7 @@ class InventoryWorkspaceService
                 ->entityType($itemType)
                 ->create($data);
 
-            $hasDescription = filled($inventory->description);
+            $hasDescription = $includeDescription && filled($inventory->description);
             if ($hasDescription && $item->entity) {
                 $item->entity->entry = '<p>' . nl2br(e($inventory->description)) . '</p>';
                 $item->entity->save();
@@ -561,22 +784,26 @@ class InventoryWorkspaceService
     public function copyFromEntity(Entity $source, bool $replace = false): Collection
     {
         return DB::transaction(function () use ($source, $replace): Collection {
-            if ($replace) {
-                Inventory::where('entity_id', $this->entity->id)->delete();
-            }
-
             $sourceItems = $source->inventories()
+                ->with('item.entity')
                 ->orderBy('sort_order')
                 ->orderBy('id')
-                ->get();
+                ->get()
+                ->filter(fn (Inventory $row) => ! $row->item_id || $row->item?->entity);
+
+            if ($replace) {
+                if ($sourceItems->isEmpty() || $source->is($this->entity)) {
+                    throw ValidationException::withMessages([
+                        'entity_id' => __('entities/inventories.workspace.copy_modal.empty_replace'),
+                    ]);
+                }
+                Inventory::where('entity_id', $this->entity->id)->delete();
+            }
 
             $nextOrder = (int) Inventory::where('entity_id', $this->entity->id)->max('sort_order');
             $created = new Collection;
 
             foreach ($sourceItems as $old) {
-                if ($old->item_id && (! $old->item || ! $old->item->entity)) {
-                    continue;
-                }
                 $nextOrder++;
                 $copy = $old->replicate(['entity_id']);
                 $copy->entity_id = $this->entity->id;
@@ -600,37 +827,20 @@ class InventoryWorkspaceService
         });
     }
 
-    protected function findMatchingTargetStack(Collection $targetExisting, Inventory $source, ?string $targetPosition): ?Inventory
+    protected function transferStackKey(Inventory $item): string
     {
-        $sourceVis = $source->visibility_id instanceof Visibility
-            ? $source->visibility_id->value
-            : (int) ($source->visibility_id ?? Visibility::All->value);
-
-        return $targetExisting->first(function (Inventory $candidate) use ($source, $targetPosition, $sourceVis): bool {
-            $candPos = $this->normalizePosition($candidate->position);
-            $candVis = $candidate->visibility_id instanceof Visibility
-                ? $candidate->visibility_id->value
-                : (int) ($candidate->visibility_id ?? Visibility::All->value);
-
-            if ($candPos !== $targetPosition || $candVis !== $sourceVis || $candidate->is_equipped) {
-                return false;
-            }
-
-            if ($source->item_id !== null) {
-                return (int) $candidate->item_id === (int) $source->item_id
-                    && (string) ($candidate->name ?? '') === (string) ($source->name ?? '')
-                    && (string) ($candidate->price ?? '') === (string) ($source->price ?? '')
-                    && (string) ($candidate->weight ?? '') === (string) ($source->weight ?? '')
-                    && (string) ($candidate->charges ?? '') === (string) ($source->charges ?? '');
-            }
-
-            return $candidate->item_id === null
-                && (string) ($candidate->name ?? '') === (string) ($source->name ?? '')
-                && (string) ($candidate->description ?? '') === (string) ($source->description ?? '')
-                && (string) ($candidate->price ?? '') === (string) ($source->price ?? '')
-                && (string) ($candidate->weight ?? '') === (string) ($source->weight ?? '')
-                && (string) ($candidate->charges ?? '') === (string) ($source->charges ?? '');
-        });
+        return serialize([
+            $item->item_id === null ? null : (int) $item->item_id,
+            (string) $item->name,
+            (string) $item->description,
+            (string) $item->image_uuid,
+            (string) $item->price,
+            (string) $item->weight,
+            (string) $item->charges,
+            (bool) $item->copy_item_entry,
+            $item->visibility_id ?? Visibility::All,
+            in_array($item->visibility_id, [Visibility::Self, Visibility::AdminSelf], true) ? $item->created_by : null,
+        ]);
     }
 
     public function eagerRelations(): array

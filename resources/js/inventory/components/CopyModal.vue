@@ -1,65 +1,65 @@
 <template>
     <Teleport to="body">
-        <div v-if="open" class="fixed inset-0 z-[1110] flex items-center justify-center p-4">
-            <div class="fixed inset-0 bg-black/40" @click="$emit('close')"></div>
-
-            <div class="relative z-10 w-full max-w-md rounded-2xl bg-base-100 text-base-content shadow-2xl overflow-hidden flex flex-col">
-                <div class="px-5 py-3.5 flex items-center justify-between">
-                    <h3 class="text-base font-bold">{{ t('workspace.copy_modal.title') }}</h3>
-                    <button type="button" class="btn2 btn-ghost btn-xs" @click="$emit('close')" aria-label="Close">
-                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-                    </button>
+        <InventoryDialog
+            v-if="open"
+            class="max-w-md!"
+            :title="t('workspace.copy_modal.title')"
+            :close-label="t('workspace.dock.close')"
+            :busy="submitting"
+            @close="$emit('close')"
+        >
+            <form class="overflow-y-auto! px-4 pb-4 md:px-6 md:pb-6 gap-4" @submit.prevent="submit">
+                <div class="flex flex-col gap-1 relative" v-click-outside="() => (dropdownOpen = false)">
+                    <label class="text-xs font-semibold uppercase tracking-wide text-neutral-content">
+                        {{ t('workspace.copy_modal.source_entity') }}
+                    </label>
+                    <input
+                        v-model="query"
+                        type="text"
+                        class="w-full"
+                        :placeholder="t('workspace.copy_modal.source_placeholder')"
+                        @input="searchSource"
+                    />
+                    <div
+                        v-if="dropdownOpen && results.length > 0"
+                        class="rounded-xl bg-base-200 max-h-48 overflow-y-auto p-1"
+                    >
+                        <button
+                            v-for="ent in results"
+                            :key="ent.id"
+                            type="button"
+                            class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm hover:bg-base-100 cursor-pointer"
+                            @click="pickSource(ent)"
+                        >
+                            <img v-if="ent.image" :src="ent.image" alt="" class="size-7 shrink-0 rounded-lg object-cover" />
+                            <span class="min-w-0 flex-1 truncate font-medium">{{ ent.name || ent.text }}</span>
+                            <span v-if="ent.type" class="text-xs text-neutral-content">{{ ent.type }}</span>
+                        </button>
+                    </div>
                 </div>
 
-                <form class="p-5 pt-2 flex flex-col gap-4" @submit.prevent="submit">
-                    <div class="flex flex-col gap-1 relative" v-click-outside="() => (dropdownOpen = false)">
-                        <label class="text-xs font-semibold uppercase tracking-wide text-neutral-content">
-                            {{ t('workspace.copy_modal.source_entity') }}
-                        </label>
-                        <input
-                            v-model="query"
-                            type="text"
-                            class="w-full"
-                            :placeholder="t('workspace.copy_modal.source_placeholder')"
-                            @input="searchSource"
-                        />
-                        <div
-                            v-if="dropdownOpen && results.length > 0"
-                            class="absolute left-0 right-0 top-full mt-1 z-30 rounded-xl bg-base-100 shadow-xl max-h-48 overflow-y-auto p-1"
-                        >
-                            <button
-                                v-for="ent in results"
-                                :key="ent.id"
-                                type="button"
-                                class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-base-200 text-sm cursor-pointer"
-                                @click="pickSource(ent)"
-                            >
-                                {{ ent.text || ent.name }}
-                            </button>
-                        </div>
-                    </div>
+                <label class="flex items-center gap-2 text-sm cursor-pointer">
+                    <input type="checkbox" v-model="replace" />
+                    <span>{{ t('workspace.copy_modal.replace') }}</span>
+                </label>
 
-                    <label class="flex items-center gap-2 text-sm cursor-pointer">
-                        <input type="checkbox" v-model="replace" />
-                        <span>{{ t('workspace.copy_modal.replace') }}</span>
-                    </label>
-
-                    <div class="flex justify-end gap-2 pt-2">
-                        <button type="button" class="btn2 btn-outline btn-sm" @click="$emit('close')">
-                            {{ t('workspace.bulk.clear') }}
-                        </button>
-                        <button type="submit" class="btn2 btn-primary btn-sm" :disabled="submitting || !selectedSource">
-                            <i v-if="submitting" class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
-                            <span>{{ t('workspace.copy_modal.submit') }}</span>
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
+                <p v-if="error" role="alert" class="text-sm text-error-content">{{ error }}</p>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" class="btn2 btn-outline btn-sm" :disabled="submitting" @click="$emit('close')">
+                        {{ t('workspace.inspector.cancel') }}
+                    </button>
+                    <button type="submit" class="btn2 btn-primary btn-sm" :disabled="submitting || !selectedSource">
+                        <i v-if="submitting" class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                        <span>{{ t('workspace.copy_modal.submit') }}</span>
+                    </button>
+                </div>
+            </form>
+        </InventoryDialog>
     </Teleport>
 </template>
 
 <script setup>
+import InventoryDialog from './InventoryDialog.vue';
 import { ref, watch } from 'vue';
 
 const props = defineProps({
@@ -78,6 +78,7 @@ const results = ref([]);
 const dropdownOpen = ref(false);
 const replace = ref(false);
 const submitting = ref(false);
+const error = ref('');
 
 let timer = null;
 
@@ -89,6 +90,7 @@ watch(
         selectedSource.value = null;
         results.value = [];
         replace.value = false;
+        error.value = '';
     }
 );
 
@@ -104,9 +106,9 @@ function searchSource() {
     timer = setTimeout(async () => {
         try {
             const { data } = await window.axios.get(props.searchUrl, {
-                params: { q: term, exclude: props.entityId },
+                params: { q: term, exclude: String(props.entityId), v2: true },
             });
-            const list = Array.isArray(data?.results) ? data.results : (Array.isArray(data) ? data : []);
+            const list = data?.entities || (Array.isArray(data?.results) ? data.results : (Array.isArray(data) ? data : []));
             results.value = list.filter((e) => Number(e.id) !== props.entityId);
             dropdownOpen.value = true;
         } catch {
@@ -117,16 +119,19 @@ function searchSource() {
 
 function pickSource(ent) {
     selectedSource.value = ent;
-    query.value = ent.text || ent.name;
+    query.value = ent.name || ent.text;
     dropdownOpen.value = false;
 }
 
 async function submit() {
     if (!selectedSource.value || submitting.value) return;
+    if (replace.value && !window.confirm(props.t('workspace.copy_modal.replace_confirm'))) return;
     submitting.value = true;
     try {
         await props.onCopy(Number(selectedSource.value.id), replace.value);
         emit('close');
+    } catch (err) {
+        error.value = err?.response?.data?.message || props.t('workspace.errors.save');
     } finally {
         submitting.value = false;
     }

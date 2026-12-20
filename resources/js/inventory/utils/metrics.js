@@ -14,36 +14,28 @@ export function parseMetric(raw) {
         return null;
     }
 
-    // Prefix currency symbol e.g. "$12.50", "€ 100"
-    const prefixMatch = str.match(/^([$€£¥])\s*(-?\d[\d,]*(?:\.\d+)?)$/);
-    if (prefixMatch) {
-        const value = Number(prefixMatch[2].replace(/,/g, ''));
-        if (!Number.isFinite(value)) {
-            return null;
-        }
-        return {
-            value,
-            unit: prefixMatch[1],
-            prefix: true,
-        };
-    }
+    const match = str.match(/^([$€£¥])?\s*(-?\d[\d.,]*)\s*([a-zA-Z%°µ]+(?:\s+[a-zA-Z%°µ]+)*)?$/);
+    if (!match || (match[1] && match[3])) return null;
 
-    // Number with optional trailing unit e.g. "50 gp", "2.5lb", "1,200"
-    const suffixMatch = str.match(/^(-?\d[\d,]*(?:\.\d+)?)\s*([a-zA-Z%°µ]+(?:\s+[a-zA-Z%°µ]+)*)?$/);
-    if (!suffixMatch) {
+    // Keep the existing "1,200" thousands convention, but recognise decimal commas
+    // and grouped amounts in either notation. Reject malformed groupings.
+    let number = match[2];
+    if (/^-?[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(number)) {
+        number = number.replaceAll(',', '');
+    } else if (/^-?\d{1,3}(\.\d{3})+,\d+$/.test(number)) {
+        number = number.replaceAll('.', '').replace(',', '.');
+    } else if (/^-?\d+([.,]\d+)?$/.test(number)) {
+        number = number.replace(',', '.');
+    } else {
         return null;
     }
 
-    const value = Number(suffixMatch[1].replace(/,/g, ''));
-    if (!Number.isFinite(value)) {
-        return null;
-    }
-
-    const unit = (suffixMatch[2] || '').trim().toLowerCase();
+    const value = Number(number);
+    if (!Number.isFinite(value)) return null;
     return {
         value,
-        unit,
-        prefix: false,
+        unit: match[1] || (match[3] || '').toLowerCase(),
+        prefix: Boolean(match[1]),
     };
 }
 

@@ -2,16 +2,17 @@
 
 namespace App\Services\Entity;
 
-use App\Enums\Visibility;
 use App\Http\Requests\GenerateInventory;
 use App\Models\Inventory;
 use App\Models\Item;
 use App\Services\Images\Avatar;
 use App\Traits\CampaignAware;
 use App\Traits\EntityAware;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class InventoryService
 {
@@ -43,13 +44,10 @@ class InventoryService
         $matchAll = (bool) ($options['match_all'] ?? false);
         $amountMin = max(1, (int) ($options['amount_min'] ?? 1));
         $amountMax = max($amountMin, (int) ($options['amount_max'] ?? $amountMin));
-        $position = isset($options['position']) && mb_trim((string) $options['position']) !== ''
-            ? mb_trim((string) $options['position'])
-            : null;
+        $position = $this->position($options['position'] ?? null);
 
-        $query = Item::query()
-            ->where('campaign_id', $this->entity->campaign_id)
-            ->whereHas('entity')
+        $query = $this->eligibleItems()
+            ->whereNotIn('id', $options['exclude_item_ids'] ?? [])
             ->with(['entity.image']);
 
         if ($tags !== []) {
@@ -93,6 +91,7 @@ class InventoryService
             return [
                 'item_id' => $item->id,
                 'name' => $item->entity->name,
+                'type' => $item->entity->type,
                 'amount' => $entry['amount'],
                 'position' => $entry['position'] ?? '',
                 'price' => $item->price,
@@ -106,23 +105,33 @@ class InventoryService
     }
 
     /**
-     * Roll and persist generated inventory items in a single transaction.
+     * Persist the retained preview, or roll for callers that did not send one.
      *
      * @return EloquentCollection<int, Inventory>
      */
     public function generate(array $options): EloquentCollection
     {
-        $rolled = $this->roll($options);
         $replace = (bool) ($options['replace'] ?? false);
+        $position = $this->position($options['position'] ?? null);
 
-        return DB::transaction(function () use ($rolled, $replace, $options): EloquentCollection {
+        return DB::transaction(function () use ($replace, $position, $options): EloquentCollection {
+            $rolled = array_key_exists('preview_items', $options)
+                ? $this->resolvePreview($options['preview_items'], $position)
+                : $this->roll($options);
+
+            if ($rolled->isEmpty()) {
+                if ($replace) {
+                    throw ValidationException::withMessages([
+                        'preview_items' => __('entities/inventories.workspace.generate_modal.empty_replace'),
+                    ]);
+                }
+
+                return new EloquentCollection;
+            }
+
             if ($replace) {
                 Inventory::where('entity_id', $this->entity->id)->delete();
             }
-
-            $position = isset($options['position']) && mb_trim((string) $options['position']) !== ''
-                ? mb_trim((string) $options['position'])
-                : null;
 
             $nextOrder = (int) Inventory::where('entity_id', $this->entity->id)
                 ->when(
@@ -132,6 +141,7 @@ class InventoryService
                 )
                 ->max('sort_order');
 
+            $visibility = ($this->campaign ?? $this->entity->campaign)->defaultVisibility();
             $created = new EloquentCollection;
             foreach ($rolled as $entry) {
                 /** @var Item $item */
@@ -144,7 +154,8 @@ class InventoryService
                     'amount' => $entry['amount'],
                     'position' => $entry['position'],
                     'sort_order' => $nextOrder,
-                    'visibility_id' => Visibility::All->value,
+                    'visibility_id' => $visibility->value,
+                    'created_by' => auth()->id(),
                 ]);
                 $inventory->saveQuietly();
                 $created->push($inventory);
@@ -154,5 +165,43 @@ class InventoryService
 
             return $created;
         });
+    }
+
+    /**
+     * @return Collection<int, array{item: Item, amount: int, position: ?string}>
+     */
+    private function resolvePreview(array $preview, ?string $position): Collection
+    {
+        $items = $this->eligibleItems()
+            ->whereKey(array_column($preview, 'item_id'))
+            ->get()
+            ->keyBy('id');
+
+        if ($items->count() !== count($preview)) {
+            throw ValidationException::withMessages([
+                'preview_items' => __('entities/inventories.workspace.generate_modal.unavailable_results'),
+            ]);
+        }
+
+        return collect($preview)->map(fn (array $entry): array => [
+            'item' => $items[(int) $entry['item_id']],
+            'amount' => (int) $entry['amount'],
+            'position' => $position,
+        ]);
+    }
+
+    /** @return Builder<Item> */
+    private function eligibleItems(): Builder
+    {
+        return Item::query()
+            ->where('campaign_id', $this->entity->campaign_id)
+            ->whereHas('entity');
+    }
+
+    private function position(?string $position): ?string
+    {
+        $position = mb_trim($position ?? '');
+
+        return $position === '' ? null : $position;
     }
 }

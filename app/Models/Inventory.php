@@ -184,12 +184,12 @@ class Inventory extends Model
 
     public function effectiveImageUrl(int $size = 192): ?string
     {
-        if ($this->item?->entity?->hasImage()) {
-            return Avatar::for($this->item->entity)->size($size)->thumbnail();
-        }
-
         if ($this->image) {
             return $this->image->getUrl($size);
+        }
+
+        if ($this->item?->entity?->hasImage()) {
+            return Avatar::for($this->item->entity)->size($size)->thumbnail();
         }
 
         return null;

@@ -15,7 +15,7 @@
                     <th class="w-10"></th>
                     <th>{{ t('fields.name') }}</th>
                     <th v-if="prefs.showQuantity" class="w-32 text-center">{{ t('fields.qty') }}</th>
-                    <th v-if="prefs.showCharges" class="w-28 text-center">{{ t('workspace.fields.charges') }}</th>
+                    <th v-if="showCharges" class="w-28 text-center">{{ t('workspace.fields.charges') }}</th>
                     <th v-if="prefs.showPrice" class="w-28">{{ t('workspace.fields.price') }}</th>
                     <th v-if="prefs.showWeight" class="w-28">{{ t('workspace.fields.weight') }}</th>
                     <th v-if="prefs.showSize" class="w-24">{{ t('workspace.fields.size') }}</th>
@@ -57,19 +57,7 @@
                         />
                     </td>
                     <td class="w-10">
-                        <img
-                            v-if="item.thumb_url"
-                            :src="item.thumb_url"
-                            :alt="item.display_name"
-                            loading="lazy"
-                            class="w-8 h-8 rounded-lg object-cover bg-base-200"
-                        />
-                        <div
-                            v-else
-                            class="w-8 h-8 rounded-lg bg-base-200 flex items-center justify-center text-neutral-content/60"
-                        >
-                            <i class="fa-regular fa-treasure-chest text-xs" aria-hidden="true"></i>
-                        </div>
+                        <InventoryArt :item="item" thumbnail class="size-8 rounded-lg text-lg" />
                     </td>
                     <td class="min-w-[180px]">
                         <div class="flex flex-col gap-0.5">
@@ -116,10 +104,11 @@
                         <div v-if="canManage" class="join inline-flex items-center">
                             <button
                                 type="button"
-                                class="btn2 btn-outline btn-xs join-item"
+                                class="btn2 btn-outline btn-xs join-item min-h-9 min-w-9 sm:min-h-6 sm:min-w-6"
                                 :disabled="item.amount <= 0"
                                 @click="$emit('step-amount', item, -1)"
-                                aria-label="Decrease"
+                                :aria-label="t('workspace.use_one', { name: item.display_name })"
+                                v-tippy="t('workspace.use_one', { name: item.display_name })"
                             >
                                 −
                             </button>
@@ -127,14 +116,15 @@
                                 type="number"
                                 min="0"
                                 :value="item.amount"
+                                :aria-label="t('fields.amount')"
                                 class="w-14 text-center py-0.5! px-1! min-h-0! h-6! text-xs rounded-none! join-item"
                                 @change="$emit('set-amount', item, $event.target.value)"
                             />
                             <button
                                 type="button"
-                                class="btn2 btn-outline btn-xs join-item"
+                                class="btn2 btn-outline btn-xs join-item min-h-9 min-w-9 sm:min-h-6 sm:min-w-6"
                                 @click="$emit('step-amount', item, 1)"
-                                aria-label="Increase"
+                                :aria-label="t('workspace.increase', { name: item.display_name })"
                             >
                                 +
                             </button>
@@ -143,13 +133,13 @@
                     </td>
 
                     <!-- Charges -->
-                    <td v-if="prefs.showCharges" class="text-center text-xs" @click.stop>
+                    <td v-if="showCharges" class="text-center text-xs" @click.stop>
                         <div v-if="item.charges && canManage && canStepCharges(item.charges)" class="join inline-flex items-center">
                             <button type="button" class="btn2 btn-outline btn-xs join-item" @click="$emit('step-charges', item, -1)">−</button>
-                            <span class="px-2 text-xs font-medium join-item">{{ item.charges }}</span>
+                            <span class="px-2 text-xs font-medium join-item"><ChargeMeter :charges="item.charges" /></span>
                             <button type="button" class="btn2 btn-outline btn-xs join-item" @click="$emit('step-charges', item, 1)">+</button>
                         </div>
-                        <span v-else-if="item.charges">{{ item.charges }}</span>
+                        <ChargeMeter v-else-if="item.charges" :charges="item.charges" />
                         <span v-else class="text-neutral-content/40">—</span>
                     </td>
 
@@ -178,6 +168,8 @@
                             type="button"
                             class="btn2 btn-ghost btn-xs"
                             :class="item.is_equipped ? 'text-primary' : 'text-neutral-content/40'"
+                            :aria-label="t('workspace.equip', { name: item.display_name })"
+                            :aria-pressed="item.is_equipped"
                             v-tippy="t('fields.is_equipped')"
                             @click="$emit('toggle-equipped', item)"
                         >
@@ -195,7 +187,7 @@
                     <td v-if="isAuthenticated" class="text-center">
                         <i
                             v-if="item.visibility?.icon?.class"
-                            :class="item.visibility.icon.class + (item.visibility.is_all ? ' text-neutral-content/40' : ' text-warning')"
+                            :class="item.visibility.icon.class + (item.visibility.is_all ? ' text-neutral-content/40' : ' text-base-content')"
                             v-tippy="item.visibility.label"
                             aria-hidden="true"
                         ></i>
@@ -207,6 +199,7 @@
                             <button
                                 type="button"
                                 class="btn2 btn-outline btn-xs"
+                                :aria-label="t('workspace.inspector.transfer')"
                                 v-tippy="t('workspace.inspector.transfer')"
                                 @click="$emit('transfer', item)"
                             >
@@ -232,9 +225,11 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { VueDraggableNext as Draggable } from 'vue-draggable-next';
-import { parseCharges } from '../utils/metrics';
+import { parseCharges } from '../utils/metrics.js';
+import InventoryArt from './InventoryArt.vue';
+import ChargeMeter from './ChargeMeter.vue';
 
 const props = defineProps({
     items: { type: Array, required: true },
@@ -262,6 +257,7 @@ const emit = defineEmits([
 ]);
 
 const localItems = ref([...props.items]);
+const showCharges = computed(() => props.prefs.showCharges && props.items.some(item => item.charges));
 
 watch(
     () => props.items,

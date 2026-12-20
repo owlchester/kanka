@@ -28,8 +28,8 @@ class ApiController extends Controller
 
     public function index(Campaign $campaign, Entity $entity): JsonResponse
     {
+        $this->ensureEnabled($campaign, $entity);
         $this->campaign($campaign)->authEntityView($entity);
-        abort_unless($campaign->enabled('inventories'), 403);
 
         return response()->json([
             'data' => $this->workspaceFor($campaign, $entity)->payload(),
@@ -38,6 +38,7 @@ class ApiController extends Controller
 
     public function show(Campaign $campaign, Entity $entity, Inventory $inventory): JsonResponse
     {
+        $this->ensureEnabled($campaign, $entity);
         $this->campaign($campaign)->authEntityView($entity);
         abort_if($inventory->entity_id !== $entity->id, 404);
 
@@ -55,6 +56,7 @@ class ApiController extends Controller
 
     public function store(Request $request, Campaign $campaign, Entity $entity): JsonResponse
     {
+        $this->ensureEnabled($campaign, $entity);
         $this->authorize('inventory', $entity);
 
         $validated = $request->validate([
@@ -82,6 +84,11 @@ class ApiController extends Controller
             ]);
         }
 
+        if (isset($validated['visibility_id'])) {
+            $allowed = (new Inventory(['created_by' => auth()->id()]))->visibilityOptions();
+            abort_unless(array_key_exists((int) $validated['visibility_id'], $allowed), 403);
+        }
+
         $service = $this->workspaceFor($campaign, $entity);
         $created = $service->createItems($validated);
 
@@ -92,6 +99,7 @@ class ApiController extends Controller
 
     public function update(Request $request, Campaign $campaign, Entity $entity, Inventory $inventory): JsonResponse
     {
+        $this->ensureEnabled($campaign, $entity);
         $this->authorize('inventory', $entity);
         abort_if($inventory->entity_id !== $entity->id, 404);
 
@@ -123,6 +131,10 @@ class ApiController extends Controller
             ], 422);
         }
 
+        if (array_key_exists('visibility_id', $validated) && $validated['visibility_id'] !== null) {
+            abort_unless(array_key_exists((int) $validated['visibility_id'], $inventory->visibilityOptions()), 403);
+        }
+
         $service = $this->workspaceFor($campaign, $entity);
         $updated = $service->updateItem($inventory, $validated);
 
@@ -133,6 +145,7 @@ class ApiController extends Controller
 
     public function destroy(Campaign $campaign, Entity $entity, Inventory $inventory): JsonResponse
     {
+        $this->ensureEnabled($campaign, $entity);
         $this->authorize('inventory', $entity);
         abort_if($inventory->entity_id !== $entity->id, 404);
 
@@ -143,6 +156,7 @@ class ApiController extends Controller
 
     public function reorder(Request $request, Campaign $campaign, Entity $entity): JsonResponse
     {
+        $this->ensureEnabled($campaign, $entity);
         $this->authorize('inventory', $entity);
 
         $validated = $request->validate([
@@ -159,6 +173,7 @@ class ApiController extends Controller
 
     public function bulk(Request $request, Campaign $campaign, Entity $entity): JsonResponse
     {
+        $this->ensureEnabled($campaign, $entity);
         $this->authorize('inventory', $entity);
 
         $validated = $request->validate([
@@ -176,43 +191,66 @@ class ApiController extends Controller
 
     public function transfer(Request $request, Campaign $campaign, Entity $entity): JsonResponse
     {
-        $this->authorize('inventory', $entity);
+        [$target, $validated] = $this->transferInput($request, $campaign, $entity);
+        $result = $this->workspaceFor($campaign, $entity)->transfer(
+            $target,
+            $validated['target_position'] ?? null,
+            $validated['items'],
+            $validated['preview_version'] ?? null,
+        );
 
+        return response()->json(['data' => $result]);
+    }
+
+    public function previewTransfer(Request $request, Campaign $campaign, Entity $entity): JsonResponse
+    {
+        [$target, $validated] = $this->transferInput($request, $campaign, $entity);
+        $result = $this->workspaceFor($campaign, $entity)->previewTransfer(
+            $target,
+            $validated['target_position'] ?? null,
+            $validated['items'],
+        );
+
+        return response()->json(['data' => $result]);
+    }
+
+    /** @return array{Entity, array} */
+    protected function transferInput(Request $request, Campaign $campaign, Entity $entity): array
+    {
+        $this->ensureEnabled($campaign, $entity);
+        $this->authorize('inventory', $entity);
         $validated = $request->validate([
             'target_entity_id' => 'required|integer|exists:entities,id',
             'target_position' => 'nullable|string|max:191',
             'items' => 'required|array|min:1',
-            'items.*.id' => 'required|integer',
-            'items.*.amount' => 'required|integer|min:1|max:1000000000',
+            'items.*.id' => 'required|integer|distinct',
+            'items.*.amount' => 'required|integer|min:0|max:4294967295',
+            'preview_version' => 'nullable|string|size:64',
         ]);
 
         /** @var Entity $target */
         $target = Entity::where('campaign_id', $campaign->id)
             ->findOrFail((int) $validated['target_entity_id']);
 
-        abort_if($target->id === $entity->id, 422, 'Cannot transfer items to the same entity.');
+        abort_if($target->id === $entity->id, 422, __('entities/inventories.workspace.transfer_modal.same_entity'));
+        $this->authorize('view', $target);
         $this->authorize('inventory', $target);
 
-        $result = $this->workspaceFor($campaign, $entity)->transfer(
-            $target,
-            $validated['target_position'] ?? null,
-            $validated['items']
-        );
-
-        return response()->json(['data' => $result]);
+        return [$target, $validated];
     }
 
-    public function promote(Campaign $campaign, Entity $entity, Inventory $inventory): JsonResponse
+    public function promote(Request $request, Campaign $campaign, Entity $entity, Inventory $inventory): JsonResponse
     {
+        $this->ensureEnabled($campaign, $entity);
         $this->authorize('inventory', $entity);
         abort_if($inventory->entity_id !== $entity->id, 404);
-        abort_if($inventory->item_id !== null, 422, 'Inventory entry is already linked to an item.');
+        $request->validate(['include_description' => 'sometimes|boolean']);
 
         $itemType = EntityType::findOrFail(EntityTypeCode::Item->id());
         $this->authorize('create', [$itemType, $campaign]);
 
         $service = $this->workspaceFor($campaign, $entity);
-        $promoted = $service->promoteToItem($inventory);
+        $promoted = $service->promoteToItem($inventory, $request->boolean('include_description'));
 
         return response()->json([
             'data' => $service->serializeItem($promoted, includeParsedEntry: true),
@@ -221,6 +259,7 @@ class ApiController extends Controller
 
     public function renameSection(Request $request, Campaign $campaign, Entity $entity): JsonResponse
     {
+        $this->ensureEnabled($campaign, $entity);
         $this->authorize('inventory', $entity);
 
         $validated = $request->validate([
@@ -243,6 +282,7 @@ class ApiController extends Controller
 
     public function deleteSection(Request $request, Campaign $campaign, Entity $entity): JsonResponse
     {
+        $this->ensureEnabled($campaign, $entity);
         $this->authorize('inventory', $entity);
 
         $validated = $request->validate([
@@ -260,10 +300,11 @@ class ApiController extends Controller
 
     public function generate(Request $request, Campaign $campaign, Entity $entity): JsonResponse
     {
+        $this->ensureEnabled($campaign, $entity);
         $this->authorize('inventory', $entity);
 
         $validated = $request->validate([
-            'item_amount' => 'required|integer|between:1,100',
+            'item_amount' => 'required_without:preview_items|integer|between:1,100',
             'tags' => 'nullable|array',
             'tags.*' => 'integer|distinct|exists:tags,id',
             'match_all' => 'nullable|boolean',
@@ -272,6 +313,12 @@ class ApiController extends Controller
             'position' => 'nullable|string|max:191',
             'replace' => 'nullable|boolean',
             'preview' => 'nullable|boolean',
+            'exclude_item_ids' => 'sometimes|array|list|max:100',
+            'exclude_item_ids.*' => 'required|integer|min:1|distinct',
+            'preview_items' => 'prohibited_if:preview,true|sometimes|array|list|min:1|max:100',
+            'preview_items.*' => 'required|array:item_id,amount',
+            'preview_items.*.item_id' => 'required|integer|min:1|distinct',
+            'preview_items.*.amount' => 'required|integer|between:1,1000000',
         ]);
 
         $generator = $this->inventoryService->campaign($campaign)->entity($entity);
@@ -310,6 +357,7 @@ class ApiController extends Controller
 
     public function copy(Request $request, Campaign $campaign, Entity $entity): JsonResponse
     {
+        $this->ensureEnabled($campaign, $entity);
         $this->authorize('inventory', $entity);
 
         $validated = $request->validate([
@@ -341,6 +389,49 @@ class ApiController extends Controller
                 'items' => $copied->map(fn (Inventory $inv) => $service->serializeItem($inv))->values()->all(),
             ],
         ]);
+    }
+
+    public function previewPaste(Request $request, Campaign $campaign, Entity $entity): JsonResponse
+    {
+        $this->ensureEnabled($campaign, $entity);
+        $this->authorize('inventory', $entity);
+
+        $validated = $request->validate([
+            'names' => 'required|array|list|max:100',
+            'names.*' => 'required|string|max:191',
+        ]);
+
+        return response()->json([
+            'data' => ['matches' => $this->workspaceFor($campaign, $entity)->previewPaste($validated['names'])],
+        ]);
+    }
+
+    public function paste(Request $request, Campaign $campaign, Entity $entity): JsonResponse
+    {
+        $this->ensureEnabled($campaign, $entity);
+        $this->authorize('inventory', $entity);
+
+        $validated = $request->validate([
+            'items' => 'required|array|list|max:100',
+            'items.*' => 'required|array:name,amount,item_id',
+            'items.*.name' => 'required|string|max:191',
+            'items.*.amount' => 'required|integer|min:0|max:1000000000',
+            'items.*.item_id' => 'nullable|integer|min:1',
+            'position' => 'nullable|string|max:191',
+        ]);
+
+        $service = $this->workspaceFor($campaign, $entity);
+        $items = $service->pasteItems($validated['items'], $validated['position'] ?? null);
+
+        return response()->json([
+            'data' => ['items' => $items->map(fn (Inventory $item) => $service->serializeItem($item, canManage: true))->all()],
+        ], 201);
+    }
+
+    protected function ensureEnabled(Campaign $campaign, Entity $entity): void
+    {
+        abort_unless($entity->campaign_id === $campaign->id, 404);
+        abort_unless($campaign->enabled('inventories'), 403);
     }
 
     protected function workspaceFor(Campaign $campaign, Entity $entity): InventoryWorkspaceService

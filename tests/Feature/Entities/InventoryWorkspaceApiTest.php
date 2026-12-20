@@ -1,8 +1,11 @@
 <?php
 
+use App\Enums\EntityTypeCode;
 use App\Enums\Visibility;
 use App\Models\Campaign;
+use App\Models\CampaignPermission;
 use App\Models\Character;
+use App\Models\Image;
 use App\Models\Inventory;
 use App\Models\Item;
 use App\Models\Tag;
@@ -280,8 +283,9 @@ it('promotes an ad-hoc inventory entry to a campaign item entity', function () {
         'weight' => '0.2 lb',
     ]);
 
-    $response = $this->postJson(route('entities.inventory.api.promote', [$campaign, $owner->entity, $custom]))
-        ->assertSuccessful();
+    $response = $this->postJson(route('entities.inventory.api.promote', [$campaign, $owner->entity, $custom]), [
+        'include_description' => true,
+    ])->assertSuccessful();
 
     $custom->refresh();
     expect($custom->item_id)->not->toBeNull()
@@ -368,4 +372,118 @@ it('provides working search_items and search_tags URLs in workspace payload', fu
     $this->getJson($payload['urls']['search_tags'] . '?q=Weap')
         ->assertSuccessful()
         ->assertJsonPath('0.id', $tag->id);
+});
+
+it('forbids inventory mutations when module is disabled and blocks unauthorized visibility escalation', function () {
+    $this->asUser()->withCampaign();
+    $campaign = Campaign::findOrFail(1);
+    $owner = Character::factory()->create(['campaign_id' => $campaign->id]);
+    $inv = Inventory::create([
+        'entity_id' => $owner->entity->id,
+        'name' => 'Torch',
+        'amount' => 1,
+    ]);
+
+    CampaignPermission::create([
+        'campaign_role_id' => 3,
+        'entity_type_id' => EntityTypeCode::Character->id(),
+        'action' => CampaignPermission::ACTION_EDIT,
+        'access' => true,
+    ]);
+    $this->asPlayer();
+
+    // Non-admin player cannot set Admin visibility
+    $this->patchJson(route('entities.inventory.api.update', [$campaign, $owner->entity, $inv]), [
+        'visibility_id' => Visibility::Admin->value,
+    ])->assertForbidden();
+
+    // Disable module: mutations return 403
+    $campaign->setting->inventories = false;
+    $campaign->setting->save();
+
+    $this->postJson(route('entities.inventory.api.store', [$campaign, $owner->entity]), [
+        'name' => 'Rope',
+        'amount' => 1,
+    ])->assertForbidden();
+
+    $this->patchJson(route('entities.inventory.api.update', [$campaign, $owner->entity, $inv]), [
+        'amount' => 2,
+    ])->assertForbidden();
+
+    $this->deleteJson(route('entities.inventory.api.destroy', [$campaign, $owner->entity, $inv]))
+        ->assertForbidden();
+});
+
+it('previews and preserves privacy when promoting an inventory entry without publishing notes', function (bool $privateParent, bool $privateCampaignDefault, Visibility $visibility) {
+    $this->asUser()->withCampaign();
+    $campaign = Campaign::findOrFail(1);
+    $campaign->update(['entity_visibility' => $privateCampaignDefault]);
+    $owner = Character::factory()->create(['campaign_id' => $campaign->id])->entity;
+    $owner->update(['is_private' => $privateParent]);
+    $custom = Inventory::create([
+        'entity_id' => $owner->id,
+        'name' => 'Obsidian key',
+        'description' => 'Opens the secret door',
+        'visibility_id' => $visibility,
+    ]);
+
+    $this->getJson(route('entities.inventory.api.index', [$campaign, $owner]))
+        ->assertSuccessful()->assertJsonPath('data.items.0.promote_private', true);
+
+    $this->postJson(route('entities.inventory.api.promote', [$campaign, $owner, $custom]))
+        ->assertSuccessful();
+
+    $custom->refresh();
+    expect((bool) $custom->item->entity->is_private)->toBeTrue()
+        ->and($custom->item->entity->entry)->toBeEmpty()
+        ->and($custom->description)->toBe('Opens the secret door')
+        ->and($custom->copy_item_entry)->toBeFalse();
+})->with([
+    'private parent' => [true, false, Visibility::All],
+    'private campaign default' => [false, true, Visibility::All],
+    'limited audience' => [false, false, Visibility::Admin],
+]);
+
+it('prefers custom inventory artwork over the linked object image', function () {
+    $this->asUser()->withCampaign();
+    $owner = Character::factory()->create(['campaign_id' => 1])->entity;
+    $object = Item::factory()->create(['campaign_id' => 1]);
+    $object->entity->forceFill(['image_path' => 'avatars/sword.png'])->saveQuietly();
+    $image = Image::factory()->create(['campaign_id' => 1]);
+    $row = Inventory::create(['entity_id' => $owner->id, 'item_id' => $object->id, 'image_uuid' => $image->id]);
+
+    expect($row->effectiveImageUrl())->toBe($image->getUrl(192));
+    $row->update(['image_uuid' => null]);
+    expect($row->fresh()->effectiveImageUrl())->not->toBeEmpty()->not->toBe($image->getUrl(192));
+});
+
+it('does not replace an inventory with an empty source or itself', function () {
+    $this->asUser()->withCampaign();
+    $owner = Character::factory()->create(['campaign_id' => 1])->entity;
+    $other = Character::factory()->create(['campaign_id' => 1])->entity;
+    $row = Inventory::create(['entity_id' => $owner->id, 'name' => 'Lantern']);
+    foreach ([$owner, $other] as $source) {
+        $this->postJson(route('entities.inventory.api.copy', [1, $owner]), [
+            'entity_id' => $source->id,
+            'replace' => true,
+        ])->assertUnprocessable();
+        $this->assertModelExists($row);
+    }
+});
+
+it('uses the campaign visibility and correct audience label for new inventory entries', function () {
+    $this->asUser()->withCampaign(['settings' => ['default_visibility' => 'self']]);
+    $campaign = Campaign::findOrFail(1);
+    $owner = Character::factory()->create(['campaign_id' => $campaign->id])->entity;
+    $object = Item::factory()->create(['campaign_id' => $campaign->id]);
+
+    $this->postJson(route('entities.inventory.api.store', [$campaign, $owner]), ['name' => 'Ink'])
+        ->assertCreated()
+        ->assertJsonPath('data.0.visibility.label', __('crud.visibilities.self'));
+
+    $this->postJson(route('entities.inventory.api.generate', [$campaign, $owner]), [
+        'preview_items' => [['item_id' => $object->id, 'amount' => 1]],
+    ])->assertSuccessful()->assertJsonPath('data.items.0.visibility.label', __('crud.visibilities.self'));
+
+    expect($owner->inventories()->where('created_by', auth()->id())->where('visibility_id', Visibility::Self)->count())->toBe(2);
 });
