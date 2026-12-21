@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\Auth\SsoClientService;
 use App\Services\UserAuthenticatedService;
 use App\Services\Users\RegistrationService;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -65,14 +66,15 @@ class SsoController extends Controller
             abort(403, 'Unable to sign in with this account.');
         }
 
+        if ($payload['is_new_user']) {
+            $this->registrationService->completeSsoRegistration($user);
+            event(new Registered($user));
+        }
+
         Auth::login($user, true);
         $request->session()->regenerate();
         $request->session()->put('sso_authenticated', true);
         $request->session()->put('sso_2fa_verified', $payload['two_factor_verified']);
-
-        if ($payload['is_new_user']) {
-            $this->registrationService->completeSsoRegistration($user);
-        }
 
         return $this->userAuthService->authenticated($user);
     }

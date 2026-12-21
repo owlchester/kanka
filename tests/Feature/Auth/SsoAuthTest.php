@@ -1,7 +1,9 @@
 <?php
 
 use App\Jobs\Emails\MailSettingsChangeJob;
+use App\Models\Campaign;
 use App\Models\User;
+use App\Services\StarterService;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\URL;
@@ -165,4 +167,38 @@ it('returns 404 for removed login-as routes', function (): void {
 
     $this->get('/login-as')->assertNotFound();
     $this->get('/login-as-user/' . $user->id)->assertNotFound();
+});
+
+it('creates starter kit campaign and starts onboarding when is_new_user is true without invite_token', function (): void {
+    Queue::fake();
+
+    $user = User::factory()->create();
+    $campaign = Campaign::factory()->make();
+
+    $starter = Mockery::mock(StarterService::class);
+    $starter->shouldReceive('user')
+        ->once()
+        ->with(Mockery::on(fn (User $u): bool => $u->is($user)))
+        ->andReturnSelf();
+    $starter->shouldReceive('create')
+        ->once()
+        ->andReturn($campaign);
+    $this->app->instance(StarterService::class, $starter);
+
+    Http::fake([
+        'http://auth.kanka.test:8093/api/sso/exchange' => Http::response([
+            'user_id' => $user->id,
+            'two_factor_verified' => false,
+            'is_new_user' => true,
+            'authenticated_at' => now()->timestamp,
+        ], 200),
+    ]);
+
+    $this->withSession(['sso_state' => 'valid-state'])
+        ->get('/auth/callback?code=new-code&state=valid-state')
+        ->assertRedirect(route('home'));
+
+    $this->assertAuthenticatedAs($user);
+    expect(session('user_registered'))->toBeTrue()
+        ->and(session()->has('first_login'))->toBeFalse();
 });
