@@ -23,6 +23,7 @@ class SecurityController extends Controller
 
         $devices = auth()->user()
             ->devices()
+            ->where(fn ($query) => $query->whereNull('app')->orWhere('app', '!=', 'auth'))
             ->orderByDesc('last_active_at')
             ->get()
             ->map(fn (UserDevice $device) => [

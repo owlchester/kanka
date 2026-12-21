@@ -183,7 +183,7 @@ class DeviceService
      */
     public function revokeOthers(User $user): void
     {
-        $currentToken = $this->request->cookie(self::COOKIE_NAME);
+        $currentToken = request()->cookie(self::COOKIE_NAME);
 
         $others = UserDevice::query()->where('user_id', $user->id)
             ->when($currentToken, fn ($q) => $q->where('token', '!=', $currentToken))

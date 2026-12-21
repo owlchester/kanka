@@ -52,7 +52,7 @@ it('displays each device app badge and revokes only the selected app session', f
         ->assertSee('Kanka')
         ->assertSee('Admin')
         ->assertSee('Plugins')
-        ->assertSee('Auth')
+        ->assertDontSee('Auth')
         ->assertSee(__('settings/security.devices.current'));
 
     $this->withUnencryptedCookie(DeviceService::COOKIE_NAME, $kankaDevice->token)
@@ -63,4 +63,13 @@ it('displays each device app badge and revokes only the selected app session', f
     $this->assertDatabaseHas('user_devices', ['id' => $kankaDevice->id]);
     $this->assertDatabaseHas('user_devices', ['id' => $pluginsDevice->id]);
     $this->assertDatabaseHas('user_devices', ['id' => $authDevice->id]);
+
+    $this->actingAs($user, 'web')
+        ->withUnencryptedCookie(DeviceService::COOKIE_NAME, $kankaDevice->token)
+        ->delete(route('settings.security.revoke-others'))
+        ->assertRedirect(route('settings.security'));
+
+    $this->assertDatabaseHas('user_devices', ['id' => $kankaDevice->id]);
+    $this->assertDatabaseMissing('user_devices', ['id' => $pluginsDevice->id]);
+    $this->assertDatabaseMissing('user_devices', ['id' => $authDevice->id]);
 });
