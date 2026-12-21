@@ -342,10 +342,7 @@ class IndexController extends Controller
                         [$campaign, $entityType, 'm' => $layout],
                         $request->get('_from') === 'bookmark' ? ['_from' => 'bookmark', 'bookmark' => $request->get('bookmark')] : [],
                     )),
-                    'clear' => route('entities.index', array_merge(
-                        [$campaign, $entityType, 'reset-filter' => true],
-                        $request->get('_from') === 'bookmark' ? ['_from' => 'bookmark', 'bookmark' => $request->get('bookmark')] : [],
-                    )),
+                    'clear' => route('entities.index', [$campaign, $entityType, 'reset-filter' => true]),
                 ],
             ],
             'order' => $this->filterService->order(),

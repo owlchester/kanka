@@ -168,4 +168,8 @@ it('applies bookmark tag filters end-to-end when visiting the generated bookmark
     expect($response->json('filters.count'))->toBe(1);
     expect($response->json('entities.data'))->toHaveCount(1);
     expect($response->json('entities.data.0.id'))->toBe($matchingCharacter->entity->id);
+    expect($response->json('filters.urls.clear'))
+        ->toBe(route('entities.index', [$campaign, $entityType, 'reset-filter' => true]))
+        ->not->toContain('_from')
+        ->not->toContain('bookmark');
 });
