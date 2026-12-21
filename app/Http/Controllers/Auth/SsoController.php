@@ -54,7 +54,7 @@ class SsoController extends Controller
             abort(403, 'Missing SSO authorization code.');
         }
 
-        $payload = $this->ssoClient->exchangeCode($code, $request->url());
+        $payload = $this->ssoClient->exchangeCode($code, route('sso.callback'));
         if ($payload === null) {
             abort(403, 'Invalid or expired SSO authorization code.');
         }
