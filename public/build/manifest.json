@@ -339,7 +339,7 @@
     "isDynamicEntry": true
   },
   "resources/css/app.css": {
-    "file": "assets/app-HTyQ6XGu.css",
+    "file": "assets/app-CUzTtXdq.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -348,7 +348,7 @@
     ]
   },
   "resources/css/auth.css": {
-    "file": "assets/auth-Cm3gcozm.css",
+    "file": "assets/auth-CbXlgdKn.css",
     "src": "resources/css/auth.css",
     "isEntry": true,
     "name": "auth",
@@ -375,7 +375,7 @@
     ]
   },
   "resources/css/front.css": {
-    "file": "assets/front-BG9au383.css",
+    "file": "assets/front-D9nQtdHf.css",
     "src": "resources/css/front.css",
     "isEntry": true,
     "name": "front",
@@ -482,7 +482,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-mOhJ9T9L.js",
+    "file": "assets/app-DZh7vw-5.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -601,7 +601,7 @@
     ]
   },
   "resources/js/connections/web.js": {
-    "file": "assets/web-CCw9a1_P.js",
+    "file": "assets/web-DwCsucAb.js",
     "name": "web",
     "src": "resources/js/connections/web.js",
     "isEntry": true,
@@ -777,7 +777,7 @@
     ]
   },
   "resources/js/entities/reader.js": {
-    "file": "assets/reader-COdksH55.js",
+    "file": "assets/reader-CDWVTkms.js",
     "name": "reader",
     "src": "resources/js/entities/reader.js",
     "isDynamicEntry": true,

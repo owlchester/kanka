@@ -79,11 +79,16 @@ class RelationService
         if (array_key_exists('kinship', $data)) {
             if ($data['kinship'] === null) {
                 $data['kinship_subtype'] = null;
-            } elseif (! array_key_exists('kinship_subtype', $data) && $relation->kinship_subtype !== null) {
+            } else {
                 $newKinship = $data['kinship'] instanceof Kinship
                     ? $data['kinship']
                     : Kinship::from((string) $data['kinship']);
-                if (! $relation->kinship_subtype->isValidFor($newKinship)) {
+                if (array_key_exists('relation', $data) && blank($data['relation'])) {
+                    $data['relation'] = $newKinship->defaultLabel();
+                }
+                if (! array_key_exists('kinship_subtype', $data)
+                    && $relation->kinship_subtype !== null
+                    && ! $relation->kinship_subtype->isValidFor($newKinship)) {
                     $data['kinship_subtype'] = null;
                 }
             }

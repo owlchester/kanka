@@ -39,10 +39,12 @@ class StoreRelation extends FormRequest
             'kinship' => ['nullable', Rule::enum(Kinship::class)],
             'kinship_subtype' => ['nullable', Rule::enum(KinshipSubtype::class)],
             'visibility_id' => 'nullable|integer|exists:visibilities,id',
-            'attitude' => 'min:-100|max:100',
+            'attitude' => 'nullable|integer|min:-100|max:100',
             'colour' => 'nullable|string|max:7',
             'is_pinned' => 'boolean',
+            'target_relation' => 'nullable|string|max:255',
             'two_way' => 'boolean',
+            'unmirror' => 'boolean',
         ]);
     }
 
@@ -70,8 +72,8 @@ class StoreRelation extends FormRequest
                 $subtype = KinshipSubtype::tryFrom((string) $subtypeValue);
 
                 if ($kinship !== null && $subtype !== null && ! $subtype->isValidFor($kinship)) {
-                    $validator->errors()->add('kinship_subtype', __('validation.in', [
-                        'attribute' => 'kinship_subtype',
+                    $validator->errors()->add('kinship_subtype', __('entities/relations.form.invalid_subtype', [
+                        'kinship' => $kinship->defaultLabel(),
                     ]));
                 }
             },

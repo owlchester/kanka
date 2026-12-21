@@ -24,14 +24,18 @@ class Relation extends Layout
             Column::make('relation', __('entities/relations.fields.role'))
                 ->desktopOnly()
                 ->render(function (RelationModel $model) {
+                    $text = e($model->relation);
+                    if ($model->hasKinship()) {
+                        $text .= view('entities.pages.relations.kinship', ['relation' => $model])->render();
+                    }
                     if (empty($model->colour)) {
-                        return e($model->relation);
+                        return $text;
                     }
 
                     $html = '<div class="flex items-center gap-1">';
                     $colour = '<div class="flex-0 w-5 h-5 inline-block rounded-2xl items-center justify-center" style="background-color: ' . e($model->colour) . '; "></div>';
 
-                    return $html . $colour . '<div class="grow">' . e($model->relation) . '</div></div>';
+                    return $html . $colour . '<div class="grow">' . $text . '</div></div>';
                 }),
             Column::make('mirror_id', '<i class="fa-regular fa-link" title="' . __('entities/relations.hints.mirrored.title') . '" aria-hidden="true"></i><span class="sr-only">' . __('entities/relations.hints.mirrored.title') . '</span>')
                 ->desktopOnly()

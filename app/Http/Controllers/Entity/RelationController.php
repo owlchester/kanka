@@ -169,6 +169,10 @@ class RelationController extends Controller
     public function update(StoreRelation $request, Campaign $campaign, Entity $entity, Relation $relation)
     {
         $this->authorize('update', $entity);
+        if ($request->ajax() && $request->input('from') !== 'web') {
+            return response()->json(['success' => true]);
+        }
+
         $data = $request->only(['target_id', 'attitude', 'relation', 'kinship', 'kinship_subtype', 'colour', 'is_pinned', 'two_way', 'visibility_id']);
 
         $relation = $this->relationService->updateRelation($relation, $data, $request->boolean('unmirror'));
