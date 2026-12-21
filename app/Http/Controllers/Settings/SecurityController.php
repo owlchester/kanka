@@ -27,6 +27,7 @@ class SecurityController extends Controller
             ->get()
             ->map(fn (UserDevice $device) => [
                 'id' => $device->id,
+                'app' => $device->app ?: DeviceService::APP_NAME,
                 'name' => $parser->parse($device->user_agent),
                 'ip_address' => $device->ip_address,
                 'last_active_at' => $device->last_active_at,

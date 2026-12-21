@@ -14,6 +14,8 @@ class DeviceService
 {
     public const COOKIE_NAME = 'kanka_trusted_device';
 
+    public const APP_NAME = 'kanka';
+
     public const COOKIE_DAYS = 30;
 
     /**
@@ -43,6 +45,7 @@ class DeviceService
 
             if ($device) {
                 $device->update([
+                    'app' => $device->app ?? self::APP_NAME,
                     'session_id' => Session::getId(),
                     'ip_address' => $this->ipResolver->resolve(),
                     'last_active_at' => now(),
@@ -58,6 +61,7 @@ class DeviceService
         $token = Str::random(64);
         $device = UserDevice::create([
             'user_id' => $user->id,
+            'app' => self::APP_NAME,
             'token' => $token,
             'session_id' => Session::getId(),
             'ip_address' => $this->ipResolver->resolve(),
@@ -91,7 +95,7 @@ class DeviceService
      */
     public function findForUser(User $user): ?UserDevice
     {
-        $token = $this->request->cookie(self::COOKIE_NAME);
+        $token = request()->cookie(self::COOKIE_NAME);
         if (! $token) {
             return null;
         }
