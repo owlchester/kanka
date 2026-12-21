@@ -73,6 +73,27 @@ return [
     'index'             => [
         'title' => 'Relations',
     ],
+    'kinships'          => [
+        'child'     => 'Child',
+        'parent'    => 'Parent',
+        'partner'   => 'Partner',
+        'sibling'   => 'Sibling',
+    ],
+    'kinship_subtypes'  => [
+        'adopted'   => 'Adopted',
+        'affair'    => 'Affair',
+        'bastard'   => 'Illegitimate',
+        'betrothed' => 'Betrothed',
+        'biological' => 'Biological',
+        'divorced'  => 'Divorced',
+        'foster'    => 'Foster',
+        'full'      => 'Full',
+        'half'      => 'Half',
+        'married'   => 'Married',
+        'partner'   => 'Partner',
+        'step'      => 'Step',
+        'widowed'   => 'Widowed',
+    ],
     'linked'            => [
         'break'             => 'Break link',
         'helper'            => 'This relation is synced with :link',

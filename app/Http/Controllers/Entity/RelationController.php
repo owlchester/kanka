@@ -169,15 +169,9 @@ class RelationController extends Controller
     public function update(StoreRelation $request, Campaign $campaign, Entity $entity, Relation $relation)
     {
         $this->authorize('update', $entity);
-        $data = $request->only(['target_id', 'attitude', 'relation', 'colour', 'is_pinned', 'two_way', 'visibility_id']);
+        $data = $request->only(['target_id', 'attitude', 'relation', 'kinship', 'kinship_subtype', 'colour', 'is_pinned', 'two_way', 'visibility_id']);
 
-        if ($request->unmirror && $relation->mirror) {
-            $relation->mirror->update(['mirror_id' => null]);
-            $data['mirror_id'] = null;
-        }
-
-        $relation->update($data);
-        $relation->refresh();
+        $relation = $this->relationService->updateRelation($relation, $data, $request->boolean('unmirror'));
         $mode = $this->getModeOption();
 
         if (request()->has('from')) {

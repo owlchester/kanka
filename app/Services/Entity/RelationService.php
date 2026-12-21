@@ -2,6 +2,7 @@
 
 namespace App\Services\Entity;
 
+use App\Enums\Kinship;
 use App\Http\Requests\StoreRelation;
 use App\Models\Relation;
 use App\Traits\CampaignAware;
@@ -20,9 +21,22 @@ class RelationService
     {
         $this->count = 0;
         $data = $request->only([
-            'owner_id', 'attitude', 'relation', 'colour', 'is_pinned', 'two_way', 'visibility_id',
+            'owner_id', 'attitude', 'relation', 'kinship', 'kinship_subtype', 'colour', 'is_pinned', 'two_way', 'visibility_id',
         ]);
         $data['campaign_id'] = $this->campaign->id;
+
+        $data['kinship'] = ! empty($data['kinship']) ? $data['kinship'] : null;
+        $data['kinship_subtype'] = $data['kinship'] !== null && ! empty($data['kinship_subtype'])
+            ? $data['kinship_subtype']
+            : null;
+
+        if ($data['kinship'] !== null && empty($data['relation'])) {
+            $data['relation'] = Kinship::from((string) $data['kinship'])->defaultLabel();
+        }
+
+        $shouldMirror = $request->has('two_way')
+            ? $request->boolean('two_way')
+            : $data['kinship'] !== null;
 
         if ($request->has('targets')) {
             $this->entities = is_array($request->get('targets')) ? $request->get('targets') : [$request->get('targets')];
@@ -38,7 +52,7 @@ class RelationService
             if (! isset($new)) {
                 $new = $relation;
             }
-            if ($request->has('two_way')) {
+            if ($shouldMirror) {
                 $relation->createMirror();
                 $this->count++;
             }
@@ -46,6 +60,47 @@ class RelationService
         $this->new = $new;
 
         return $this;
+    }
+
+    public function updateRelation(Relation $relation, array $data, bool $unmirror = false): Relation
+    {
+        if (array_key_exists('kinship', $data)) {
+            $data['kinship'] = ! empty($data['kinship']) ? $data['kinship'] : null;
+        }
+        if (array_key_exists('kinship_subtype', $data)) {
+            $data['kinship_subtype'] = ! empty($data['kinship_subtype']) ? $data['kinship_subtype'] : null;
+        }
+
+        if ($unmirror && $relation->mirror) {
+            $relation->mirror->update(['mirror_id' => null]);
+            $data['mirror_id'] = null;
+        }
+
+        if (array_key_exists('kinship', $data)) {
+            if ($data['kinship'] === null) {
+                $data['kinship_subtype'] = null;
+            } elseif (! array_key_exists('kinship_subtype', $data) && $relation->kinship_subtype !== null) {
+                $newKinship = $data['kinship'] instanceof Kinship
+                    ? $data['kinship']
+                    : Kinship::from((string) $data['kinship']);
+                if (! $relation->kinship_subtype->isValidFor($newKinship)) {
+                    $data['kinship_subtype'] = null;
+                }
+            }
+        }
+
+        $relation->update($data);
+        $relation->refresh();
+
+        $kinshipChanged = array_key_exists('kinship', $data) || array_key_exists('kinship_subtype', $data);
+        if ($kinshipChanged && $relation->isMirrored() && $relation->mirror) {
+            $relation->mirror->update([
+                'kinship' => $relation->kinship?->inverse(),
+                'kinship_subtype' => $relation->kinship !== null ? $relation->kinship_subtype : null,
+            ]);
+        }
+
+        return $relation;
     }
 
     public function getEntities(): array
