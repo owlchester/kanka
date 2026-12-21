@@ -7,10 +7,14 @@ use App\Models\User;
 use App\Rules\AccountEmail;
 use App\Rules\AccountName;
 use App\Rules\Recaptcha;
+use App\Services\Auth\SsoClientService;
 use App\Services\Users\RegistrationService;
 use Illuminate\Foundation\Auth\RegistersUsers;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\View\View;
 
 class RegisterController extends Controller
 {
@@ -35,6 +39,15 @@ class RegisterController extends Controller
     {
         $this->middleware('guest');
         $this->middleware('login.redirect');
+    }
+
+    public function showRegistrationForm(Request $request): View|RedirectResponse
+    {
+        if (app(SsoClientService::class)->isEnabled()) {
+            return app(SsoController::class)->redirectToRegister($request);
+        }
+
+        return view('auth.register');
     }
 
     /**

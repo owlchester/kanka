@@ -1,0 +1,168 @@
+<?php
+
+use App\Jobs\Emails\MailSettingsChangeJob;
+use App\Models\User;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\URL;
+
+beforeEach(function (): void {
+    config([
+        'auth.driver' => 'sso',
+        'auth.sso.url' => 'http://auth.kanka.test:8093',
+        'auth.sso.internal_url' => 'http://auth.kanka.test:8093',
+        'auth.sso.secret' => 'test-secret',
+        'auth.sso.client' => 'kanka',
+        'google2fa.enabled' => true,
+    ]);
+});
+
+it('redirects login to sso provider while preserving signed world return_to', function (): void {
+    $target = '/w/test-world/t/1';
+    $response = $this->get(URL::signedRoute('login', ['return_to' => $target]));
+
+    $response->assertRedirect();
+    $location = (string) $response->headers->get('Location');
+
+    expect($location)->toStartWith('http://auth.kanka.test:8093/login?');
+    parse_str((string) parse_url($location, PHP_URL_QUERY), $query);
+
+    expect($query['client'] ?? null)->toBe('kanka')
+        ->and($query['return_to'] ?? null)->toBe(route('sso.callback'))
+        ->and($query['state'] ?? null)->not->toBeEmpty()
+        ->and(session('sso_state'))->toBe($query['state'])
+        ->and(session('login_redirect'))->toBe($target);
+});
+
+it('redirects register and forgot password to sso provider', function (): void {
+    config(['auth.register_enabled' => true]);
+
+    $registerResponse = $this->get('/register');
+    $registerResponse->assertRedirect();
+    $registerLocation = (string) $registerResponse->headers->get('Location');
+
+    expect($registerLocation)->toStartWith('http://auth.kanka.test:8093/register?');
+    parse_str((string) parse_url($registerLocation, PHP_URL_QUERY), $query);
+
+    expect($query['client'] ?? null)->toBe('kanka')
+        ->and($query['return_to'] ?? null)->toBe(route('sso.callback'))
+        ->and(session('sso_state'))->toBe($query['state'] ?? null);
+
+    $this->get('/password/reset')
+        ->assertRedirect('http://auth.kanka.test:8093/forgot-password');
+});
+
+it('rejects callback with missing or mismatched state or failed exchange', function (): void {
+    $this->withSession(['sso_state' => 'expected-state'])
+        ->get('/auth/callback?code=abc&state=wrong-state')
+        ->assertForbidden();
+
+    $this->get('/auth/callback?code=abc')
+        ->assertForbidden();
+
+    Http::fake([
+        'http://auth.kanka.test:8093/api/sso/exchange' => Http::response(['message' => 'Invalid'], 401),
+    ]);
+
+    $this->withSession(['sso_state' => 'valid-state'])
+        ->get('/auth/callback?code=bad-code&state=valid-state')
+        ->assertForbidden();
+
+    $this->assertGuest();
+});
+
+it('rejects banned users on sso callback', function (): void {
+    $user = User::factory()->create([
+        'banned_until' => now()->addDay(),
+    ]);
+
+    Http::fake([
+        'http://auth.kanka.test:8093/api/sso/exchange' => Http::response([
+            'user_id' => $user->id,
+            'two_factor_verified' => true,
+            'is_new_user' => false,
+            'authenticated_at' => now()->timestamp,
+        ], 200),
+    ]);
+
+    $this->withSession(['sso_state' => 'valid-state'])
+        ->get('/auth/callback?code=ok-code&state=valid-state')
+        ->assertForbidden();
+
+    $this->assertGuest();
+});
+
+it('authenticates existing user on callback, skips local 2fa, and honors login_redirect', function (): void {
+    $user = User::factory()->create();
+
+    Http::fake([
+        'http://auth.kanka.test:8093/api/sso/exchange' => Http::response([
+            'user_id' => $user->id,
+            'two_factor_verified' => true,
+            'is_new_user' => false,
+            'authenticated_at' => now()->timestamp,
+        ], 200),
+    ]);
+
+    $response = $this->withSession([
+        'sso_state' => 'valid-state',
+        'login_redirect' => '/w/test-world/t/1',
+    ])->get('/auth/callback?code=ok-code&state=valid-state');
+
+    $response->assertRedirect('/w/test-world/t/1');
+    $this->assertAuthenticatedAs($user);
+    expect(session('sso_authenticated'))->toBeTrue()
+        ->and(session('sso_2fa_verified'))->toBeTrue();
+});
+
+it('runs post-registration onboarding hooks when is_new_user is true', function (): void {
+    Queue::fake();
+
+    $user = User::factory()->create([
+        'settings' => ['mail_release' => 1],
+    ]);
+
+    Http::fake([
+        'http://auth.kanka.test:8093/api/sso/exchange' => Http::response([
+            'user_id' => $user->id,
+            'two_factor_verified' => false,
+            'is_new_user' => true,
+            'authenticated_at' => now()->timestamp,
+        ], 200),
+    ]);
+
+    $response = $this->withSession([
+        'sso_state' => 'valid-state',
+        'tracking' => ['utm_source' => 'reddit'],
+        'invite_token' => 'inv-123',
+    ])->get('/auth/callback?code=new-code&state=valid-state');
+
+    $response->assertRedirect(route('home'));
+    $this->assertAuthenticatedAs($user);
+
+    $fresh = $user->fresh();
+    expect(session('user_registered'))->toBeTrue()
+        ->and($fresh?->settings['tracking'] ?? null)->toBe(['utm_source' => 'reddit'])
+        ->and($fresh?->settings['invited'] ?? null)->toBeTrue();
+
+    Queue::assertPushed(MailSettingsChangeJob::class);
+});
+
+it('logs out locally and redirects to sso logout', function (): void {
+    $user = User::factory()->create();
+
+    $response = $this->actingAs($user)->post('/logout');
+
+    $this->assertGuest();
+    $response->assertRedirect('http://auth.kanka.test:8093/logout?' . http_build_query([
+        'client' => 'kanka',
+        'return_to' => url('/'),
+    ]));
+});
+
+it('returns 404 for removed login-as routes', function (): void {
+    $user = User::factory()->create();
+
+    $this->get('/login-as')->assertNotFound();
+    $this->get('/login-as-user/' . $user->id)->assertNotFound();
+});

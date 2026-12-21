@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Exceptions\EmailTakenException;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\Auth\SsoClientService;
 use App\Services\Users\RegistrationService;
 use Exception;
 use Illuminate\Auth\Events\Registered;
@@ -41,6 +42,10 @@ class AuthController extends Controller
      */
     public function redirectToProvider($provider)
     {
+        if (app(SsoClientService::class)->isEnabled()) {
+            return app(SsoController::class)->redirect(request());
+        }
+
         if (! in_array($provider, ['facebook', 'twitter', 'google'])) {
             return redirect()->route('login');
         }
@@ -158,6 +163,10 @@ class AuthController extends Controller
      */
     public function logout(Request $request)
     {
+        if (app(SsoClientService::class)->isEnabled()) {
+            return app(SsoController::class)->logout($request);
+        }
+
         Auth::logout();
 
         $request->session()->invalidate();

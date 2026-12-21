@@ -26,14 +26,25 @@ class CheckIfUserBanned
         if (auth()->user()->banned_until < Carbon::now()->addDays(7)) {
             $days = auth()->user()->banned_until->diffInDays(Carbon::now());
             auth()->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
 
-            return redirect()->route('login')->with(
-                'error',
-                trans_choice('auth.banned.temporary', $days, ['days' => $days])
-            );
+            $message = trans_choice('auth.banned.temporary', $days, ['days' => $days]);
+            if (config('auth.driver') === 'sso') {
+                abort(403, $message);
+            }
+
+            return redirect()->route('login')->with('error', $message);
         }
         auth()->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
-        return redirect()->route('login')->with('error', __('auth.banned.permanent'));
+        $message = __('auth.banned.permanent');
+        if (config('auth.driver') === 'sso') {
+            abort(403, $message);
+        }
+
+        return redirect()->route('login')->with('error', $message);
     }
 }

@@ -3,13 +3,13 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use App\Rules\SocialLogin;
+use App\Services\Auth\SsoClientService;
 use App\Services\UserAuthenticatedService;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 
 class LoginController extends Controller
 {
@@ -40,33 +40,13 @@ class LoginController extends Controller
         $this->userAuthService = $userAuthService;
     }
 
-    /**
-     * @return RedirectResponse
-     */
-    public function loginAsUser(Request $request, User $user)
+    public function showLoginForm(Request $request): View|RedirectResponse
     {
-        if (! config('auth.user_list')) {
-            return redirect()->route('login');
+        if (app(SsoClientService::class)->isEnabled()) {
+            return app(SsoController::class)->redirect($request);
         }
 
-        Auth::login($user, true);
-
-        return $this->sendLoginResponse($request);
-    }
-
-    /**
-     * @return RedirectResponse
-     */
-    public function loginAs(Request $request)
-    {
-        if (! config('auth.user_list')) {
-            return redirect()->route('login');
-        }
-
-        $user = User::where('id', $request->get('user'))->first();
-        Auth::login($user, true);
-
-        return $this->sendLoginResponse($request);
+        return view('auth.login');
     }
 
     protected function authenticated(Request $request, $user)
