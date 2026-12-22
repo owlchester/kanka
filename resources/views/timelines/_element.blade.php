@@ -5,7 +5,7 @@
  * @var \App\Models\TimelineElement $element
  */
 ?>
-<li id="timeline-element-{{ $element->id }}" class="relative mr-2">
+<li id="timeline-element-{{ $element->id }}" class="relative mr-2" aria-labelledby="reader-element-title-{{ $element->id }}">
     @include('timelines.elements._icon')
 
     <div class="timeline-item p-0 pb-2 relative rounded-sm ml-16 mr-4" data-word-count="{{ $element->words }}">
@@ -15,7 +15,7 @@
                     <x-icon class="fa-solid fa-chevron-up icon-show" />
                     <x-icon class="fa-solid fa-chevron-down icon-hide" />
 
-                    <span class="truncate">
+                    <span id="reader-element-title-{{ $element->id }}" class="truncate" data-reader-element-title>
                     @if ($element->entity)
                         <x-entity-link :entity="$element->entity" :campaign="$campaign">
                             {!! $element->name !!}
@@ -31,7 +31,7 @@
                 </h3>
 
                 @if ($element->displayDate() !== null)
-                    <span class="text-neutral-content text-sm truncate">{{ $element->displayDate() }}</span>
+                    <span class="text-neutral-content text-sm truncate" data-reader-element-date>{{ $element->displayDate() }}</span>
                 @endif
                 <div class="flex-none flex items-center gap-2">
                     @includeWhen(auth()->check(), 'icons.visibility', ['icon' => $element->visibilityIcon('')])
