@@ -130,6 +130,7 @@
 
 <script>
 import axios from 'axios';
+import { copyToClipboard } from './copyToClipboard.js';
 
 export default {
     props: {
@@ -173,16 +174,7 @@ export default {
                 this.visibility = 'public';
 
                 // Copy the link to clipboard and show toast
-                if (navigator.clipboard) {
-                    await navigator.clipboard.writeText(this.url);
-                } else {
-                    const el = document.createElement('textarea');
-                    el.value = this.url;
-                    document.body.appendChild(el);
-                    el.select();
-                    document.execCommand('copy');
-                    document.body.removeChild(el);
-                }
+                await copyToClipboard(this.url);
 
                 window.showToast(this.trans.success_copied_public);
                 this.closeModal();

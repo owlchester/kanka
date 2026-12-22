@@ -1,4 +1,4 @@
-export async function copyToClipboard(textToCopy, el) {
+export async function copyToClipboard(textToCopy, el = document.body) {
     // Navigator clipboard api needs a secure context (https)
     if (navigator.clipboard && window.isSecureContext) {
         await navigator.clipboard.writeText(textToCopy);
@@ -11,7 +11,7 @@ export async function copyToClipboard(textToCopy, el) {
         textArea.style.position = "absolute";
         textArea.style.left = "-999999px";
 
-        el.append(textArea);
+        (el || document.body).append(textArea);
         //document.body.prepend(textArea);
         textArea.select();
 

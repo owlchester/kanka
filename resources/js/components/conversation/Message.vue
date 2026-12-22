@@ -220,6 +220,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { directive as vTippy } from 'vue-tippy'
 import ConversationRoll from './ConversationRoll.vue'
+import { copyToClipboard } from '../../utility/copyToClipboard.js'
 
 const props = defineProps({
     message: Object,
@@ -425,7 +426,7 @@ async function copy() {
         ? `${metadata.label ? `${metadata.label}: ` : ''}${metadata.expression} = ${metadata.total}`
         : props.message.message
     try {
-        await navigator.clipboard.writeText(text)
+        await copyToClipboard(text)
     } catch {
         window.showToast(props.trans.copy_failed, 'error')
         return
