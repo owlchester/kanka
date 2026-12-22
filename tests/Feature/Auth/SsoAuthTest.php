@@ -169,6 +169,7 @@ it('returns 404 for removed login-as routes', function (): void {
     $this->get('/login-as-user/' . $user->id)->assertNotFound();
 });
 
+<<<<<<< Updated upstream
 it('creates starter kit campaign and starts onboarding when is_new_user is true without invite_token', function (): void {
     Queue::fake();
 
@@ -201,4 +202,38 @@ it('creates starter kit campaign and starts onboarding when is_new_user is true 
     $this->assertAuthenticatedAs($user);
     expect(session('user_registered'))->toBeTrue()
         ->and(session()->has('first_login'))->toBeFalse();
+=======
+it('respects remember flag from sso exchange', function (): void {
+    $user = User::factory()->create();
+
+    Http::fake([
+        'http://auth.kanka.test:8093/api/sso/exchange' => Http::sequence()
+            ->push([
+                'user_id' => $user->id,
+                'two_factor_verified' => true,
+                'is_new_user' => false,
+                'remember' => true,
+                'authenticated_at' => now()->timestamp,
+            ], 200)
+            ->push([
+                'user_id' => $user->id,
+                'two_factor_verified' => true,
+                'is_new_user' => false,
+                'remember' => false,
+                'authenticated_at' => now()->timestamp,
+            ], 200),
+    ]);
+
+    $recallerName = auth()->guard()->getRecallerName();
+
+    $this->withSession(['sso_state' => 'state-remember'])
+        ->get('/auth/callback?code=code-1&state=state-remember')
+        ->assertCookie($recallerName);
+
+    auth()->logout();
+
+    $this->withSession(['sso_state' => 'state-no-remember'])
+        ->get('/auth/callback?code=code-2&state=state-no-remember')
+        ->assertCookieMissing($recallerName);
+>>>>>>> Stashed changes
 });

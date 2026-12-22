@@ -71,7 +71,7 @@ class SsoController extends Controller
             event(new Registered($user));
         }
 
-        Auth::login($user, true);
+        Auth::login($user, $payload['remember']);
         $request->session()->regenerate();
         $request->session()->put('sso_authenticated', true);
         $request->session()->put('sso_2fa_verified', $payload['two_factor_verified']);
