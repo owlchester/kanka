@@ -6,6 +6,8 @@ use App\Enums\EntityTypeCode;
 
 class AttributeTemplateFilter extends DatagridFilter
 {
+    public const array COMMON = ['name', 'tags', 'parent_id', 'is_enabled'];
+
     /**
      * Filters available for attribute templates
      */

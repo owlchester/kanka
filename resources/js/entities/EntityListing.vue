@@ -44,17 +44,17 @@
                     <i class="fa-regular fa-magnifying-glass pointer-events-none shrink-0 text-sm text-neutral-content" aria-hidden="true"></i>
                     <input v-model="nameFilter" type="search" class="min-h-11 min-w-0 w-full flex-1 appearance-none border-0! bg-transparent! p-0! outline-none!" :placeholder="i18n.findInList" :aria-label="i18n.findInList" @search="applyNameFilter" />
                 </form>
-                <button v-if="filtersEnabled" type="button" class="flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-base-300 bg-base-100 px-3 text-xs font-medium" :class="filters > 0 ? 'text-primary' : ''" @click="openFilters">
-                    <i class="fa-regular fa-sliders" aria-hidden="true"></i>
-                    <span>{{ i18n.filterSort }}</span>
+                <button v-if="filtersEnabled" type="button" class="flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-base-300 bg-base-100 px-3 text-xs font-medium" :class="filters > 0 ? 'text-primary' : ''" :aria-expanded="expanded" @click="openFilters">
+                    <i :class="filterPending ? 'fa-solid fa-spinner fa-spin' : 'fa-regular fa-sliders'" aria-hidden="true"></i>
+                    <span>{{ i18n.filters }}</span>
                     <span v-if="filters > 0" class="rounded-full bg-primary px-1.5 text-primary-content">{{ filters }}</span>
                 </button>
             </div>
-            <div v-if="filters > 0 && !bulkActions.selecting.value" class="flex flex-wrap items-center gap-2">
-                <button type="button" class="flex min-h-11 items-center gap-2 rounded-xl bg-base-200 px-3 text-xs text-neutral-content" @click="clearFilters">
+            <div v-if="filters > 0 && !bulkActions.selecting.value && (!expanded || (bookmarkable && !filterPending))" class="flex flex-wrap items-center gap-2">
+                <button v-if="!expanded" type="button" class="flex min-h-11 items-center gap-2 rounded-xl bg-base-200 px-3 text-xs text-neutral-content" @click="clearFilters">
                     <span>{{ i18n.clearFilters }}</span><i class="fa-regular fa-times" aria-hidden="true"></i>
                 </button>
-                <button v-if="bookmarkable" type="button" class="flex min-h-11 items-center gap-2 px-3 text-xs text-link" @click="bookmark">
+                <button v-if="bookmarkable && !filterPending" type="button" class="flex min-h-11 items-center gap-2 px-3 text-xs text-link" @click="bookmark">
                     <i class="fa-regular fa-bookmark" aria-hidden="true"></i><span>{{ i18n.bookmark }}</span>
                 </button>
             </div>
@@ -77,7 +77,7 @@
                     class="btn2 btn-sm"
                     :aria-label="i18n.filters"
                     :title="i18n.filters"
-                    @click="openFilters"
+                    :aria-expanded="expanded" @click="openFilters"
                 >
                     <i class="fa-regular fa-filter" aria-hidden="true"></i>
                     <span class="hidden lg:inline" v-html="i18n.filters"></span>
@@ -88,7 +88,7 @@
                     v-else-if="filtersEnabled && !bulkActions.selecting.value && filters > 0"
                     class="join"
                 >
-                    <button class="btn2 btn-sm join-item" @click="openFilters">
+                    <button class="btn2 btn-sm join-item" :aria-expanded="expanded" @click="openFilters">
                         <i class="fa-regular fa-filter" aria-hidden="true"></i>
                         <span
                             class="hidden lg:inline"
@@ -100,7 +100,7 @@
                         >
                     </button>
                     <button
-                        v-if="bookmarkable"
+                        v-if="bookmarkable && !filterPending"
                         class="btn2 btn-sm join-item"
                         :title="i18n.bookmark"
                         @click="bookmark"
@@ -130,6 +130,7 @@
                     class="btn2 btn-disabled"
                     disabled
                     v-if="
+                        filterPending ||
                         orderingComposable.ordering.value ||
                         perPageComposable.loading.value
                     "
@@ -380,6 +381,19 @@
             </div>
         </MobileSheet>
 
+        <ListingFilters
+            v-if="filterConfig && filtersEnabled"
+            :hidden="bulkActions.selecting.value"
+            v-model:expanded="expanded"
+            :config="filterConfig"
+            :columns="entityApi.columns.value"
+            :values="filterValues"
+            :applied="applied"
+            :active="active"
+            @update="updateFilters"
+            @clear="clearFilters"
+        />
+
         <!-- Content area -->
         <div class="flex gap-1 items-start">
             <div
@@ -450,7 +464,7 @@
         </div>
         <!-- Empty state -->
         <div
-            v-if="entityApi.entities.value.length === 0 && emptyState && !entityApi.apiError.value"
+            v-if="entityApi.entities.value.length === 0 && !criteriaActive && emptyState && !entityApi.apiError.value"
             class="flex flex-col gap-4 items-center justify-center mx-auto text-center"
         >
             <h2 v-html="emptyState.title"></h2>
@@ -484,7 +498,7 @@
             </div>
         </div>
         <p
-            v-else-if="entityApi.entities.value.length === 0 && !entityApi.apiError.value"
+            v-else-if="layoutComposable.isGrid() && entityApi.entities.value.length === 0 && !entityApi.apiError.value"
             class="help-text italic"
             v-html="i18n.noResults"
         ></p>
@@ -756,6 +770,8 @@ import {
 } from "vue";
 import { TailwindPagination } from "laravel-vue-pagination";
 import tippy from "tippy.js";
+import ListingFilters from "./filters/ListingFilters.vue";
+import { useListingFilters } from "./filters/useListingFilters";
 import EntityGrid from "./EntityGrid.vue";
 import EntityTable from "./EntityTable.vue";
 import MobileSheet from "../components/layout/MobileSheet.vue";
@@ -772,6 +788,7 @@ const props = defineProps<{
     api: string;
     module: string;
     mode: string;
+    filterConfig: Record<string, any> | null;
 }>();
 
 // State not in composables
@@ -779,7 +796,7 @@ const permissions = ref<any>(null);
 const entityType = ref<any>({});
 const urls = ref<any>({});
 const templates = ref<any[]>([]);
-const filters = ref(0);
+const serverFilterCount = ref(0);
 const filtersEnabled = ref(true);
 const criteriaActive = ref(false);
 const filterUrls = ref<any>({});
@@ -804,14 +821,30 @@ const hiddenMenus = ref();
 const printForm = ref();
 
 // Composables
-const entityApi = useEntityApi({ api: props.api });
+const entityApi = useEntityApi({
+    api: props.api,
+    onResponse(response) {
+        entityApi.parent.value = response.parent;
+        if (!response.filters) return;
+        criteriaActive.value = response.filters.active;
+        serverFilterCount.value = response.filters.count;
+        bookmarkable.value = response.bookmarkable;
+        orderingComposable.setOrder(response.order);
+    },
+});
+const {
+    expanded, values: filterValues, active, applied, pending: filterPending,
+    update: updateFilters, restore: restoreFilters, cancel: cancelFilters,
+} = useListingFilters(props.filterConfig, entityApi);
+const filters = computed(() => props.filterConfig ? active.value.length : serverFilterCount.value);
+watch(() => filterValues.value.name, value => { nameFilter.value = value ?? ""; });
 const bulkActions = useBulkActions(entityApi.entities);
 
 // Options objects are kept as references so their properties can be mutated
 // after the API response provides the preferences URL and CSRF token
 const layoutOptions = {
     initialMode: props.mode,
-    api: props.api,
+    currentApiUrl: entityApi.currentApiUrl,
     preferencesUrl: "",
     csrf: "",
     fetchEntities: (url: string) => entityApi.fetchEntities(url),
@@ -819,7 +852,7 @@ const layoutOptions = {
 };
 
 const nestingOptions = {
-    api: props.api,
+    currentApiUrl: entityApi.currentApiUrl,
     preferencesUrl: "",
     csrf: "",
     fetchEntities: (url: string) => entityApi.fetchEntities(url),
@@ -832,7 +865,7 @@ const columnsOptions = {
 };
 
 const perPageOptions = {
-    api: props.api,
+    currentApiUrl: entityApi.currentApiUrl,
     preferencesUrl: "",
     csrf: "",
     fetchEntities: (url: string) => entityApi.fetchEntities(url),
@@ -842,7 +875,7 @@ const perPageOptions = {
 };
 
 const orderingComposable = useOrdering({
-    api: props.api,
+    currentApiUrl: entityApi.currentApiUrl,
     fetchEntities: (url: string) => entityApi.fetchEntities(url),
     addToUrl: entityApi.addToUrl,
 });
@@ -874,10 +907,14 @@ const hasPermissions = () => permissions.value;
 
 const openFilters = () => {
     if (!filtersEnabled.value) return;
-    (window as any).openDialog("datagrid-filters", filterUrls.value.form);
+    expanded.value = !expanded.value;
 };
 
 const applyNameFilter = () => {
+    if (props.filterConfig) {
+        updateFilters({ ...filterValues.value, name: nameFilter.value.trim() });
+        return;
+    }
     const url = new URL(window.location.href);
     url.searchParams.delete("reset-filter");
     url.searchParams.delete("page");
@@ -891,11 +928,15 @@ const startMobileSelecting = () => {
 };
 
 const bookmark = () => {
-    (window as any).openDialog("primary-dialog", urls.value.bookmark);
+    const url = entityApi.addToUrl(urls.value.bookmark, "m", layoutComposable.layout.value);
+    (window as any).openDialog("primary-dialog", url);
 };
 
-// Full page navigation: filterUrls.clear is a page URL, not a JSON API endpoint
 const clearFilters = () => {
+    if (props.filterConfig) {
+        updateFilters({});
+        return;
+    }
     window.location.href = filterUrls.value.clear;
 };
 
@@ -914,9 +955,7 @@ const handleSelectPerPage = (n: number) => {
 
 const handleGridNavigate = (entityId: number, childrenUrl: string) => {
     // Navigate into children without page reload
-    entityApi.fetchEntities(childrenUrl).then((response: any) => {
-        entityApi.parent.value = response.parent;
-    });
+    entityApi.fetchEntities(childrenUrl);
 
     // Update browser URL
     const currentUrl = new URL(window.location.href);
@@ -955,19 +994,19 @@ const handleGridBack = () => {
         "children",
         "1",
     );
-    entityApi.fetchEntities(apiUrl).then((response: any) => {
-        entityApi.parent.value = response.parent;
-    });
+    entityApi.fetchEntities(apiUrl);
 };
 
 const handlePopState = () => {
+    cancelFilters();
     const params = new URLSearchParams(window.location.search);
     layoutComposable.layout.value = params.get("m") ?? props.mode;
     const url = entityApi.currentApiUrl();
 
     entityApi.fetchEntities(url).then((response: any) => {
         if (!response) return;
-        entityApi.parent.value = response.parent ?? null;
+        restoreFilters(response.filters?.values);
+        nameFilter.value = response.filters?.name ?? "";
         nestingComposable.setNested(
             params.has("n")
                 ? params.get("n") !== "0"
@@ -1037,16 +1076,13 @@ onMounted(() => {
             return;
         }
         // Import state from API response
-        filters.value = response.filters?.count ?? 0;
-        filtersEnabled.value = response.filters?.enabled ?? true;
+        filtersEnabled.value = !!props.filterConfig && response.filters?.enabled;
+        restoreFilters(response.filters?.values);
         nameFilter.value = response.filters?.name ?? "";
-        criteriaActive.value = response.filters?.active ?? false;
         filterUrls.value = response.filters?.urls ?? {};
         i18n.value = response.i18n;
-        entityApi.parent.value = response.parent;
         templates.value = response.templates;
         permissions.value = response.permissions;
-        bookmarkable.value = response.bookmarkable;
         features.value = response.features ?? {};
         urls.value = response.urls;
         entityType.value = response.entityType;
@@ -1054,7 +1090,6 @@ onMounted(() => {
 
         // Initialize composables with API data
         nestingComposable.setNested(response.nested);
-        orderingComposable.setOrder(response.order);
         columnsComposable.setColumns(
             response.columns ?? [],
             response.columnPreferences ?? [],

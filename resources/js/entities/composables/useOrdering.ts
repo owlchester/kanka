@@ -1,7 +1,7 @@
 import { ref, type Ref } from 'vue'
 
 interface OrderingOptions {
-    api: string
+    currentApiUrl: () => string
     fetchEntities: (url: string) => Promise<any>
     addToUrl: (url: string, param: string, value: string) => string
 }
@@ -14,20 +14,11 @@ export function useOrdering(options: OrderingOptions) {
         order.value = orderData
     }
 
-    const currentApiUrl = (): string => {
-        const apiUrl = new URL(options.api, window.location.origin)
-        const browserParams = new URLSearchParams(window.location.search)
-        browserParams.forEach((value, key) => {
-            apiUrl.searchParams.set(key, value)
-        })
-        return apiUrl.toString()
-    }
-
     const orderBy = (field: string, sortKey?: string | null) => {
         ordering.value = true
         const sortField = sortKey || field
 
-        const url = new URL(currentApiUrl())
+        const url = new URL(options.currentApiUrl())
         const currentUrl = new URL(window.location.href)
 
         url.searchParams.delete('reset-filter')

@@ -1,7 +1,8 @@
-import { ref, type Ref } from 'vue'
+import { onBeforeUnmount, ref, type Ref } from 'vue'
 
 interface EntityApiOptions {
     api: string
+    onResponse: (response: any) => void
 }
 
 export function useEntityApi(options: EntityApiOptions) {
@@ -36,20 +37,28 @@ export function useEntityApi(options: EntityApiOptions) {
         }
     }
 
+    let request: AbortController | undefined
+    onBeforeUnmount(() => request?.abort())
+
     const fetchEntities = (url: string) => {
-        return fetch(url)
+        request?.abort()
+        request = new AbortController()
+        const { signal } = request
+        return fetch(url, { signal })
             .then(response => response.json())
             .then(response => {
+                if (signal.aborted) return
                 if (response.error) {
                     apiError.value = true
                     return response
                 }
                 apiError.value = false
                 importEntities(response)
+                options.onResponse(response)
                 return response
             })
             .catch(() => {
-                apiError.value = true
+                if (!signal.aborted) apiError.value = true
             })
     }
 

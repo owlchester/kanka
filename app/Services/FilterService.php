@@ -117,6 +117,8 @@ class FilterService
             'updated_by',
             'attribute_name',
             'attribute_value',
+            'connection_target',
+            'connection_name',
             'archived',
         ];
 
@@ -580,7 +582,7 @@ class FilterService
         foreach ($this->filters as $key => $val) {
             if ($val !== null) {
                 if (! is_array($val)) {
-                    $filters[] = $key . '=' . $val;
+                    $filters[] = $key . '=' . urlencode((string) $val);
 
                     continue;
                 }
@@ -591,7 +593,7 @@ class FilterService
                     if (is_array($arrValue)) {
                         continue;
                     }
-                    $filters[] = $key . '[]=' . $arrValue;
+                    $filters[] = $key . '[]=' . urlencode((string) $arrValue);
                 }
             }
         }

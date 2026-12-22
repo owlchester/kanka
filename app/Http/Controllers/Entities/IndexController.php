@@ -14,6 +14,7 @@ use App\Models\Entity;
 use App\Models\EntityListingPreference;
 use App\Models\EntityType;
 use App\Services\Entity\ColumnDefinitionService;
+use App\Services\Entity\ListingFilterService;
 use App\Services\FilterService;
 use App\Services\PaginationService;
 use App\Traits\Controllers\HasNested;
@@ -43,7 +44,7 @@ class IndexController extends Controller
         $this->middleware([CachedResponse::class]);
     }
 
-    public function index(Request $request, Campaign $campaign, EntityType $entityType)
+    public function index(Request $request, Campaign $campaign, EntityType $entityType, ListingFilterService $listingFilters)
     {
         if (! $entityType->isEnabled()) {
             return redirect()->route('dashboard', $campaign)->with(
@@ -108,6 +109,9 @@ class IndexController extends Controller
             ->with('mode', $mode)
             ->with('parent', $parent)
             ->with('filterService', $this->filterService)
+            ->with('filterConfig', auth()->check() && ! Domain::isCustom()
+                ? $listingFilters->campaign($campaign)->entityType($entityType)->configuration($this->filterService->activeFilters())
+                : null)
             ->with('nestable', $nested)
             ->with('templates', new Collection)
             ->with('apiParams', $apiParams)
@@ -333,6 +337,9 @@ class IndexController extends Controller
             'csrf' => csrf_token(),
             'filters' => [
                 'enabled' => ! $isCustomDomain,
+                'values' => auth()->check() && ! $isCustomDomain
+                    ? Arr::except($this->filterService->activeFilters(), $this->isParentNavigation() ? ['parent_id', 'parent_id_option'] : [])
+                    : [],
                 'count' => $this->filterService->activeFiltersCount(),
                 'name' => $this->filterService->single('name'),
                 'active' => $hasListingCriteria,

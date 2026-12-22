@@ -1,7 +1,7 @@
 import { ref, type Ref } from 'vue'
 
 interface PerPageOptions {
-    api: string
+    currentApiUrl: () => string
     preferencesUrl: string
     csrf: string
     fetchEntities: (url: string) => Promise<any>
@@ -34,17 +34,6 @@ export function usePerPage(options: PerPageOptions) {
         return subscriberPerPageOptions.value.includes(value)
     }
 
-    // Mirrors the currentApiUrl() pattern used in useNesting and useLayout:
-    // start from options.api, layer in all current browser params so filters/order etc. are preserved.
-    const currentApiUrl = (): string => {
-        const apiUrl = new URL(options.api, window.location.origin)
-        const browserParams = new URLSearchParams(window.location.search)
-        browserParams.forEach((value, key) => {
-            apiUrl.searchParams.set(key, value)
-        })
-        return apiUrl.toString()
-    }
-
     const selectPerPage = (value: number) => {
         if (!perPageOptions.value.includes(value)) return
 
@@ -57,7 +46,7 @@ export function usePerPage(options: PerPageOptions) {
 
         // Re-fetch from page 1 with the new per_page param
         const fetchUrl = options.addToUrl(
-            options.addToUrl(currentApiUrl(), 'pp', String(value)),
+            options.addToUrl(options.currentApiUrl(), 'pp', String(value)),
             'page', '1'
         )
         loading.value = true

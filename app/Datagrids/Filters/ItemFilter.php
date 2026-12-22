@@ -3,9 +3,12 @@
 namespace App\Datagrids\Filters;
 
 use App\Enums\EntityTypeCode;
+use App\Models\Entity;
 
 class ItemFilter extends DatagridFilter
 {
+    public const array COMMON = ['type', 'tags', 'locations', 'creators'];
+
     /**
      * Filters available for items
      */
@@ -18,9 +21,16 @@ class ItemFilter extends DatagridFilter
             ->add('price')
             ->add('size')
             ->add('weight')
-            ->add('is_equipped')
             ->locations()
-            ->character()
+            ->add([
+                'field' => 'creators',
+                'label' => __('items.fields.creators'),
+                'type' => 'selectMultiple',
+                'route' => route('search.entities-with-relations', $this->campaign),
+                'model' => Entity::class,
+                'multiple' => true,
+                'placeholder' => __('crud.placeholders.search'),
+            ])
             ->standardFilters();
     }
 }

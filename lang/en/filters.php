@@ -1,6 +1,20 @@
 <?php
 
 return [
+    'more' => 'More filters',
+    'match' => 'Match mode',
+    'archived' => 'Archived only',
+    'find' => 'Find a filter',
+    'relation' => 'Relation name',
+    'date' => 'Date',
+    'to' => 'End date',
+    'date_hint' => 'Enter one date for an exact match or two for a range.',
+    'groups' => [
+        'details' => 'Details',
+        'links' => 'Links',
+        'content' => 'Content',
+        'visibility' => 'Visibility',
+    ],
     'actions'   => [
         'bookmark'  => 'Bookmark this view',
     ],
