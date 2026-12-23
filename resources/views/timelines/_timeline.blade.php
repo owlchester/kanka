@@ -19,22 +19,7 @@ $loadedElements = [];
                 <x-icon class="fa-solid fa-chevron-up icon-show" />
                 <x-icon class="fa-solid fa-chevron-down icon-hide" />
 
-                @php
-                    $hasEraName = mb_trim(html_entity_decode(strip_tags((string) $era->name), ENT_QUOTES | ENT_HTML5, 'UTF-8')) !== '';
-                    $hasEraAbbreviation = mb_trim((string) $era->abbreviation) !== '';
-                @endphp
-                <span id="reader-era-name-{{ $era->id }}" data-reader-era-name>
-                    <span data-reader-era-title>
-                        @if($hasEraName)
-                            {!! $era->name !!}
-                        @else
-                            <span class="sr-only">{{ __('timelines/elements.fields.era') }} #{{ $era->id }}</span>
-                        @endif
-                    </span>
-                    @if($hasEraAbbreviation)
-                        <span data-reader-era-abbr>({{ $era->abbreviation }})</span>
-                    @endif
-                </span>
+                {!! $era->name !!} @if(!empty($era->abbreviation)) ({{ $era->abbreviation }}) @endif
 
                 <span class="text-xs">
                     {!! $era->ages()!!}
@@ -68,7 +53,7 @@ $loadedElements = [];
         </div>
     </x-box>
 
-    <ul class="timeline relative m-0 p-0 list-none @if ($era->collapsed()) hidden @endif" id="era-items-{{ $era->id }}" aria-labelledby="reader-era-name-{{ $era->id }}">
+    <ul class="timeline relative m-0 p-0 list-none @if ($era->collapsed()) hidden @endif" id="era-items-{{ $era->id }}">
     @foreach($era->orderedElements as $element)
         @php
             $position = $element->position + 1;

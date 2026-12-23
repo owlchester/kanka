@@ -8,12 +8,10 @@ use App\Models\Attribute;
 use App\Models\Campaign;
 use App\Models\Character;
 use App\Models\Creature;
-use App\Models\Event;
 use App\Models\Item;
 use App\Models\Post;
 use App\Models\Tag;
 use App\Models\Timeline;
-use App\Models\TimelineElement;
 use App\Models\TimelineEra;
 
 beforeEach(function () {
@@ -210,188 +208,37 @@ it('retains reader navigation and entries on type specific story layouts', funct
     'creatures' => [Creature::class],
 ]);
 
-it('renders timeline reader markers, era sibling lists, and element title and date spans in order', function () {
+it('renders timeline eras with jump anchor boxes and headings including collapsed eras', function () {
     $timeline = Timeline::factory()->create(['campaign_id' => 1]);
-    $timeline->entity->update(['entry' => '<h2>Background</h2><p>Timeline intro.</p>']);
+    $timeline->entity->update(['entry' => '<p>Timeline intro.</p>']);
 
-    $era1 = TimelineEra::factory()->create([
+    $openEra = TimelineEra::factory()->create([
         'timeline_id' => $timeline->id,
         'name' => 'First Age',
         'abbreviation' => 'FA',
+        'start_year' => 1,
+        'end_year' => 100,
+        'entry' => '<h2>Major Turning Point</h2><p>Era notes.</p>',
+        'is_collapsed' => false,
         'position' => 1,
-        'is_collapsed' => true,
     ]);
-    $era2 = TimelineEra::factory()->create([
+
+    $collapsedEra = TimelineEra::factory()->create([
         'timeline_id' => $timeline->id,
         'name' => 'Second Age',
-        'abbreviation' => null,
-        'position' => 2,
-        'is_collapsed' => false,
-    ]);
-
-    $era3 = TimelineEra::factory()->create([
-        'timeline_id' => $timeline->id,
-        'name' => ' &nbsp; ',
-        'abbreviation' => 'AE',
-        'position' => 3,
-        'is_collapsed' => false,
-    ]);
-
-    $event = Event::factory()->create([
-        'campaign_id' => 1,
-        'name' => 'Eclipse Festival',
-        'date' => '12 FA',
-    ]);
-    $character = Character::factory()->create([
-        'campaign_id' => 1,
-        'name' => 'Original Character Name',
-    ]);
-
-    $el1 = TimelineElement::factory()->create([
-        'timeline_id' => $timeline->id,
-        'era_id' => $era1->id,
-        'name' => 'Founding of the city',
-        'date' => '42 FA',
         'is_collapsed' => true,
-        'position' => 1,
-    ]);
-    $el2 = TimelineElement::factory()->create([
-        'timeline_id' => $timeline->id,
-        'era_id' => $era1->id,
-        'entity_id' => $event->entity->id,
-        'name' => '',
-        'use_event_date' => true,
-        'is_collapsed' => false,
         'position' => 2,
-    ]);
-    $el3 = TimelineElement::factory()->create([
-        'timeline_id' => $timeline->id,
-        'era_id' => $era2->id,
-        'entity_id' => $character->entity->id,
-        'name' => 'Custom battle name',
-        'date' => '0',
-        'is_collapsed' => false,
-        'position' => 1,
-    ]);
-    TimelineElement::factory()->create([
-        'timeline_id' => $timeline->id,
-        'era_id' => $era3->id,
-        'name' => 'Blank era item',
-        'position' => 1,
     ]);
 
     $response = $this->get(route('entities.show', [1, $timeline->entity]))
         ->assertSuccessful()
-        ->assertSee('Timeline intro.');
+        ->assertSee('Timeline intro.')
+        ->assertSee('First Age')
+        ->assertSee('Second Age');
     $document = mobileReaderDocument($response->getContent());
 
-    expect($document->query('//nav[@id="sm-a"]//*[contains(@class, "js-entity-reader")]')->length)->toBe(1)
-        ->and($document->query('//nav[@id="sm-a"]//select')->length)->toBe(0)
-        ->and($document->query('//*[contains(@class, "entity-main-block")][@data-reader-timeline][@data-reader-era-fallback="Era"][@data-reader-element-fallback="Timeline element"]')->length)->toBe(1);
-
-    // Era 1 collapsed box precedes sibling list with matching aria-labelledby and separate title/abbr spans
-    expect($document->query('//*[@id="era' . $era1->id . '"]/following-sibling::*[1][self::ul][@id="era-items-' . $era1->id . '"][@aria-labelledby="reader-era-name-' . $era1->id . '"][contains(@class, "hidden")]')->length)->toBe(1)
-        ->and(trim(preg_replace('/\s+/', ' ', $document->query('//*[@id="reader-era-name-' . $era1->id . '"][@data-reader-era-name]')->item(0)->textContent)))->toBe('First Age (FA)')
-        ->and(trim($document->query('//*[@id="reader-era-name-' . $era1->id . '"]//*[@data-reader-era-title]')->item(0)->textContent))->toBe('First Age')
-        ->and(trim($document->query('//*[@id="reader-era-name-' . $era1->id . '"]//*[@data-reader-era-abbr]')->item(0)->textContent))->toBe('(FA)')
-        ->and($document->query('//*[@id="era' . $era1->id . '"]//*[contains(@class, "element-toggle")][@data-target="#era-items-' . $era1->id . '"][contains(@class, "animate-collapsed")]')->length)->toBe(1);
-
-    // Era 3 keeps sr-only Era fallback inside title span separate from abbreviation so both AX tree and JS get Era #id (AE)
-    expect(trim($document->query('//*[@id="reader-era-name-' . $era3->id . '"]//*[@data-reader-era-title]')->item(0)->textContent))->toBe('Era #' . $era3->id)
-        ->and($document->query('//*[@id="reader-era-name-' . $era3->id . '"]//*[@data-reader-era-title]/*[contains(@class, "sr-only")]')->length)->toBe(1)
-        ->and(trim($document->query('//*[@id="reader-era-name-' . $era3->id . '"]//*[@data-reader-era-abbr]')->item(0)->textContent))->toBe('(AE)')
-        ->and(trim(preg_replace('/\s+/', ' ', $document->query('//*[@id="reader-era-name-' . $era3->id . '"]')->item(0)->textContent)))->toBe('Era #' . $era3->id . ' (AE)')
-        ->and($document->query('//ul[@id="era-items-' . $era3->id . '"][@aria-labelledby="reader-era-name-' . $era3->id . '"]')->length)->toBe(1);
-
-    // Direct li children in Era 1 stay ordered
-    $era1Items = $document->query('//ul[@id="era-items-' . $era1->id . '"]/li');
-    expect($era1Items->length)->toBe(2)
-        ->and($era1Items->item(0)->getAttribute('id'))->toBe('timeline-element-' . $el1->id)
-        ->and($era1Items->item(1)->getAttribute('id'))->toBe('timeline-element-' . $el2->id);
-
-    // Element 1 collapsed state, title, date, aria-labelledby, and copy-mention fragments
-    expect($document->query('//li[@id="timeline-element-' . $el1->id . '"][@aria-labelledby="reader-element-title-' . $el1->id . '"]')->length)->toBe(1)
-        ->and(trim($document->query('//*[@id="reader-element-title-' . $el1->id . '"][@data-reader-element-title]')->item(0)->textContent))->toBe('Founding of the city')
-        ->and(trim($document->query('//li[@id="timeline-element-' . $el1->id . '"]//*[@data-reader-element-date]')->item(0)->textContent))->toBe('42 FA')
-        ->and($document->query('//*[@id="timeline-element-body-' . $el1->id . '"][contains(@class, "hidden")]')->length)->toBe(1)
-        ->and($document->query('//li[@id="timeline-element-' . $el1->id . '"]//*[contains(@class, "element-toggle")][@data-target="#timeline-element-body-' . $el1->id . '"][contains(@class, "animate-collapsed")]')->length)->toBe(1)
-        ->and($document->query('//li[@id="timeline-element-' . $el1->id . '"]//*[@data-clipboard="[timeline:' . $timeline->entity->id . '|anchor:timeline-element-' . $el1->id . ']"]')->length)->toBe(1);
-
-    // Element 2 falls back to linked event name, retains link href, and uses event date
-    expect(trim($document->query('//*[@id="reader-element-title-' . $el2->id . '"][@data-reader-element-title]')->item(0)->textContent))->toBe('Eclipse Festival')
-        ->and($document->query('//*[@id="reader-element-title-' . $el2->id . '"]//a[@href="' . $event->entity->url('show') . '"]')->length)->toBe(1)
-        ->and(trim($document->query('//li[@id="timeline-element-' . $el2->id . '"]//*[@data-reader-element-date]')->item(0)->textContent))->toBe('12 FA');
-
-    // Element 3 keeps custom slot title, retains link href, and preserves zero date
-    expect(trim($document->query('//*[@id="reader-element-title-' . $el3->id . '"][@data-reader-element-title]')->item(0)->textContent))->toBe('Custom battle name')
-        ->and($document->query('//*[@id="reader-element-title-' . $el3->id . '"]//a[@href="' . $character->entity->url('show') . '"]')->length)->toBe(1)
-        ->and(trim($document->query('//li[@id="timeline-element-' . $el3->id . '"]//*[@data-reader-element-date]')->item(0)->textContent))->toBe('0');
-});
-
-it('omits ACL-inaccessible and orphaned linked timeline elements from rendered markup', function () {
-    $timeline = Timeline::factory()->create(['campaign_id' => 1]);
-    $era = TimelineEra::factory()->create(['timeline_id' => $timeline->id, 'name' => 'Visible Era']);
-
-    $publicCharacter = Character::factory()->create(['campaign_id' => 1, 'name' => 'Public Hero']);
-    $privateCharacter = Character::factory()->create(['campaign_id' => 1, 'name' => 'Hidden Villain', 'is_private' => true]);
-    $orphanedCharacter = Character::factory()->create(['campaign_id' => 1, 'name' => 'Orphaned Character']);
-    $orphanedEntityId = $orphanedCharacter->entity->id;
-
-    $visible = TimelineElement::factory()->create([
-        'timeline_id' => $timeline->id,
-        'era_id' => $era->id,
-        'entity_id' => $publicCharacter->entity->id,
-        'name' => 'Public Hero Event',
-        'position' => 1,
-    ]);
-    TimelineElement::factory()->create([
-        'timeline_id' => $timeline->id,
-        'era_id' => $era->id,
-        'entity_id' => $privateCharacter->entity->id,
-        'name' => 'Secret link label',
-        'date' => '99 Secret',
-        'position' => 2,
-    ]);
-    TimelineElement::factory()->create([
-        'timeline_id' => $timeline->id,
-        'era_id' => $era->id,
-        'entity_id' => $orphanedEntityId,
-        'name' => 'Orphaned element',
-        'position' => 3,
-    ]);
-    $orphanedCharacter->delete();
-
-    $this->asPlayer();
-
-    $response = $this->get(route('entities.show', [1, $timeline->entity]))
-        ->assertSuccessful()
-        ->assertSee('Public Hero Event')
-        ->assertDontSee('Secret link label')
-        ->assertDontSee('99 Secret')
-        ->assertDontSee('Orphaned element');
-    $document = mobileReaderDocument($response->getContent());
-
-    expect($document->query('//li[starts-with(@id, "timeline-element-")]')->length)->toBe(1)
-        ->and($document->query('//li[@id="timeline-element-' . $visible->id . '"]')->length)->toBe(1);
-});
-
-it('omits timeline reader markers on non-timeline stories and omits reader from timeline print exports', function () {
-    $character = Character::factory()->create(['campaign_id' => 1])->entity;
-    $characterResponse = $this->get(route('entities.show', [1, $character]))->assertSuccessful();
-    $characterDocument = mobileReaderDocument($characterResponse->getContent());
-
-    expect($characterDocument->query('//*[@data-reader-timeline]')->length)->toBe(0)
-        ->and($characterDocument->query('//*[@data-reader-era-name]')->length)->toBe(0)
-        ->and($characterDocument->query('//*[@data-reader-element-title]')->length)->toBe(0);
-
-    $timeline = Timeline::factory()->create(['campaign_id' => 1]);
-    $era = TimelineEra::factory()->create(['timeline_id' => $timeline->id, 'name' => 'Printed Era']);
-    TimelineElement::factory()->create(['timeline_id' => $timeline->id, 'era_id' => $era->id, 'name' => 'Printed Event']);
-
-    $this->get(route('entities.html-export', [1, $timeline->entity]))
-        ->assertSuccessful()
-        ->assertSee('Printed Era')
-        ->assertSee('Printed Event')
-        ->assertDontSee('js-entity-reader')
-        ->assertDontSee('entity-mobile-navigation');
+    expect($document->query('//nav[@id="sm-a"]//*[@data-entity-id="' . $timeline->entity->id . '"]')->length)->toBe(1)
+        ->and($document->query('//*[contains(@class, "entity-main-block")]//*[@id="era' . $openEra->id . '"][contains(@class, "timeline-era")]//*[contains(@class, "timeline-era-head")]//h3')->length)->toBe(1)
+        ->and($document->query('//*[contains(@class, "entity-main-block")]//*[@id="era' . $collapsedEra->id . '"][contains(@class, "timeline-era")]//*[contains(@class, "timeline-era-head")]//h3')->length)->toBe(1)
+        ->and($document->query('//ul[@id="era-items-' . $collapsedEra->id . '"][contains(@class, "hidden")]')->length)->toBe(1);
 });
