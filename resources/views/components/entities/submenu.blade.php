@@ -73,7 +73,6 @@
                  'close' => __('Close dialog'),
                  'jump' => __('Jump to article'),
                  'onPage' => __('On this page - jump to article'),
-                 'story' => __('crud.tabs.overview'),
              ]) }}"
              data-entity-id="{{ $entity->id }}"></div>
     </nav>

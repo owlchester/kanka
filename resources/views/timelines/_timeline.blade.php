@@ -12,29 +12,14 @@ $loadedElements = [];
     $position = 1;
     @endphp
 
-    <x-box class="flex gap-2 flex-col p-4 timeline-era post entity-note" :padding="0" id="era{{ $era->id }}" data-word-count="{{ $era->words }}">
+    <x-box class="flex gap-2 flex-col p-4 timeline-era post entity-note" :padding="0" id="era{{ $era->id }}" data-word-count="{{ $era->words }}" data-reader-section>
         <div class="timeline-era-head flex gap-2 items-center">
-            <h3 class="grow cursor-pointer flex gap-2 items-center element-toggle text-base m-0 {{ $era->collapsed() ? 'animate-collapsed' : null }}" data-animate="collapse" data-target="#era-items-{{ $era->id }}">
+            <h3 class="grow cursor-pointer flex gap-2 items-center element-toggle text-base m-0 {{ $era->collapsed() ? 'animate-collapsed' : null }}" data-animate="collapse" data-target="#era-items-{{ $era->id }}" data-reader-section-title>
 
                 <x-icon class="fa-solid fa-chevron-up icon-show" />
                 <x-icon class="fa-solid fa-chevron-down icon-hide" />
 
-                @php
-                    $hasEraName = mb_trim(html_entity_decode(strip_tags((string) $era->name), ENT_QUOTES | ENT_HTML5, 'UTF-8')) !== '';
-                    $hasEraAbbreviation = mb_trim((string) $era->abbreviation) !== '';
-                @endphp
-                <span id="reader-era-name-{{ $era->id }}" data-reader-era-name>
-                    <span data-reader-era-title>
-                        @if($hasEraName)
-                            {!! $era->name !!}
-                        @else
-                            <span class="sr-only">{{ __('timelines/elements.fields.era') }} #{{ $era->id }}</span>
-                        @endif
-                    </span>
-                    @if($hasEraAbbreviation)
-                        <span data-reader-era-abbr>({{ $era->abbreviation }})</span>
-                    @endif
-                </span>
+                {!! $era->name !!} @if(!empty($era->abbreviation)) ({{ $era->abbreviation }}) @endif
 
                 <span class="text-xs">
                     {!! $era->ages()!!}
@@ -62,13 +47,13 @@ $loadedElements = [];
                 @endcan
             </div>
         </div>
-        <div class="timeline-era-body entity-content">
+        <div class="timeline-era-body entity-content" data-reader-section-body>
             {!! Mentions::mapAny($era)  !!}
             <x-word-count :count="$era->words" />
         </div>
     </x-box>
 
-    <ul class="timeline relative m-0 p-0 list-none @if ($era->collapsed()) hidden @endif" id="era-items-{{ $era->id }}" aria-labelledby="reader-era-name-{{ $era->id }}">
+    <ul class="timeline relative m-0 p-0 list-none @if ($era->collapsed()) hidden @endif" id="era-items-{{ $era->id }}">
     @foreach($era->orderedElements as $element)
         @php
             $position = $element->position + 1;

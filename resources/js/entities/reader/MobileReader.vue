@@ -10,18 +10,13 @@
         @click="openDetails"
     >{{ labels.details }}</button>
 
-    <div v-if="showJump" class="basis-full min-w-0 max-w-full pt-1">
+    <div v-if="sections.length > 1" class="basis-full min-w-0 max-w-full pt-1">
         <label class="sr-only" :for="jumpId">{{ labels.jump }}</label>
         <select :id="jumpId" class="w-full max-w-full min-w-0 min-h-11! text-base truncate" :aria-label="labels.jump" @change="jump">
             <option value="">{{ labels.onPage }}</option>
             <option v-for="section in sections" :key="section.id" :value="section.id">
                 {{ section.nested ? '↳ ' : '' }}{{ section.label }}
             </option>
-            <optgroup v-for="group in timelineGroups" :key="group.id" :label="group.label">
-                <option v-for="element in group.elements" :key="element.id" :value="element.id">
-                    {{ element.label }}
-                </option>
-            </optgroup>
         </select>
     </div>
 
@@ -50,8 +45,8 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
-import { collectSections, collectTimelineGroups, findTimelineElement, readHash, resolveHashTarget, scrollToSection } from './navigation';
+import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { collectSections, readHash, scrollToSection } from './navigation';
 
 const props = defineProps({
     root: { type: Object, required: true },
@@ -75,14 +70,10 @@ const detailsButton = ref(null);
 const hasDetails = ref(false);
 const isOpen = ref(false);
 const sections = ref([]);
-const timelineGroups = ref([]);
-const hasTimelineElements = computed(() => timelineGroups.value.some((group) => group.elements.length > 0));
-const showJump = computed(() => sections.value.length > 1 || hasTimelineElements.value);
 let observer;
 let resizeObserver;
 let frame;
-let currentHash = window.location.hash;
-let pendingHash = readHash(currentHash);
+let pendingHash = readHash(window.location.hash);
 let printing = false;
 const tooltipParents = new Map();
 
@@ -164,19 +155,15 @@ const visitHash = () => {
         pendingHash = null;
         return;
     }
-    const target = resolveHashTarget(story, id, {
-        kind: history.state?.readerTargetKind ?? null,
-        mobile: mobile.matches,
-    });
+    const target = document.getElementById(id);
     if (target && story?.contains(target)) {
-        scrollToSection(target, { revealTimeline: mobile.matches });
+        scrollToSection(target);
         pendingHash = null;
     }
 };
 
 const refreshSections = () => {
-    sections.value = collectSections(story, props.labels.story);
-    timelineGroups.value = collectTimelineGroups(story);
+    sections.value = collectSections(story);
     nextTick(visitHash);
 };
 
@@ -187,42 +174,18 @@ const scheduleRefresh = () => {
 
 const onHashChange = () => {
     closeDetails(false);
-    currentHash = window.location.hash;
-    pendingHash = readHash(currentHash);
+    pendingHash = readHash(window.location.hash);
     visitHash();
 };
 
-const onPopState = () => {
-    // Entries for a timeline row and an article heading can share a fragment.
-    // Changed fragments are handled by hashchange.
-    if (currentHash && currentHash === window.location.hash) {
-        onHashChange();
-    }
-};
-
 const jump = (event) => {
-    const select = event.target;
-    const id = select.value;
-    const selectedOption = select.selectedOptions?.[0] ?? select.options?.[select.selectedIndex];
-    const isTimelineOption = selectedOption?.parentElement?.tagName === 'OPTGROUP';
-    const target = isTimelineOption
-        ? findTimelineElement(story, id)
-        : document.getElementById(id);
-
+    const id = event.target.value;
+    const target = document.getElementById(id);
     if (target && story?.contains(target)) {
-        const baseState = history.state && typeof history.state === 'object' && !Array.isArray(history.state)
-            ? history.state
-            : {};
-        history.pushState(
-            { ...baseState, readerTargetKind: isTimelineOption ? 'timeline' : 'section' },
-            '',
-            `#${encodeURIComponent(id)}`,
-        );
-        currentHash = window.location.hash;
-        pendingHash = null;
-        scrollToSection(target, { revealTimeline: isTimelineOption || mobile.matches });
+        history.pushState(history.state, '', `#${encodeURIComponent(id)}`);
+        scrollToSection(target);
     }
-    select.value = '';
+    event.target.value = '';
 };
 
 const onOutsideClick = (event) => {
@@ -289,7 +252,6 @@ onMounted(() => {
     document.addEventListener('click', onOutsideClick, true);
     document.addEventListener('keydown', onKeydown);
     window.addEventListener('hashchange', onHashChange);
-    window.addEventListener('popstate', onPopState);
     window.addEventListener('beforeprint', beforePrint);
     window.addEventListener('afterprint', afterPrint);
 });
@@ -312,7 +274,6 @@ onBeforeUnmount(() => {
     document.removeEventListener('click', onOutsideClick, true);
     document.removeEventListener('keydown', onKeydown);
     window.removeEventListener('hashchange', onHashChange);
-    window.removeEventListener('popstate', onPopState);
     window.removeEventListener('beforeprint', beforePrint);
     window.removeEventListener('afterprint', afterPrint);
 });
