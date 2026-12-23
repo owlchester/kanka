@@ -487,3 +487,80 @@ it('uses the campaign visibility and correct audience label for new inventory en
 
     expect($owner->inventories()->where('created_by', auth()->id())->where('visibility_id', Visibility::Self)->count())->toBe(2);
 });
+
+it('strips html from position across reorder, section rename, bulk move, and generate', function () {
+    $this->asUser()->withCampaign();
+    $campaign = Campaign::findOrFail(1);
+    $owner = Character::factory()->create(['campaign_id' => $campaign->id])->entity;
+    $item = Item::factory()->create(['campaign_id' => $campaign->id]);
+
+    $row = Inventory::create(['entity_id' => $owner->id, 'name' => 'Compass', 'position' => 'Pack']);
+
+    $this->postJson(route('entities.inventory.api.reorder', [$campaign, $owner]), [
+        'items' => [['id' => $row->id, 'position' => '<b>Belt</b>', 'sort_order' => 1]],
+    ])->assertSuccessful();
+    expect($row->fresh()->position)->toBe('Belt');
+
+    $this->patchJson(route('entities.inventory.api.sections.rename', [$campaign, $owner]), [
+        'from' => 'Belt',
+        'to' => '<script>alert(1)</script>Pouch',
+    ])->assertSuccessful()->assertJsonPath('data.to', 'alert(1)Pouch');
+    expect($row->fresh()->position)->toBe('alert(1)Pouch');
+
+    $this->postJson(route('entities.inventory.api.bulk', [$campaign, $owner]), [
+        'action' => 'move',
+        'ids' => [$row->id],
+        'position' => '<em>Satchel</em>',
+    ])->assertSuccessful();
+    expect($row->fresh()->position)->toBe('Satchel');
+
+    $this->postJson(route('entities.inventory.api.generate', [$campaign, $owner]), [
+        'position' => '<i>Loot</i>',
+        'preview_items' => [['item_id' => $item->id, 'amount' => 1]],
+    ])->assertSuccessful()->assertJsonPath('data.items.0.position', 'Loot');
+});
+
+it('rejects cross-campaign images and tags, clears image override on promote, and sets created_by on copy', function () {
+    $this->asUser()->withCampaign();
+    $campaign = Campaign::findOrFail(1);
+    $otherCampaign = Campaign::factory()->create();
+    $owner = Character::factory()->create(['campaign_id' => $campaign->id])->entity;
+    $target = Character::factory()->create(['campaign_id' => $campaign->id])->entity;
+
+    $foreignImage = Image::factory()->create(['campaign_id' => $otherCampaign->id]);
+    $foreignTag = Tag::factory()->create(['campaign_id' => $otherCampaign->id]);
+
+    $this->postJson(route('entities.inventory.api.store', [$campaign, $owner]), [
+        'name' => 'Relic',
+        'image_uuid' => $foreignImage->id,
+    ])->assertUnprocessable()->assertJsonValidationErrors('image_uuid');
+
+    $this->postJson(route('entities.inventory.api.generate', [$campaign, $owner]), [
+        'item_amount' => 1,
+        'tags' => [$foreignTag->id],
+        'preview' => true,
+    ])->assertUnprocessable()->assertJsonValidationErrors('tags.0');
+
+    // Promoting clears image_uuid on the inventory row after copying it to the promoted item
+    $localImage = Image::factory()->create(['campaign_id' => $campaign->id]);
+    $custom = Inventory::create([
+        'entity_id' => $owner->id,
+        'name' => 'Gilded Mirror',
+        'image_uuid' => $localImage->id,
+    ]);
+    $this->postJson(route('entities.inventory.api.promote', [$campaign, $owner, $custom]))
+        ->assertSuccessful();
+    $custom->refresh();
+    expect($custom->image_uuid)->toBeNull()
+        ->and($custom->item->entity->image_uuid)->toBe($localImage->id);
+
+    // Copying sets created_by to the copying user rather than keeping another creator
+    $custom->forceFill(['created_by' => null])->saveQuietly();
+    $this->postJson(route('entities.inventory.api.copy', [$campaign, $target]), [
+        'entity_id' => $owner->id,
+    ])->assertSuccessful();
+
+    $copied = Inventory::where('entity_id', $target->id)->first();
+    expect($copied)->not->toBeNull()
+        ->and($copied->created_by)->toBe(auth()->id());
+});

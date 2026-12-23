@@ -5,7 +5,7 @@
             drawer
             :title="t('workspace.inspector.title')"
             :close-label="t('workspace.dock.close')"
-            :busy="promoting"
+            :busy="promoting || deleting"
             @close="$emit('close')"
         >
             <template #status>
@@ -100,7 +100,7 @@
                                 min="0"
                                 max="1000000000"
                                 class="w-full"
-                                @change="savePatch({ amount: Math.max(0, Number(form.amount || 0)) })"
+                                @change="saveAmount"
                             />
                         </div>
                         <div class="flex flex-col gap-1">
@@ -109,7 +109,7 @@
                                 v-model="form.charges"
                                 type="text"
                                 maxlength="45"
-                                placeholder="3/5"
+                                :placeholder="t('workspace.placeholders.charges')"
                                 class="w-full"
                                 @change="savePatch({ charges: form.charges })"
                             />
@@ -156,7 +156,7 @@
                                 type="text"
                                 maxlength="45"
                                 class="w-full"
-                                :placeholder="item.item?.price || '50 gp'"
+                                :placeholder="item.item?.price || t('workspace.placeholders.price')"
                                 @change="savePatch({ price: form.price })"
                             />
                         </div>
@@ -167,14 +167,14 @@
                                 type="text"
                                 maxlength="45"
                                 class="w-full"
-                                :placeholder="item.item?.weight || '2 lb'"
+                                :placeholder="item.item?.weight || t('workspace.placeholders.weight')"
                                 @change="savePatch({ weight: form.weight })"
                             />
                         </div>
                     </div>
 
                     <!-- Linked object picker -->
-                    <div class="flex flex-col gap-1 relative" v-click-outside="() => (objectDropdown = false)">
+                    <div class="flex flex-col gap-1" v-click-outside="() => (objectDropdown = false)">
                         <div class="flex items-center justify-between">
                             <label class="text-xs font-semibold uppercase tracking-wide text-neutral-content">{{ t('workspace.fields.linked_object') }}</label>
                             <button
@@ -194,24 +194,33 @@
                             @input="searchObjects"
                         />
                         <div
-                            v-if="objectDropdown && objectResults.length > 0"
-                            class="absolute left-0 right-0 top-full mt-1 z-30 rounded-xl bg-base-100 shadow-xl max-h-44 overflow-y-auto p-1"
+                            v-if="searchingObjects || objectDropdown"
+                            class="rounded-xl bg-base-200/70 max-h-40 overflow-y-auto p-1 flex flex-col gap-0.5"
                         >
-                            <button
-                                v-for="obj in objectResults"
-                                :key="obj.id"
-                                type="button"
-                                class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-base-200 flex items-center gap-2 text-sm cursor-pointer"
-                                @click="linkObject(obj)"
-                            >
-                                <img v-if="obj.image" :src="obj.image" class="w-5 h-5 rounded-full object-cover" alt="" />
-                                <span class="truncate">{{ obj.name }}</span>
-                            </button>
+                            <div v-if="searchingObjects" role="status" class="px-2.5 py-1.5 text-xs text-neutral-content flex items-center gap-2">
+                                <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                                <span>{{ t('workspace.loading') }}</span>
+                            </div>
+                            <template v-else-if="objectResults.length > 0">
+                                <button
+                                    v-for="obj in objectResults"
+                                    :key="obj.id"
+                                    type="button"
+                                    class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-base-100 flex items-center gap-2 text-sm cursor-pointer"
+                                    @click="linkObject(obj)"
+                                >
+                                    <img v-if="obj.image" :src="obj.image" class="w-5 h-5 rounded-full object-cover" alt="" />
+                                    <span class="truncate">{{ obj.name }}</span>
+                                </button>
+                            </template>
+                            <p v-else class="px-2.5 py-1.5 text-xs text-neutral-content">
+                                {{ t('workspace.search_no_results') }}
+                            </p>
                         </div>
                     </div>
 
                     <!-- Custom Image picker -->
-                    <div class="flex flex-col gap-1 relative" v-click-outside="() => (imageDropdown = false)">
+                    <div class="flex flex-col gap-1" v-click-outside="() => (imageDropdown = false)">
                         <div class="flex items-center justify-between">
                             <label class="text-xs font-semibold uppercase tracking-wide text-neutral-content">{{ t('workspace.fields.image') }}</label>
                             <button
@@ -231,19 +240,28 @@
                             @input="searchImages"
                         />
                         <div
-                            v-if="imageDropdown && imageResults.length > 0"
-                            class="absolute left-0 right-0 top-full mt-1 z-30 rounded-xl bg-base-100 shadow-xl max-h-44 overflow-y-auto p-1"
+                            v-if="searchingImages || imageDropdown"
+                            class="rounded-xl bg-base-200/70 max-h-40 overflow-y-auto p-1 flex flex-col gap-0.5"
                         >
-                            <button
-                                v-for="img in imageResults"
-                                :key="img.id"
-                                type="button"
-                                class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-base-200 flex items-center gap-2 text-sm cursor-pointer"
-                                @click="pickImage(img)"
-                            >
-                                <img v-if="img.image" :src="img.image" class="w-6 h-6 rounded object-cover" alt="" />
-                                <span class="truncate">{{ img.text }}</span>
-                            </button>
+                            <div v-if="searchingImages" role="status" class="px-2.5 py-1.5 text-xs text-neutral-content flex items-center gap-2">
+                                <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                                <span>{{ t('workspace.loading') }}</span>
+                            </div>
+                            <template v-else-if="imageResults.length > 0">
+                                <button
+                                    v-for="img in imageResults"
+                                    :key="img.id"
+                                    type="button"
+                                    class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-base-100 flex items-center gap-2 text-sm cursor-pointer"
+                                    @click="pickImage(img)"
+                                >
+                                    <img v-if="img.image" :src="img.image" class="w-6 h-6 rounded object-cover" alt="" />
+                                    <span class="truncate">{{ img.text }}</span>
+                                </button>
+                            </template>
+                            <p v-else class="px-2.5 py-1.5 text-xs text-neutral-content">
+                                {{ t('workspace.search_no_results') }}
+                            </p>
                         </div>
                     </div>
 
@@ -290,10 +308,10 @@
                 </template>
 
                 <!-- Linked Object Parsed Entry -->
-                <div v-if="item.item && (loadingDetail || (hasVisibleParsedEntry && (item.copy_item_entry || !canManage)))" class="bg-base-200/50 rounded-xl p-3 flex flex-col gap-2">
+                <div v-if="item.item && ((loadingDetail && item.has_item_entry && (item.copy_item_entry || !canManage)) || (hasVisibleParsedEntry && (item.copy_item_entry || !canManage)))" class="bg-base-200/50 rounded-xl p-3 flex flex-col gap-2">
                     <div v-if="loadingDetail" class="text-xs text-neutral-content flex items-center gap-2">
                         <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
-                        <span>...</span>
+                        <span>{{ t('workspace.loading') }}</span>
                     </div>
                     <div v-else-if="item.parsed_entry" class="prose prose-sm max-w-none" v-html="item.parsed_entry"></div>
                 </div>
@@ -313,6 +331,32 @@
                     <button type="submit" class="btn2 btn-primary btn-sm" :disabled="promoting || saving">{{ t('workspace.inspector.promote') }}</button>
                 </div>
             </form>
+            <div v-else-if="confirmingDelete" class="p-4 flex flex-col gap-3 text-sm shrink-0">
+                <p class="rounded-lg bg-error/10 p-3 text-sm" role="status">
+                    {{ t('workspace.inspector.delete_confirm', { name: item.display_name }) }}
+                </p>
+                <p v-if="deleteError" role="alert" class="text-error-content">{{ deleteError }}</p>
+                <div class="flex justify-end gap-2">
+                    <button
+                        ref="cancelDeleteBtn"
+                        type="button"
+                        class="btn2 btn-outline btn-sm"
+                        :disabled="deleting"
+                        @click="confirmingDelete = false; deleteError = ''"
+                    >
+                        {{ t('workspace.inspector.cancel') }}
+                    </button>
+                    <button
+                        type="button"
+                        class="btn2 btn-error btn-sm"
+                        :disabled="deleting || saving"
+                        @click="executeDelete"
+                    >
+                        <i v-if="deleting" class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                        <span>{{ t('workspace.inspector.delete') }}</span>
+                    </button>
+                </div>
+            </div>
             <div v-else-if="canManage" class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-2">
                     <button type="button" class="btn2 btn-outline btn-sm" @click="$emit('transfer', item)">
@@ -332,7 +376,7 @@
                     </button>
                 </div>
 
-                <button type="button" class="btn2 btn-outline btn-error btn-sm" @click="confirmDelete">
+                <button type="button" class="btn2 btn-outline btn-error btn-sm" @click="requestDelete">
                     <i class="fa-regular fa-trash" aria-hidden="true"></i>
                     <span>{{ t('workspace.inspector.delete') }}</span>
                 </button>
@@ -343,7 +387,7 @@
 
 <script setup>
 import InventoryDialog from './InventoryDialog.vue';
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue';
 import InventoryArt from './InventoryArt.vue';
 import ChargeMeter from './ChargeMeter.vue';
 
@@ -357,10 +401,11 @@ const props = defineProps({
     loadingDetail: { type: Boolean, default: false },
     onUpdate: { type: Function, required: true },
     onPromote: { type: Function, required: true },
+    onDelete: { type: Function, required: true },
     t: { type: Function, required: true },
 });
 
-const emit = defineEmits(['close', 'delete', 'transfer', 'use-one']);
+const emit = defineEmits(['close', 'transfer', 'use-one']);
 
 const saving = ref(false);
 const saved = ref(false);
@@ -369,11 +414,19 @@ const promoting = ref(false);
 const confirming = ref(false);
 const includeDescription = ref(false);
 const promotionError = ref('');
+const confirmingDelete = ref(false);
+const deleting = ref(false);
+const deleteError = ref('');
+const cancelDeleteBtn = ref(null);
 
 watch(() => props.item?.id, () => {
     confirming.value = false;
+    confirmingDelete.value = false;
+    deleteError.value = '';
     saved.value = false;
     saveError.value = '';
+    clearObjectSearch();
+    clearImageSearch();
 });
 
 const form = reactive({
@@ -392,14 +445,42 @@ const form = reactive({
 const objectQuery = ref('');
 const objectResults = ref([]);
 const objectDropdown = ref(false);
+const searchingObjects = ref(false);
 
 const imageQuery = ref('');
 const imageResults = ref([]);
 const imageDropdown = ref(false);
+const searchingImages = ref(false);
 
 let savedTimer = null;
 let objectTimer = null;
+let objectAbort = null;
 let imageTimer = null;
+let imageAbort = null;
+
+function clearObjectSearch() {
+    clearTimeout(objectTimer);
+    objectAbort?.abort();
+    objectAbort = null;
+    searchingObjects.value = false;
+    objectResults.value = [];
+    objectDropdown.value = false;
+}
+
+function clearImageSearch() {
+    clearTimeout(imageTimer);
+    imageAbort?.abort();
+    imageAbort = null;
+    searchingImages.value = false;
+    imageResults.value = [];
+    imageDropdown.value = false;
+}
+
+onBeforeUnmount(() => {
+    clearTimeout(savedTimer);
+    clearObjectSearch();
+    clearImageSearch();
+});
 
 watch(
     () => props.item,
@@ -453,58 +534,91 @@ async function savePatch(patch) {
     }
 }
 
+function saveAmount() {
+    const clamped = Math.min(1_000_000_000, Math.max(0, Math.trunc(Number(form.amount)) || 0));
+    form.amount = clamped;
+    savePatch({ amount: clamped });
+}
+
 function searchObjects() {
-    clearTimeout(objectTimer);
+    clearObjectSearch();
     const term = objectQuery.value.trim();
     if (!term || !props.urls.search_items) {
-        objectResults.value = [];
-        objectDropdown.value = false;
         return;
     }
     objectTimer = setTimeout(async () => {
+        const controller = new AbortController();
+        objectAbort = controller;
+        searchingObjects.value = true;
         try {
-            const { data } = await window.axios.get(props.urls.search_items, { params: { q: term } });
+            const { data } = await window.axios.get(props.urls.search_items, {
+                params: { q: term },
+                signal: controller.signal,
+            });
+            if (controller.signal.aborted) return;
             objectResults.value = Array.isArray(data?.results) ? data.results : (Array.isArray(data) ? data : []);
             objectDropdown.value = true;
         } catch {
-            objectResults.value = [];
+            if (!controller.signal.aborted) {
+                objectResults.value = [];
+                objectDropdown.value = true;
+            }
+        } finally {
+            if (objectAbort === controller) {
+                objectAbort = null;
+                searchingObjects.value = false;
+            }
         }
     }, 200);
 }
 
 async function linkObject(obj) {
-    objectDropdown.value = false;
+    clearObjectSearch();
     objectQuery.value = obj.name;
     await savePatch({ item_id: obj.id });
 }
 
 async function unlinkObject() {
     const fallbackName = form.name.trim() || props.item.display_name;
+    clearObjectSearch();
     objectQuery.value = '';
     await savePatch({ item_id: null, name: fallbackName.slice(0, 45) });
 }
 
 function searchImages() {
-    clearTimeout(imageTimer);
+    clearImageSearch();
     const term = imageQuery.value.trim();
     if (!term || !props.urls.search_images) {
-        imageResults.value = [];
-        imageDropdown.value = false;
         return;
     }
     imageTimer = setTimeout(async () => {
+        const controller = new AbortController();
+        imageAbort = controller;
+        searchingImages.value = true;
         try {
-            const { data } = await window.axios.get(props.urls.search_images, { params: { q: term } });
+            const { data } = await window.axios.get(props.urls.search_images, {
+                params: { q: term },
+                signal: controller.signal,
+            });
+            if (controller.signal.aborted) return;
             imageResults.value = Array.isArray(data?.results) ? data.results : (Array.isArray(data) ? data : []);
             imageDropdown.value = true;
         } catch {
-            imageResults.value = [];
+            if (!controller.signal.aborted) {
+                imageResults.value = [];
+                imageDropdown.value = true;
+            }
+        } finally {
+            if (imageAbort === controller) {
+                imageAbort = null;
+                searchingImages.value = false;
+            }
         }
     }, 200);
 }
 
 async function pickImage(img) {
-    imageDropdown.value = false;
+    clearImageSearch();
     imageQuery.value = img.text;
     await savePatch({ image_uuid: img.id });
 }
@@ -522,10 +636,25 @@ async function confirmPromote() {
     }
 }
 
-function confirmDelete() {
+async function requestDelete() {
     if (!props.item) return;
-    if (window.confirm(props.t('workspace.inspector.delete_confirm', { name: props.item.display_name }))) {
-        emit('delete', props.item.id);
+    deleteError.value = '';
+    confirmingDelete.value = true;
+    await nextTick();
+    cancelDeleteBtn.value?.focus();
+}
+
+async function executeDelete() {
+    if (!props.item || deleting.value) return;
+    deleting.value = true;
+    deleteError.value = '';
+    try {
+        await props.onDelete(props.item.id);
+        confirmingDelete.value = false;
+    } catch (err) {
+        deleteError.value = err?.response?.data?.message || props.t('workspace.errors.save');
+    } finally {
+        deleting.value = false;
     }
 }
 </script>

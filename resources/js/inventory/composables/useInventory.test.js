@@ -66,3 +66,61 @@ test('icons prefer Object metadata and fall back to the item name', () => {
     assert.match(inventoryIcon({ item: { tags: [{ name: 'Scrolls' }] } }), /scroll-unfurled/);
     assert.match(inventoryIcon({ name: 'Spring' }), /treasure-chest/);
 });
+
+test('deleteSection clears removed ids from selectedIds and renameSection skips API for empty virtual sections', async context => {
+    const previous = globalThis.window;
+    context.after(() => { globalThis.window = previous; });
+    const calls = [];
+    globalThis.window = {
+        axios: {
+            delete: async (url, config) => {
+                calls.push({ method: 'delete', url, config });
+                return { data: { data: { deleted: 1 } } };
+            },
+            patch: async (url, payload) => {
+                calls.push({ method: 'patch', url, payload });
+                return { data: { data: { updated: 0, to: payload.to } } };
+            },
+        },
+    };
+
+    const inventory = useInventory('/inventory', 1);
+    inventory.urls.value = { sections_delete: '/sections', sections_rename: '/sections/rename' };
+    inventory.items.value = [
+        { id: 10, display_name: 'Torch', amount: 1, position: 'Pack' },
+        { id: 11, display_name: 'Rope', amount: 1, position: 'Belt' },
+    ];
+    inventory.selectedIds.value = [10, 11];
+
+    inventory.addVirtualSection('Empty Pouch');
+    const renamed = await inventory.renameSection('Empty Pouch', 'Spare Pouch');
+    assert.equal(renamed, true);
+    assert.equal(calls.length, 0);
+
+    const deleted = await inventory.deleteSection('Pack');
+    assert.equal(deleted, true);
+    assert.deepEqual(inventory.selectedIds.value, [11]);
+    assert.deepEqual(inventory.items.value.map(i => i.id), [11]);
+});
+
+test('bulkAction notifies and returns null on failure instead of throwing', async context => {
+    const previous = globalThis.window;
+    context.after(() => { globalThis.window = previous; });
+    const toasts = [];
+    globalThis.window = {
+        showToast: (msg, type) => toasts.push({ msg, type }),
+        axios: {
+            post: async () => {
+                throw { response: { data: { message: 'Forbidden' } } };
+            },
+        },
+    };
+
+    const inventory = useInventory('/inventory', 1);
+    inventory.urls.value = { bulk: '/bulk' };
+    inventory.selectedIds.value = [1];
+
+    const result = await inventory.bulkAction('delete');
+    assert.equal(result, null);
+    assert.deepEqual(toasts, [{ msg: 'Forbidden', type: 'error' }]);
+});

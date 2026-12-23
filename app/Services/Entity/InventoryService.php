@@ -200,7 +200,7 @@ class InventoryService
 
     private function position(?string $position): ?string
     {
-        $position = mb_trim($position ?? '');
+        $position = mb_trim(strip_tags($position ?? ''));
 
         return $position === '' ? null : $position;
     }

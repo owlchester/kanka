@@ -2,7 +2,7 @@
     <Teleport to="body">
         <div
             ref="dockRootRef"
-            class="fixed text-base-content bottom-[calc(var(--mobile-navigation-height,0px)+0.5rem)] md:bottom-[var(--sidebar-inset,1rem)] left-1/2 -translate-x-1/2 z-50 flex w-[calc(100%-1rem)] max-w-[calc(100%-1rem)] flex-col items-center gap-2 pointer-events-none sm:w-max"
+            class="fixed text-base-content bottom-[calc(var(--mobile-navigation-height,0px)+0.5rem)] md:bottom-[var(--sidebar-inset,1rem)] left-1/2 -translate-x-1/2 z-820 flex w-[calc(100%-1rem)] max-w-[calc(100%-1rem)] flex-col items-center gap-2 pointer-events-none sm:w-max"
         >
             <!-- MODE A: Bulk Selection Mode -->
             <template v-if="selectedCount > 0 && canManage">
@@ -81,6 +81,38 @@
                     </div>
                 </div>
 
+                <!-- Upward Bulk Delete Confirmation Popover -->
+                <div
+                    v-if="deleteOpen"
+                    :id="`dock-delete-${entityId}`"
+                    role="alertdialog"
+                    class="pointer-events-auto w-72 max-w-full bg-base-100 rounded-2xl shadow-2xl p-3.5 flex flex-col gap-3 text-sm"
+                >
+                    <p class="rounded-lg bg-error/10 p-2.5 text-sm">
+                        {{ t('workspace.bulk.delete_confirm', { count: selectedCount }) }}
+                    </p>
+                    <div class="flex justify-end gap-1.5">
+                        <button
+                            ref="deleteCancelBtn"
+                            type="button"
+                            class="btn2 btn-outline btn-xs"
+                            :disabled="deletingBulk"
+                            @click="closeAllPopovers(true)"
+                        >
+                            {{ t('workspace.inspector.cancel') }}
+                        </button>
+                        <button
+                            type="button"
+                            class="btn2 btn-error btn-xs"
+                            :disabled="deletingBulk"
+                            @click="executeBulkDelete"
+                        >
+                            <i v-if="deletingBulk" class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                            <span>{{ t('workspace.bulk.delete') }}</span>
+                        </button>
+                    </div>
+                </div>
+
                 <!-- Bulk Dock Pill -->
                 <div class="pointer-events-auto bg-base-100 rounded-2xl shadow-2xl px-2 sm:px-3 py-2 flex items-center gap-1.5 flex-wrap justify-center">
                     <span class="rounded-full bg-primary text-primary-content px-2.5 py-0.5 text-xs font-semibold tabular-nums">
@@ -94,8 +126,8 @@
 
                     <button
                         type="button"
-                        class="btn2 btn-outline btn-sm"
-                        :class="moveOpen ? 'btn-primary' : ''"
+                        class="btn2 btn-sm"
+                        :class="moveOpen ? 'btn-primary' : 'btn-outline'"
                         :aria-expanded="moveOpen"
                         :aria-controls="moveOpen ? `dock-move-${entityId}` : undefined"
                         @click="togglePopover('move', $event.currentTarget)"
@@ -106,8 +138,8 @@
 
                     <button
                         type="button"
-                        class="btn2 btn-outline btn-sm"
-                        :class="moreOpen ? 'btn-primary' : ''"
+                        class="btn2 btn-sm"
+                        :class="moreOpen ? 'btn-primary' : 'btn-outline'"
                         :aria-label="t('workspace.dock.actions')"
                         :aria-expanded="moreOpen"
                         :aria-controls="moreOpen ? `dock-more-${entityId}` : undefined"
@@ -118,10 +150,13 @@
 
                     <button
                         type="button"
-                        class="btn2 btn-outline btn-error btn-sm"
+                        class="btn2 btn-sm"
+                        :class="deleteOpen ? 'btn-error' : 'btn-outline btn-error'"
                         v-tippy="t('workspace.bulk.delete')"
                         :aria-label="t('workspace.bulk.delete')"
-                        @click="confirmBulkDelete"
+                        :aria-expanded="deleteOpen"
+                        :aria-controls="deleteOpen ? `dock-delete-${entityId}` : undefined"
+                        @click="togglePopover('delete', $event.currentTarget)"
                     >
                         <i class="fa-regular fa-trash" aria-hidden="true"></i>
                     </button>
@@ -285,13 +320,14 @@
                                 ref="addNameInput"
                                 v-model="addQuery"
                                 type="text"
-                                maxlength="45"
+                                maxlength="191"
                                 class="w-full"
                                 :placeholder="t('workspace.quick_add.placeholder')"
                                 :aria-label="t('workspace.quick_add.placeholder')"
                                 @input="onAddQueryInput"
                                 @keydown.down="focusObjectResult($event, 0)"
                             />
+                            <p v-if="addError" role="alert" class="text-xs text-error-content">{{ addError }}</p>
                             <div v-if="selectedObject || addQuery.trim()" class="flex items-center gap-1.5 text-[11px]">
                                 <span
                                     v-if="selectedObject"
@@ -299,7 +335,7 @@
                                 >
                                     <i class="fa-regular fa-link" aria-hidden="true"></i>
                                     {{ t('workspace.quick_add.linked_badge') }}
-                                    <button type="button" class="hover:text-error cursor-pointer" @click="clearSelectedObject" :aria-label="t('workspace.inspector.clear')">
+                                    <button type="button" class="hover:text-error-content cursor-pointer" @click="clearSelectedObject" :aria-label="t('workspace.inspector.clear')">
                                         <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                                     </button>
                                 </span>
@@ -322,7 +358,7 @@
                         >
                             <div v-if="searchingObjects" role="status" class="px-2.5 py-1.5 text-xs text-neutral-content flex items-center gap-2">
                                 <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
-                                <span>...</span>
+                                <span>{{ t('workspace.loading') }}</span>
                             </div>
                             <button
                                 v-for="(obj, index) in searchResults"
@@ -432,9 +468,7 @@
                             v-if="urls.legacy_create"
                             :href="urls.legacy_create"
                             class="btn2 btn-outline btn-xs"
-                            data-toggle="dialog"
-                            :data-url="urls.legacy_create"
-                            @click="closeAllPopovers()"
+                            @click="openLegacyCreate"
                         >
                             <i class="fa-regular fa-layer-plus" aria-hidden="true"></i>
                             <span>{{ t('actions.multiple') }}</span>
@@ -481,8 +515,8 @@
                     <!-- Filters / Sort / Display Popover Toggle -->
                     <button
                         type="button"
-                        class="btn2 btn-outline shrink-0 whitespace-nowrap max-sm:px-2!"
-                        :class="(controlsOpen || activeFilterCount > 0) ? 'btn-primary' : ''"
+                        class="btn2 shrink-0 whitespace-nowrap max-sm:px-2!"
+                        :class="(controlsOpen || activeFilterCount > 0) ? 'btn-primary' : 'btn-outline'"
                         v-tippy="t('workspace.filters')"
                         :aria-label="t('workspace.filters')"
                         :aria-expanded="controlsOpen"
@@ -490,7 +524,7 @@
                         @click="togglePopover('controls', $event.currentTarget)"
                     >
                         <i class="fa-regular fa-sliders" aria-hidden="true"></i>
-                        <span v-if="activeFilterCount > 0" class="rounded-full bg-primary text-primary-content px-1.5 text-[11px] font-bold leading-4">
+                        <span v-if="activeFilterCount > 0" class="rounded-full bg-primary-content text-primary px-1.5 text-[11px] font-bold leading-4">
                             {{ activeFilterCount }}
                         </span>
                     </button>
@@ -569,6 +603,7 @@ const props = defineProps({
     urls: { type: Object, default: () => ({}) },
     onCreate: { type: Function, required: true },
     onPaste: { type: Function, default: null },
+    onBulkDelete: { type: Function, default: null },
     presetPosition: { type: String, default: '' },
     openAddSignal: { type: Number, default: 0 },
     t: { type: Function, required: true },
@@ -594,7 +629,6 @@ const emit = defineEmits([
     'bulk-equip',
     'bulk-unequip',
     'bulk-visibility',
-    'bulk-delete',
 ]);
 
 const dockRootRef = ref(null);
@@ -603,12 +637,16 @@ const controlsOpen = ref(false);
 const addOpen = ref(false);
 const moveOpen = ref(false);
 const moreOpen = ref(false);
+const deleteOpen = ref(false);
+const deletingBulk = ref(false);
 const pasteOpen = ref(false);
 const moveInput = ref(null);
 const moreFirstControl = ref(null);
+const deleteCancelBtn = ref(null);
 const sortSelect = ref(null);
 
 const addQuery = ref('');
+const addError = ref('');
 const selectedObject = ref(null);
 const addAmount = ref(1);
 const addPosition = ref('');
@@ -634,6 +672,7 @@ const popovers = {
     controls: [controlsOpen, sortSelect],
     move: [moveOpen, moveInput],
     more: [moreOpen, moreFirstControl],
+    delete: [deleteOpen, deleteCancelBtn],
 };
 
 watch(
@@ -651,6 +690,7 @@ function closeAllPopovers(restoreFocus = false) {
     for (const [open] of Object.values(popovers)) {
         open.value = false;
     }
+    addError.value = '';
     clearObjectSearch();
     if (restoreFocus && returnFocus?.isConnected) {
         returnFocus.focus();
@@ -723,6 +763,7 @@ function focusObjectResult(event, index) {
 
 function onAddQueryInput() {
     selectedObject.value = null;
+    addError.value = '';
     clearObjectSearch();
     const term = addQuery.value.trim();
     if (!term || !props.urls.search_items) return;
@@ -753,6 +794,7 @@ function onAddQueryInput() {
 function pickObject(obj) {
     selectedObject.value = obj;
     addQuery.value = obj.name;
+    addError.value = '';
     clearObjectSearch();
     addNameInput.value?.focus();
 }
@@ -760,25 +802,32 @@ function pickObject(obj) {
 function clearSelectedObject() {
     selectedObject.value = null;
     addQuery.value = '';
+    addError.value = '';
     clearObjectSearch();
     addNameInput.value?.focus();
 }
 
 async function submitQuickAdd() {
     if (submittingAdd.value) return;
-    if (!selectedObject.value && !addQuery.value.trim()) return;
+    const trimmedName = addQuery.value.trim();
+    if (!selectedObject.value && !trimmedName) return;
+    if (!selectedObject.value && [...trimmedName].length > 45) {
+        addError.value = props.t('workspace.quick_add.name_too_long');
+        return;
+    }
 
+    addError.value = '';
     submittingAdd.value = true;
     try {
         const payload = {
-            amount: Math.max(0, Number(addAmount.value ?? 1)),
+            amount: Math.min(1_000_000_000, Math.max(0, Number(addAmount.value ?? 1))),
             position: addPosition.value.trim() || null,
             is_equipped: addEquipped.value,
         };
         if (selectedObject.value) {
             payload.item_id = selectedObject.value.id;
         } else {
-            payload.name = addQuery.value.trim();
+            payload.name = trimmedName;
         }
 
         await props.onCreate(payload);
@@ -790,11 +839,17 @@ async function submitQuickAdd() {
         await nextTick();
         addNameInput.value?.focus();
     } catch (err) {
-        if (typeof window.showToast === 'function') {
-            window.showToast(err?.response?.data?.message || props.t('workspace.errors.save'), 'error');
-        }
+        addError.value = err?.response?.data?.message || props.t('workspace.errors.save');
     } finally {
         submittingAdd.value = false;
+    }
+}
+
+function openLegacyCreate(event) {
+    closeAllPopovers();
+    if (typeof window.openDialog === 'function') {
+        event.preventDefault();
+        window.openDialog('primary-dialog', props.urls.legacy_create);
     }
 }
 
@@ -831,10 +886,16 @@ function onBulkVisibilityChange(event) {
     }
 }
 
-function confirmBulkDelete() {
-    if (window.confirm(props.t('workspace.bulk.delete_confirm', { count: props.selectedCount }))) {
-        closeAllPopovers();
-        emit('bulk-delete');
+async function executeBulkDelete() {
+    if (deletingBulk.value || !props.onBulkDelete) return;
+    deletingBulk.value = true;
+    try {
+        const result = await props.onBulkDelete();
+        if (result) {
+            closeAllPopovers();
+        }
+    } finally {
+        deletingBulk.value = false;
     }
 }
 </script>

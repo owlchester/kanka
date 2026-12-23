@@ -2,7 +2,7 @@
     <Teleport to="body">
         <InventoryDialog
             v-if="open"
-            class="max-w-3xl!"
+            class="[--dialog-max-w:48rem]"
             :title="t('workspace.generate_modal.title')"
             :close-label="t('workspace.dock.close')"
             :busy="busy"
@@ -50,7 +50,7 @@
                     </div>
 
                     <!-- Tag Filter -->
-                    <div class="flex flex-col gap-1.5 relative" v-click-outside="() => (tagDropdown = false)">
+                    <div class="flex flex-col gap-1.5" v-click-outside="() => (tagDropdown = false)">
                         <label :for="tagInputId" class="text-xs font-semibold uppercase tracking-wide text-neutral-content">
                             {{ t('workspace.generate_modal.tags') }}
                         </label>
@@ -75,18 +75,27 @@
                             @input="searchTags"
                         />
                         <div
-                            v-if="tagDropdown && tagResults.length > 0"
-                            class="absolute left-0 right-0 top-full mt-1 z-30 rounded-xl bg-base-100 shadow-xl max-h-40 overflow-y-auto p-1"
+                            v-if="searchingTags || tagDropdown"
+                            class="rounded-xl bg-base-200/70 max-h-40 overflow-y-auto p-1 flex flex-col gap-0.5"
                         >
-                            <button
-                                v-for="tag in tagResults"
-                                :key="tag.id"
-                                type="button"
-                                class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-base-200 text-sm cursor-pointer"
-                                @click="addTag(tag)"
-                            >
-                                {{ tag.name }}
-                            </button>
+                            <div v-if="searchingTags" role="status" class="px-2.5 py-1.5 text-xs text-neutral-content flex items-center gap-2">
+                                <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                                <span>{{ t('workspace.loading') }}</span>
+                            </div>
+                            <template v-else-if="tagResults.length > 0">
+                                <button
+                                    v-for="tag in tagResults"
+                                    :key="tag.id"
+                                    type="button"
+                                    class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-base-100 text-sm cursor-pointer"
+                                    @click="addTag(tag)"
+                                >
+                                    {{ tag.name }}
+                                </button>
+                            </template>
+                            <p v-else class="px-2.5 py-1.5 text-xs text-neutral-content">
+                                {{ t('workspace.search_no_results') }}
+                            </p>
                         </div>
                     </div>
 
@@ -166,7 +175,7 @@
                 </div>
 
                 <p v-if="settingsChanged" class="text-sm" role="status">{{ t('workspace.generate_modal.settings_changed') }}</p>
-                <p v-if="error" class="text-sm text-error" role="alert">{{ error }}</p>
+                <p v-if="error" class="text-sm text-error-content" role="alert">{{ error }}</p>
             </article>
 
             <footer class="p-4 md:p-6 flex flex-col gap-3">
@@ -201,7 +210,7 @@
 
 <script setup>
 import InventoryDialog from './InventoryDialog.vue';
-import { computed, nextTick, ref, useId, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue';
 import { aggregateMetrics } from '../utils/metrics';
 import InventoryArt from './InventoryArt.vue';
 
@@ -227,6 +236,7 @@ const selectedTags = ref([]);
 const tagQuery = ref('');
 const tagResults = ref([]);
 const tagDropdown = ref(false);
+const searchingTags = ref(false);
 
 const resultsPanel = ref(null);
 const previewItems = ref([]);
@@ -266,18 +276,33 @@ const rollCount = computed(() => {
 const canCommit = computed(() => !busy.value && previewItems.value.length > 0);
 
 let tagTimer = null;
+let tagAbort = null;
+
+function clearTagSearch() {
+    clearTimeout(tagTimer);
+    tagAbort?.abort();
+    tagAbort = null;
+    searchingTags.value = false;
+    tagResults.value = [];
+    tagDropdown.value = false;
+}
+
+onBeforeUnmount(() => clearTagSearch());
 
 watch(
     () => props.open,
     (isOpen) => {
-        if (!isOpen) return;
+        if (!isOpen) {
+            clearTagSearch();
+            return;
+        }
         previewItems.value = [];
         lastRollSettings.value = null;
         removedAll.value = false;
         confirming.value = false;
         replace.value = false;
         error.value = '';
-        tagDropdown.value = false;
+        clearTagSearch();
     }
 );
 
@@ -286,22 +311,34 @@ function close() {
 }
 
 function searchTags() {
-    clearTimeout(tagTimer);
+    clearTagSearch();
     const term = tagQuery.value.trim();
     if (!term || !props.searchTagsUrl) {
-        tagResults.value = [];
-        tagDropdown.value = false;
         return;
     }
     tagTimer = setTimeout(async () => {
+        const controller = new AbortController();
+        tagAbort = controller;
+        searchingTags.value = true;
         try {
-            const { data } = await window.axios.get(props.searchTagsUrl, { params: { q: term } });
-            if (term !== tagQuery.value.trim() || !props.open) return;
+            const { data } = await window.axios.get(props.searchTagsUrl, {
+                params: { q: term },
+                signal: controller.signal,
+            });
+            if (controller.signal.aborted || !props.open) return;
             const list = Array.isArray(data?.results) ? data.results : (Array.isArray(data) ? data : []);
             tagResults.value = list.filter((t) => !selectedTags.value.some((s) => s.id === t.id));
             tagDropdown.value = true;
         } catch {
-            tagResults.value = [];
+            if (!controller.signal.aborted) {
+                tagResults.value = [];
+                tagDropdown.value = true;
+            }
+        } finally {
+            if (tagAbort === controller) {
+                tagAbort = null;
+                searchingTags.value = false;
+            }
         }
     }, 200);
 }
@@ -311,7 +348,7 @@ function addTag(tag) {
         selectedTags.value.push(tag);
     }
     tagQuery.value = '';
-    tagDropdown.value = false;
+    clearTagSearch();
 }
 
 function removeTag(id) {

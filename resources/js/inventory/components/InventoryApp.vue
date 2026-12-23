@@ -2,7 +2,7 @@
     <div class="flex flex-col gap-3 w-full text-base-content" :class="!embedded ? 'pb-20' : ''">
         <!-- Loading -->
         <div v-if="loading" class="bg-base-100 rounded-xl p-8 text-center text-2xl text-neutral-content">
-            <i class="fa-solid fa-spinner fa-spin" aria-label="Loading"></i>
+            <i class="fa-solid fa-spinner fa-spin" :aria-label="t('workspace.loading')"></i>
         </div>
 
         <!-- Error -->
@@ -86,6 +86,12 @@
                         <i class="fa-regular fa-copy" aria-hidden="true"></i>{{ t('actions.copy_inventory') }}
                     </button>
                 </div>
+                <div v-if="!hasActiveFilters && embedded && urls.inventory_url" class="flex flex-wrap gap-2 justify-center">
+                    <a :href="urls.inventory_url" class="btn2 btn-outline btn-sm">
+                        <i class="fa-regular fa-treasure-chest" aria-hidden="true"></i>
+                        <span>{{ t('workspace.open_inventory') }}</span>
+                    </a>
+                </div>
                 <a
                     v-if="!hasActiveFilters && urls.docs"
                     :href="urls.docs"
@@ -120,11 +126,11 @@
                     :embedded="embedded"
                     :can-drag="meta.can_manage && filters.sort === 'manual' && !hasActiveFilters"
                     :is-authenticated="meta.is_authenticated"
+                    :on-delete-section="deleteSection"
                     :t="t"
                     @toggle-collapse="toggleSectionCollapsed"
                     @add-to-section="openAddForSection"
                     @rename-section="renameSection"
-                    @delete-section="deleteSection"
                     @inspect="openInspector"
                     @step-amount="stepAmount"
                     @set-amount="setAmount"
@@ -138,7 +144,12 @@
             </div>
 
             <Teleport to="body">
-                <div v-if="feedback" role="status" class="fixed z-40 left-1/2 -translate-x-1/2 bottom-[calc(var(--mobile-navigation-height,0px)+6rem)] md:bottom-24 flex items-center gap-3 w-max max-w-[92vw] px-4 py-2 rounded-xl shadow-xl bg-base-100 text-base-content text-sm">
+                <div
+                    v-if="feedback"
+                    role="status"
+                    class="fixed z-810 left-1/2 -translate-x-1/2 flex items-center gap-3 w-max max-w-[92vw] px-4 py-2 rounded-xl shadow-xl bg-base-100 text-base-content text-sm"
+                    :class="embedded ? 'bottom-[calc(var(--mobile-navigation-height,0px)+1rem)] md:bottom-6' : 'bottom-[calc(var(--mobile-navigation-height,0px)+6rem)] md:bottom-24'"
+                >
                     <span class="min-w-0 break-words">{{ feedback.message }}</span>
                     <button v-if="feedback.undo" class="btn2 btn-primary btn-sm" type="button" @click="undoUse">{{ t('workspace.undo') }}</button>
                     <a v-if="feedback.url" class="text-link hover:underline" :href="feedback.url">{{ t('workspace.transfer_modal.open_recipient') }}</a>
@@ -163,6 +174,7 @@
                 :urls="urls"
                 :on-create="handleCreate"
                 :on-paste="pasteItems"
+                :on-bulk-delete="() => bulkAction('delete')"
                 :preset-position="quickAddPresetPosition"
                 :open-add-signal="openAddSignal"
                 :t="t"
@@ -185,7 +197,6 @@
                 @bulk-equip="bulkAction('equip')"
                 @bulk-unequip="bulkAction('unequip')"
                 @bulk-visibility="vis => bulkAction('visibility', { visibility_id: vis })"
-                @bulk-delete="bulkAction('delete')"
             />
 
             <!-- Slide-over Inspector -->
@@ -200,9 +211,9 @@
                 @use-one="item => { inspectedId = null; stepAmount(item, -1); }"
                 :on-update="updateItem"
                 :on-promote="promoteItem"
+                :on-delete="handleDeleteFromInspector"
                 :t="t"
                 @close="inspectedId = null"
-                @delete="handleDeleteFromInspector"
                 @transfer="item => openTransfer([item])"
             />
 
@@ -277,6 +288,7 @@ const {
     sections,
     summary,
     t,
+    notify,
     persistPrefs,
     fetchInventory,
     resetFilters,
@@ -348,13 +360,22 @@ async function handleCreate(payload) {
     await createItem(payload);
 }
 
+let detailRequest = 0;
+
 async function openInspector(item) {
+    const requestId = ++detailRequest;
     inspectedId.value = item.id;
     loadingDetail.value = true;
     try {
         await fetchItemDetail(item.id);
+    } catch (err) {
+        if (requestId === detailRequest) {
+            notify(err?.response?.data?.message || t('workspace.errors.load'), 'error');
+        }
     } finally {
-        loadingDetail.value = false;
+        if (requestId === detailRequest) {
+            loadingDetail.value = false;
+        }
     }
 }
 

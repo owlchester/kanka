@@ -75,6 +75,24 @@ if (isset($inventory)) {
         <x-forms.select name="position" :options="$positionOptions" :selected="$positionPreset" class="w-full position-dropdown" :extra="['data-placeholder' => __('entities/inventories.placeholders.position')]" />
     </x-forms.field>
 
+    <x-forms.field
+        field="price"
+        :label="__('entities/inventories.workspace.fields.price')">
+        <input type="text" name="price" value="{!! htmlspecialchars(old('price', $inventory->price ?? null)) !!}" maxlength="45" class="w-full" placeholder="{{ __('entities/inventories.workspace.placeholders.price') }}" />
+    </x-forms.field>
+
+    <x-forms.field
+        field="weight"
+        :label="__('entities/inventories.workspace.fields.weight')">
+        <input type="text" name="weight" value="{!! htmlspecialchars(old('weight', $inventory->weight ?? null)) !!}" maxlength="45" class="w-full" placeholder="{{ __('entities/inventories.workspace.placeholders.weight') }}" />
+    </x-forms.field>
+
+    <x-forms.field
+        field="charges"
+        :label="__('entities/inventories.workspace.fields.charges')">
+        <input type="text" name="charges" value="{!! htmlspecialchars(old('charges', $inventory->charges ?? null)) !!}" maxlength="45" class="w-full" placeholder="{{ __('entities/inventories.workspace.placeholders.charges') }}" />
+    </x-forms.field>
+
 
     <x-forms.field field="equipped" :label="__('entities/inventories.fields.is_equipped')">
         <input type="hidden" name="is_equipped" value="0" />
@@ -93,7 +111,7 @@ if (isset($inventory)) {
     @include('cruds.fields.visibility_id', ['model' => $inventory ?? null])
 
     <x-forms.field field="description" css="col-span-3" :label="__('entities/inventories.fields.description')">
-        <input type="text" name="description" value="{!! old('description', $inventory->description ?? null) !!}" maxlength="191" class="w-full" placeholder="{{ __('entities/inventories.placeholders.description') }}" />
+        <input type="text" name="description" value="{!! old('description', $inventory->description ?? null) !!}" maxlength="2000" class="w-full" placeholder="{{ __('entities/inventories.placeholders.description') }}" />
         <x-slot name="helper">{{ __('entities/inventories.helpers.description') }}</x-slot>
     </x-forms.field>
 

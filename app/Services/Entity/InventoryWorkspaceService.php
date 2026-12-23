@@ -94,6 +94,7 @@ class InventoryWorkspaceService
                 'search_images' => route('images.find', $this->campaign),
                 'search_tags' => route('search-list', [$this->campaign, EntityTypeCode::Tag->id()]),
                 'legacy_create' => route('entities.inventories.create', [$this->campaign, $this->entity]),
+                'inventory_url' => route('entities.inventory', [$this->campaign, $this->entity]),
                 'docs' => 'https://docs.kanka.io/en/latest/features/inventory.html',
             ],
             'i18n' => array_merge(__('entities/inventories'), [
@@ -143,7 +144,7 @@ class InventoryWorkspaceService
             'visibility_id' => $visibilityValue,
             'visibility' => [
                 'value' => $visibilityValue,
-                'label' => __($inventory->visibilityName()),
+                'label' => $inventory->visibilityName(),
                 'icon' => $inventory->visibilityIcon(),
                 'is_all' => $inventory->isVisibleAll(),
             ],
@@ -297,7 +298,7 @@ class InventoryWorkspaceService
             $objects = $this->pasteObjects()->whereIntegerInRaw('entities.entity_id', $objectIds)
                 ->pluck('entities.entity_id')->flip();
 
-            $position = $this->normalizePosition(strip_tags($position ?? ''));
+            $position = $this->normalizePosition($position);
             $visibility = $this->campaign->defaultVisibility()->value;
             $timestamp = now();
             $lastId = (int) Inventory::withoutGlobalScopes()
@@ -343,9 +344,11 @@ class InventoryWorkspaceService
             Inventory::insert($rows);
             $this->entity->touchQuietly();
 
+            $userId = $this->user?->id;
+
             return $this->entity->inventories()
                 ->where('id', '>', $lastId)
-                ->where('created_by', $this->user->id)
+                ->when($userId !== null, fn ($query) => $query->where('created_by', $userId))
                 ->with($this->eagerRelations())
                 ->orderBy('sort_order')
                 ->orderBy('id')
@@ -624,7 +627,7 @@ class InventoryWorkspaceService
 
     protected function planTransfer(Entity $target, ?string $targetPosition, array $entries, bool $lock = false): array
     {
-        $position = $this->normalizePosition(strip_tags($targetPosition ?? ''));
+        $position = $this->normalizePosition($targetPosition);
         $quantities = array_column($entries, 'amount', 'id');
         $sources = Inventory::where('entity_id', $this->entity->id)
             ->whereKey(array_keys($quantities))
@@ -768,6 +771,7 @@ class InventoryWorkspaceService
             $inventory->name = null;
             $inventory->price = null;
             $inventory->weight = null;
+            $inventory->image_uuid = null;
             if ($hasDescription) {
                 $inventory->copy_item_entry = true;
             }
@@ -807,6 +811,7 @@ class InventoryWorkspaceService
                 $nextOrder++;
                 $copy = $old->replicate(['entity_id']);
                 $copy->entity_id = $this->entity->id;
+                $copy->created_by = $this->user?->id;
                 $copy->sort_order = $nextOrder;
                 $copy->saveQuietly();
                 $created->push($copy);
@@ -869,7 +874,7 @@ class InventoryWorkspaceService
         if ($position === null) {
             return null;
         }
-        $trimmed = mb_trim($position);
+        $trimmed = mb_trim(strip_tags($position));
 
         return $trimmed === '' ? null : $trimmed;
     }

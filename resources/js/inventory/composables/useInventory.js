@@ -114,7 +114,8 @@ export function useInventory(apiUrl, entityId) {
             i18n.value = payload.i18n || {};
 
             if (prefs.view === null) {
-                prefs.view = (meta.value.is_location || items.value.length > 12) ? 'table' : 'grid';
+                const isMobile = typeof window !== 'undefined' && typeof window.innerWidth === 'number' && window.innerWidth < 768;
+                prefs.view = (!isMobile && (meta.value.is_location || items.value.length > 12)) ? 'table' : 'grid';
             }
             if (prefs.showPrice === null) {
                 prefs.showPrice = Boolean(meta.value.is_location);
@@ -280,7 +281,7 @@ export function useInventory(apiUrl, entityId) {
             const sorted = sortItemsList(groups.get(key));
             return {
                 key,
-                label: key || t('default_position') || 'Unorganised',
+                label: key || t('default_position'),
                 items: sorted,
                 weightSummary: aggregateMetrics(sorted, 'effective_weight'),
                 priceSummary: aggregateMetrics(sorted, 'effective_price'),
@@ -400,7 +401,7 @@ export function useInventory(apiUrl, entityId) {
     }
 
     async function setAmount(item, amount) {
-        const parsed = Math.max(0, parseInt(amount, 10) || 0);
+        const parsed = Math.min(1_000_000_000, Math.max(0, parseInt(amount, 10) || 0));
         if (parsed === Number(item.amount ?? 1)) return;
         await updateItem(item.id, { amount: parsed });
     }
@@ -475,6 +476,8 @@ export function useInventory(apiUrl, entityId) {
             sort_order: index + 1,
         }));
 
+        await waitForChanges(payload.map((entry) => entry.id));
+
         for (const entry of payload) {
             const target = items.value.find((i) => i.id === entry.id);
             if (target) {
@@ -519,26 +522,31 @@ export function useInventory(apiUrl, entityId) {
     }
 
     async function bulkAction(action, extra = {}) {
-        if (selectedIds.value.length === 0) return;
+        if (selectedIds.value.length === 0) return null;
         const ids = [...selectedIds.value];
         await waitForChanges(ids);
-        const { data } = await window.axios.post(urls.value.bulk, {
-            action,
-            ids,
-            ...extra,
-        });
-        const result = data.data;
-        if (result.deleted_ids?.length) {
-            const delSet = new Set(result.deleted_ids);
-            items.value = items.value.filter((i) => !delSet.has(i.id));
-        }
-        if (result.items?.length) {
-            for (const updated of result.items) {
-                replaceItemInState(updated);
+        try {
+            const { data } = await window.axios.post(urls.value.bulk, {
+                action,
+                ids,
+                ...extra,
+            });
+            const result = data.data;
+            if (result.deleted_ids?.length) {
+                const delSet = new Set(result.deleted_ids);
+                items.value = items.value.filter((i) => !delSet.has(i.id));
             }
+            if (result.items?.length) {
+                for (const updated of result.items) {
+                    replaceItemInState(updated);
+                }
+            }
+            clearSelection();
+            return result;
+        } catch (err) {
+            notify(err?.response?.data?.message || t('workspace.errors.save'), 'error');
+            return null;
         }
-        clearSelection();
-        return result;
     }
 
     async function transferItems(targetEntityId, targetPosition, entries, previewVersion) {
@@ -580,35 +588,58 @@ export function useInventory(apiUrl, entityId) {
     }
 
     async function renameSection(from, to) {
+        const normalizedFrom = (from || '').trim();
         const trimmedTo = (to || '').trim();
-        await window.axios.patch(urls.value.sections_rename, {
-            from: from || null,
-            to: trimmedTo || null,
-        });
+        const hasItems = items.value.some((i) => (i.position || '').trim() === normalizedFrom);
+        let finalTo = trimmedTo;
+
+        if (hasItems) {
+            try {
+                const { data } = await window.axios.patch(urls.value.sections_rename, {
+                    from: normalizedFrom || null,
+                    to: trimmedTo || null,
+                });
+                if (typeof data?.data?.to === 'string') {
+                    finalTo = data.data.to;
+                }
+            } catch (err) {
+                notify(err?.response?.data?.message || t('workspace.errors.save'), 'error');
+                return false;
+            }
+        }
 
         for (const item of items.value) {
-            if ((item.position || '').trim() === (from || '').trim()) {
-                item.position = trimmedTo;
+            if ((item.position || '').trim() === normalizedFrom) {
+                item.position = finalTo;
             }
         }
         extraSections.value = extraSections.value
-            .map((s) => (s === from ? trimmedTo : s))
+            .map((s) => (s === normalizedFrom ? finalTo : s))
             .filter(Boolean);
-        if (trimmedTo && !positions.value.includes(trimmedTo)) {
-            positions.value.push(trimmedTo);
+        if (finalTo && !positions.value.includes(finalTo)) {
+            positions.value.push(finalTo);
         }
+        return true;
     }
 
     async function deleteSection(position) {
         const normalized = (position || '').trim();
-        const hasItems = items.value.some((i) => (i.position || '').trim() === normalized);
-        if (hasItems) {
-            await window.axios.delete(urls.value.sections_delete, {
-                data: { position: normalized || null },
-            });
-            items.value = items.value.filter((i) => (i.position || '').trim() !== normalized);
+        const matchingItems = items.value.filter((i) => (i.position || '').trim() === normalized);
+        if (matchingItems.length > 0) {
+            try {
+                await window.axios.delete(urls.value.sections_delete, {
+                    data: { position: normalized || null },
+                });
+            } catch (err) {
+                notify(err?.response?.data?.message || t('workspace.errors.save'), 'error');
+                return false;
+            }
+            const removedIds = new Set(matchingItems.map((i) => i.id));
+            items.value = items.value.filter((i) => !removedIds.has(i.id));
+            selectedIds.value = selectedIds.value.filter((id) => !removedIds.has(id));
         }
         extraSections.value = extraSections.value.filter((s) => s !== normalized);
+        return true;
     }
 
     async function generatePreview(options) {

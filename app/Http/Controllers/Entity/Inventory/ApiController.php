@@ -66,7 +66,7 @@ class ApiController extends Controller
             'position' => 'nullable|string|max:191',
             'description' => 'nullable|string|max:2000',
             'visibility_id' => 'nullable|integer|exists:visibilities,id',
-            'image_uuid' => 'nullable|exists:images,id',
+            'image_uuid' => ['nullable', Rule::exists('images', 'id')->where('campaign_id', $campaign->id)->where('is_folder', false)],
             'is_equipped' => 'nullable|boolean',
             'copy_item_entry' => 'nullable|boolean',
             'price' => 'nullable|string|max:45',
@@ -110,7 +110,7 @@ class ApiController extends Controller
             'position' => 'nullable|string|max:191',
             'description' => 'nullable|string|max:2000',
             'visibility_id' => 'nullable|integer|exists:visibilities,id',
-            'image_uuid' => 'nullable|exists:images,id',
+            'image_uuid' => ['nullable', Rule::exists('images', 'id')->where('campaign_id', $campaign->id)->where('is_folder', false)],
             'is_equipped' => 'nullable|boolean',
             'copy_item_entry' => 'nullable|boolean',
             'price' => 'nullable|string|max:45',
@@ -123,10 +123,15 @@ class ApiController extends Controller
         $effectiveName = array_key_exists('name', $validated) ? $validated['name'] : $inventory->name;
 
         if (empty($effectiveItemId) && mb_trim((string) $effectiveName) === '') {
+            $message = __('validation.required_without', [
+                'attribute' => __('entities/inventories.fields.name'),
+                'values' => __('entities/inventories.workspace.fields.linked_object'),
+            ]);
+
             return response()->json([
-                'message' => __('validation.required_without', ['attribute' => 'name', 'values' => 'item_id']),
+                'message' => $message,
                 'errors' => [
-                    'name' => [__('validation.required_without', ['attribute' => 'name', 'values' => 'item_id'])],
+                    'name' => [$message],
                 ],
             ], 422);
         }
@@ -275,7 +280,7 @@ class ApiController extends Controller
         return response()->json([
             'data' => [
                 'updated' => $updated,
-                'to' => mb_trim((string) ($validated['to'] ?? '')),
+                'to' => mb_trim(strip_tags((string) ($validated['to'] ?? ''))),
             ],
         ]);
     }
@@ -306,7 +311,7 @@ class ApiController extends Controller
         $validated = $request->validate([
             'item_amount' => 'required_without:preview_items|integer|between:1,100',
             'tags' => 'nullable|array',
-            'tags.*' => 'integer|distinct|exists:tags,id',
+            'tags.*' => ['integer', 'distinct', Rule::exists('tags', 'id')->where('campaign_id', $campaign->id)],
             'match_all' => 'nullable|boolean',
             'amount_min' => 'nullable|integer|min:1|max:1000000',
             'amount_max' => 'nullable|integer|min:1|max:1000000|gte:amount_min',

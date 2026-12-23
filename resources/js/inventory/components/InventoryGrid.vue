@@ -4,6 +4,9 @@
         group="inventory-items"
         item-key="id"
         :disabled="!canDrag"
+        :delay="200"
+        :delay-on-touch-only="true"
+        :touch-start-threshold="5"
         class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 p-3 min-h-16"
         @change="onDragChange"
     >
@@ -66,7 +69,7 @@
                     <button
                         v-if="canManage"
                         type="button"
-                        class="inventory-reveal btn2 btn-ghost btn-xs px-1.5! min-h-0! h-6! disabled:opacity-40"
+                        class="inventory-reveal btn2 btn-ghost btn-xs px-2! sm:px-1.5! min-h-8! min-w-8! h-8! sm:min-h-6! sm:min-w-6! sm:h-6! disabled:opacity-40"
                         :disabled="item.amount <= 0"
                         @click="$emit('step-amount', item, -1)"
                         :aria-label="t('workspace.use_one', { name: item.display_name })"
@@ -78,7 +81,7 @@
                     <button
                         v-if="canManage"
                         type="button"
-                        class="inventory-reveal btn2 btn-ghost btn-xs px-1.5! min-h-0! h-6! disabled:opacity-40"
+                        class="inventory-reveal btn2 btn-ghost btn-xs px-2! sm:px-1.5! min-h-8! min-w-8! h-8! sm:min-h-6! sm:min-w-6! sm:h-6! disabled:opacity-40"
                         @click="$emit('step-amount', item, 1)"
                         :aria-label="t('workspace.increase', { name: item.display_name })"
                     >

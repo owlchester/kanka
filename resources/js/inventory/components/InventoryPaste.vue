@@ -1,6 +1,6 @@
 <template>
     <InventoryDialog
-        class="max-w-2xl!"
+        class="[--dialog-max-w:42rem]"
         :title="t('workspace.paste.title')"
         :close-label="t('workspace.dock.close')"
         :busy="saving"
@@ -23,7 +23,7 @@
                     :readonly="loading"
                     @input="error = ''"
                 ></textarea>
-                <p v-if="error" class="text-sm text-error" role="alert">{{ error }}</p>
+                <p v-if="error" class="text-sm text-error-content" role="alert">{{ error }}</p>
                 <div class="flex justify-end">
                     <button class="btn2 btn-primary" type="submit" :disabled="loading || !list.trim()">
                         {{ t(loading ? 'workspace.paste.loading' : 'workspace.paste.preview') }}
@@ -85,7 +85,7 @@
                 <datalist :id="`inventory-paste-positions-${entityId}`">
                     <option v-for="section in positions" :key="section" :value="section" />
                 </datalist>
-                <p v-if="error" class="text-sm text-error" role="alert">{{ error }}</p>
+                <p v-if="error" class="text-sm text-error-content" role="alert">{{ error }}</p>
                 <div class="flex flex-wrap justify-end gap-2">
                     <button type="button" class="btn2 btn-outline" :disabled="saving" @click="editList">
                         {{ t('workspace.paste.edit') }}

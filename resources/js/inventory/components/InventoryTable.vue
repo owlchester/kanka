@@ -9,7 +9,7 @@
                             type="checkbox"
                             :checked="allSelected"
                             @change="$emit('toggle-select-all')"
-                            aria-label="Select all"
+                            :aria-label="t('workspace.select_all')"
                         />
                     </th>
                     <th class="w-10"></th>
@@ -115,10 +115,11 @@
                             <input
                                 type="number"
                                 min="0"
+                                max="1000000000"
                                 :value="item.amount"
                                 :aria-label="t('fields.amount')"
-                                class="w-14 text-center py-0.5! px-1! min-h-0! h-6! text-xs rounded-none! join-item"
-                                @change="$emit('set-amount', item, $event.target.value)"
+                                class="w-14 text-center py-0.5! px-1! min-h-9! h-9! sm:min-h-6! sm:h-6! sm:text-xs rounded-none! join-item"
+                                @change="onAmountChange(item, $event)"
                             />
                             <button
                                 type="button"
@@ -135,9 +136,23 @@
                     <!-- Charges -->
                     <td v-if="showCharges" class="text-center text-xs" @click.stop>
                         <div v-if="item.charges && canManage && canStepCharges(item.charges)" class="join inline-flex items-center">
-                            <button type="button" class="btn2 btn-outline btn-xs join-item" @click="$emit('step-charges', item, -1)">−</button>
+                            <button
+                                type="button"
+                                class="btn2 btn-outline btn-xs join-item min-h-9 min-w-9 sm:min-h-6 sm:min-w-6"
+                                :aria-label="t('workspace.charges_decrease', { name: item.display_name })"
+                                @click="$emit('step-charges', item, -1)"
+                            >
+                                −
+                            </button>
                             <span class="px-2 text-xs font-medium join-item"><ChargeMeter :charges="item.charges" /></span>
-                            <button type="button" class="btn2 btn-outline btn-xs join-item" @click="$emit('step-charges', item, 1)">+</button>
+                            <button
+                                type="button"
+                                class="btn2 btn-outline btn-xs join-item min-h-9 min-w-9 sm:min-h-6 sm:min-w-6"
+                                :aria-label="t('workspace.charges_increase', { name: item.display_name })"
+                                @click="$emit('step-charges', item, 1)"
+                            >
+                                +
+                            </button>
                         </div>
                         <ChargeMeter v-else-if="item.charges" :charges="item.charges" />
                         <span v-else class="text-neutral-content/40">—</span>
@@ -166,7 +181,7 @@
                         <button
                             v-if="canManage"
                             type="button"
-                            class="btn2 btn-ghost btn-xs"
+                            class="btn2 btn-ghost btn-xs min-h-9 min-w-9 sm:min-h-6 sm:min-w-6"
                             :class="item.is_equipped ? 'text-primary' : 'text-neutral-content/40'"
                             :aria-label="t('workspace.equip', { name: item.display_name })"
                             :aria-pressed="item.is_equipped"
@@ -198,7 +213,7 @@
                         <div class="inline-flex items-center gap-1">
                             <button
                                 type="button"
-                                class="btn2 btn-outline btn-xs"
+                                class="btn2 btn-outline btn-xs min-h-9 min-w-9 sm:min-h-6 sm:min-w-6"
                                 :aria-label="t('workspace.inspector.transfer')"
                                 v-tippy="t('workspace.inspector.transfer')"
                                 @click="$emit('transfer', item)"
@@ -207,7 +222,8 @@
                             </button>
                             <button
                                 type="button"
-                                class="btn2 btn-outline btn-xs"
+                                class="btn2 btn-outline btn-xs min-h-9 min-w-9 sm:min-h-6 sm:min-w-6"
+                                :aria-label="t('workspace.inspector.title')"
                                 v-tippy="t('workspace.inspector.title')"
                                 @click="$emit('inspect', item)"
                             >
@@ -219,7 +235,7 @@
             </Draggable>
         </table>
         <div v-if="localItems.length === 0" class="text-center text-xs text-neutral-content py-3">
-            {{ t('workspace.empty.title') }}
+            {{ t('workspace.empty.section') }}
         </div>
     </div>
 </template>
@@ -269,6 +285,12 @@ watch(
 
 function canStepCharges(raw) {
     return parseCharges(raw) !== null;
+}
+
+function onAmountChange(item, event) {
+    const clamped = Math.min(1_000_000_000, Math.max(0, parseInt(event.target.value, 10) || 0));
+    event.target.value = String(clamped);
+    emit('set-amount', item, clamped);
 }
 
 function onDragChange(event) {

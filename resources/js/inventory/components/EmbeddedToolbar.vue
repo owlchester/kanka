@@ -5,6 +5,8 @@
             <button
                 type="button"
                 class="btn2 btn-outline btn-sm whitespace-nowrap"
+                :aria-label="t('workspace.sort.label')"
+                :aria-expanded="sortOpen"
                 @click="sortOpen = !sortOpen; columnsOpen = false"
             >
                 <i class="fa-regular fa-arrow-up-arrow-down" aria-hidden="true"></i>
@@ -35,6 +37,8 @@
                 type="button"
                 class="btn2 btn-outline btn-sm whitespace-nowrap"
                 v-tippy="t('workspace.columns')"
+                :aria-label="t('workspace.columns')"
+                :aria-expanded="columnsOpen"
                 @click="columnsOpen = !columnsOpen; sortOpen = false"
             >
                 <i class="fa-regular fa-sliders" aria-hidden="true"></i>

@@ -2,7 +2,7 @@
     <Teleport to="body">
         <InventoryDialog
             v-if="open"
-            class="max-w-xl!"
+            class="[--dialog-max-w:36rem]"
             :title="t('workspace.transfer_modal.title')"
             :close-label="t('workspace.dock.close')"
             :busy="submitting"
@@ -26,7 +26,7 @@
                         </template>
                     </div>
 
-                    <div class="relative flex flex-col gap-1" v-click-outside="() => (dropdownOpen = false)">
+                    <div class="flex flex-col gap-1" v-click-outside="() => (dropdownOpen = false)">
                         <label :for="targetInputId" class="text-xs font-semibold text-neutral-content">
                             {{ t('workspace.transfer_modal.target_entity') }}
                         </label>
@@ -38,21 +38,33 @@
                             autocomplete="off"
                             :placeholder="t('workspace.transfer_modal.target_placeholder')"
                             @input="changeTarget"
-                            @focus="dropdownOpen = true"
-                            @keydown.esc.stop="dropdownOpen = false"
+                            @focus="onTargetFocus"
+                            @keydown.esc="onTargetEscape"
                         />
-                        <div v-if="dropdownOpen && !targetEntity && results.length" class="absolute left-0 right-0 top-full z-30 mt-1 max-h-48 overflow-y-auto rounded-xl bg-base-100 p-1 shadow-xl">
-                            <button
-                                v-for="entity in results"
-                                :key="entity.id"
-                                type="button"
-                                class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm hover:bg-base-200"
-                                @click="pickTarget(entity)"
-                            >
-                                <img v-if="entity.image" :src="entity.image" alt="" class="size-8 shrink-0 rounded-lg object-cover" />
-                                <span class="min-w-0 flex-1 truncate font-medium">{{ entity.name }}</span>
-                                <span class="text-xs text-neutral-content">{{ entity.type }}</span>
-                            </button>
+                        <div
+                            v-if="!targetEntity && (searchingTargets || (dropdownOpen && hasSearchedTargets))"
+                            class="rounded-xl bg-base-200/70 max-h-48 overflow-y-auto p-1 flex flex-col gap-0.5"
+                        >
+                            <div v-if="searchingTargets" role="status" class="px-2.5 py-1.5 text-xs text-neutral-content flex items-center gap-2">
+                                <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                                <span>{{ t('workspace.loading') }}</span>
+                            </div>
+                            <template v-else-if="results.length">
+                                <button
+                                    v-for="entity in results"
+                                    :key="entity.id"
+                                    type="button"
+                                    class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm hover:bg-base-100 cursor-pointer"
+                                    @click="pickTarget(entity)"
+                                >
+                                    <img v-if="entity.image" :src="entity.image" alt="" class="size-8 shrink-0 rounded-lg object-cover" />
+                                    <span class="min-w-0 flex-1 truncate font-medium">{{ entity.name }}</span>
+                                    <span class="text-xs text-neutral-content">{{ entity.type }}</span>
+                                </button>
+                            </template>
+                            <p v-else class="px-2.5 py-1.5 text-xs text-neutral-content">
+                                {{ t('workspace.search_no_results') }}
+                            </p>
                         </div>
                     </div>
 
@@ -143,6 +155,7 @@
                         </div>
                     </div>
 
+                    <div v-if="invalidQuantityError" class="text-xs text-error-content" role="alert">{{ invalidQuantityError }}</div>
                     <div v-if="loadingPreview" class="text-xs text-neutral-content" role="status">{{ t('workspace.transfer_modal.loading') }}</div>
                     <div v-if="previewError || submitError" class="flex items-center gap-2 text-xs text-error-content" role="alert">
                         <span>{{ previewError || submitError }}</span>
@@ -194,6 +207,8 @@ const positions = ref([]);
 const results = ref([]);
 const recentRecipients = ref([]);
 const dropdownOpen = ref(false);
+const searchingTargets = ref(false);
+const hasSearchedTargets = ref(false);
 const entries = ref([]);
 const preview = ref(null);
 const previewAttempt = ref(0);
@@ -208,9 +223,20 @@ const parties = computed(() => [
     { label: props.t('workspace.transfer_modal.recipient'), entity: preview.value?.data.target || targetEntity.value },
 ]);
 
+const invalidQuantityError = computed(() => {
+    const bad = entries.value.find(
+        (entry) => !Number.isInteger(entry.amount) || entry.amount > entry.max || entry.amount < (entry.max === 0 ? 0 : 1)
+    );
+    if (!bad) return '';
+
+    return props.t('workspace.transfer_modal.invalid_quantity', {
+        min: bad.max === 0 ? 0 : 1,
+        max: bad.max,
+    });
+});
+
 const previewRequest = computed(() => {
-    if (!props.open || !targetEntity.value || !entries.value.length || !props.previewUrl) return null;
-    if (!entries.value.every((entry) => Number.isInteger(entry.amount) && entry.amount <= entry.max && entry.amount >= (entry.max === 0 ? 0 : 1))) return null;
+    if (!props.open || !targetEntity.value || !entries.value.length || !props.previewUrl || invalidQuantityError.value) return null;
 
     return {
         target_entity_id: Number(targetEntity.value.id),
@@ -235,6 +261,8 @@ watch(
         positions.value = [];
         results.value = [];
         dropdownOpen.value = false;
+        searchingTargets.value = false;
+        hasSearchedTargets.value = false;
         preview.value = null;
         previewError.value = '';
         submitError.value = '';
@@ -252,26 +280,35 @@ watch(
 
 watch([targetQuery, targetEntity, () => props.open], ([query, picked, open], _previous, onCleanup) => {
     results.value = [];
+    searchingTargets.value = false;
+    hasSearchedTargets.value = false;
     if (!open || picked || !query.trim() || !props.searchUrl) return;
 
     const controller = new AbortController();
     const timer = setTimeout(async () => {
+        searchingTargets.value = true;
         try {
             const { data } = await window.axios.get(props.searchUrl, {
                 params: { q: query.trim(), exclude: String(props.entityId), v2: true },
                 signal: controller.signal,
             });
+            if (controller.signal.aborted) return;
             const matches = data?.entities || [];
             results.value = [...new Map(matches
                 .filter((entity) => Number(entity.id) !== props.entityId)
                 .map((entity) => [entity.id, entity])).values()];
+            hasSearchedTargets.value = true;
+            dropdownOpen.value = true;
         } catch {
             // The query remains available to edit.
+        } finally {
+            if (!controller.signal.aborted) searchingTargets.value = false;
         }
     }, 200);
     onCleanup(() => {
         clearTimeout(timer);
         controller.abort();
+        searchingTargets.value = false;
     });
 });
 
@@ -300,6 +337,20 @@ watch([previewRequest, previewAttempt], ([request], _previous, onCleanup) => {
         controller.abort();
     });
 });
+
+function onTargetFocus() {
+    if (targetQuery.value.trim() && !targetEntity.value) {
+        dropdownOpen.value = true;
+    }
+}
+
+function onTargetEscape(event) {
+    if (dropdownOpen.value && !targetEntity.value) {
+        event.preventDefault();
+        event.stopPropagation();
+        dropdownOpen.value = false;
+    }
+}
 
 function changeTarget() {
     targetEntity.value = null;
