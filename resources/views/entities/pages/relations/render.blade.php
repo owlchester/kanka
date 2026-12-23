@@ -1,5 +1,5 @@
 <div
-    class="flex flex-col gap-5 @if ($mode !== 'table') hidden @endif"
+    class="flex flex-col gap-4 @if ($mode !== 'table') hidden @endif"
     data-relations-pane="table"
     data-table-url="{{ route('entities.relations.index', [$campaign, $entity, 'mode' => 'table', 'partial' => 1]) }}"
     data-table-loaded="{{ $mode === 'table' ? '1' : '0' }}"
