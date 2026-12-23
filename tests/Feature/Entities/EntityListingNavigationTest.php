@@ -59,14 +59,19 @@ it('keeps nested sibling navigation separate from persisted filters', function (
     $firstChildren->assertSuccessful();
     expect($entityIds($firstChildren))->toBe([$firstGrandchild->entity->id]);
 
-    // This mirrors the old back request, which persisted the navigation parent
-    // as if it were a user-selected filter.
+    // Bare parent navigation (even without children=1, e.g. Back/refresh) must not
+    // persist navigation parent_id as a user filter or mark filters active.
     $backToRoot = $this->getJson($listingUrl($root->entity->id, false));
-    $backToRoot->assertSuccessful();
+    $backToRoot->assertSuccessful()
+        ->assertJsonPath('filters.active', false)
+        ->assertJsonPath('bookmarkable', false);
     expect($entityIds($backToRoot))
         ->toContain($firstChild->entity->id, $secondChild->entity->id)
         ->and(Arr::get(session()->get($filterSessionKey, []), 'parent_id'))
-        ->toBe((string) $root->entity->id);
+        ->toBeNull();
+
+    // Even if a legacy session still holds parent_id, navigating to children ignores it.
+    session()->put($filterSessionKey, ['parent_id' => (string) $root->entity->id]);
 
     $secondChildren = $this->getJson($listingUrl($secondChild->entity->id));
     $secondChildren->assertSuccessful();

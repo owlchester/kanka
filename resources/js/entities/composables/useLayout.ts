@@ -2,11 +2,12 @@ import { ref } from 'vue'
 
 interface LayoutOptions {
     initialMode: string
-    api: string
+    currentApiUrl: () => string
     preferencesUrl: string
     csrf: string
     fetchEntities: (url: string) => Promise<any>
     addToUrl: (url: string, param: string, value: string) => string
+    beforeNavigate?: () => void
 }
 
 export function useLayout(options: LayoutOptions) {
@@ -14,20 +15,12 @@ export function useLayout(options: LayoutOptions) {
 
     const isGrid = (): boolean => layout.value === 'grid'
 
-    const currentApiUrl = (): string => {
-        const apiUrl = new URL(options.api, window.location.origin)
-        const browserParams = new URLSearchParams(window.location.search)
-        browserParams.forEach((value, key) => {
-            apiUrl.searchParams.set(key, value)
-        })
-        return apiUrl.toString()
-    }
-
     const selectLayout = (grid: boolean) => {
         if (isGrid() === grid) return
+        options.beforeNavigate?.()
         layout.value = grid ? 'grid' : 'table'
 
-        const url = options.addToUrl(currentApiUrl(), 'm', layout.value)
+        const url = options.addToUrl(options.currentApiUrl(), 'm', layout.value)
         options.fetchEntities(url)
 
         // Sync browser URL

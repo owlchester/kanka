@@ -77,13 +77,6 @@
     "file": "assets/coloris-7Sr4fLAQ.css",
     "src": "_coloris-7Sr4fLAQ.css"
   },
-  "_coloris-CzWPJjQD.js": {
-    "file": "assets/coloris-CzWPJjQD.js",
-    "name": "coloris",
-    "css": [
-      "assets/coloris-7Sr4fLAQ.css"
-    ]
-  },
   "_coloris-DsKOFKq5.js": {
     "file": "assets/coloris-DsKOFKq5.js",
     "name": "coloris"
@@ -91,6 +84,10 @@
   "_colours-Dh8441-n.js": {
     "file": "assets/colours-Dh8441-n.js",
     "name": "colours"
+  },
+  "_copyToClipboard-BcoB5RJc.js": {
+    "file": "assets/copyToClipboard-BcoB5RJc.js",
+    "name": "copyToClipboard"
   },
   "_cytoscape-cose-bilkent-DRrwnnKV.js": {
     "file": "assets/cytoscape-cose-bilkent-DRrwnnKV.js",
@@ -196,6 +193,10 @@
   "_tippy.esm-CnBRltuW.js": {
     "file": "assets/tippy.esm-CnBRltuW.js",
     "name": "tippy.esm"
+  },
+  "_tom-select.complete-D5cppIzb.js": {
+    "file": "assets/tom-select.complete-D5cppIzb.js",
+    "name": "tom-select.complete"
   },
   "_tomSelectPagination-BytW0iV0.js": {
     "file": "assets/tomSelectPagination-BytW0iV0.js",
@@ -339,7 +340,7 @@
     "isDynamicEntry": true
   },
   "resources/css/app.css": {
-    "file": "assets/app-CUzTtXdq.css",
+    "file": "assets/app-4YYA3tvb.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -348,7 +349,7 @@
     ]
   },
   "resources/css/auth.css": {
-    "file": "assets/auth-CbXlgdKn.css",
+    "file": "assets/auth-vzgNlZKZ.css",
     "src": "resources/css/auth.css",
     "isEntry": true,
     "name": "auth",
@@ -375,7 +376,7 @@
     ]
   },
   "resources/css/front.css": {
-    "file": "assets/front-D9nQtdHf.css",
+    "file": "assets/front-om78-yAK.css",
     "src": "resources/css/front.css",
     "isEntry": true,
     "name": "front",
@@ -429,7 +430,7 @@
     ]
   },
   "resources/css/themes/light.css": {
-    "file": "assets/light-DuWftE2-.css",
+    "file": "assets/light-Bx6eYsoi.css",
     "src": "resources/css/themes/light.css",
     "isEntry": true,
     "name": "light",
@@ -482,16 +483,17 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-DZh7vw-5.js",
+    "file": "assets/app-EeoBzz4E.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "imports": [
       "_preload-helper-oofcKs94.js",
       "_index-BCn5QfZZ.js",
-      "_coloris-CzWPJjQD.js",
+      "_tom-select.complete-D5cppIzb.js",
       "_tomSelectPagination-BytW0iV0.js",
       "_sortable.esm-DdTU3J9A.js",
+      "_copyToClipboard-BcoB5RJc.js",
       "_dialog-BQ1OI-Hf.js",
       "_coloris-DsKOFKq5.js",
       "_vue.esm-bundler-D4_bmmOZ.js",
@@ -509,6 +511,9 @@
       "resources/js/events/participants.js",
       "resources/js/maps/preview-runtime.js",
       "resources/js/campaigns/sidebar.js"
+    ],
+    "css": [
+      "assets/coloris-7Sr4fLAQ.css"
     ]
   },
   "resources/js/attributes-manager.js": {
@@ -579,7 +584,7 @@
     ]
   },
   "resources/js/components/maps/MarkerPanel.vue": {
-    "file": "assets/MarkerPanel-CrL6dUd9.js",
+    "file": "assets/MarkerPanel-YrM77aSm.js",
     "name": "MarkerPanel",
     "src": "resources/js/components/maps/MarkerPanel.vue",
     "isDynamicEntry": true,
@@ -588,7 +593,7 @@
       "_LeafletCanvas-D5VzH79_.js",
       "resources/js/maps/explore.js",
       "_preload-helper-oofcKs94.js",
-      "_coloris-CzWPJjQD.js",
+      "_tom-select.complete-D5cppIzb.js",
       "_tomSelectPagination-BytW0iV0.js",
       "__commonjsHelpers-Cpj98o6Y.js",
       "_vue-tippy.esm-browser-7QKqXHZC.js",
@@ -598,6 +603,9 @@
     ],
     "dynamicImports": [
       "_Tiptap-DaJxLtdT.js"
+    ],
+    "css": [
+      "assets/coloris-7Sr4fLAQ.css"
     ]
   },
   "resources/js/connections/web.js": {
@@ -625,7 +633,7 @@
     ]
   },
   "resources/js/conversation.js": {
-    "file": "assets/conversation-BrCtITP3.js",
+    "file": "assets/conversation-BsEAi-xI.js",
     "name": "conversation",
     "src": "resources/js/conversation.js",
     "isEntry": true,
@@ -636,6 +644,7 @@
       "_entityLoader-DE_DksXe.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
       "_vue-tippy.esm-browser-7QKqXHZC.js",
+      "_copyToClipboard-BcoB5RJc.js",
       "__commonjsHelpers-Cpj98o6Y.js",
       "_index-Vcq4gwWv.js"
     ],
@@ -765,7 +774,7 @@
     ]
   },
   "resources/js/entities/explore.js": {
-    "file": "assets/explore-CbZ2sk9T.js",
+    "file": "assets/explore-CLz74GVf.js",
     "name": "explore",
     "src": "resources/js/entities/explore.js",
     "isEntry": true,
@@ -773,11 +782,14 @@
       "_vue.esm-bundler-D4_bmmOZ.js",
       "_vue-tippy.esm-browser-7QKqXHZC.js",
       "_tippy.esm-CnBRltuW.js",
+      "_tom-select.complete-D5cppIzb.js",
+      "_tomSelectPagination-BytW0iV0.js",
+      "_copyToClipboard-BcoB5RJc.js",
       "_MobileSheet.vue_vue_type_script_setup_true_lang-DY5nhi7H.js"
     ]
   },
   "resources/js/entities/reader.js": {
-    "file": "assets/reader-CDWVTkms.js",
+    "file": "assets/reader-B2r7ALbF.js",
     "name": "reader",
     "src": "resources/js/entities/reader.js",
     "isDynamicEntry": true,
@@ -786,9 +798,10 @@
       "resources/js/app.js",
       "_preload-helper-oofcKs94.js",
       "_index-BCn5QfZZ.js",
-      "_coloris-CzWPJjQD.js",
+      "_tom-select.complete-D5cppIzb.js",
       "_tomSelectPagination-BytW0iV0.js",
       "_sortable.esm-DdTU3J9A.js",
+      "_copyToClipboard-BcoB5RJc.js",
       "_dialog-BQ1OI-Hf.js",
       "_coloris-DsKOFKq5.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
@@ -799,6 +812,9 @@
       "_Browser.vue_vue_type_script_setup_true_lang-B0TpmmJ5.js",
       "_uploadRequest-BwrLJcjN.js",
       "_vue-tippy.esm-browser-7QKqXHZC.js"
+    ],
+    "css": [
+      "assets/coloris-7Sr4fLAQ.css"
     ]
   },
   "resources/js/events/participants.js": {
@@ -858,13 +874,14 @@
     ]
   },
   "resources/js/gallery/gallery.js": {
-    "file": "assets/gallery-wkjSiO0h.js",
+    "file": "assets/gallery-CEXHv_jP.js",
     "name": "gallery",
     "src": "resources/js/gallery/gallery.js",
     "isEntry": true,
     "imports": [
       "_vue.esm-bundler-D4_bmmOZ.js",
       "_index-BCn5QfZZ.js",
+      "_copyToClipboard-BcoB5RJc.js",
       "_uploadRequest-BwrLJcjN.js",
       "_v-click-outside.umd-Cl-Y_A58.js",
       "__commonjsHelpers-Cpj98o6Y.js"
@@ -875,6 +892,23 @@
     "name": "history",
     "src": "resources/js/history.js",
     "isEntry": true
+  },
+  "resources/js/inventory/inventory.js": {
+    "file": "assets/inventory-BIWh9dh2.js",
+    "name": "inventory",
+    "src": "resources/js/inventory/inventory.js",
+    "isEntry": true,
+    "imports": [
+      "_vue.esm-bundler-D4_bmmOZ.js",
+      "_vue-tippy.esm-browser-7QKqXHZC.js",
+      "_v-click-outside.umd-Cl-Y_A58.js",
+      "_vue-draggable-next.esm-bundler-BgPUF2tz.js",
+      "__plugin-vue_export-helper-DlAUqK2U.js",
+      "__commonjsHelpers-Cpj98o6Y.js"
+    ],
+    "css": [
+      "assets/inventory-BYg-RUR-.css"
+    ]
   },
   "resources/js/jquery.js": {
     "file": "assets/jquery-Br3KU4tm.js",
@@ -898,7 +932,7 @@
     "isEntry": true
   },
   "resources/js/maps/explore.js": {
-    "file": "assets/explore-R9G8O2YS.js",
+    "file": "assets/explore-CCqdVvU_.js",
     "name": "explore",
     "src": "resources/js/maps/explore.js",
     "isEntry": true,
@@ -910,14 +944,15 @@
       "_tippy.esm-CnBRltuW.js",
       "_pusher-BcL8EwLT.js",
       "_coloris-DsKOFKq5.js",
-      "_coloris-CzWPJjQD.js",
+      "_tom-select.complete-D5cppIzb.js",
       "__commonjsHelpers-Cpj98o6Y.js"
     ],
     "dynamicImports": [
       "resources/js/components/maps/MarkerPanel.vue"
     ],
     "css": [
-      "assets/explore-BNl5r04j.css"
+      "assets/explore-BNl5r04j.css",
+      "assets/coloris-7Sr4fLAQ.css"
     ]
   },
   "resources/js/maps/preview-runtime.js": {
