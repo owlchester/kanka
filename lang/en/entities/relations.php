@@ -22,7 +22,8 @@ return [
             'editing_partial'   => '{0} :count/:total relationss were updated|{1} :count/:total relation was updated.|[2,*] :count/:total relations were updated.',
         ],
     ],
-    'call-to-action'    => 'Visually explore how this entry connects to others in the campaign. See relationships, mentions, and shared history in a dynamic and interactive map.',
+    'call-to-action'        => 'Visually explore how this entry connects to others in the campaign. See relationships, mentions, and shared history in a dynamic and interactive web.',
+    'call-to-action-kinship' => 'Explore parents, children, partners, and siblings in an interactive kinship tree built automatically from your relations.',
     'connections'       => [
         'map_point'         => 'Map point',
         'mention'           => 'Mention',
@@ -148,8 +149,12 @@ return [
         'label'             => 'Linked relation',
         'unmirror-helper'   => 'Converting this to a standalone relation will not delete anything.',
     ],
+    'modes'             => [
+        'kinship'           => 'Kinship',
+        'table'             => 'Table',
+        'web'               => 'Web',
+    ],
     'options'           => [
-        'family_tree'       => 'Family tree',
         'mentions'          => 'Default + related + mentions',
         'only_relations'    => 'Only direct relations',
         'related'           => 'Default + related',

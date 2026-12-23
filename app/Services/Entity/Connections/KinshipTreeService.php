@@ -432,12 +432,12 @@ class KinshipTreeService
                 'is_focus' => $entity->id === $focusId,
                 'thumb' => Avatar::for($entity)->size(128)->campaignDefault()->thumbnail() ?: null,
                 'url' => $entity->url(),
-                'map_url' => route('entities.relations.index', [$this->campaign, $entity->id, 'mode' => 'map', 'option' => 'family_tree']),
+                'map_url' => route('entities.relations.index', [$this->campaign, $entity->id, 'mode' => 'kinship']),
             ];
         })->all();
 
         return [
-            'mode' => 'family_tree',
+            'mode' => 'kinship',
             'focus_id' => $focusId !== null ? "p-{$focusId}" : null,
             'people' => $people,
             'unions' => $unions,
@@ -454,7 +454,7 @@ class KinshipTreeService
     protected function emptyPayload(?int $focusId = null): array
     {
         return [
-            'mode' => 'family_tree',
+            'mode' => 'kinship',
             'focus_id' => $focusId !== null ? "p-{$focusId}" : null,
             'people' => [],
             'unions' => [],

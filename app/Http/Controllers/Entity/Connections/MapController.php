@@ -26,7 +26,7 @@ class MapController extends Controller
 
         $option = request()->get('option', null);
 
-        if ($option === 'family_tree' && ($entity->isCharacter() || $entity->isFamily())) {
+        if ($option === 'kinship' && ($entity->isCharacter() || $entity->isFamily())) {
             if (auth()->check()) {
                 $this->kinshipTreeService->user(auth()->user());
             }

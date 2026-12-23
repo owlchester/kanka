@@ -38,9 +38,9 @@ it('builds a character family tree with married parents union and deduplicated m
         'campaign_id' => $campaign->id, 'owner_id' => $luke->id, 'target_id' => $leia->id,
     ]);
 
-    $response = $this->getJson(route('entities.relations_map', [$campaign, $luke, 'option' => 'family_tree']))
+    $response = $this->getJson(route('entities.relations_map', [$campaign, $luke, 'option' => 'kinship']))
         ->assertOk()
-        ->assertJsonPath('mode', 'family_tree')
+        ->assertJsonPath('mode', 'kinship')
         ->assertJsonPath('focus_id', "p-{$luke->id}");
 
     expect($response->json('people'))->toHaveCount(4)
@@ -71,7 +71,7 @@ it('connects a single-parent child directly without a union and keeps parentless
         'campaign_id' => $campaign->id, 'owner_id' => $child->id, 'target_id' => $sibling->id,
     ]);
 
-    $response = $this->getJson(route('entities.relations_map', [$campaign, $child, 'option' => 'family_tree']))
+    $response = $this->getJson(route('entities.relations_map', [$campaign, $child, 'option' => 'kinship']))
         ->assertOk();
 
     expect($response->json('unions'))->toHaveCount(0)
@@ -100,9 +100,9 @@ it('builds a family entity tree including members and married-in partners', func
         'target_id' => $partner->entity->id,
     ]);
 
-    $response = $this->getJson(route('entities.relations_map', [$campaign, $family->entity, 'option' => 'family_tree']))
+    $response = $this->getJson(route('entities.relations_map', [$campaign, $family->entity, 'option' => 'kinship']))
         ->assertOk()
-        ->assertJsonPath('mode', 'family_tree')
+        ->assertJsonPath('mode', 'kinship')
         ->assertJsonPath('focus_id', null);
 
     $names = collect($response->json('people'))->pluck('name')->all();
@@ -110,7 +110,7 @@ it('builds a family entity tree including members and married-in partners', func
         ->and($response->json('unions'))->toHaveCount(1);
 });
 
-it('shows the family tree option pill for characters and families but not locations', function () {
+it('shows the Table/Graph/Kinship switcher for characters and families and omits Kinship for locations', function () {
     $this->asUser()->withCampaign();
     $campaign = Campaign::firstOrFail();
     $campaign->forceFill(['boost_count' => 1])->save();
@@ -119,15 +119,42 @@ it('shows the family tree option pill for characters and families but not locati
     $family = Family::factory()->create(['campaign_id' => $campaign->id])->entity;
     $location = Location::factory()->create(['campaign_id' => $campaign->id])->entity;
 
-    $this->get(route('entities.relations.index', [$campaign, $character, 'mode' => 'map']))
+    $this->get(route('entities.relations.index', [$campaign, $character, 'mode' => 'kinship']))
         ->assertOk()
-        ->assertSee('Family tree');
+        ->assertSee('data-relations-switcher', false)
+        ->assertSee('data-mode="table"', false)
+        ->assertSee('data-mode="map"', false)
+        ->assertSee('data-mode="kinship"', false)
+        ->assertSee('mode="kinship"', false);
 
     $this->get(route('entities.relations.index', [$campaign, $family, 'mode' => 'map']))
         ->assertOk()
-        ->assertSee('Family tree');
+        ->assertSee('data-mode="kinship"', false);
 
     $this->get(route('entities.relations.index', [$campaign, $location, 'mode' => 'map']))
         ->assertOk()
-        ->assertDontSee('Family tree');
+        ->assertSee('data-mode="table"', false)
+        ->assertSee('data-mode="map"', false)
+        ->assertDontSee('data-mode="kinship"', false);
+
+    $this->get(route('entities.relations.index', [$campaign, $character, 'mode' => 'table', 'partial' => 1]))
+        ->assertOk()
+        ->assertSee('entity-relations-table', false)
+        ->assertDontSee('<!DOCTYPE html>', false);
+});
+
+it('shows the premium upsell for both web and kinship modes on non-boosted campaigns', function () {
+    $this->asUser()->withCampaign();
+    $campaign = Campaign::firstOrFail();
+    $character = Character::factory()->create(['campaign_id' => $campaign->id])->entity;
+
+    $this->get(route('entities.relations.index', [$campaign, $character, 'mode' => 'map']))
+        ->assertOk()
+        ->assertSee('data-upsell-copy="map"', false)
+        ->assertDontSee('<relations-map', false);
+
+    $this->get(route('entities.relations.index', [$campaign, $character, 'mode' => 'kinship']))
+        ->assertOk()
+        ->assertSee('data-upsell-copy="kinship"', false)
+        ->assertDontSee('<relations-map', false);
 });
