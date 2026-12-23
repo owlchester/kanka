@@ -86,16 +86,16 @@ function initRelationsSwitcher() {
         updateHistory(mode);
 
         if (mode === 'table') {
-            if (visualPane) visualPane.hidden = true;
-            if (tablePane) tablePane.hidden = false;
+            visualPane?.classList.add('hidden');
+            tablePane?.classList.remove('hidden');
             loadTableOnce();
             window.dispatchEvent(new CustomEvent('relations:mode', { detail: 'table' }));
             return;
         }
 
-        if (tablePane) tablePane.hidden = true;
+        tablePane?.classList.add('hidden');
         if (visualPane) {
-            visualPane.hidden = false;
+            visualPane.classList.remove('hidden');
             visualPane.querySelectorAll('[data-upsell-copy]').forEach((el) => {
                 el.hidden = el.dataset.upsellCopy !== mode;
             });
