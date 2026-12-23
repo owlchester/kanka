@@ -1,11 +1,12 @@
 import { ref } from 'vue'
 
 interface NestingOptions {
-    api: string
+    currentApiUrl: () => string
     preferencesUrl: string
     csrf: string
     fetchEntities: (url: string) => Promise<any>
     addToUrl: (url: string, param: string, value: string) => string
+    beforeNavigate?: () => void
 }
 
 export function useNesting(options: NestingOptions) {
@@ -16,21 +17,13 @@ export function useNesting(options: NestingOptions) {
         nested.value = value
     }
 
-    const currentApiUrl = (): string => {
-        const apiUrl = new URL(options.api, window.location.origin)
-        const browserParams = new URLSearchParams(window.location.search)
-        browserParams.forEach((value, key) => {
-            apiUrl.searchParams.set(key, value)
-        })
-        return apiUrl.toString()
-    }
-
     const selectMode = (value: boolean) => {
         if (nested.value === value) return
+        options.beforeNavigate?.()
         nesting.value = true
         nested.value = value
 
-        const url = options.addToUrl(currentApiUrl(), 'n', nested.value ? '1' : '0')
+        const url = options.addToUrl(options.currentApiUrl(), 'n', nested.value ? '1' : '0')
         options.fetchEntities(url).then(() => {
             nesting.value = false
         })

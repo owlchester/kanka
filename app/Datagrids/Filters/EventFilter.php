@@ -7,6 +7,8 @@ use App\Models\Entity;
 
 class EventFilter extends DatagridFilter
 {
+    public const array COMMON = ['locations', 'tags', 'participants', 'date'];
+
     /**
      * Filters available for events
      */

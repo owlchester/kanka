@@ -9,7 +9,9 @@
 
 @section('content')
     @include('partials.errors')
-    <x-entities.status-filter-warning :filters="$filterService->filters()" />
+    @unless ($filterConfig)
+        <x-entities.status-filter-warning :filters="$filterService->filters()" />
+    @endunless
 
     @include('ads.top')
 
@@ -19,7 +21,6 @@
 @section('modals')
     @parent
     @includeWhen(auth()->check(), 'cruds.datagrids.bulks.modals')
-    <x-dialog id="datagrid-filters" :loading="true" full="true" />
 @endsection
 
 
