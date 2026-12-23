@@ -1,8 +1,14 @@
 <template>
     <div
         class="kanka-ft-union select-none"
+        :class="{ 'kanka-ft-union--clickable': canEdit }"
         :style="unionStyle"
         :title="unionTitle"
+        :role="canEdit ? 'button' : undefined"
+        :tabindex="canEdit ? 0 : undefined"
+        @click.stop="openEdit"
+        @keydown.enter.prevent="openEdit"
+        @keydown.space.prevent="openEdit"
     >
         <Handle type="target" :position="targetPos" />
         <Handle type="source" :position="sourcePos" />
@@ -11,6 +17,18 @@
         <span v-if="union.role" class="truncate max-w-[90px] font-medium text-base-content">
             {{ union.role }}
         </span>
+
+        <button
+            v-if="canAddChild"
+            type="button"
+            class="kanka-ft-action-btn"
+            :class="isLR ? 'kanka-ft-action-btn--right' : 'kanka-ft-action-btn--bottom'"
+            :title="strings.add_child"
+            :aria-label="strings.add_child"
+            @click.stop="openAddChild"
+        >
+            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+        </button>
     </div>
 </template>
 
@@ -25,8 +43,13 @@ const props = defineProps({
 
 const union = computed(() => props.data.union || {});
 const subtypes = computed(() => props.data.subtypes || {});
-const sourcePos = computed(() => (props.data.direction === "LR" ? Position.Right : Position.Bottom));
-const targetPos = computed(() => (props.data.direction === "LR" ? Position.Left : Position.Top));
+const strings = computed(() => props.data.strings || {});
+const isLR = computed(() => props.data.direction === "LR");
+const interactive = computed(() => Boolean(props.data.interactive));
+const canEdit = computed(() => Boolean(interactive.value && union.value.edit_url));
+const canAddChild = computed(() => Boolean(interactive.value && union.value.create_child_url));
+const sourcePos = computed(() => (isLR.value ? Position.Right : Position.Bottom));
+const targetPos = computed(() => (isLR.value ? Position.Left : Position.Top));
 
 const unionIcon = computed(() => {
     switch (union.value.type) {
@@ -52,7 +75,7 @@ const unionTitle = computed(() => {
     if (union.value.role && typeLabel) {
         return `${typeLabel}: ${union.value.role}`;
     }
-    return union.value.role || typeLabel;
+    return union.value.role || typeLabel || (canEdit.value ? strings.value.edit_relation : "");
 });
 
 const unionStyle = computed(() => {
@@ -61,4 +84,18 @@ const unionStyle = computed(() => {
     }
     return { "--ft-colour": union.value.colour };
 });
+
+function openEdit() {
+    if (!canEdit.value) {
+        return;
+    }
+    window.openDialog?.("primary-dialog", union.value.edit_url);
+}
+
+function openAddChild() {
+    if (!canAddChild.value) {
+        return;
+    }
+    window.openDialog?.("primary-dialog", union.value.create_child_url);
+}
 </script>

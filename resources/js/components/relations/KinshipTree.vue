@@ -26,6 +26,7 @@
             :elements-selectable="false"
             class="h-full w-full"
             @node-double-click="onNodeDoubleClick"
+            @edge-click="onEdgeClick"
         >
             <template #node-person="nodeProps">
                 <KinshipPersonNode v-bind="nodeProps" />
@@ -64,6 +65,7 @@ async function computeLayout() {
     const result = await layoutKinshipGraph(props.graph, {
         direction: direction.value,
         compact: props.embedded,
+        interactive: !props.embedded,
     });
     if (token !== layoutToken) {
         return;
@@ -83,6 +85,16 @@ function toggleDirection() {
 function onNodeDoubleClick({ node }) {
     if (node?.type === "person" && node.data?.person?.map_url) {
         window.location.href = node.data.person.map_url;
+    }
+}
+
+function onEdgeClick({ edge }) {
+    if (props.embedded) {
+        return;
+    }
+    const editUrl = edge?.data?.edit_url;
+    if (editUrl) {
+        window.openDialog?.("primary-dialog", editUrl);
     }
 }
 

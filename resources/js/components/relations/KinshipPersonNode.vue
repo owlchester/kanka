@@ -6,6 +6,39 @@
         <Handle type="target" :position="targetPos" />
         <Handle type="source" :position="sourcePos" />
 
+        <template v-if="canQuickAdd">
+            <button
+                type="button"
+                class="kanka-ft-action-btn"
+                :class="isLR ? 'kanka-ft-action-btn--left' : 'kanka-ft-action-btn--top'"
+                :title="strings.add_parent"
+                :aria-label="strings.add_parent"
+                @click.stop="openCreate('parent')"
+            >
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+            </button>
+            <button
+                type="button"
+                class="kanka-ft-action-btn"
+                :class="isLR ? 'kanka-ft-action-btn--bottom' : 'kanka-ft-action-btn--right'"
+                :title="strings.add_partner"
+                :aria-label="strings.add_partner"
+                @click.stop="openCreate('partner')"
+            >
+                <i class="fa-solid fa-heart" aria-hidden="true"></i>
+            </button>
+            <button
+                type="button"
+                class="kanka-ft-action-btn"
+                :class="isLR ? 'kanka-ft-action-btn--right' : 'kanka-ft-action-btn--bottom'"
+                :title="strings.add_child"
+                :aria-label="strings.add_child"
+                @click.stop="openCreate('child')"
+            >
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+            </button>
+        </template>
+
         <div class="flex items-center gap-2.5 min-w-0">
             <div class="shrink-0">
                 <img
@@ -54,9 +87,12 @@ const props = defineProps({
 });
 
 const person = computed(() => props.data.person || {});
+const strings = computed(() => props.data.strings || {});
 const compact = computed(() => Boolean(props.data.compact));
-const sourcePos = computed(() => (props.data.direction === "LR" ? Position.Right : Position.Bottom));
-const targetPos = computed(() => (props.data.direction === "LR" ? Position.Left : Position.Top));
+const isLR = computed(() => props.data.direction === "LR");
+const canQuickAdd = computed(() => Boolean(props.data.interactive && person.value.can_edit && person.value.create_relation_url));
+const sourcePos = computed(() => (isLR.value ? Position.Right : Position.Bottom));
+const targetPos = computed(() => (isLR.value ? Position.Left : Position.Top));
 
 const nodeClasses = computed(() => {
     const classes = [];
@@ -68,4 +104,13 @@ const nodeClasses = computed(() => {
     }
     return classes;
 });
+
+function openCreate(kinship) {
+    if (!person.value.create_relation_url) {
+        return;
+    }
+    const url = new URL(person.value.create_relation_url, window.location.origin);
+    url.searchParams.set("kinship", kinship);
+    window.openDialog?.("primary-dialog", url.toString());
+}
 </script>

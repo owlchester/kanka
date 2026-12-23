@@ -134,12 +134,12 @@
         </div>
 
         <!-- Preview Banner -->
-        <div v-if="previewMode" class="bg-info/15 text-info px-4 py-2 rounded-xl text-sm flex items-center justify-between">
+        <div v-if="previewMode" class="bg-warning text-warning-content px-4 py-2 rounded-xl text-sm flex items-center justify-between">
             <span>
                 <i class="fa-regular fa-eye mr-1.5" aria-hidden="true"></i>
                 {{ (texts?.preview?.banner || 'Previewing tree as :mode.').replace(':mode', previewMode === 'all' ? (texts?.preview?.all || 'Public') : (texts?.preview?.member || 'Member')) }}
             </span>
-            <button type="button" class="btn2 btn-xs btn-ghost" @click="previewMode = ''; loadTree()">
+            <button type="button" class="btn2 btn-xs btn-ghost text-warning-content" @click="previewMode = ''; loadTree()">
                 Exit
             </button>
         </div>

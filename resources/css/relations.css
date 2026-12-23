@@ -60,10 +60,102 @@
     border-color: var(--ft-colour);
 }
 
+.kanka-ft-union--clickable {
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.kanka-ft-union--clickable:hover,
+.kanka-ft-union--clickable:focus-visible {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent);
+    outline: none;
+}
+
+.kanka-ft-action-btn {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    background-color: var(--color-primary);
+    color: var(--color-primary-content);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+    z-index: 20;
+    cursor: pointer;
+}
+
+.kanka-ft-node:hover .kanka-ft-action-btn,
+.kanka-ft-node:focus-within .kanka-ft-action-btn,
+.kanka-ft-union:hover .kanka-ft-action-btn,
+.kanka-ft-union:focus-within .kanka-ft-action-btn {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.kanka-ft-action-btn--top {
+    top: -11px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.kanka-ft-action-btn--top:hover,
+.kanka-ft-action-btn--top:focus-visible {
+    transform: translateX(-50%) scale(1.15);
+}
+
+.kanka-ft-action-btn--right {
+    right: -11px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.kanka-ft-action-btn--right:hover,
+.kanka-ft-action-btn--right:focus-visible {
+    transform: translateY(-50%) scale(1.15);
+}
+
+.kanka-ft-action-btn--bottom {
+    bottom: -11px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.kanka-ft-action-btn--bottom:hover,
+.kanka-ft-action-btn--bottom:focus-visible {
+    transform: translateX(-50%) scale(1.15);
+}
+
+.kanka-ft-action-btn--left {
+    left: -11px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.kanka-ft-action-btn--left:hover,
+.kanka-ft-action-btn--left:focus-visible {
+    transform: translateY(-50%) scale(1.15);
+}
+
 .kanka-ft-edge .vue-flow__edge-path {
     fill: none !important;
     stroke: var(--color-neutral-content);
     stroke-width: 2;
+}
+
+.kanka-ft-edge--clickable {
+    cursor: pointer;
+}
+
+.kanka-ft-edge--clickable:hover .vue-flow__edge-path {
+    stroke: var(--color-primary);
+    stroke-width: 3;
 }
 
 .kanka-ft-edge .vue-flow__edge-textbg {

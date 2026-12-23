@@ -172,8 +172,12 @@ return [
         'title' => ':name relations',
     ],
     'tree'              => [
+        'add_child'         => 'Add child',
+        'add_parent'        => 'Add parent',
+        'add_partner'       => 'Add partner',
         'direction_lr'      => 'Left to right',
         'direction_tb'      => 'Top to bottom',
+        'edit_relation'     => 'Edit relation',
     ],
     'types'             => [
         'family_member'         => 'Family member',
