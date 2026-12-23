@@ -27,7 +27,9 @@
                             <x-tab.tab target="entry" :default="true" :title="__('crud.tabs.overview')"></x-tab.tab>
                         </ul>
                     </div>
-                    @include('cruds.fields.save', ['disableCancel' => true, 'target' => 'entity-form'])
+                    <div data-form-footer>
+                        @include('cruds.fields.save', ['disableCancel' => true, 'target' => 'entity-form'])
+                    </div>
                 </div>
 
                 <div class="tab-content">

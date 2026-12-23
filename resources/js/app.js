@@ -47,6 +47,7 @@ if (document.getElementById('sidebar-v2-editor')) {
 import './header';
 import './gallery/selection';
 import './forms/entity-name';
+import './forms/colour-picker';
 import './forms/category-statuses';
 import './utility/tippy';
 import './maintenance';

@@ -5,6 +5,35 @@
     $search = route('search.entities-with-relations', $campaign);
 @endphp
 <div class="flex flex-col gap-3 sm:gap-4 wrap-anywhere" data-relation-form='@json($config)'>
+    @if ($canManagePresets || count($presets) > 0)
+        <div class="flex flex-col gap-2" data-relation-presets>
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-medium opacity-80">{{ __('entities/relations.templates.title') }}</span>
+                @if ($canManagePresets)
+                    <button
+                        type="button"
+                        class="text-xs text-neutral-content hover:text-base-content cursor-pointer"
+                        data-preset-manage
+                        @if (count($presets) === 0) hidden @endif
+                    >{{ __('entities/relations.templates.manage') }}</button>
+                @endif
+            </div>
+            <div class="flex flex-wrap gap-1.5" data-preset-list></div>
+            @if ($canManagePresets)
+                <div class="flex flex-col gap-2 rounded-xl bg-base-200 p-3" data-preset-editor hidden>
+                    <input
+                        type="text"
+                        maxlength="191"
+                        class="w-full"
+                        placeholder="{{ __('entities/relations.templates.name_placeholder') }}"
+                        data-preset-name
+                    />
+                    <p class="m-0 text-xs text-error-content" data-preset-error hidden></p>
+                </div>
+            @endif
+        </div>
+    @endif
+
     <div @class(['grid gap-3 sm:gap-4', 'sm:grid-cols-2' => !$entity])>
         @unless ($entity)
             <div class="min-w-0">
@@ -86,8 +115,36 @@
                 </div>
             </x-forms.field>
             @include('cruds.fields.visibility_id', ['model' => $relation])
-            @include('cruds.fields.colour_picker', ['model' => $relation, 'dropdownParent' => request()->ajax() ? '#primary-dialog' : null])
+            <x-forms.field field="colour" :label="__('crud.fields.colour')">
+                <div
+                    data-colour-picker
+                    data-name="colour"
+                    data-colour="{{ old('colour', $relation?->colour) }}"
+                    data-storage-key="recent_colors:relations"
+                    data-append-to="{{ request()->ajax() ? '#primary-dialog' : 'body' }}"
+                    data-clearable="1"
+                    data-clear-label="{{ __('crud.remove') }}"
+                >
+                    <input type="hidden" name="colour" value="{{ old('colour', $relation?->colour) }}" />
+                </div>
+            </x-forms.field>
             @include('cruds.fields.pinned', ['model' => $relation])
         </div>
     </details>
+
+    @if ($canManagePresets)
+        <div class="flex flex-wrap gap-2 items-center justify-between w-full pt-2" data-preset-footer hidden>
+            <button type="button" class="btn2 btn-outline" data-preset-cancel>
+                {{ __('entities/relations.templates.cancel') }}
+            </button>
+            <div class="flex flex-wrap gap-2 items-center">
+                <button type="button" class="btn2 btn-error btn-outline" data-preset-delete hidden>
+                    {{ __('entities/relations.templates.delete') }}
+                </button>
+                <button type="button" class="btn2 btn-primary" data-preset-save>
+                    {{ __('entities/relations.templates.create') }}
+                </button>
+            </div>
+        </div>
+    @endif
 </div>

@@ -25,6 +25,10 @@ it('renders the same family controls in full pages and dialogs', function (bool 
         ->assertSee('name="kinship_subtype"', false)
         ->assertSee('name="two_way" value="0"', false)
         ->assertSee('name="target_relation"', false)
+        ->assertSee('data-colour-picker', false)
+        ->assertSee('data-storage-key="recent_colors:relations"', false)
+        ->assertSee('data-append-to="' . ($ajax ? '#primary-dialog' : 'body') . '"', false)
+        ->assertSee('name="colour"', false)
         ->assertSee('data-preview', false);
 })->with([true, false])->with([true, false]);
 
