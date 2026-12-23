@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\TutorialService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Vite;
 
 class AppearanceController extends Controller
 {
@@ -30,17 +31,24 @@ class AppearanceController extends Controller
             $editorOptions['legacy'] = __('settings/appearance.editors.legacy', ['name' => 'TinyMCE 4']);
         }
 
+        $themeUrls = [];
+        foreach (['light', 'dark', 'midnight'] as $theme) {
+            try {
+                $themeUrls[$theme] = Vite::asset("resources/css/themes/{$theme}.css");
+            } catch (\Throwable) {
+                $themeUrls[$theme] = null;
+            }
+        }
+
         return view('settings.appearance')
             ->with('highlight', $highlight)
             ->with('from', $from)
-            ->with('editorOptions', $editorOptions);
+            ->with('editorOptions', $editorOptions)
+            ->with('themeUrls', $themeUrls);
     }
 
     public function update(StoreSettingsLayout $request)
     {
-        if ($request->ajax()) {
-            return response()->json();
-        }
         /** @var User $user */
         $user = $request->user();
         $settingFields = $request->only([
@@ -54,6 +62,14 @@ class AppearanceController extends Controller
         // refresh user campaigns in cache if order by has changed
         if ($request->has('campaign_switcher_order_by')) {
             UserCache::clear();
+        }
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => __('settings/appearance.success'),
+                'theme' => $user->theme ?: 'light',
+            ]);
         }
 
         if ($request->filled('from')) {

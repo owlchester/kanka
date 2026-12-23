@@ -94,7 +94,7 @@ class Plugin extends Model
 
     public function scopePreparedSelect(Builder $builder): Builder
     {
-        $update = 'null';
+        $update = 'null AS has_update';
         if (auth()->check()) {
             $update = 'CASE WHEN (
                     SELECT upd.id
@@ -169,5 +169,15 @@ class Plugin extends Model
     public function obsolete(): bool
     {
         return $this->is_obsolete;
+    }
+
+    public function scopeCustomSortPivot_is_active(Builder $query, string $order): Builder
+    {
+        return $query->orderBy('campaign_plugins.is_active', $order);
+    }
+
+    public function scopeCustomSortHas_update(Builder $query, string $order): Builder
+    {
+        return $query->orderBy('has_update', $order);
     }
 }

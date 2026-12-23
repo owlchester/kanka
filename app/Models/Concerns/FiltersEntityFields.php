@@ -7,6 +7,7 @@ use App\Enums\EntityAssetType;
 use App\Enums\EntityTypeCode;
 use App\Facades\CampaignLocalization;
 use App\Models\Entity;
+use App\Models\Relation;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Str;
@@ -219,29 +220,33 @@ trait FiltersEntityFields
         mixed $targetId,
         ?string $connectionName,
     ): void {
-        $query->whereExists(function ($subquery) use ($entityTable, $targetId, $connectionName): void {
-            $subquery->selectRaw('1')
-                ->from('relations as entity_filter_relations')
-                ->whereColumn('entity_filter_relations.owner_id', $entityTable . '.id');
+        if (($targetId === '' || $targetId === null) && ($connectionName === '' || $connectionName === null)) {
+            return;
+        }
 
-            if ($targetId !== '' && $targetId !== null) {
-                $subquery->where('entity_filter_relations.target_id', $targetId);
-            }
+        $relations = Relation::query()
+            ->selectRaw('1')
+            ->whereColumn('relations.owner_id', $entityTable . '.id')
+            ->has('target');
 
-            if ($connectionName !== '' && $connectionName !== null) {
-                [$operator, $filterName] = $this->entitySearchOperator($connectionName, 'connection_name');
-                if ($operator === 'IS NULL') {
-                    $subquery->whereNull('entity_filter_relations.relation');
+        if ($targetId !== '' && $targetId !== null) {
+            $relations->where('relations.target_id', $targetId);
+        }
 
-                    return;
-                }
-                $subquery->where(
-                    'entity_filter_relations.relation',
+        if ($connectionName !== '' && $connectionName !== null) {
+            [$operator, $filterName] = $this->entitySearchOperator($connectionName, 'connection_name');
+            if ($operator === 'IS NULL') {
+                $relations->whereNull('relations.relation');
+            } else {
+                $relations->where(
+                    'relations.relation',
                     $operator,
                     $operator === '=' ? $filterName : '%' . $filterName . '%',
                 );
             }
-        });
+        }
+
+        $query->whereExists($relations->toBase());
     }
 
     protected function applyEntityTagsFilter(

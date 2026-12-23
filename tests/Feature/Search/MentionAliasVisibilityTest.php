@@ -54,11 +54,22 @@ it('matches only aliases visible to the viewer', function (string $viewer, Visib
         foreach (['Secret', '=Secret identity'] as $term) {
             $response = $this->getJson(route($route, ['campaign' => $this->campaign, 'q' => $term]))
                 ->assertSuccessful();
-            $results = $route === 'search.mention' ? $response->json('entities') : $response->json();
+            $results = in_array($route, ['search.mention', 'search.live'], true)
+                ? $response->json('entities')
+                : $response->json();
 
-            expect(collect($results)->pluck('alias_id')->contains($alias->id))->toBe($visible);
+            if ($route === 'search.live') {
+                expect(collect($results)->pluck('mention')->contains(
+                    fn (string $mention) => str_contains($mention, '|alias:' . $alias->id)
+                ))->toBe($visible);
+            } else {
+                expect(collect($results)->pluck('alias_id')->contains($alias->id))->toBe($visible);
+            }
             if (! $visible) {
-                expect($results)->toBeEmpty();
+                $entityResults = $route === 'search.legacy-mentions'
+                    ? collect($results)->reject(fn (array $item) => ! empty($item['new']))
+                    : $results;
+                expect($entityResults)->toBeEmpty();
             }
         }
 
@@ -66,7 +77,9 @@ it('matches only aliases visible to the viewer', function (string $viewer, Visib
             $alias->updateQuietly(['name' => 'Public name Secret identity']);
             $response = $this->getJson(route($route, ['campaign' => $this->campaign, 'q' => 'Public name']))
                 ->assertSuccessful();
-            $results = $route === 'search.mention' ? $response->json('entities') : $response->json();
+            $results = in_array($route, ['search.mention', 'search.live'], true)
+                ? $response->json('entities')
+                : $response->json();
 
             expect(collect($results)->pluck('id'))->toContain($this->entity->id);
             $response->assertDontSee('Secret identity');
@@ -85,9 +98,9 @@ it('matches only aliases visible to the viewer', function (string $viewer, Visib
     'admin admin alias' => ['admin', Visibility::Admin, true],
     'admin admin-self alias' => ['admin', Visibility::AdminSelf, true],
     'admin other self alias' => ['admin', Visibility::Self, false],
-])->with(['search.mention', 'search.live']);
+])->with(['search.mention', 'search.live', 'search.legacy-mentions']);
 
-it('only matches public aliases for guests or nonmembers', function (Visibility $visibility, bool $visible, string $viewer) {
+it('only matches public aliases for guests or nonmembers', function (Visibility $visibility, bool $visible, string $viewer, string $route) {
     $this->withoutMiddleware(ReplicationSwitcher::class);
     $alias = EntityAsset::factory()->create([
         'entity_id' => $this->entity->id,
@@ -105,12 +118,22 @@ it('only matches public aliases for guests or nonmembers', function (Visibility 
     $console = new ReflectionProperty(app(), 'isRunningInConsole');
     $console->setValue(app(), false);
     try {
-        $response = $this->getJson(route('search.live', ['campaign' => $this->campaign, 'q' => 'Alias identity']))
+        $response = $this->getJson(route($route, ['campaign' => $this->campaign, 'q' => 'Alias identity']))
             ->assertSuccessful();
 
-        expect(collect($response->json())->pluck('alias_id')->contains($alias->id))->toBe($visible);
-        if (! $visible) {
-            $response->assertExactJson([]);
+        if ($route === 'search.live') {
+            $entities = $response->json('entities');
+            expect(collect($entities)->pluck('mention')->contains(
+                fn (string $mention) => str_contains($mention, '|alias:' . $alias->id)
+            ))->toBe($visible);
+            if (! $visible) {
+                expect($entities)->toBeEmpty();
+            }
+        } else {
+            expect(collect($response->json())->pluck('alias_id')->contains($alias->id))->toBe($visible);
+            if (! $visible) {
+                $response->assertExactJson([]);
+            }
         }
     } finally {
         $console->setValue(app(), true);
@@ -121,4 +144,4 @@ it('only matches public aliases for guests or nonmembers', function (Visibility 
     'admin alias' => [Visibility::Admin, false],
     'admin-self alias' => [Visibility::AdminSelf, false],
     'self alias' => [Visibility::Self, false],
-])->with(['guest', 'nonmember']);
+])->with(['guest', 'nonmember'])->with(['search.live', 'search.legacy-mentions']);

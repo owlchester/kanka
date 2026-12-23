@@ -28,7 +28,6 @@ class CommandSearchService
         $result = $this->searchService
             ->campaign($this->campaign)
             ->term($term)
-            ->full()
             ->v2(includePages: false)
             ->limit(8)
             ->find();

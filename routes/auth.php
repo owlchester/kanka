@@ -2,15 +2,14 @@
 
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
-use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\SsoController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 Auth::routes(['register' => config('auth.register_enabled')]);
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-Route::get('/login-as-user/{user}', [LoginController::class, 'loginAsUser'])->name('login-as-user');
-Route::get('/login-as', [LoginController::class, 'loginAs'])->name('login-as');
+Route::get('/auth/callback', [SsoController::class, 'callback'])->name('sso.callback');
 
 // OAuth Routes
 Route::get('auth/{provider}', [AuthController::class, 'redirectToProvider'])->name('auth.provider');

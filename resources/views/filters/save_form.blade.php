@@ -1,5 +1,7 @@
 <x-form :action="['save-filters', $campaign, $entityType, 'm' => $mode]" method="GET" id="crud-filters-form"
         class="block">
+    <input type="hidden" name="m" value="{{ $mode }}" />
+    <input type="hidden" name="filters" value="{{ $filters ?? '' }}" />
     <x-dialog.header>
         {{ __('filters.actions.bookmark') }}
     </x-dialog.header>

@@ -65,3 +65,13 @@ it('does not treat the empty pin value as pinned', function () {
     expect($this->member->pinned())->toBeFalse()
         ->and($this->member->pinnedToBoth())->toBeFalse();
 });
+
+it('renders the organisation members subpage with sortable headers and bulk form', function () {
+    Datagrid::campaign($this->organisation->campaign);
+
+    $this->get("/w/test-campaign/organisations/{$this->organisation->id}/members")
+        ->assertSuccessful()
+        ->assertSee("/organisations/{$this->organisation->id}/members?k=", false)
+        ->assertSee($this->character->name)
+        ->assertSee("organisations/{$this->organisation->id}/organisation-members/bulk", false);
+});

@@ -253,10 +253,10 @@ return [
         'before'=> 'Today & before',
     ],
     'validators'    => [
-        'era_overlap'           => 'Era year ranges cannot overlap.',
-        'format'                => 'The date format is invalid.',
-        'leap_rule_month_length'=> 'The combined leap year rules cannot reduce a month to fewer than 1 day.',
-        'moon_offset'           => 'The moon first fullmoon offset can\'t be bigger than the length of the calendar\'s first month.',
+        'era_overlap'               => 'Era year ranges cannot overlap.',
+        'format'                    => 'The date format is invalid.',
+        'leap_rule_month_length'    => 'The combined leap year rules cannot reduce a month to fewer than 1 day.',
+        'moon_offset'               => 'The moon first fullmoon offset can\'t be bigger than the length of the calendar\'s first month.',
     ],
     'warnings'      => [
         'event_length'  => 'Reminders that span multiple years are only visible on the first two years. Learn more in our :documentation.',

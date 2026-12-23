@@ -15,66 +15,40 @@
     @endif
 
 
-    @if(config('auth.user_list'))
-        <ul class="">
-            @foreach (\App\Models\User::with('passwordSecurity')->limit(10)->orderBy('last_login_at', 'desc')->get() as $user)
-                <li>
-                    @if ($user->passwordSecurity) <i class="fa-solid fa-qrcode" data-tooltip="2FA enabled"></i> @endif
-                    <a href="{{ route('login-as-user', ['user' => $user]) }}" class="text-blue-500 hover:text-blue-900">
-                        {!! $user->name !!} @if ($user->pledge) ({!! $user->pledge !!}) @endif
-                    </a>
-                </li>
-            @endforeach
-        </ul>
+    <form method="POST" action="{{ route('login') }}" class="w-full flex flex-col gap-3">
+        {{ csrf_field() }}
+        <div class="{{ $errors->has('email') ? ' has-error' : '' }}">
+            <input id="email" autocomplete="email" type="email" class="rounded border p-2 w-full dark:bg-slate-800 dark:border-slate-500" name="email" value="{{ old('email') }}" placeholder="{{ __('auth.login.fields.email') }}" required autofocus>
 
-        <form method="GET" action="{{ route('login-as') }}" class="w-full flex flex-col gap-3">
-            {{ csrf_field() }}
-            <select id="user" name="user" class="rounded border p-2 w-full dark:bg-slate-800 dark:border-slate-500">
-                @foreach (\App\Models\User::limit(30)->get() as $user)
-                    <option value="{{ $user->id }}">{!! $user->name !!} @if ($user->pledge) ({!! $user->pledge !!}) @endif</option>
-                @endforeach
-            </select>
+            @if ($errors->has('email'))
+                <span class="text-red-500">
+                {{ $errors->first('email') }}
+                </span>
+            @endif
+        </div>
 
-            <button type="submit" class="w-full rounded border border-blue-500 text-blue-500 uppercase px-6 py-2 transition-all bg-white hover:shadow-xs hover:bg-blue-500 hover:text-white dark:bg-slate-800">
-                {{ __('auth.login.submit') }}
-            </button>
-        </form>
-    @else
-        <form method="POST" action="{{ route('login') }}" class="w-full flex flex-col gap-3">
-            {{ csrf_field() }}
-            <div class="{{ $errors->has('email') ? ' has-error' : '' }}">
-                <input id="email" autocomplete="email" type="email" class="rounded border p-2 w-full dark:bg-slate-800 dark:border-slate-500" name="email" value="{{ old('email') }}" placeholder="{{ __('auth.login.fields.email') }}" required autofocus>
-
-                @if ($errors->has('email'))
-                    <span class="text-red-500">
-                    {{ $errors->first('email') }}
-                    </span>
-                @endif
+        <div class="{{ $errors->has('password') ? ' has-error' : '' }}">
+            <div class="flex items-stretch w-full">
+                <input id="password" autocomplete="current-password" type="password" class="border rounded w-full p-2 dark:bg-slate-800 dark:border-slate-500" name="password" required placeholder="{{ __('auth.login.fields.password') }}">
+                <a href="#" id="toggle-password" class="input-group-addon p-2" title="{{ __('auth.helpers.password') }}">
+                    <i id="toggle-password-icon" class="fa-regular fa-eye" aria-hidden="true"></i>
+                    <span class="sr-only">{{ __('auth.helpers.password') }}</span>
+                </a>
             </div>
 
-            <div class="{{ $errors->has('password') ? ' has-error' : '' }}">
-                <div class="flex items-stretch w-full">
-                    <input id="password" autocomplete="current-password" type="password" class="border rounded w-full p-2 dark:bg-slate-800 dark:border-slate-500" name="password" required placeholder="{{ __('auth.login.fields.password') }}">
-                    <a href="#" id="toggle-password" class="input-group-addon p-2" title="{{ __('auth.helpers.password') }}">
-                        <i id="toggle-password-icon" class="fa-regular fa-eye" aria-hidden="true"></i>
-                        <span class="sr-only">{{ __('auth.helpers.password') }}</span>
-                    </a>
-                </div>
+            @if ($errors->has('password'))
+                <span class="text-red-500">
+                    {{ $errors->first('password') }}
+                </span>
+            @endif
+        </div>
 
-                @if ($errors->has('password'))
-                    <span class="text-red-500">
-                        {{ $errors->first('password') }}
-                    </span>
-                @endif
-            </div>
+        <input type="hidden" name="remember" value="1" />
 
-            <input type="hidden" name="remember" value="1" />
-
-            <button type="submit" class="w-full rounded border border-blue-500 text-blue-500 uppercase px-6 py-2 transition-all bg-white hover:shadow-xs hover:bg-blue-500 hover:text-white dark:bg-slate-800">
-                {{ __('auth.login.submit') }}
-            </button>
-        </form>
-    @endif
+        <button type="submit" class="w-full rounded border border-blue-500 text-blue-500 uppercase px-6 py-2 transition-all bg-white hover:shadow-xs hover:bg-blue-500 hover:text-white dark:bg-slate-800">
+            {{ __('auth.login.submit') }}
+        </button>
+    </form>
 
     @if(config('auth.register_enabled'))
         <p class="text-center text-sm">

@@ -16,11 +16,12 @@ if (request()->get('m') == \App\Enums\Descendants::All->value || (!request()->ha
     $allMembers = true;
 }
 $datagridOptions = Datagrid::initOptions($datagridOptions);
-Datagrid::layout(App\Renderers\Layouts\Organisation\Member::class);
 
 $datagridCall = ['datagridUrl' => route('organisations.members', $datagridOptions)];
 if (!empty($rows)) {
     $datagridCall = [];
+} else {
+    Datagrid::layout(App\Renderers\Layouts\Organisation\Member::class);
 }
 $direct = \Illuminate\Support\Number::format($model->members()->has('character')->count());
 $all = \Illuminate\Support\Number::format($model->allMembersCount());

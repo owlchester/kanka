@@ -378,6 +378,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import axios from 'axios'
+import { copyToClipboard } from '../utility/copyToClipboard.js'
 import { useGalleryState } from './composables/useGalleryState'
 import { createUploadRequest } from './uploadRequest.js'
 import StorageBar from './components/StorageBar.vue'
@@ -575,13 +576,19 @@ const onFileReplaced = (updated: GalleryFileItem, newUsed: number) => {
 }
 
 const copyUrl = async (file: GalleryFileItem) => {
-    await navigator.clipboard.writeText(file.link)
-    window.showToast?.(trans('copied'))
+    if (await copyToClipboard(file.link)) {
+        window.showToast?.(trans('copied'))
+    } else {
+        window.showToast?.(trans('copy_failed') || 'Could not copy to clipboard.', 'error')
+    }
 }
 
 const copyAdminLink = async (file: GalleryFileItem) => {
-    await navigator.clipboard.writeText(file.admin_url)
-    window.showToast?.(trans('copied'))
+    if (await copyToClipboard(file.admin_url)) {
+        window.showToast?.(trans('copied'))
+    } else {
+        window.showToast?.(trans('copy_failed') || 'Could not copy to clipboard.', 'error')
+    }
 }
 
 const openLightbox = (file: GalleryFileItem) => {

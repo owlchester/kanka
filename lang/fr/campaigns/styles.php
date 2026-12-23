@@ -27,8 +27,10 @@ return [
         'success'   => 'Style style :name supprimé.',
     ],
     'errors'        => [
-        'max_content'   => 'La règle CSS ne peut pas dépasser :amount charactères.',
-        'max_reached'   => 'Nombre maximal (:max) de styles atteint.',
+        'max_content'           => 'La règle CSS ne peut pas dépasser :amount charactères.',
+        'max_reached'           => 'Nombre maximal (:max) de styles atteint.',
+        'subscription_limit'    => 'Nombre maximal de styles (:max) atteint. La personne qui débloque les fonctionnalités premium peut passer à Wyvern ou Elemental pour autoriser jusqu’à :upgrade styles par campagne premium.',
+        'subscription_upgrade'  => 'Nombre maximal de styles (:max) atteint. Passe à Wyvern ou Elemental pour autoriser jusqu’à :upgrade styles par campagne premium.',
     ],
     'fields'        => [
         'content'       => 'Règles CSS',
@@ -45,6 +47,10 @@ return [
         'main'          => 'Tu peux créer des règles CSS personnalisées pour ta campagne premium. Ces styles sont chargés après les thèmes du marketplace activés pour la campagne. Tu peux en savoir plus sur comment personnalisé ta campagne :here.',
         'tutorial'      => 'Contrôle le style visuel de la campagne. Choisis les couleurs, les préférences de mise en page et les autres options de présentation. Ces changements n\'affectent que cette campagne et peuvent être modifiés à tout moment.',
         'what'          => 'Utilise le Theme Builder pour être guidé, ou écris ton propre CSS depuis zéro.',
+    ],
+    'overview'      => [
+        'limited'   => ':amount styles sur :total créés.',
+        'title'     => 'Styles disponibles',
     ],
     'pitch'         => 'Définis du CSS pour complètement personnalisé le look de la campagne.',
     'placeholders'  => [

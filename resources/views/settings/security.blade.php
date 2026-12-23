@@ -22,6 +22,7 @@
                     <thead>
                         <tr>
                             <th>{{ __('crud.fields.name') }}</th>
+                            <th>{{ __('settings/security.devices.app') }}</th>
                             <th>{{ __('settings/security.devices.ip_address') }}</th>
                             <th>{{ __('settings/security.devices.last_active') }}</th>
                             <th class="text-right">{{ __('crud.actions.actions') }}</th>
@@ -35,6 +36,13 @@
                                     @if ($device['is_current'])
                                         <span class="badge badge-success ms-2">{{ __('settings/security.devices.current') }}</span>
                                     @endif
+                                </td>
+                                <td class="align-middle">
+                                    @php
+                                        $appKey = 'settings/security.devices.apps.' . $device['app'];
+                                        $appLabel = \Illuminate\Support\Facades\Lang::has($appKey) ? __($appKey) : ucfirst($device['app']);
+                                    @endphp
+                                    <span class="badge badge-neutral">{{ $appLabel }}</span>
                                 </td>
                                 <td class="align-middle">
                                     {{ $device['ip_address'] ?? '—' }}

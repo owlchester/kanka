@@ -1,7 +1,4 @@
-@inject('moduleService', 'App\Services\Campaign\ModuleService')
-
 <?php
-use Illuminate\Support\Str;
 /**
  * @var \App\Models\Entity $entity
  * @var \App\Models\CampaignDashboardWidget $widget
@@ -10,7 +7,7 @@ use Illuminate\Support\Str;
 $entityType = $widget->conf('entity');
 if (($widget->conf('singular'))) {
     $entities = $widget->entities();
-    $entityString = !empty($entityType) ? (!$widget->conf('singular') ? $entityType : $moduleService->singular($entityType, 'entities.' . Str::plural($entityType))) : null;
+    $entityString = !empty($entityType) ? module($entityType)->singular() : null;
 
     if ($entities->count() > 0) {
         $entity = $entities[0];
@@ -24,7 +21,7 @@ if (($widget->conf('singular'))) {
         }
     }
 } else {
-    $entityString = !empty($entityType) ? ($widget->conf('singular') ? $entityType : $moduleService->plural($entityType, 'entities.' . Str::plural($entityType))) : null;
+    $entityString = !empty($entityType) ? module($entityType)->plural() : null;
 }
 ?>
 <x-box padding="0" class="widget-list {{ $widget->customClass() }}" id="dashboard-widget-{{ $widget->id }}">

@@ -70,8 +70,6 @@ class ConditionalStartSession extends StartSession
         if ($request->is(
             'login',
             'login/*',
-            'login-as',
-            'login-as-user/*',
             'logout',
             'register',
             'password/*',

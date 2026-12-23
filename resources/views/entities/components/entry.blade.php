@@ -1,6 +1,6 @@
 @if ($entity->hasEntry())
-    <article class="bg-box rounded-lg box-entity-entry" id="entity-entry-{{ $entity->id }}">
-    <div class="p-4 entity-content overflow-x-auto" data-word-count="{{ $entity->words }}">
+    <article class="bg-box rounded-lg box-entity-entry" id="entity-entry-{{ $entity->id }}" data-reader-section="{{ __('crud.tabs.overview') }}">
+    <div class="p-4 entity-content overflow-x-auto" data-word-count="{{ $entity->words }}" data-reader-section-body>
         @if (auth()->check())
             @can('update', [$entity])
                 <div class="float-right ml-2 mb-2">

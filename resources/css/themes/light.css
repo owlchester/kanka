@@ -34,7 +34,7 @@
         /* Neutral colour when focused */
         --nf: 227 12% 71%;
         /* Text colour for elements with the neutral colour background */
-        --nc: 218 14.6% 54.9%;
+        --nc: 218 14.6% 40%;
 
         /* Base background colours, used for boxes, panels, modals */
         --b1: 0 0% 100%;
@@ -49,7 +49,7 @@
 
         /* Warning messages */
         --wa: 48 96.5% 88.8%;
-        --wac: 26 90.5% 37.1%;
+        --wac: 26 90.5% 33%;
 
         /* Error messages */
         --er: 352.65 96.08% 90%;

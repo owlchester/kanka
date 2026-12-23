@@ -5,9 +5,9 @@ import EntityListing from './EntityListing.vue'
 const element = document.getElementById('entities-explorer')
 
 if (element) {
-    const { api, mode, module } = element.dataset
+    const { api, mode, module, filters } = element.dataset
 
-    createApp(EntityListing, { api, mode, module })
+    createApp(EntityListing, { api, mode, module, filterConfig: filters ? JSON.parse(filters) : null })
         .use(VueTippy, { theme: 'kanka' })
         .mount(element)
 }

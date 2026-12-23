@@ -1,37 +1,47 @@
 import { ref, type Ref } from 'vue'
 
 interface OrderingOptions {
-    api: string
+    currentApiUrl: () => string
     fetchEntities: (url: string) => Promise<any>
     addToUrl: (url: string, param: string, value: string) => string
+    beforeNavigate?: () => void
 }
 
 export function useOrdering(options: OrderingOptions) {
     const order: Ref<Record<string, string>> = ref({})
     const ordering = ref(false)
 
-    const setOrder = (orderData: Record<string, string>) => {
-        order.value = orderData
-    }
-
-    const currentApiUrl = (): string => {
-        const apiUrl = new URL(options.api, window.location.origin)
-        const browserParams = new URLSearchParams(window.location.search)
-        browserParams.forEach((value, key) => {
-            apiUrl.searchParams.set(key, value)
-        })
-        return apiUrl.toString()
+    const setOrder = (orderData: Record<string, string> | any[]) => {
+        order.value = Array.isArray(orderData) ? {} : (orderData || {})
     }
 
     const orderBy = (field: string, sortKey?: string | null) => {
         ordering.value = true
         const sortField = sortKey || field
 
-        const url = new URL(currentApiUrl())
+        options.beforeNavigate?.()
+        const url = new URL(options.currentApiUrl())
         const currentUrl = new URL(window.location.href)
 
+        if (!currentUrl.searchParams.has('order')) {
+            const beforeUrl = new URL(window.location.href)
+            const entries = Object.entries(order.value)
+            if (entries.length === 0) {
+                beforeUrl.searchParams.set('order', 'clear')
+            } else {
+                const [prevField, prevDir] = entries[0]
+                beforeUrl.searchParams.set('order', prevField)
+                if (prevDir.toLowerCase() === 'desc') {
+                    beforeUrl.searchParams.set('desc', '1')
+                }
+            }
+            window.history.replaceState(window.history.state, '', beforeUrl)
+        }
+
         url.searchParams.delete('reset-filter')
+        url.searchParams.delete('page')
         currentUrl.searchParams.delete('reset-filter')
+        currentUrl.searchParams.delete('page')
 
         if (isOrderingAscending(sortField)) {
             // ASC → DESC
@@ -39,12 +49,12 @@ export function useOrdering(options: OrderingOptions) {
             url.searchParams.set('desc', '1')
             currentUrl.searchParams.set('order', sortField)
             currentUrl.searchParams.set('desc', '1')
-            order.value = { [sortField]: 'DESC' }
+            order.value = { [sortField]: 'desc' }
         } else if (isOrdering(sortField)) {
             // DESC → reset (clear sort)
             url.searchParams.set('order', 'clear')
             url.searchParams.delete('desc')
-            currentUrl.searchParams.delete('order')
+            currentUrl.searchParams.set('order', 'clear')
             currentUrl.searchParams.delete('desc')
             order.value = {}
         } else {
@@ -56,7 +66,7 @@ export function useOrdering(options: OrderingOptions) {
             order.value = { [sortField]: 'asc' }
         }
 
-        options.fetchEntities(url.toString()).then(() => {
+        options.fetchEntities(url.toString()).finally(() => {
             ordering.value = false
         })
 
@@ -68,7 +78,7 @@ export function useOrdering(options: OrderingOptions) {
     }
 
     const isOrderingAscending = (field: string): boolean => {
-        return order.value[field] === 'asc'
+        return order.value[field]?.toLowerCase() === 'asc'
     }
 
     const orderByClass = (field: string): string => {

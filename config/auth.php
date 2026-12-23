@@ -20,6 +20,15 @@ return [
         'passwords' => 'users',
     ],
 
+    'driver' => env('AUTH_DRIVER', 'local'),
+
+    'sso' => [
+        'url' => rtrim((string) env('AUTH_URL', ''), '/'),
+        'internal_url' => rtrim((string) (env('AUTH_INTERNAL_URL') ?: env('AUTH_URL', '')), '/'),
+        'secret' => env('SSO_SECRET'),
+        'client' => env('SSO_CLIENT', 'kanka'),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Authentication Guards
@@ -109,16 +118,6 @@ return [
      * If set to false, no users can register
      */
     'register_enabled' => env('APP_REGISTRATION_ENABLED', true),
-
-    /**
-     * If set to true, show a dropdown of users for the login instead of a text field
-     */
-    'user_list' => env('APP_LOGIN_LIST', false),
-
-    /**
-     * If set to true user registration will be prefilled with random data.
-     */
-    'fast_registration' => env('ACCOUNT_FAST_REGISTRATION', false),
 
     'recaptcha' => [
         'enabled' => ! empty(env('RECAPTCHA_KEY')),

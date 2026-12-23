@@ -31,6 +31,9 @@ return [
         'remove'                => 'Supprimer l’accès personnalisé',
         'roles_title'           => 'Rôles',
         'view'                  => 'Peut voir',
+        'view_as_empty'         => 'Aucun membre correspondant.',
+        'view_as_filter'        => 'Filtrer les membres…',
+        'view_as_truncated'     => ':shown membres sur :total affichés. Saisis du texte pour filtrer.',
     ],
     'toggle'    => [
         'current'   => 'Actuel',

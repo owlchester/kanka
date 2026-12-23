@@ -27,8 +27,10 @@ return [
         'success'   => 'Se ha eliminado el estilo :name.',
     ],
     'errors'        => [
-        'max_content'   => 'La regla CSS no puede tener más de :amount caracteres.',
-        'max_reached'   => 'Número máximo de estilos (:max) alcanzado.',
+        'max_content'           => 'La regla CSS no puede tener más de :amount caracteres.',
+        'max_reached'           => 'Número máximo de estilos (:max) alcanzado.',
+        'subscription_limit'    => 'Se alcanzó el número máximo de estilos (:max). La persona que desbloquea las funciones prémium puede mejorar a Wyvern o Elemental para permitir hasta :upgrade estilos por campaña prémium.',
+        'subscription_upgrade'  => 'Se alcanzó el número máximo de estilos (:max). Mejora a Wyvern o Elemental para permitir hasta :upgrade estilos por campaña prémium.',
     ],
     'fields'        => [
         'content'       => 'Regla CSS',
@@ -45,6 +47,10 @@ return [
         'main'          => 'Puedes crear estilos CSS personalizados para tu campaña mejorada. Estos estilos se cargan después de los temas del marketplace que hayas habilitado para la campaña. Puedes saber más sobre cómo aplicar estilos a tu campaña :here.',
         'tutorial'      => 'Controla el estilo visual de la campaña. Elige colores, preferencias de diseño y otras opciones de presentación. Estos cambios afectan solo a esta campaña y pueden actualizarse en cualquier momento.',
         'what'          => 'Usa el creador de temas para aplicar estilos guiados o escribe tu propio CSS desde cero.',
+    ],
+    'overview'      => [
+        'limited'   => ':amount de :total estilos creados.',
+        'title'     => 'Estilos disponibles',
     ],
     'pitch'         => 'Crea estilos CSS personalizados para cambiar por completo el aspecto de la campaña.',
     'placeholders'  => [

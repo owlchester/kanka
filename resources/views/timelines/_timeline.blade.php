@@ -12,9 +12,9 @@ $loadedElements = [];
     $position = 1;
     @endphp
 
-    <x-box class="flex gap-2 flex-col p-4 timeline-era post entity-note" :padding="0" id="era{{ $era->id }}" data-word-count="{{ $era->words }}">
+    <x-box class="flex gap-2 flex-col p-4 timeline-era post entity-note" :padding="0" id="era{{ $era->id }}" data-word-count="{{ $era->words }}" data-reader-section>
         <div class="timeline-era-head flex gap-2 items-center">
-            <h3 class="grow cursor-pointer flex gap-2 items-center element-toggle text-base m-0 {{ $era->collapsed() ? 'animate-collapsed' : null }}" data-animate="collapse" data-target="#era-items-{{ $era->id }}">
+            <h3 class="grow cursor-pointer flex gap-2 items-center element-toggle text-base m-0 {{ $era->collapsed() ? 'animate-collapsed' : null }}" data-animate="collapse" data-target="#era-items-{{ $era->id }}" data-reader-section-title>
 
                 <x-icon class="fa-solid fa-chevron-up icon-show" />
                 <x-icon class="fa-solid fa-chevron-down icon-hide" />
@@ -47,7 +47,7 @@ $loadedElements = [];
                 @endcan
             </div>
         </div>
-        <div class="timeline-era-body entity-content">
+        <div class="timeline-era-body entity-content" data-reader-section-body>
             {!! Mentions::mapAny($era)  !!}
             <x-word-count :count="$era->words" />
         </div>

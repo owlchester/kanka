@@ -3,6 +3,7 @@
 namespace App\Services\Caches\Traits;
 
 use ArrayObject;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Collection;
 
 trait PrimaryCache
@@ -42,7 +43,7 @@ trait PrimaryCache
             return $store[$cache] = new Collection($data);
         }
 
-        $data = $this->primaryData();
+        $data = Relation::withConstraints(fn (): array => $this->primaryData());
 
         $this->forever($key, $data);
 

@@ -47,7 +47,7 @@
                         } else {
                             advancedRequest = false;
                         }
-                        $.getJSON('{{ route('search.live', $campaign) }}?q='+ query + '&new=1', function(data) {
+                        $.getJSON('{{ route('search.legacy-mentions', $campaign) }}?q=' + query, function(data) {
                             process(data)
                         })
                     }
@@ -84,12 +84,17 @@
                     }
                     return item.fullname;
                 },
+                renderDropdown: function() {
+                    return '<ul class="rte-autocomplete absolute empty:hidden min-w-48 max-w-sm max-h-64 overflow-y-auto bg-base-100 text-base-content shadow-lg rounded-lg list-none p-1 m-0 border border-base-300"></ul>';
+                },
                 render: function(item) {
+                    var liClass = 'rounded-md hover:bg-base-200 [&.active]:bg-primary [&.active]:text-primary-content';
+                    var linkClass = 'flex items-center gap-2 px-2 py-1.5 text-sm no-underline text-inherit cursor-pointer';
                     if (item.value) {
-                        return '<li><a href="javascript:;"><span>' + item.name +  (item.value ? ' (' + item.value + ')' : '') + '</span></a></li>';
+                        return '<li class="' + liClass + '"><a href="javascript:;" class="' + linkClass + '"><span>' + item.name + (item.value ? ' (' + item.value + ')' : '') + '</span></a></li>';
                     }
-                    return '<li>' +
-                        '<a href="javascript:;"><span>' + (item.image ? item.image : '') + item.fullname + (item.type ? ' (' + item.type + ')' : '') + '</span></a>' +
+                    return '<li class="' + liClass + '">' +
+                        '<a href="javascript:;" class="' + linkClass + '">' + (item.image ? item.image : '') + '<span>' + item.fullname + (item.type ? ' (' + item.type + ')' : '') + '</span></a>' +
                         '</li>';
                 }
             },

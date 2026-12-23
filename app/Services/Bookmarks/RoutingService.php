@@ -89,12 +89,19 @@ class RoutingService
      */
     protected function getIndexRoute(): string
     {
-        $filters = $this->bookmark->filters . '&_clean=true&_from=bookmark&bookmark=' . $this->bookmark->id;
+        $query = $this->parseQueryString($this->bookmark->filters);
+        unset($query['campaign'], $query['entityType']);
+
+        $query['_clean'] = 'true';
+        $query['_from'] = 'bookmark';
+        $query['bookmark'] = $this->bookmark->id;
+
         if (! empty($this->bookmark->options['is_nested']) && $this->bookmark->options['is_nested'] == '1') {
-            $filters .= '&n=1';
+            $query['n'] = 1;
         }
+
         try {
-            return route('entities.index', [$this->campaign, $this->bookmark->entityType, $filters]);
+            return route('entities.index', array_merge([$this->campaign, $this->bookmark->entityType], $query));
         } catch (Exception $e) {
             return '/invalid';
         }
@@ -112,11 +119,27 @@ class RoutingService
             if ($this->bookmark->menu == 'all-members') {
                 $parameters['all_members'] = 1;
             }
-            if (isset($this->bookmark->options['subview_filter'])) {
-                $parameters[] = $this->bookmark->options['subview_filter'];
+            if (! empty($this->bookmark->options['subview_filter'])) {
+                $parameters += $this->parseQueryString($this->bookmark->options['subview_filter']);
             }
         }
 
         return $parameters;
+    }
+
+    /**
+     * Parse a stored query string into named query parameters for Laravel's route() helper.
+     *
+     * @return array<string, mixed>
+     */
+    protected function parseQueryString(?string $queryString): array
+    {
+        if ($queryString === null || $queryString === '') {
+            return [];
+        }
+
+        parse_str(ltrim($queryString, '?&'), $parsed);
+
+        return array_filter($parsed, is_string(...), ARRAY_FILTER_USE_KEY);
     }
 }

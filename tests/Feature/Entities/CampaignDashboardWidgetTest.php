@@ -106,3 +106,26 @@ it('filters dashboard quest widgets by multiple statuses', function () {
     expect($widget->entities()->getCollection()->pluck('id')->sort()->values()->all())
         ->toBe($quests->take(2)->map(fn (Quest $quest) => $quest->entity->id)->sort()->values()->all());
 });
+
+it('renders recent dashboard widgets with module singular and plural labels', function () {
+    $this->asUser()->withCampaign();
+
+    CampaignDashboardWidget::factory()->create([
+        'campaign_id' => 1,
+        'widget' => 'recent',
+        'entity_type_id' => EntityTypeCode::Character->id(),
+        'config' => ['entity' => 'character'],
+    ]);
+
+    CampaignDashboardWidget::factory()->create([
+        'campaign_id' => 1,
+        'widget' => 'recent',
+        'entity_type_id' => EntityTypeCode::Character->id(),
+        'config' => ['entity' => 'character', 'singular' => true],
+    ]);
+
+    $this->get('/w/test-campaign')
+        ->assertSuccessful()
+        ->assertSee(__('entities.characters'))
+        ->assertSee(__('entities.character'));
+});

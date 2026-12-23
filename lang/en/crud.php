@@ -245,7 +245,11 @@ return [
     'keyboard-shortcut' => 'Keyboard shortcut :code',
     'navigation'        => [
         'cancel'            => 'cancel',
+        'close_dialog'      => 'Close dialog',
+        'details'           => 'Details',
         'entity'            => 'Entry navigation',
+        'jump'              => 'Jump to section',
+        'on_page'           => 'On this page - jump to section',
         'or_cancel'         => 'or :cancel',
         'skip_to_content'   => 'Skip navigation',
     ],

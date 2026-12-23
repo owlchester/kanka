@@ -1,8 +1,12 @@
 <?php
 
 use App\Enums\CampaignVisibility;
+use App\Enums\EntityTypeCode;
 use App\Http\Middleware\ReplicationSwitcher;
 use App\Models\Campaign;
+use App\Models\EntityType;
+use Illuminate\Cache\Events\KeyWritten;
+use Illuminate\Support\Facades\Event;
 
 beforeEach(function () {
     $this->withoutMiddleware(ReplicationSwitcher::class);
@@ -108,4 +112,32 @@ it('stays stateful and uncached for authenticated users', function () {
     expect($cookieNames)->toContain(config('session.cookie'));
     expect($cookieNames)->toContain('XSRF-TOKEN');
     expect($response->headers->get('Cloudflare-CDN-Cache-Control'))->toBeNull();
+});
+
+it('does not write filter state or locks to shared cache on cookieless guest listing page or api requests', function () {
+    [$campaign] = seedPublicCampaign();
+    $character = $campaign->characters()->firstOrFail();
+    $character->entity->update(['type' => 'Wizard']);
+    $type = EntityType::findOrFail(EntityTypeCode::Character->id());
+
+    $writtenKeys = [];
+    Event::listen(KeyWritten::class, function (KeyWritten $event) use (&$writtenKeys): void {
+        $writtenKeys[] = $event->key;
+    });
+
+    $pageResponse = $this->get('/w/' . $campaign->slug . '/t/' . $type->id . '?type=Wizard&order=name');
+    $pageResponse->assertSuccessful();
+    expect($pageResponse->headers->getCookies())->toBe([]);
+
+    $apiResponse = $this->getJson('/w/' . $campaign->slug . '/t/' . $type->id . '/api?_clean=1&type=Wizard&order=name');
+    $apiResponse->assertSuccessful()
+        ->assertJsonPath('order', ['name' => 'asc'])
+        ->assertJsonCount(1, 'entities.data');
+    expect($apiResponse->headers->getCookies())->toBe([]);
+
+    $filterCacheWrites = array_values(array_filter(
+        $writtenKeys,
+        fn (string $key): bool => str_contains($key, 'filter-service-state') || str_contains($key, 'filter-session'),
+    ));
+    expect($filterCacheWrites)->toBe([]);
 });
