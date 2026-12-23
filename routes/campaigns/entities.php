@@ -359,6 +359,38 @@ Route::get('/entities/{entity}/mentions', 'Entity\MentionController@index')->nam
 // Inventory
 Route::get('/entities/{entity}/inventory', 'Entity\InventoryController@index')
     ->name('entities.inventory');
+Route::get('/entities/{entity}/inventory/api', [App\Http\Controllers\Entity\Inventory\ApiController::class, 'index'])
+    ->name('entities.inventory.api.index');
+Route::post('/entities/{entity}/inventory/api', [App\Http\Controllers\Entity\Inventory\ApiController::class, 'store'])
+    ->name('entities.inventory.api.store');
+Route::post('/entities/{entity}/inventory/api/reorder', [App\Http\Controllers\Entity\Inventory\ApiController::class, 'reorder'])
+    ->name('entities.inventory.api.reorder');
+Route::post('/entities/{entity}/inventory/api/bulk', [App\Http\Controllers\Entity\Inventory\ApiController::class, 'bulk'])
+    ->name('entities.inventory.api.bulk');
+Route::post('/entities/{entity}/inventory/api/transfer', [App\Http\Controllers\Entity\Inventory\ApiController::class, 'transfer'])
+    ->name('entities.inventory.api.transfer');
+Route::post('/entities/{entity}/inventory/api/transfer/preview', [App\Http\Controllers\Entity\Inventory\ApiController::class, 'previewTransfer'])
+    ->name('entities.inventory.api.transfer.preview');
+Route::patch('/entities/{entity}/inventory/api/sections/rename', [App\Http\Controllers\Entity\Inventory\ApiController::class, 'renameSection'])
+    ->name('entities.inventory.api.sections.rename');
+Route::delete('/entities/{entity}/inventory/api/sections', [App\Http\Controllers\Entity\Inventory\ApiController::class, 'deleteSection'])
+    ->name('entities.inventory.api.sections.delete');
+Route::post('/entities/{entity}/inventory/api/generate', [App\Http\Controllers\Entity\Inventory\ApiController::class, 'generate'])
+    ->name('entities.inventory.api.generate');
+Route::post('/entities/{entity}/inventory/api/copy', [App\Http\Controllers\Entity\Inventory\ApiController::class, 'copy'])
+    ->name('entities.inventory.api.copy');
+Route::post('/entities/{entity}/inventory/api/paste/preview', [App\Http\Controllers\Entity\Inventory\ApiController::class, 'previewPaste'])
+    ->name('entities.inventory.api.paste.preview');
+Route::post('/entities/{entity}/inventory/api/paste', [App\Http\Controllers\Entity\Inventory\ApiController::class, 'paste'])
+    ->name('entities.inventory.api.paste');
+Route::get('/entities/{entity}/inventory/api/{inventory}', [App\Http\Controllers\Entity\Inventory\ApiController::class, 'show'])
+    ->name('entities.inventory.api.show');
+Route::patch('/entities/{entity}/inventory/api/{inventory}', [App\Http\Controllers\Entity\Inventory\ApiController::class, 'update'])
+    ->name('entities.inventory.api.update');
+Route::delete('/entities/{entity}/inventory/api/{inventory}', [App\Http\Controllers\Entity\Inventory\ApiController::class, 'destroy'])
+    ->name('entities.inventory.api.destroy');
+Route::post('/entities/{entity}/inventory/api/{inventory}/promote', [App\Http\Controllers\Entity\Inventory\ApiController::class, 'promote'])
+    ->name('entities.inventory.api.promote');
 Route::post('/entities/{entity}/inventory/generate/store', 'Entity\GenerateInventoryController@store')
     ->name('entities.inventory.generate.store');
 Route::get('/entities/{entity}/inventory/generate', 'Entity\GenerateInventoryController@index')

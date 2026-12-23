@@ -7,6 +7,7 @@ use App\Models\Concerns\Blameable;
 use App\Models\Concerns\HasVisibility;
 use App\Models\Concerns\Sanitizable;
 use App\Observers\InventoryObserver;
+use App\Services\Images\Avatar;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -18,13 +19,17 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  *
  * @property int $entity_id
  * @property ?int $item_id
- * @property string $name
- * @property int $amount
- * @property string $position
- * @property string $description
+ * @property ?string $name
+ * @property ?int $amount
+ * @property ?string $position
+ * @property ?string $description
  * @property ?string $image_uuid
  * @property bool $is_equipped
  * @property bool $copy_item_entry
+ * @property int $sort_order
+ * @property ?string $price
+ * @property ?string $weight
+ * @property ?string $charges
  * @property ?Item $item
  * @property ?Entity $entity
  * @property ?Image $image
@@ -51,23 +56,34 @@ class Inventory extends Model
         'is_equipped',
         'copy_item_entry',
         'image_uuid',
+        'sort_order',
+        'price',
+        'weight',
+        'charges',
     ];
 
     public $casts = [
         'visibility_id' => Visibility::class,
         'is_equipped' => 'boolean',
         'copy_item_entry' => 'boolean',
+        'sort_order' => 'integer',
+        'amount' => 'integer',
     ];
 
     protected $attributes = [
         'is_equipped' => false,
         'copy_item_entry' => false,
+        'sort_order' => 0,
+        'amount' => 1,
     ];
 
     protected array $sanitizable = [
         'name',
         'position',
         'description',
+        'price',
+        'weight',
+        'charges',
     ];
 
     /**
@@ -101,6 +117,7 @@ class Inventory extends Model
     {
         return $builder->groupBy('position')
             ->whereNotNull('position')
+            ->where('position', '!=', '')
             ->leftJoin('entities as e', 'e.id', 'inventories.entity_id')
             ->where('e.campaign_id', $campaign->id)
             ->orderBy('position', 'asc')
@@ -140,5 +157,41 @@ class Inventory extends Model
     public function isEquipped(): bool
     {
         return $this->is_equipped;
+    }
+
+    public function effectivePrice(): ?string
+    {
+        if (filled($this->price)) {
+            return (string) $this->price;
+        }
+
+        return filled($this->item?->price) ? (string) $this->item->price : null;
+    }
+
+    public function effectiveWeight(): ?string
+    {
+        if (filled($this->weight)) {
+            return (string) $this->weight;
+        }
+
+        return filled($this->item?->weight) ? (string) $this->item->weight : null;
+    }
+
+    public function effectiveSize(): ?string
+    {
+        return filled($this->item?->size) ? (string) $this->item->size : null;
+    }
+
+    public function effectiveImageUrl(int $size = 192): ?string
+    {
+        if ($this->image) {
+            return $this->image->getUrl($size);
+        }
+
+        if ($this->item?->entity?->hasImage()) {
+            return Avatar::for($this->item->entity)->size($size)->thumbnail();
+        }
+
+        return null;
     }
 }
