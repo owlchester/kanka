@@ -149,6 +149,7 @@ return [
         'unmirror-helper'   => 'Converting this to a standalone relation will not delete anything.',
     ],
     'options'           => [
+        'family_tree'       => 'Family tree',
         'mentions'          => 'Default + related + mentions',
         'only_relations'    => 'Only direct relations',
         'related'           => 'Default + related',
@@ -164,6 +165,10 @@ return [
     ],
     'show'              => [
         'title' => ':name relations',
+    ],
+    'tree'              => [
+        'direction_lr'      => 'Left to right',
+        'direction_tb'      => 'Top to bottom',
     ],
     'types'             => [
         'family_member'         => 'Family member',

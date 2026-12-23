@@ -263,7 +263,7 @@ function setupRelationForm(root, {
             setTemplateMode(false);
             if (deleteBtn) {
                 deleteBtn.hidden = true;
-                deleteBtn.textContent = presetStrings.delete || 'Delete';
+                deleteBtn.textContent = presetStrings.delete ?? '';
             }
             renderPills();
         }
@@ -275,7 +275,7 @@ function setupRelationForm(root, {
             if (nameInput) {
                 nameInput.value = label.value.trim() || selectedKinship()?.label || '';
             }
-            if (saveBtn) saveBtn.textContent = presetStrings.create || 'Create template';
+            if (saveBtn) saveBtn.textContent = presetStrings.create ?? '';
             if (deleteBtn) deleteBtn.hidden = true;
             setTemplateMode(true);
             nameInput?.focus();
@@ -289,10 +289,10 @@ function setupRelationForm(root, {
             setError('');
             applyPreset(preset);
             if (nameInput) nameInput.value = preset.name || '';
-            if (saveBtn) saveBtn.textContent = presetStrings.save || 'Save template';
+            if (saveBtn) saveBtn.textContent = presetStrings.save ?? '';
             if (deleteBtn) {
                 deleteBtn.hidden = false;
-                deleteBtn.textContent = presetStrings.delete || 'Delete';
+                deleteBtn.textContent = presetStrings.delete ?? '';
             }
             setTemplateMode(true);
             renderPills();
@@ -308,8 +308,8 @@ function setupRelationForm(root, {
             if (manageBtn) {
                 manageBtn.hidden = presets.length === 0;
                 manageBtn.textContent = manageMode
-                    ? (presetStrings.done || 'Done')
-                    : (presetStrings.manage || 'Manage');
+                    ? (presetStrings.done ?? '')
+                    : (presetStrings.manage ?? '');
             }
             if (presets.length === 0 && manageMode) {
                 manageMode = false;
@@ -372,7 +372,7 @@ function setupRelationForm(root, {
                 addBtn.append(icon);
 
                 const text = document.createElement('span');
-                text.textContent = presetStrings.save_current || 'Save current';
+                text.textContent = presetStrings.save_current ?? '';
                 addBtn.append(text);
 
                 addBtn.addEventListener('click', openCreateEditor);
@@ -384,7 +384,7 @@ function setupRelationForm(root, {
             if (busy) return;
             const name = nameInput?.value.trim() || '';
             if (!name) {
-                setError(presetStrings.name_required || 'Please enter a template name.');
+                setError(presetStrings.name_required ?? '');
                 nameInput?.focus();
                 return;
             }
@@ -409,7 +409,7 @@ function setupRelationForm(root, {
             } catch (error) {
                 const message = error?.response?.data?.message
                     || presetStrings.save_error
-                    || 'Could not save template.';
+                    || '';
                 setError(message);
             } finally {
                 setBusy(false);
@@ -420,7 +420,7 @@ function setupRelationForm(root, {
             if (busy || !editingPreset) return;
             if (!confirmingDelete) {
                 confirmingDelete = true;
-                if (deleteBtn) deleteBtn.textContent = presetStrings.delete_confirm || 'Confirm delete?';
+                if (deleteBtn) deleteBtn.textContent = presetStrings.delete_confirm ?? '';
                 return;
             }
 
@@ -435,8 +435,8 @@ function setupRelationForm(root, {
                 closeEditor();
             } catch {
                 confirmingDelete = false;
-                if (deleteBtn) deleteBtn.textContent = presetStrings.delete || 'Delete';
-                setError(presetStrings.delete_error || 'Could not delete template.');
+                if (deleteBtn) deleteBtn.textContent = presetStrings.delete ?? '';
+                setError(presetStrings.delete_error ?? '');
             } finally {
                 setBusy(false);
             }

@@ -88,7 +88,7 @@ const props = defineProps({
     appendTo: { type: String, default: "body" },
     storageKey: { type: String, default: DEFAULT_RECENT_COLOURS_KEY },
     clearable: { type: Boolean, default: false },
-    clearLabel: { type: String, default: "Remove" },
+    clearLabel: { type: String, default: "" },
 });
 
 const emit = defineEmits(["change"]);

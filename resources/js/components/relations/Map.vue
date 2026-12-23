@@ -25,17 +25,25 @@
                 <span>{{ emptyLabel }}</span>
             </div>
             <div
+                v-show="currentOption !== 'family_tree'"
                 ref="container"
                 class="cy text-base-content bg-box h-full w-full"
                 :class="embedded ? 'cy-post' : 'cy-map'"
             ></div>
+            <KinshipTree
+                v-if="currentOption === 'family_tree' && familyTreeData && !empty"
+                :graph="familyTreeData"
+                :embedded="embedded"
+            />
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { defineAsyncComponent, nextTick, ref, onMounted, onBeforeUnmount } from 'vue'
 import { renderIconDataUrl } from '../../utility/iconCanvas'
+
+const KinshipTree = defineAsyncComponent(() => import('./KinshipTree.vue'))
 
 const props = defineProps<{
     url: string
@@ -51,6 +59,7 @@ const DEFAULT_COLOUR = '#777777'
 const currentOption = ref(props.option ?? '')
 const loading = ref(true)
 const empty = ref(false)
+const familyTreeData = ref<any>(null)
 const container = ref<HTMLElement | null>(null)
 const box = ref<HTMLElement | null>(null)
 
@@ -65,7 +74,7 @@ onMounted(() => {
     if (document.fonts?.ready) {
         document.fonts.ready.then(resizeMap)
     }
-    initCytoscape()
+    loadMap()
 })
 
 onBeforeUnmount(() => {
@@ -200,8 +209,6 @@ const initCytoscape = async () => {
 
         window.openDialog('primary-dialog', editUrl)
     })
-
-    await loadMap()
 }
 
 const loadMap = async () => {
@@ -225,6 +232,25 @@ const loadMap = async () => {
     // Ignore stale responses from an earlier selection
     if (id !== requestId) {
         return
+    }
+
+    if (data?.mode === 'family_tree') {
+        familyTreeData.value = data
+        empty.value = !Array.isArray(data.people) || data.people.length === 0
+        loading.value = false
+
+        return
+    }
+
+    familyTreeData.value = null
+    if (!cy) {
+        await initCytoscape()
+        if (id !== requestId) {
+            return
+        }
+    } else {
+        await nextTick()
+        cy.resize()
     }
 
     await renderRelations(data)

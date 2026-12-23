@@ -1,5 +1,105 @@
 @import 'cytoscape-panzoom/cytoscape.js-panzoom.css';
+@import '@vue-flow/core/dist/style.css';
+@import '@vue-flow/controls/dist/style.css';
+
 .cy-panzoom {
     z-index: 800;
 }
 
+.kanka-ft-canvas {
+    border-radius: 0.5rem;
+    overflow: hidden;
+}
+
+.kanka-ft-node {
+    position: relative;
+    width: 220px;
+    min-height: 74px;
+    border-radius: 0.75rem;
+    background-color: var(--color-base-100);
+    border: 1.5px solid var(--color-base-300);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    transition: box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.kanka-ft-node--compact {
+    width: 180px;
+    min-height: 54px;
+}
+
+.kanka-ft-node:hover {
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.kanka-ft-node--selected {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 20%, transparent);
+}
+
+.kanka-ft-node--dead {
+    opacity: 0.82;
+}
+
+.kanka-ft-union {
+    position: relative;
+    min-width: 32px;
+    height: 30px;
+    padding: 0 8px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 11px;
+    background-color: var(--color-base-100);
+    border: 1.5px solid var(--color-base-300);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.kanka-ft-union[style*='--ft-colour'] {
+    border-color: var(--ft-colour);
+}
+
+.kanka-ft-edge .vue-flow__edge-path {
+    fill: none !important;
+    stroke: var(--color-neutral-content);
+    stroke-width: 2;
+}
+
+.kanka-ft-edge .vue-flow__edge-textbg {
+    fill: var(--color-base-100);
+}
+
+.kanka-ft-edge .vue-flow__edge-text {
+    fill: var(--color-base-content);
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.kanka-ft-edge--adopted .vue-flow__edge-path,
+.kanka-ft-edge--divorced .vue-flow__edge-path,
+.kanka-ft-edge--betrothed .vue-flow__edge-path {
+    stroke-dasharray: 6 4;
+}
+
+.kanka-ft-edge--foster .vue-flow__edge-path,
+.kanka-ft-edge--affair .vue-flow__edge-path,
+.kanka-ft-edge--sibling .vue-flow__edge-path {
+    stroke-dasharray: 2 4;
+}
+
+.kanka-ft-edge--step .vue-flow__edge-path,
+.kanka-ft-edge--widowed .vue-flow__edge-path {
+    stroke-dasharray: 10 4;
+}
+
+.kanka-ft-edge--bastard .vue-flow__edge-path {
+    stroke-dasharray: 8 3 2 3;
+}
+
+.kanka-ft-canvas .vue-flow__handle {
+    opacity: 0;
+    pointer-events: none;
+    width: 1px;
+    height: 1px;
+}

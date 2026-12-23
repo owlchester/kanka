@@ -8,6 +8,9 @@ $options = [
     'related' => __('entities/relations.options.related'),
     'mentions' => __('entities/relations.options.mentions'),
 ];
+if ($entity->isCharacter() || $entity->isFamily()) {
+    $options['family_tree'] = __('entities/relations.options.family_tree');
+}
 
 $pageUrl = isset($isPost) ? '' : route('entities.relations.index', [$campaign, $entity, 'mode' => 'map', 'option' => $option]);
 
