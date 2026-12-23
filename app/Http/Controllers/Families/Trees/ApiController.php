@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Families\Trees;
 
+use App\Enums\EntityTypeCode;
 use App\Enums\Visibility;
 use App\Http\Controllers\Controller;
 use App\Models\Campaign;
 use App\Models\CharacterFamily;
 use App\Models\Entity;
-use App\Models\EntityType;
 use App\Models\Family;
 use App\Services\Entity\StandardEntityCreationService;
 use App\Services\Families\FamilyTreeService;
@@ -111,7 +111,7 @@ class ApiController extends Controller
             'add_to_family' => ['sometimes', 'boolean'],
         ]);
 
-        $characterType = EntityType::findOrFail(config('entities.ids.character'));
+        $characterType = EntityTypeCode::Character->entityType();
         $this->authorize('create', [$characterType, $campaign]);
 
         $character = app(StandardEntityCreationService::class)
