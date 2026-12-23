@@ -72,8 +72,7 @@
                 <x-icon class="load" />
             </div>
 
-            <button id="btn-save" type="submit" class="@if (config('auth.recaptcha.enabled')) g-recaptcha @endif rounded border border-blue-500 text-blue-500 uppercase px-6 py-2 transition-all  hover:shadow-xs hover:bg-blue-500 hover:text-white w-full"
-                    @if (config('auth.recaptcha.enabled'))data-sitekey="{{ config('auth.recaptcha.key') }}" data-callback="tokenValidated" data-action="submit" @endif>
+            <button id="btn-save" type="submit" class="rounded border border-blue-500 text-blue-500 uppercase px-6 py-2 transition-all hover:shadow-xs hover:bg-blue-500 hover:text-white w-full">
                 {{ __('auth.register.submit') }}
             </button>
         </div>
@@ -120,15 +119,4 @@
     </div>
 </div>
 
-@endsection
-
-@section('scripts')
-    @if (config('auth.recaptcha.enabled'))
-    <script src="https://www.google.com/recaptcha/api.js"></script>
-    <script>
-        function tokenValidated(token) {
-            document.getElementById("registration").requestSubmit();
-        }
-    </script>
-    @endif
 @endsection
