@@ -518,6 +518,93 @@ it('displays all client redirect URIs on the OAuth authorization screen', functi
         ->assertSee('https://app.example/callback-alt');
 });
 
+it('warns non-eligible users on the MCP OAuth authorization screen instead of offering authorize', function (?string $pledge) {
+    $this->actingAs(User::factory()->create(['pledge' => $pledge]));
+
+    $client = app(ClientRepository::class)->createAuthorizationCodeGrantClient(
+        name: 'Claude',
+        redirectUris: ['https://claude.ai/api/mcp/auth_callback'],
+        confidential: false,
+        enableDeviceFlow: false,
+    );
+
+    $codeChallenge = rtrim(strtr(base64_encode(hash('sha256', 'test-verifier', true)), '+/', '-_'), '=');
+
+    $this->get(route('passport.authorizations.authorize', [
+        'client_id' => $client->id,
+        'redirect_uri' => 'https://claude.ai/api/mcp/auth_callback',
+        'response_type' => 'code',
+        'scope' => 'mcp:use',
+        'code_challenge' => $codeChallenge,
+        'code_challenge_method' => 'S256',
+    ]))
+        ->assertSuccessful()
+        ->assertViewIs('vendor.passport.authorize')
+        ->assertSee(__('auth.oauth.mcp_subscription_required'))
+        ->assertSee(route('settings.subscription'))
+        ->assertSee(__('auth.oauth.upgrade'))
+        ->assertDontSee(__('auth.oauth.authorize'));
+})->with([
+    'free user' => [null],
+    'owlbear user' => [Pledge::OWLBEAR],
+]);
+
+it('shows the authorize button on the MCP OAuth screen for eligible subscribers', function (string $pledge) {
+    $this->actingAs(User::factory()->create(['pledge' => $pledge]));
+
+    $client = app(ClientRepository::class)->createAuthorizationCodeGrantClient(
+        name: 'Claude',
+        redirectUris: ['https://claude.ai/api/mcp/auth_callback'],
+        confidential: false,
+        enableDeviceFlow: false,
+    );
+
+    $codeChallenge = rtrim(strtr(base64_encode(hash('sha256', 'test-verifier', true)), '+/', '-_'), '=');
+
+    $this->get(route('passport.authorizations.authorize', [
+        'client_id' => $client->id,
+        'redirect_uri' => 'https://claude.ai/api/mcp/auth_callback',
+        'response_type' => 'code',
+        'scope' => 'mcp:use',
+        'code_challenge' => $codeChallenge,
+        'code_challenge_method' => 'S256',
+    ]))
+        ->assertSuccessful()
+        ->assertViewIs('vendor.passport.authorize')
+        ->assertSee(__('auth.oauth.authorize'))
+        ->assertDontSee(__('auth.oauth.upgrade'))
+        ->assertDontSee(__('auth.oauth.mcp_subscription_required'));
+})->with([
+    'wyvern user' => [Pledge::WYVERN],
+    'elemental user' => [Pledge::ELEMENTAL],
+]);
+
+it('still allows free users to authorize non-MCP OAuth requests', function () {
+    $this->actingAs(User::factory()->create(['pledge' => null]));
+
+    $client = app(ClientRepository::class)->createAuthorizationCodeGrantClient(
+        name: 'Standard OAuth App',
+        redirectUris: ['https://app.example/callback'],
+        confidential: false,
+        enableDeviceFlow: false,
+    );
+
+    $codeChallenge = rtrim(strtr(base64_encode(hash('sha256', 'test-verifier', true)), '+/', '-_'), '=');
+
+    $this->get(route('passport.authorizations.authorize', [
+        'client_id' => $client->id,
+        'redirect_uri' => 'https://app.example/callback',
+        'response_type' => 'code',
+        'code_challenge' => $codeChallenge,
+        'code_challenge_method' => 'S256',
+    ]))
+        ->assertSuccessful()
+        ->assertViewIs('vendor.passport.authorize')
+        ->assertSee(__('auth.oauth.authorize'))
+        ->assertDontSee(__('auth.oauth.upgrade'))
+        ->assertDontSee(__('auth.oauth.mcp_subscription_required'));
+});
+
 it('retrieves a full post and pages through long post content', function () {
     $this->asUser()->withCampaign();
     $character = Character::factory()->create(['campaign_id' => 1, 'name' => 'Session Log']);
