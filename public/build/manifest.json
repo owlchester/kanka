@@ -38,8 +38,8 @@
       "_vue.esm-bundler-D4_bmmOZ.js"
     ]
   },
-  "_Tiptap-DaJxLtdT.js": {
-    "file": "assets/Tiptap-DaJxLtdT.js",
+  "_Tiptap-3ERqaeqI.js": {
+    "file": "assets/Tiptap-3ERqaeqI.js",
     "name": "Tiptap",
     "isDynamicEntry": true,
     "imports": [
@@ -58,12 +58,12 @@
       "resources/js/editors/tiptap/dialogs/ImageUrlDialog.vue"
     ],
     "css": [
-      "assets/Tiptap-DdeezMQ0.css"
+      "assets/Tiptap-C4LauPIz.css"
     ]
   },
-  "_Tiptap-DdeezMQ0.css": {
-    "file": "assets/Tiptap-DdeezMQ0.css",
-    "src": "_Tiptap-DdeezMQ0.css"
+  "_Tiptap-C4LauPIz.css": {
+    "file": "assets/Tiptap-C4LauPIz.css",
+    "src": "_Tiptap-C4LauPIz.css"
   },
   "__commonjsHelpers-Cpj98o6Y.js": {
     "file": "assets/_commonjsHelpers-Cpj98o6Y.js",
@@ -579,7 +579,7 @@
     ]
   },
   "resources/js/components/maps/MarkerPanel.vue": {
-    "file": "assets/MarkerPanel-CrL6dUd9.js",
+    "file": "assets/MarkerPanel-JfXOoU2f.js",
     "name": "MarkerPanel",
     "src": "resources/js/components/maps/MarkerPanel.vue",
     "isDynamicEntry": true,
@@ -597,7 +597,7 @@
       "_coloris-DsKOFKq5.js"
     ],
     "dynamicImports": [
-      "_Tiptap-DaJxLtdT.js"
+      "_Tiptap-3ERqaeqI.js"
     ]
   },
   "resources/js/connections/web.js": {
@@ -670,14 +670,14 @@
     "isDynamicEntry": true
   },
   "resources/js/editors/tiptap/SourceEditor.vue": {
-    "file": "assets/SourceEditor-DmYtceTW.js",
+    "file": "assets/SourceEditor-BuNOs-Jh.js",
     "name": "SourceEditor",
     "src": "resources/js/editors/tiptap/SourceEditor.vue",
     "isDynamicEntry": true,
     "imports": [
       "_vue.esm-bundler-D4_bmmOZ.js",
       "_index-Drg2i5B3.js",
-      "_Tiptap-DaJxLtdT.js",
+      "_Tiptap-3ERqaeqI.js",
       "__plugin-vue_export-helper-DlAUqK2U.js",
       "_index-Vcq4gwWv.js",
       "_preload-helper-oofcKs94.js",
@@ -690,13 +690,13 @@
     ]
   },
   "resources/js/editors/tiptap/dialogs/EmbedDialog.vue": {
-    "file": "assets/EmbedDialog-oer05qeF.js",
+    "file": "assets/EmbedDialog-DT0pTCMW.js",
     "name": "EmbedDialog",
     "src": "resources/js/editors/tiptap/dialogs/EmbedDialog.vue",
     "isDynamicEntry": true,
     "imports": [
       "_vue.esm-bundler-D4_bmmOZ.js",
-      "_Tiptap-DaJxLtdT.js",
+      "_Tiptap-3ERqaeqI.js",
       "_preload-helper-oofcKs94.js",
       "_entityLoader-DE_DksXe.js",
       "_floating-ui.dom-DS-PVue1.js",
@@ -706,13 +706,13 @@
     ]
   },
   "resources/js/editors/tiptap/dialogs/ImageAttributesDialog.vue": {
-    "file": "assets/ImageAttributesDialog-OayuPXok.js",
+    "file": "assets/ImageAttributesDialog-DhvJ0nMd.js",
     "name": "ImageAttributesDialog",
     "src": "resources/js/editors/tiptap/dialogs/ImageAttributesDialog.vue",
     "isDynamicEntry": true,
     "imports": [
       "_vue.esm-bundler-D4_bmmOZ.js",
-      "_Tiptap-DaJxLtdT.js",
+      "_Tiptap-3ERqaeqI.js",
       "_preload-helper-oofcKs94.js",
       "_entityLoader-DE_DksXe.js",
       "_floating-ui.dom-DS-PVue1.js",
@@ -722,13 +722,13 @@
     ]
   },
   "resources/js/editors/tiptap/dialogs/ImageUrlDialog.vue": {
-    "file": "assets/ImageUrlDialog-B_wHtl3j.js",
+    "file": "assets/ImageUrlDialog-CTf5cGtu.js",
     "name": "ImageUrlDialog",
     "src": "resources/js/editors/tiptap/dialogs/ImageUrlDialog.vue",
     "isDynamicEntry": true,
     "imports": [
       "_vue.esm-bundler-D4_bmmOZ.js",
-      "_Tiptap-DaJxLtdT.js",
+      "_Tiptap-3ERqaeqI.js",
       "_preload-helper-oofcKs94.js",
       "_entityLoader-DE_DksXe.js",
       "_floating-ui.dom-DS-PVue1.js",
@@ -752,7 +752,7 @@
     ]
   },
   "resources/js/editors/tiptap/index.js": {
-    "file": "assets/index-Cv42FDIq.js",
+    "file": "assets/index-B3tmjEZ6.js",
     "name": "index",
     "src": "resources/js/editors/tiptap/index.js",
     "isEntry": true,
@@ -761,7 +761,7 @@
       "_vue.esm-bundler-D4_bmmOZ.js"
     ],
     "dynamicImports": [
-      "_Tiptap-DaJxLtdT.js"
+      "_Tiptap-3ERqaeqI.js"
     ]
   },
   "resources/js/entities/explore.js": {
@@ -898,7 +898,7 @@
     "isEntry": true
   },
   "resources/js/maps/explore.js": {
-    "file": "assets/explore-R9G8O2YS.js",
+    "file": "assets/explore-Ctueh6sc.js",
     "name": "explore",
     "src": "resources/js/maps/explore.js",
     "isEntry": true,

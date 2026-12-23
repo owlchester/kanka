@@ -27,9 +27,7 @@
     import { PreserveStyle } from './extensions/PreserveStyle'
     import { PreserveId } from './extensions/PreserveId'
     import { Details, DetailsContent, DetailsSummary } from '@tiptap/extension-details'
-    import { TextStyle } from '@tiptap/extension-text-style'
-    import { Color } from '@tiptap/extension-color'
-    import Highlight from '@tiptap/extension-highlight'
+    import { CustomTextStyle, CustomColor, CustomHighlight } from './extensions/LegacyFont'
     import TextAlign from '@tiptap/extension-text-align'
     import { Spoiler, hydrateSpoilers, serializeSpoilers } from './extensions/Spoiler'
 
@@ -262,9 +260,9 @@
         }),
         DetailsSummary,
         DetailsContent,
-        TextStyle,
-        Color,
-        Highlight.configure({
+        CustomTextStyle,
+        CustomColor,
+        CustomHighlight.configure({
             multicolor: true,
         }),
         TextAlign.configure({
