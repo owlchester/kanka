@@ -47,11 +47,11 @@
         @endif
     @else
         <div class="rounded-[var(--sidebar-radius)] bg-base-100 p-2 flex items-center justify-between gap-2">
-            <a href="{{ route('login') }}" class="text-link text-sm px-2 py-1 truncate">
+            <a href="{{ route('login') }}" rel="nofollow" class="text-link text-sm px-2 py-1 truncate">
                 {{ __('front.menu.login') }}
             </a>
             @if (config('auth.register_enabled'))
-                <a href="{{ route('register') }}" class="btn2 btn-primary btn-xs shrink-0">
+                <a href="{{ route('register') }}" rel="nofollow" class="btn2 btn-primary btn-xs shrink-0">
                     {{ __('front.menu.register') }}
                 </a>
             @endif

@@ -9,7 +9,7 @@
             {{ __('errors.private-campaign.guest.helper') }}
         </p>
         <p class="lg:max-w-2xl mx-auto text-center">
-            <a href="{{ route('login') }}" class="btn-round rounded-full">{{ __('errors.private-campaign.guest.login') }}</a>
+            <a href="{{ route('login') }}" rel="nofollow" class="btn-round rounded-full">{{ __('errors.private-campaign.guest.login') }}</a>
         </p>
     @else
         <p class="lg:max-w-2xl mx-auto text-center">

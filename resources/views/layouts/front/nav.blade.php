@@ -64,11 +64,11 @@
 
                 @if (!isset($minimal) || !$minimal)
                     @guest()
-                        <a href="{{ route('login') }}" class="btn-login transition-all duration-200">
+                        <a href="{{ route('login') }}" rel="nofollow" class="btn-login transition-all duration-200">
                             {{ __('front.menu.login') }}
                         </a>
                         @if (config('auth.register_enabled'))
-                        <a href="{{ route('register') }}" class="btn-register transition-all duration-200">
+                        <a href="{{ route('register') }}" rel="nofollow" class="btn-register transition-all duration-200">
                             {{ __('front.menu.register') }}
                         </a>
                         @endif
