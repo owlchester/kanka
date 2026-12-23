@@ -58,7 +58,7 @@
             @endif
         @else
 
-            <a href="{{ route('login') }}" class="btn-round rounded-full text-center">Log in to submit ideas</a>
+            <a href="{{ route('login') }}" rel="nofollow" class="btn-round rounded-full text-center">Log in to submit ideas</a>
         @endauth
     </div>
 </form>

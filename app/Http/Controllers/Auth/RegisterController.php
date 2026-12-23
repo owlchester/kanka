@@ -4,9 +4,6 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use App\Rules\AccountEmail;
-use App\Rules\AccountName;
-use App\Rules\Recaptcha;
 use App\Services\Auth\SsoClientService;
 use App\Services\Users\RegistrationService;
 use Illuminate\Foundation\Auth\RegistersUsers;
@@ -58,13 +55,10 @@ class RegisterController extends Controller
     protected function validator(array $data)
     {
         $rules = [
-            'name' => ['required', 'string', 'max:255', 'min:2', new AccountName],
-            'email' => ['required', 'string', 'email:rfc,dns', 'max:255', 'unique:users', new AccountEmail],
+            'name' => ['required', 'string', 'max:255', 'min:2'],
+            'email' => ['required', 'string', 'email:rfc,dns', 'max:255', 'unique:users'],
             'password' => ['required', 'string', 'min:8'],
         ];
-        if (config('auth.recaptcha.enabled')) {
-            $rules['g-recaptcha-response'] = ['required', 'string', new Recaptcha];
-        }
 
         return Validator::make($data, $rules);
     }

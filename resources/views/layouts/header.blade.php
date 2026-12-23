@@ -49,11 +49,11 @@
                             {{ __('campaigns/custom-domain.ui.open_in_app', ['app' => config('app.name')]) }}
                         </a>
                     @else
-                        <a href="{{ route('login') }}" class="text-link">
+                        <a href="{{ route('login') }}" rel="nofollow" class="text-link">
                             {{ __('front.menu.login') }}
                         </a>
                         @if(config('auth.register_enabled'))
-                            <a href="{{ route('register') }}" class="btn2 btn-primary btn-xs">
+                            <a href="{{ route('register') }}" rel="nofollow" class="btn2 btn-primary btn-xs">
                                 {{ __('front.menu.register') }}
                             </a>
                         @endif
