@@ -10,9 +10,9 @@
         @click="openDetails"
     >{{ labels.details }}</button>
 
-    <div v-if="sections.length > 1" class="basis-full min-w-0 pt-1">
+    <div v-if="sections.length > 1" class="basis-full min-w-0 max-w-full pt-1">
         <label class="sr-only" :for="jumpId">{{ labels.jump }}</label>
-        <select :id="jumpId" class="w-full min-h-11 text-base" :aria-label="labels.jump" @change="jump">
+        <select :id="jumpId" class="w-full max-w-full min-w-0 min-h-11! text-base truncate" :aria-label="labels.jump" @change="jump">
             <option value="">{{ labels.onPage }}</option>
             <option v-for="section in sections" :key="section.id" :value="section.id">
                 {{ section.nested ? '↳ ' : '' }}{{ section.label }}
@@ -163,7 +163,7 @@ const visitHash = () => {
 };
 
 const refreshSections = () => {
-    sections.value = collectSections(story, props.labels.story);
+    sections.value = collectSections(story);
     nextTick(visitHash);
 };
 

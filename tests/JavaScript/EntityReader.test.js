@@ -43,26 +43,34 @@ const outlineFixture = () => {
         }
         return node;
     };
-    const block = (id, label, headings = []) => ({
+    const section = (id, { label = '', title = null, headings = [], hasBody = true } = {}) => ({
         id,
-        classList: { contains: () => id.startsWith('post-') },
-        querySelector: (selector) => selector === '.post-title'
-            ? { textContent: label }
-            : { querySelectorAll: () => headings },
+        dataset: { readerSection: label },
+        getAttribute: (attr) => attr === 'data-reader-section' ? label : null,
+        querySelector: (selector) => selector === '[data-reader-section-title]'
+            ? (title === null ? null : { textContent: title })
+            : selector === '[data-reader-section-body]'
+                ? (hasBody ? { querySelectorAll: () => headings } : null)
+                : null,
     });
     const blocks = [];
-    const story = { querySelectorAll: () => blocks };
-    return { heading, block, blocks, story };
+    const story = {
+        querySelectorAll: (selector) => {
+            assert.equal(selector, '[data-reader-section]');
+            return blocks;
+        },
+    };
+    return { heading, section, blocks, story };
 };
 
 test('the outline follows document order even when posts precede the story', () => {
-    const { heading, block, blocks, story } = outlineFixture();
+    const { heading, section, blocks, story } = outlineFixture();
     blocks.push(
-        block('post-1', 'Before the story'),
-        block('entity-entry-2', '', [heading('Early years')]),
-        block('post-3', 'After the story', [heading('Travels')]),
+        section('post-1', { title: 'Before the story' }),
+        section('entity-entry-2', { label: 'Story', headings: [heading('Early years')] }),
+        section('post-3', { title: 'After the story', headings: [heading('Travels')] }),
     );
-    assert.deepEqual(collectSections(story, 'Story'), [
+    assert.deepEqual(collectSections(story), [
         { id: 'post-1', label: 'Before the story', nested: false },
         { id: 'entity-entry-2', label: 'Story', nested: false },
         { id: 'reader-section-entity-entry-2-early-years', label: 'Early years', nested: true },
@@ -72,45 +80,64 @@ test('the outline follows document order even when posts precede the story', () 
 });
 
 test('existing anchors are preserved and generated anchors avoid collisions', () => {
-    const { heading, block, blocks, story } = outlineFixture();
+    const { heading, section, blocks, story } = outlineFixture();
     const authored = heading('Authored', { id: 'reader-section-post-1-travels' });
     const first = heading('Travels');
     const second = heading('Travels');
-    blocks.push(block('post-1', 'Journal', [authored, first, second]));
+    blocks.push(section('post-1', { title: 'Journal', headings: [authored, first, second] }));
 
-    const sections = collectSections(story, 'Story');
+    const sections = collectSections(story);
     assert.deepEqual(sections.map(({ id }) => id), [
         'post-1',
         'reader-section-post-1-travels',
         'reader-section-post-1-travels-2',
         'reader-section-post-1-travels-3',
     ]);
-    assert.deepEqual(collectSections(story, 'Story'), sections);
+    assert.deepEqual(collectSections(story), sections);
 });
 
 test('loading more posts extends the outline without changing existing anchors', () => {
-    const { heading, block, blocks, story } = outlineFixture();
-    blocks.push(block('post-1', 'First', [heading('Travels')]));
-    const initial = collectSections(story, 'Story');
-    blocks.push(block('post-2', 'Second', [heading('Travels')]));
-    const updated = collectSections(story, 'Story');
+    const { heading, section, blocks, story } = outlineFixture();
+    blocks.push(section('post-1', { title: 'First', headings: [heading('Travels')] }));
+    const initial = collectSections(story);
+    blocks.push(section('post-2', { title: 'Second', headings: [heading('Travels')] }));
+    const updated = collectSections(story);
 
     assert.deepEqual(updated.slice(0, initial.length), initial);
     assert.equal(updated.at(-1).id, 'reader-section-post-2-travels');
 });
 
 test('empty headings and embedded component headings do not clutter the outline', () => {
-    const { heading, block, blocks, story } = outlineFixture();
-    blocks.push(block('entity-entry-2', '', [
-        heading('  '),
-        heading('Map controls', { embedded: true }),
-        heading('  Early\n years  '),
-    ]));
-    assert.deepEqual(collectSections(story, 'Story').map(({ label }) => label), ['Story', 'Early years']);
+    const { heading, section, blocks, story } = outlineFixture();
+    blocks.push(section('entity-entry-2', {
+        label: 'Story',
+        headings: [
+            heading('  '),
+            heading('Map controls', { embedded: true }),
+            heading('  Early\n years  '),
+        ],
+    }));
+    assert.deepEqual(collectSections(story).map(({ label }) => label), ['Story', 'Early years']);
 });
 
 test('pages without story content have no jump navigation', () => {
-    assert.deepEqual(collectSections(null, 'Story'), []);
+    assert.deepEqual(collectSections(null), []);
+});
+
+test('declarative reader sections normalize labels and skip missing ids or empty labels', () => {
+    const { heading, section, blocks, story } = outlineFixture();
+    blocks.push(
+        section('', { title: 'Missing ID' }),
+        section('era10', { title: '  First\n  Age   (FA)  1 — 100  ', headings: [heading('Key Battles')] }),
+        section('era11', { title: '   \n  ', label: '' }),
+        section('post-4', { title: 'Custom Layout', hasBody: false }),
+    );
+
+    assert.deepEqual(collectSections(story), [
+        { id: 'era10', label: 'First Age (FA) 1 — 100', nested: false },
+        { id: 'reader-section-era10-key-battles', label: 'Key Battles', nested: true },
+        { id: 'post-4', label: 'Custom Layout', nested: false },
+    ]);
 });
 
 test('jumping reveals collapsed content, focuses the target, and clears both fixed navigation bars', (context) => {
