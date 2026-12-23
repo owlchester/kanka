@@ -187,9 +187,8 @@ class RelationController extends CampaignTableController
             return response()->json(['success' => true]);
         }
 
-        $data = $request->only(['owner_id', 'target_id', 'attitude', 'relation', 'colour', 'is_pinned', 'two_way', 'visibility_id']);
-        $relation->update($data);
-        $relation->refresh();
+        $data = $request->only(['owner_id', 'target_id', 'attitude', 'relation', 'kinship', 'kinship_subtype', 'colour', 'is_pinned', 'two_way', 'visibility_id']);
+        $relation = $this->relationService->updateRelation($relation, $data, $request->boolean('unmirror'));
 
         return redirect()
             ->route('relations.index', $campaign)

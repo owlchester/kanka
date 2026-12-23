@@ -42,6 +42,7 @@ use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\Onboarding\InitialController;
 use App\Http\Controllers\Onboarding\QuickCreateController;
 use App\Http\Controllers\PresetController;
+use App\Http\Controllers\RelationPresetController;
 use App\Http\Controllers\Templates\LoadController;
 use App\Http\Controllers\Widgets\CalendarWidgetController;
 use App\Http\Middleware\CachedResponse;
@@ -259,6 +260,10 @@ Route::get('/presets/type/{preset_type}/list', [PresetController::class, 'preset
 Route::get('/presets/type/{preset_type}/create', [PresetController::class, 'create'])->name('presets.create');
 Route::post('/presets/type/{preset_type}/store', [PresetController::class, 'store'])->name('presets.store');
 Route::post('/presets/{preset}/load', [PresetController::class, 'load'])->name('presets.show');
+
+Route::post('/relations/presets', [RelationPresetController::class, 'store'])->name('relations.presets.store');
+Route::patch('/relations/presets/{preset}', [RelationPresetController::class, 'update'])->name('relations.presets.update');
+Route::delete('/relations/presets/{preset}', [RelationPresetController::class, 'destroy'])->name('relations.presets.destroy');
 
 Route::model('preset_type', PresetType::class);
 

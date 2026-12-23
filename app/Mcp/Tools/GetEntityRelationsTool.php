@@ -49,6 +49,8 @@ class GetEntityRelationsTool extends Tool
         })->map(fn ($relation) => [
             'id' => $relation->id,
             'label' => $relation->relation,
+            'kinship' => $relation->kinship?->value,
+            'kinship_subtype' => $relation->kinship_subtype?->value,
             'target' => [
                 'id' => $relation->target->id,
                 'name' => $relation->target->name,

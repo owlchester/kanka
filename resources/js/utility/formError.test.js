@@ -75,3 +75,12 @@ test('validation tolerates fields outside tab panes', () => {
     assert.doesNotThrow(state.jump)
     assert.equal(state.focused(), true)
 })
+
+test('picker errors resolve to the multi-select for the field or an individual item', () => {
+    const field = {}
+    const form = { querySelector: selector => selector === '[name="targets[]"]' ? field : null }
+    const context = createContext({ window: {}, form })
+    runInContext(source, context)
+    assert.equal(runInContext("errorField(form, 'targets')", context), field)
+    assert.equal(runInContext("errorField(form, 'targets.1')", context), field)
+})

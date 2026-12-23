@@ -17,6 +17,7 @@ import './entities';
 import './post';
 import './calendar';
 import './forms/calendar-date';
+import { initRelationForms } from './forms/relation';
 import './keep-alive';
 import './quick-creator';
 import './datagrids';
@@ -46,6 +47,7 @@ if (document.getElementById('sidebar-v2-editor')) {
 import './header';
 import './gallery/selection';
 import './forms/entity-name';
+import './forms/colour-picker';
 import './forms/category-statuses';
 import './utility/tippy';
 import './maintenance';
@@ -61,6 +63,7 @@ import.meta.glob([
 window.onEvent(function() {
     // Also re-bind select2 elements on modal show
     window.initForeignSelect();
+    initRelationForms();
     window.initTags();
     window.initDialogs();
     window.initTooltips();
@@ -231,6 +234,7 @@ const initPermBtn = () => {
 
 
 window.initForeignSelect();
+initRelationForms();
 window.initDialogs();
 
 manageTabs();

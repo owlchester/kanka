@@ -39,7 +39,7 @@ window.formErrorHandler = function(err, form) {
     const errorKeys = Object.keys(errors);
     let foundAllErrors = true;
     errorKeys.forEach(function (i) {
-        let errorSelector = form.querySelector('[name="' + i + '"]');
+        const errorSelector = errorField(form, i);
         if (errorSelector) {
             errorSelector.classList.add('input-error');
             const errorElement = document.createElement('div');
@@ -68,18 +68,15 @@ window.formErrorHandler = function(err, form) {
     jumpToError(form, errors);
 };
 
+const errorField = (form, name) => form.querySelector('[name="' + name + '"]')
+    ?? form.querySelector('[name="' + name.split('.')[0] + '[]"]');
+
 const jumpToError = (form, errors) => {
     // Find the first error and if it has an associated field
     const firstErrorName = Object.keys(errors)[0];
-    const firstErrorField = form.querySelector('[name="' + firstErrorName + '"]');
+    const firstErrorField = errorField(form, firstErrorName);
     // It's a generic error unrelated to a field? End it here
     if (!firstErrorField) {
-        return;
-    }
-
-    // No tabs? Try and focus on the field directly
-    if (!form.querySelector('.tab-content')) {
-        focusOnField(firstErrorField);
         return;
     }
 

@@ -245,7 +245,7 @@ trait BaseEntityMapper
         }
 
         $fields = [
-            'relation', 'visibility_id', 'attitude', 'is_pinned', 'colour', 'marketplace_uuid',
+            'relation', 'kinship', 'kinship_subtype', 'visibility_id', 'attitude', 'is_pinned', 'colour', 'marketplace_uuid',
         ];
         foreach ($this->data['entity']['relationships'] as $data) {
             if (! ImportIdMapper::hasEntity($data['target_id'])) {
