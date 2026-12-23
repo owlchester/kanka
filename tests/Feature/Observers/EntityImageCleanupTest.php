@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EntityTypeCode;
 use App\Facades\Images;
 use App\Models\Character;
 use App\Models\Entity;
@@ -123,10 +124,10 @@ it('retains entity images when transforming its child type', function () {
 
     $this->postJson('/api/1.0/campaigns/1/transform', [
         'entities' => [$entity->id],
-        'entity_type' => config('entities.ids.organisation'),
+        'entity_type' => EntityTypeCode::Organisation->id(),
     ])->assertSuccessful();
 
-    expect($entity->fresh()->type_id)->toBe(config('entities.ids.organisation'));
+    expect($entity->fresh()->type_id)->toBe(EntityTypeCode::Organisation->id());
     foreach ($paths as $path) {
         Storage::assertExists($path);
     }

@@ -11,8 +11,3 @@
             @if(Datagrid::hasBulks()) </x-form>
     @endif
 </div>
-
-@section('modals')
-    @parent
-    @include('layouts.datagrid.delete-forms', ['models' => Datagrid::deleteForms(), 'params' => []])
-@endsection

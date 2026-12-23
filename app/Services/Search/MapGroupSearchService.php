@@ -38,22 +38,16 @@ class MapGroupSearchService
         }
 
         $this->order($term);
-        $groups = $this->query
-            ->limit(10)
-            ->get();
 
-        $list = [];
-        /** @var MapGroup $group */
-        foreach ($groups as $group) {
-            $format = [
+        return DropdownPaginator::execute(
+            $this->query,
+            $this->request,
+            fn (MapGroup $group): array => [
                 'id' => $group->id,
                 'name' => $group->name,
                 'text' => $group->name,
-            ];
-
-            $list[] = $format;
-        }
-
-        return $list;
+            ],
+            legacyLimit: 10
+        );
     }
 }

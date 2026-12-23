@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Campaign;
 
+use App\Enums\EntityTypeCode;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\Campaigns\Boosted;
 use App\Http\Requests\Campaigns\DefaultImageDestroy;
@@ -21,6 +22,7 @@ class DefaultImageController extends Controller
         protected EntityTypeService $entityTypeService,
         protected DefaultImageService $service
     ) {
+        $this->middleware('auth');
         $this->middleware(Boosted::class, ['only' => ['create', 'store']]);
     }
 
@@ -31,6 +33,8 @@ class DefaultImageController extends Controller
      */
     public function index(Campaign $campaign)
     {
+        $this->authorize('member', $campaign);
+
         $entityTypes = [];
         /** @var EntityType $entityType */
         foreach (EntityType::inCampaign($campaign)->get() as $entityType) {
@@ -58,7 +62,7 @@ class DefaultImageController extends Controller
 
         $entityTypes = $this->entityTypeService
             ->campaign($campaign)
-            ->exclude(config('entities.ids.bookmark'))
+            ->exclude(EntityTypeCode::Bookmark->id())
             ->skip($ignore)
             ->toSelect();
 

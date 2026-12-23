@@ -21,6 +21,11 @@
         </x-grid>
 
         <x-dialog.footer>
+            <x-slot:cancel>
+                <a href="{{ route('campaign_styles.index', $campaign) }}" class="btn2 btn-outline">
+                    {{ __('crud.cancel') }}
+                </a>
+            </x-slot:cancel>
             @include('campaigns.styles._form-footer')
         </x-dialog.footer>
     </x-box>

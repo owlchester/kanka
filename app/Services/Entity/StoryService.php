@@ -29,7 +29,7 @@ class StoryService
 
         foreach ($posts as $id => $data) {
             // We only want to process posts
-            if (! is_array($data) || $data == 'story' || $id === 'story') {
+            if (! is_array($data) || $id === 'story') {
                 continue;
             }
             $id = $data['id'];

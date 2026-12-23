@@ -19,10 +19,10 @@ if (isset($model) && $model->parent) {
     :allowClear="$allowClear ?? true"
     :dynamicNew="$dynamicNew ?? false"
     :parent="$isParent ?? false"
-    :route="route('search-list', [$campaign, config('entities.ids.race')] + (isset($entity) ? ['exclude' => $entity->id] : []))"
+    :route="route('search-list', [$campaign, module('race')->id()] + (isset($entity) ? ['exclude' => $entity->id] : []))"
     :selected="$preset"
     :helper="$helper ?? null"
     :dropdownParent="$dropdownParent ?? null"
-    :entityTypeID="config('entities.ids.race')">
+    :entityTypeID="module('race')->id()">
 </x-forms.foreign>
 

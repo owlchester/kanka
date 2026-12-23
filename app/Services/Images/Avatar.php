@@ -6,7 +6,6 @@ use App\Facades\CampaignCache;
 use App\Facades\CampaignLocalization;
 use App\Models\Campaign;
 use App\Models\Entity;
-use App\Models\User;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 
@@ -14,9 +13,9 @@ class Avatar
 {
     private ?Campaign $campaign = null;
 
-    private ?User $user = null;
-
     private bool $fallback = false;
+
+    private bool $campaignDefault = false;
 
     private int $width = 0;
 
@@ -31,16 +30,14 @@ class Avatar
         return new self($entity);
     }
 
+    public static function sceneArtwork(Entity $entity): ?string
+    {
+        return $entity->getHeaderUrl(1200, 675) ?? (self::for($entity)->size(1200, 675)->thumbnail() ?: null);
+    }
+
     public function campaign(Campaign $campaign): self
     {
         $this->campaign = $campaign;
-
-        return $this;
-    }
-
-    public function user(?User $user): self
-    {
-        $this->user = $user;
 
         return $this;
     }
@@ -56,6 +53,13 @@ class Avatar
     public function fallback(bool $fallback = true): self
     {
         $this->fallback = $fallback;
+
+        return $this;
+    }
+
+    public function campaignDefault(bool $campaignDefault = true): self
+    {
+        $this->campaignDefault = $campaignDefault;
 
         return $this;
     }
@@ -123,7 +127,7 @@ class Avatar
 
     protected function fallbackThumbnail(): string
     {
-        if (! $this->fallback) {
+        if (! $this->fallback && ! $this->campaignDefault) {
             return '';
         }
 
@@ -137,10 +141,8 @@ class Avatar
                 ->url();
         }
 
-        $user = $this->user ?? auth()->user();
-
-        if ($entityType && $entityType->isStandard() && (($campaign && $campaign->premium()) || ($user instanceof User && $user->isGoblin()))) {
-            return asset('/images/defaults/subscribers/' . $entityType->pluralCode() . '.jpeg');
+        if (! $this->fallback) {
+            return '';
         }
 
         return asset('/images/defaults/thumbnail.jpg');

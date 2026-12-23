@@ -28,7 +28,6 @@ class CommandSearchService
         $result = $this->searchService
             ->campaign($this->campaign)
             ->term($term)
-            ->full()
             ->v2(includePages: false)
             ->limit(8)
             ->find();
@@ -51,6 +50,10 @@ class CommandSearchService
      */
     public function fulltext(string $term): array
     {
+        if (! $this->campaign->canUseFullTextSearch()) {
+            return ['results' => [], 'pages' => [], 'premium_required' => true, 'message' => __('search/fulltext.premium')];
+        }
+
         if (config('scout.search_maintenance', false)) {
             return ['results' => [], 'pages' => [], 'maintenance' => true, 'message' => __('search/fulltext.maintenance')];
         }

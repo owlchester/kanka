@@ -5,6 +5,7 @@ return [
         'add_epoch'         => 'Epoch',
         'add_era'           => 'Era',
         'add_intercalary'   => 'Add intercalary days',
+        'add_leap_rule'     => 'Leap rule',
         'add_month'         => 'Month',
         'add_moon'          => 'Moon',
         'add_reminder'      => 'Add a reminder',
@@ -94,6 +95,7 @@ return [
     'helpers'       => [
         'default_layout'    => 'Select which layout the calendar should use by default when viewed.',
         'format'            => 'Add custom date formatting for calendar entries.',
+        'leap_rules'        => 'Add one or more leap year rules. Multiple rules combine automatically (including negative days). For example, the Gregorian calendar uses +1 day in month 2 every 4 years from year 4, -1 every 100 years from year 100, and +1 every 400 years from year 400.',
         'month_type'        => 'Intercalary months don\'t use week days, but still influence moons and seasons.',
         'moon_offset'       => 'By default, the first fullmoon appears on the first day of year 0. Changing the offset will alter when the first full moon is displayed. This value can negative (up to the length of the first month) or positive (up to the length of the first month).',
         'start_offset'      => 'By default, the calendar starts on the first weekday of year 0. Changing this field influences where the calendar\'s first day is placed.',
@@ -182,6 +184,12 @@ return [
             'month'     => 'At the end of which month',
             'name'      => 'Name of intercalation',
         ],
+        'leap_rule'     => [
+            'amount'    => 'Add Days',
+            'interval'  => 'Every (years)',
+            'month'     => 'Month',
+            'start'     => 'First Leap Year',
+        ],
         'month'         => [
             'alias' => 'Month Alias',
             'length'=> 'Days',
@@ -245,9 +253,10 @@ return [
         'before'=> 'Today & before',
     ],
     'validators'    => [
-        'era_overlap'   => 'Era year ranges cannot overlap.',
-        'format'        => 'The date format is invalid.',
-        'moon_offset'   => 'The moon first fullmoon offset can\'t be bigger than the length of the calendar\'s first month.',
+        'era_overlap'               => 'Era year ranges cannot overlap.',
+        'format'                    => 'The date format is invalid.',
+        'leap_rule_month_length'    => 'The combined leap year rules cannot reduce a month to fewer than 1 day.',
+        'moon_offset'               => 'The moon first fullmoon offset can\'t be bigger than the length of the calendar\'s first month.',
     ],
     'warnings'      => [
         'event_length'  => 'Reminders that span multiple years are only visible on the first two years. Learn more in our :documentation.',

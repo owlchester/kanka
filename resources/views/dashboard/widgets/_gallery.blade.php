@@ -5,5 +5,6 @@
  */
 ?>
 <livewire:widgets.gallery-carousel
+    lazy
     :campaign="$campaign"
     :widget="$widget"/>

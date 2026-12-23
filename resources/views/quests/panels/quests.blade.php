@@ -14,7 +14,7 @@ $all = $entity->descendants()->count();
 ?>
 <div class="flex gap-2 items-center justify-between">
     <h3 class="text-xl">
-        {!! \App\Facades\Module::plural(config('entities.ids.quest'), __('entities.quests')) !!}
+        {!! module('quest')->plural() !!}
     </h3>
     <div class="flex gap-2 flex-wrap">
         @if (request()->has('parent_id'))

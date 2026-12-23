@@ -61,6 +61,15 @@ return [
             'elemental' => env('APP_ELEMENTAL_MODULE_LIMIT', 20),
         ],
 
+        /**
+         * Number of custom styles allowed per subscription tier.
+         */
+        'styles' => [
+            'premium' => env('APP_STYLE_LIMIT', 45),
+            'wyvern' => env('APP_WYVERN_STYLE_LIMIT', 100),
+            'elemental' => env('APP_ELEMENTAL_STYLE_LIMIT', 100),
+        ],
+
         'export' => 6, // hours after which exports get deleted
         'maps' => [
             // Maximum number of groups per map
@@ -77,6 +86,12 @@ return [
             'standard' => 7,
             'premium' => 180,
         ],
+        'conversations' => [
+            'message_length' => [
+                'standard' => 4000,
+                'premium' => 10000,
+            ],
+        ],
         'aliases' => env('APP_ALIAS_LIMIT', 2),
         'web' => 10,
     ],
@@ -88,7 +103,7 @@ return [
         'image' => [
             'standard' => env('APP_IMAGE_SIZE_MB', 3),
             'owlbear' => env('APP_IMAGE_SIZE_OWLBEAR_MB', 10),
-            'wyvern' => env('APP_IMAGE_SIZE_WYVERN_MB', 25),
+            'wyvern' => env('APP_IMAGE_SIZE_WYVERN_MB', 50),
             'elemental' => env('APP_IMAGE_SIZE_ELEMENTAL_MB', 100),
             'admin' => env('APP_IMAGE_SIZE_ADMIN_MB', 50),
         ],

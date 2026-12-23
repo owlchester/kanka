@@ -56,6 +56,7 @@
 @includeWhen($entity->isFamily(), 'entities.markdown.families')
 @includeWhen($entity->isItem(), 'entities.markdown.items')
 @includeWhen($entity->isTag(), 'entities.markdown.tags')
+@includeWhen($entity->isConversation(), 'entities.markdown.conversations')
 @includeWhen($entity->aliases->isNotEmpty(), 'entities.markdown.aliases')
 
 @if (!empty($entityData['attributes']))

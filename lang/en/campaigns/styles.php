@@ -27,8 +27,10 @@ return [
         'success'   => 'Style :name deleted.',
     ],
     'errors'        => [
-        'max_content'   => 'The CSS rule can\'t be longer than :amount characters.',
-        'max_reached'   => 'Max number of styles (:max) reached.',
+        'max_content'           => 'The CSS rule can\'t be longer than :amount characters.',
+        'max_reached'           => 'Max number of styles (:max) reached.',
+        'subscription_limit'    => 'Max number of styles (:max) reached. The person unlocking premium features can upgrade to Wyvern or Elemental to allow up to :upgrade styles per premium campaign.',
+        'subscription_upgrade'  => 'Max number of styles (:max) reached. Upgrade to Wyvern or Elemental to allow up to :upgrade styles per premium campaign.',
     ],
     'fields'        => [
         'content'       => 'CSS rule',
@@ -45,6 +47,10 @@ return [
         'main'          => 'Create custom CSS styling for your premium campaign. Styles are loaded in the order shown above, after any themes from the plugin library that are enabled. Learn more :here.',
         'tutorial'      => 'Control the visual style of the campaign. Choose colors, layout preferences, and other presentation options. These changes affect only this campaign and can be updated at any time.',
         'what'          => 'Use the Theme Builder for guided styling, or write your own CSS from scratch.',
+    ],
+    'overview'      => [
+        'limited'   => ':amount of :total styles created.',
+        'title'     => 'Available styles',
     ],
     'pitch'         => 'Make your campaign look and feel entirely your own with custom CSS.',
     'placeholders'  => [

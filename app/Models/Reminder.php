@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Str;
 
 /**
@@ -86,7 +87,10 @@ class Reminder extends Model
         'is_recurring' => 'boolean',
     ];
 
-    public function remindable()
+    /**
+     * @return MorphTo<Model, $this>
+     */
+    public function remindable(): MorphTo
     {
         return $this->morphTo();
     }
@@ -126,22 +130,10 @@ class Reminder extends Model
     public function readableDate(): string
     {
         if (! isset($this->readableDate)) {
-            // Replace month with real month, and year maybe
-            $months = $this->calendar->months ?? [];
-            $year = $this->calendar->yearName($this->year);
-
             try {
-                if ($this->calendar->format) {
-                    $this->readableDate = Str::replace(
-                        ['d', 's', 'y', 'm', 'M'],
-                        [$this->day, '', $year, $this->month, isset($months[$this->month - 1]) ? $months[$this->month - 1]['name'] : $this->month],
-                        $this->calendar->format
-                    );
-                } else {
-                    $this->readableDate = $this->day . ' ' .
-                        (isset($months[$this->month - 1]) ? $months[$this->month - 1]['name'] : $this->month) . ', ' .
-                        $year;
-                }
+                $this->readableDate = $this->calendar
+                    ? $this->calendar->formatDate($this->year, $this->month, $this->day)
+                    : $this->date();
             } catch (Exception $e) {
                 $this->readableDate = $this->date();
             }
@@ -293,7 +285,11 @@ class Reminder extends Model
             return $number;
         }
         $this->elapsed = $number;
-        $this->saveQuietly();
+
+        // Don't save on the replica db
+        if (auth()->check()) {
+            $this->saveQuietly();
+        }
 
         return $this->elapsed;
     }

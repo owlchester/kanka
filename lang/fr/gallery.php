@@ -1,16 +1,20 @@
 <?php
 
 return [
-    'actions'   => [
-        'add_url'       => 'Ajouter depuis une URL',
-        'change'        => 'Changer',
-        'gallery'       => 'Depuis la galerie',
-        'paste_error'   => 'URL invalide',
-        'upload'        => 'Télécharger depuis l\'appareil',
-        'url'           => 'Télécharger une image à partir d\'une URL',
-        'url_hint'      => 'Coller un lien d\'image',
+    'actions'       => [
+        'add_url'           => 'Ajouter depuis une URL',
+        'change'            => 'Changer',
+        'copied'            => 'Copié dans le presse-papiers',
+        'copy_admin_link'   => 'Copier le lien admin',
+        'copy_url'          => 'Copier l\'URL',
+        'download'          => 'Télécharger',
+        'gallery'           => 'Depuis la galerie',
+        'paste_error'       => 'URL invalide',
+        'upload'            => 'Télécharger depuis l\'appareil',
+        'url'               => 'Télécharger une image à partir d\'une URL',
+        'url_hint'          => 'Coller un lien d\'image',
     ],
-    'browse'    => [
+    'browse'        => [
         'folder_count'      => ':count images',
         'folder_count_one'  => '1 image',
         'layouts'           => [
@@ -26,15 +30,30 @@ return [
         'title'             => 'Galerie',
         'unauthorized'      => 'Aucun de tes rôles n\'a l\'autorisation de "parcourir la galerie".',
     ],
-    'cta'       => [
+    'bulk'          => [
+        'clear'             => 'Effacer la sélection',
+        'move_to'           => 'Déplacer vers le dossier',
+        'select_all'        => 'Tout sélectionner sur la page',
+        'selected_count'    => ':count sélectionné(s)',
+    ],
+    'cta'           => [
         'action'    => 'Débloquer plus d\'espace de stockage',
         'helper'    => 'Débloquer jusqu\'à :taille GiB d\'espace de stockage avec une :premium-campaign.',
         'title'     => 'Stockage plein',
     ],
-    'delete'    => [
+    'delete'        => [
         'success'   => '[0] Aucun élément supprimé|[1] Un élément supprimé|{2,*} :count éléments supprimés',
     ],
-    'download'  => [
+    'delete_modal'  => [
+        'asset_warning' => 'Supprimer une image attachée à une ressource d\'entrée supprimera définitivement cet enregistrement de ressource.',
+        'checking'      => 'Vérification des utilisations de cet élément...',
+        'confirm_button'=> 'Supprimer définitivement',
+        'entry_warning' => 'Cette image est intégrée dans des entrées ou articles. La supprimer ne modifiera PAS ces entrées et laissera des images cassées.',
+        'folder_warning'=> 'Supprimer des dossiers supprimera définitivement tous les sous-dossiers imbriqués et les fichiers qu’ils contiennent.',
+        'title'         => 'Confirmer la suppression',
+        'unused_note'   => 'Ces fichiers ne sont utilisés nulle part dans ta campagne.',
+    ],
+    'download'      => [
         'errors'    => [
             'copy_failed'           => 'Nos serveurs n\'ont pas pu télécharger l\'image donnée.',
             'gallery_full_free'     => 'L\'espace de stockage de la galerie est plein. Activer les fonctions premium pour obtenir plus d\'espace de stockage.',
@@ -45,22 +64,113 @@ return [
             'unauthorized'          => 'Aucun de tes rôles n\'a l\'autorisation de "ajouter à la galerie".',
         ],
     ],
-    'drop'      => [
+    'drop'          => [
         'active'    => 'Déposer pour télécharger',
         'hint'      => 'Cliquer ou glisser une image ici',
+        'overlay'   => 'Dépose des fichiers pour les télécharger',
     ],
-    'file'      => [
+    'empty'         => [
+        'filtered'  => 'Aucun fichier ne correspond à ta recherche ou à tes filtres actuels.',
+        'title'     => 'Ce dossier est vide',
+    ],
+    'fields'        => [
+        'dimensions'    => 'Dimensions',
+        'updated_at'    => 'Modifié',
+    ],
+    'file'          => [
         'saved' => 'Sauvegardé',
     ],
-    'filters'   => [
-        'only_unused'   => 'Afficher uniquement les fichiers inutilisés',
-        'sort'          => 'Ordonner',
+    'filters'       => [
+        'all'                   => 'Tous',
+        'only_unused'           => 'Afficher uniquement les fichiers inutilisés',
+        'orientation'           => 'Orientation',
+        'orientation_all'       => 'Toutes les orientations',
+        'orientation_landscape' => 'Paysage',
+        'orientation_portrait'  => 'Portrait',
+        'orientation_square'    => 'Carré',
+        'reset'                 => 'Réinitialiser les filtres',
+        'sort'                  => 'Ordonner',
+        'type'                  => 'Type de fichier',
+        'type_all'              => 'Tous les types',
+        'type_font'             => 'Polices (WOFF2)',
+        'type_image'            => 'Images',
+        'type_svg'              => 'Vectoriel (SVG)',
+        'uploader'              => 'Téléchargé par',
+        'usage'                 => 'Utilisation',
+        'usage_all'             => 'Tous les fichiers',
+        'usage_unused'          => 'Inutilisés uniquement',
+        'usage_used'            => 'Utilisés uniquement',
     ],
-    'move'      => [
+    'focus'         => [
+        'description'       => 'Clique ou glisse pour définir le point focal utilisé lorsque Kanka recadre cette image en avatars, cartes et bannières.',
+        'preview_avatar'    => 'Avatar (1:1)',
+        'preview_card'      => 'Carte (4:3)',
+        'preview_header'    => 'En-tête (16:9)',
+    ],
+    'folders'       => [
+        'title' => 'Dossiers',
+    ],
+    'font'          => [
+        'copy_css'  => 'Copier le @font-face CSS',
+        'sample'    => 'Portez ce vieux whisky au juge blond qui fume',
+    ],
+    'move'          => [
         'success'   => '[0] Aucun élément déplacé|[1] Un élément déplacé|{2,*} :count éléments déplacés',
     ],
-    'update'    => [
+    'pagination'    => [
+        'next'      => 'Suivant',
+        'per_page'  => 'Par page',
+        'previous'  => 'Précédent',
+        'showing'   => 'Affichage de :from–:to sur :total',
+    ],
+    'replace'       => [
+        'button'    => 'Remplacer le fichier',
+        'errors'    => [
+            'folder'    => 'Les dossiers ne peuvent pas être remplacés.',
+        ],
+        'hint'      => 'Remplace cette image partout où elle est utilisée sans changer son lien ni son UUID.',
+        'success'   => 'Fichier remplacé.',
+    ],
+    'search'        => [
+        'placeholder'   => 'Rechercher par nom, description, auteur ou type...',
+        'scope_all'     => 'Tous les dossiers',
+        'scope_folder'  => 'Ce dossier',
+    ],
+    'sort'          => [
+        'oldest'        => 'Plus anciens en premier',
+        'size_asc'      => 'Plus petits en premier',
+        'size_desc'     => 'Plus grands en premier',
+        'updated_asc'   => 'Modifiés (plus anciens)',
+        'updated_desc'  => 'Modifiés (plus récents)',
+        'used_asc'      => 'Moins utilisés',
+        'used_desc'     => 'Plus utilisés',
+    ],
+    'storage'       => [
+        'cleanup_unused'    => 'Trouver les gros fichiers inutilisés',
+    ],
+    'update'        => [
+        'errors'    => [
+            'folder_cycle'  => 'Un dossier ne peut pas être déplacé dans lui-même ou dans l\'un de ses sous-dossiers.',
+        ],
         'home'      => 'Dossier d\'accueil',
         'success'   => '[0] Aucun élément mise à jour|[1] Mise à jour d\'un élément|{2,*} :count éléments mis à jour',
+    ],
+    'upload'        => [
+        'files' => 'Télécharger des fichiers',
+    ],
+    'usage'         => [
+        'default'               => 'Image par défaut de la campagne',
+        'entity_assets'         => 'Ressources d\'entrées',
+        'entity_headers'        => 'En-têtes d\'entrées',
+        'entity_images'         => 'Images d\'entrées',
+        'entry_mentions'        => 'Entrées et articles',
+        'entry_mentions_note'   => 'Intégrée dans le texte — supprimer cette image laissera une image cassée.',
+        'inventories'           => 'Objets d\'inventaire',
+        'map_layers'            => 'Couches de carte',
+    ],
+    'views'         => [
+        'compact'   => 'Compact',
+        'grid'      => 'Grille',
+        'table'     => 'Tableau',
     ],
 ];

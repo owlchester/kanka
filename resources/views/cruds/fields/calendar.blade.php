@@ -22,9 +22,9 @@
     :allowClear="$allowClear ?? true"
     :dynamicNew="$dynamicNew ?? false"
     :parent="$isParent ?? false"
-    :route="route('search-list', [$campaign, config('entities.ids.calendar')] + (isset($entity) ? ['exclude' => $entity->id] : []))"
+    :route="route('search-list', [$campaign, module('calendar')->id()] + (isset($entity) ? ['exclude' => $entity->id] : []))"
     :selected="$preset"
     :helper="$helper ?? null"
     :dropdownParent="$dropdownParent ?? null"
-    :entityTypeID="config('entities.ids.calendar')">
+    :entityTypeID="module('calendar')->id()">
 </x-forms.foreign>

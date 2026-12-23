@@ -12,12 +12,14 @@ if (empty($entity) || $entity->isMissingChild()) {
 $specificPreview = 'dashboard.widgets.previews.' . $entity->entityType->code;
 $customName = !empty($widget->conf('text')) ? str_replace('{name}', $entity->name, $widget->conf('text')) : null;
 
-\App\Facades\Dashboard::add($entity);
-foreach ($entity->mentions as $mention) {
-    if (!$mention->isEntity() || !$mention->target) {
-        continue;
+Dashboard::add($entity);
+if ($widget->conf('full') !== '2') {
+    foreach ($entity->mentions as $mention) {
+        if (!$mention->isEntity() || !$mention->target) {
+            continue;
+        }
+        Mentions::preloadEntity($mention->target);
     }
-    \App\Facades\Mentions::preloadEntity($mention->target);
 }
 ?>
 <x-box padding="0" class="widget-preview {{ $widget->customClass() }} entity-{{ $entity->id }}" id="dashboard-widget-{{ $widget->id }}">

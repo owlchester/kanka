@@ -48,7 +48,7 @@ class FilteredLink extends Component
         }
         $title = '';
         if (! empty($this->entityString)) {
-            $title = __($this->entityString) . ' - ';
+            $title = $this->entityString . ' - ';
         }
         $title .= __('dashboards/widgets/recent.name');
 

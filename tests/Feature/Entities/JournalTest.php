@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EntityTypeCode;
 use App\Models\EntityType;
 use App\Models\Journal;
 use App\Models\Location;
@@ -159,7 +160,7 @@ it('filters journals by locations', function () {
     $journal = Journal::first();
     $location = Location::first();
     $journal->entity->locations()->attach($location->id);
-    $entityType = EntityType::findOrFail(config('entities.ids.journal'));
+    $entityType = EntityType::findOrFail(EntityTypeCode::Journal->id());
 
     $response = $this->getJson(route('entities.index-api', [1, $entityType, 'locations' => [$location->id]]))
         ->assertSuccessful();
@@ -175,7 +176,7 @@ it('bulk adds and removes journal locations', function () {
     $location = Location::first();
     $payload = [
         'entity' => 'journals',
-        'entity_type' => config('entities.ids.journal'),
+        'entity_type' => EntityTypeCode::Journal->id(),
         'models' => (string) $journal->id,
         'datagrid-action' => 'batch',
         'locations' => [$location->id],

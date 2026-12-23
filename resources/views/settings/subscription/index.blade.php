@@ -1,6 +1,7 @@
 <?php /**
  * @var \App\Models\CampaignBoost $boost
  * @var \App\Models\Campaign $campaign
+ * @var ?\App\Models\Campaign $contextCampaign
  * @var \App\Models\User $user
  */
 
@@ -13,21 +14,72 @@
 ])
 
 @section('content')
-    <x-grid type="1/1">
-        <h1 class="text-2xl">{{ __('settings.subscription.manage_subscription') }}</h1>
-
-        <p class="">
+    <x-hero>
+        <x-slot name="title">{{ __('settings.subscription.manage_subscription') }}</x-slot>
+        <x-slot name="subtitle">
             {!! __('subscription.benefits.main', [
                 'more' => '<a href="https://kanka.io/pricing" class="text-link" target="_blank" rel="noopener noreferrer">' . __('subscription.benefits.more') . '</a>',
                 'boosters' => '<a href="https://kanka.io/premium" class="text-link" target="_blank" rel="noopener noreferrer">' . __('concept.premium-campaigns') . '</a>',
                 'stripe' => '<a href="https://stripe.com" class="text-link" target="_blank" rel="noopener noreferrer">Stripe</a>'
             ]) !!}
-        </p>
+        </x-slot>
+    </x-hero>
 
+    <x-grid type="1/1">
         @include('partials.errors')
 
         @if ($user->isSubscriber() || $user->isLegacyPatron() || $hasManual)
             @include('settings.subscription._recap')
+        @endif
+
+        @if (!empty($pausedUntil) && $pausedUntil->isFuture())
+            <div class="rounded-2xl bg-box p-4 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border border-primary/40">
+                <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-base-200 flex items-center justify-center shrink-0 text-primary">
+                        <x-icon class="fa-regular fa-pause-circle text-lg" />
+                    </div>
+                    <div class="flex flex-col gap-0.5">
+                        <div class="font-semibold">{{ __('subscriptions/pause.banner.title') }}</div>
+                        <p class="text-sm text-neutral-content m-0">
+                            {{ __('subscriptions/pause.banner.body', ['date' => $pausedUntil->isoFormat('MMMM D, Y')]) }}
+                        </p>
+                    </div>
+                </div>
+                <form method="POST" action="{{ route('settings.subscription.resume') }}" class="shrink-0">
+                    @csrf
+                    <button type="submit" class="btn2 btn-primary btn-sm">
+                        {{ __('subscriptions/pause.actions.resume') }}
+                    </button>
+                </form>
+            </div>
+        @elseif (!empty($yearlyNudge))
+            <div class="rounded-2xl bg-box p-4 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border border-primary/40">
+                <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-base-200 flex items-center justify-center shrink-0 text-primary">
+                        <x-icon class="fa-regular fa-calendar-check text-lg" />
+                    </div>
+                    <div class="flex flex-col gap-0.5">
+                        <div class="font-semibold">
+                            {{ __('subscriptions/yearly-nudge.card.title', ['savings' => $yearlyNudge['currency_symbol'] . \Illuminate\Support\Number::format($yearlyNudge['savings'], 2)]) }}
+                        </div>
+                        <p class="text-sm text-neutral-content m-0">
+                            {{ __('subscriptions/yearly-nudge.card.body', [
+                                'tier' => $yearlyNudge['tier']->name,
+                                'savings' => $yearlyNudge['currency_symbol'] . \Illuminate\Support\Number::format($yearlyNudge['savings'], 2),
+                            ]) }}
+                        </p>
+                    </div>
+                </div>
+                <a
+                    href="#"
+                    class="btn2 btn-primary btn-sm shrink-0 self-start sm:self-center"
+                    data-toggle="dialog"
+                    data-target="subscribe-confirm"
+                    data-url="{{ route('settings.subscription.change', [$yearlyNudge['tier'], 'period' => 'yearly']) }}"
+                >
+                    {{ __('subscriptions/yearly-nudge.action') }}
+                </a>
+            </div>
         @endif
 
         <h2 class="text-xl m-0">
@@ -35,7 +87,7 @@
         </h2>
 
             <p>
-                {!! __('tiers.why', ['tiny' => '<a href="' . \App\Facades\Domain::toFront('about') . '" class="text-link" target="_blank" rel="noopener noreferrer">' . __('tiers.tiny') . '</a>']) !!}
+                {!! __('tiers.why', ['tiny' => '<a href="' . Domain::toFront('about') . '" class="text-link" target="_blank" rel="noopener noreferrer">' . __('tiers.tiny') . '</a>']) !!}
             </p>
 
         @if (!$hasManual)
@@ -201,7 +253,15 @@
                     </div>
                     <div>
                         <h3 class="text-lg font-semibold m-0">{{ __('tiers.premium_summary.title') }}</h3>
-                        <p class="text-sm text-neutral-content m-0">{{ __('tiers.premium_summary.subtitle') }}</p>
+                        <p class="text-sm text-neutral-content m-0">
+                            @if ($contextCampaign && intval($contextCampaign->members_count) > 1)
+                                {{ __('tiers.premium_summary.subtitle_group', ['campaign' => $contextCampaign->name, 'count' => intval($contextCampaign->members_count)]) }}
+                            @elseif ($contextCampaign)
+                                {{ __('tiers.premium_summary.subtitle_solo', ['campaign' => $contextCampaign->name, 'storage' => config('limits.gallery.premium') / 1024 / 1024]) }}
+                            @else
+                                {{ __('tiers.premium_summary.subtitle') }}
+                            @endif
+                        </p>
                     </div>
                 </div>
                 <a href="https://kanka.io/premium" class="btn2 btn-sm shrink-0 self-start sm:self-center inline-flex items-center gap-1.5" target="_blank" rel="noopener noreferrer">
@@ -212,7 +272,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <div class="rounded-xl bg-base-200/60 p-3.5 flex items-start gap-3">
                     <div class="w-8 h-8 rounded-lg bg-base-100 flex items-center justify-center shrink-0 text-boost">
-                        <x-icon class="fa-regular fa-puzzle-piece" />
+                        <x-icon class="fa-regular fa-palette" />
                     </div>
                     <div class="flex flex-col gap-0.5">
                         <div class="text-sm font-semibold">{{ __('tiers.premium_summary.plugins_title') }}</div>
@@ -221,11 +281,20 @@
                 </div>
                 <div class="rounded-xl bg-base-200/60 p-3.5 flex items-start gap-3">
                     <div class="w-8 h-8 rounded-lg bg-base-100 flex items-center justify-center shrink-0 text-boost">
-                        <x-icon class="fa-regular fa-palette" />
+                        <x-icon class="fa-regular fa-map" />
                     </div>
                     <div class="flex flex-col gap-0.5">
-                        <div class="text-sm font-semibold">{{ __('tiers.premium_summary.styling_title') }}</div>
-                        <div class="text-xs text-neutral-content">{{ __('tiers.premium_summary.styling_desc') }}</div>
+                        <div class="text-sm font-semibold">{{ __('tiers.premium_summary.maps_title') }}</div>
+                        <div class="text-xs text-neutral-content">{{ __('tiers.premium_summary.maps_desc') }}</div>
+                    </div>
+                </div>
+                <div class="rounded-xl bg-base-200/60 p-3.5 flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-base-100 flex items-center justify-center shrink-0 text-boost">
+                        <x-icon class="fa-regular fa-layer-group" />
+                    </div>
+                    <div class="flex flex-col gap-0.5">
+                        <div class="text-sm font-semibold">{{ __('tiers.premium_summary.structure_title') }}</div>
+                        <div class="text-xs text-neutral-content">{{ __('tiers.premium_summary.structure_desc') }}</div>
                     </div>
                 </div>
                 <div class="rounded-xl bg-base-200/60 p-3.5 flex items-start gap-3">
@@ -233,17 +302,8 @@
                         <x-icon class="fa-regular fa-users" />
                     </div>
                     <div class="flex flex-col gap-0.5">
-                        <div class="text-sm font-semibold">{{ __('tiers.premium_summary.members_title') }}</div>
-                        <div class="text-xs text-neutral-content">{{ __('tiers.premium_summary.members_desc') }}</div>
-                    </div>
-                </div>
-                <div class="rounded-xl bg-base-200/60 p-3.5 flex items-start gap-3">
-                    <div class="w-8 h-8 rounded-lg bg-base-100 flex items-center justify-center shrink-0 text-boost">
-                        <x-icon class="fa-regular fa-history" />
-                    </div>
-                    <div class="flex flex-col gap-0.5">
-                        <div class="text-sm font-semibold">{{ __('tiers.premium_summary.logs_title', ['days' => config('limits.campaigns.logs.premium')]) }}</div>
-                        <div class="text-xs text-neutral-content">{{ __('tiers.premium_summary.logs_desc') }}</div>
+                        <div class="text-sm font-semibold">{{ __('tiers.premium_summary.sharing_title') }}</div>
+                        <div class="text-xs text-neutral-content">{{ __('tiers.premium_summary.sharing_desc', ['days' => config('limits.campaigns.logs.premium')]) }}</div>
                     </div>
                 </div>
             </div>

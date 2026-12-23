@@ -20,9 +20,7 @@
             :lead="__('campaigns/import.description_v2')"
         />
 
-        @can('import', $campaign)
         <livewire:campaigns.csv-import :campaignImport="$import" :campaign="$campaign" />
-        @endif
     </div>
 @endsection
 

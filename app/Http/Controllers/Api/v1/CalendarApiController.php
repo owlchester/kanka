@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\v1;
 
+use App\Enums\EntityTypeCode;
 use App\Http\Requests\StoreCalendar;
 use App\Http\Resources\CalendarResource;
 use App\Models\Calendar;
@@ -25,7 +26,7 @@ class CalendarApiController extends MiscApiController
 
     public function store(StoreCalendar $request, Campaign $campaign): CalendarResource
     {
-        return new CalendarResource($this->storeModel($request, $campaign, config('entities.ids.calendar')));
+        return new CalendarResource($this->storeModel($request, $campaign, EntityTypeCode::Calendar->id()));
     }
 
     public function update(StoreCalendar $request, Campaign $campaign, Calendar $calendar): CalendarResource

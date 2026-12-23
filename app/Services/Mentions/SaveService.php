@@ -80,7 +80,7 @@ class SaveService
     protected function parseNewEntities(): self
     {
         $this->text = preg_replace_callback(
-            '`\[new:([a-z_-]+)\|(.*?)\]`i',
+            '`\[new:([0-9_-]*[a-z][a-z0-9_-]*)\|(.*?)\]`i',
             function ($data) {
                 if (count($data) !== 3) {
                     return $data[0];
@@ -163,7 +163,7 @@ class SaveService
         $originalName = $mentionLink->getAttribute('data-name');
 
         // Normalize data-mention to just [type:id] in case it contains extra params
-        if (preg_match('/\[?([a-zA-Z_]+:\d+)/', $advancedMention, $mentionParts)) {
+        if (preg_match('/\[?([0-9_-]*[a-z][a-z0-9_-]*:\d+)/i', $advancedMention, $mentionParts)) {
             $advancedMention = '[' . $mentionParts[1] . ']';
         }
 

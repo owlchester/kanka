@@ -14,7 +14,7 @@
     @elseif ($attribute->validConstraints())
         <select name="value" class="">
             @foreach ($attribute->listRange() as $option)
-                <option value="{{ $option }}" @if ($option == $attribute->value) selected="selected" @endif>{{ \App\Facades\Mentions::onlyName()->mapText($option) }}</option>
+                <option value="{{ $option }}" @if ($option == $attribute->value) selected="selected" @endif>{{ Mentions::onlyName()->mapText($option) }}</option>
             @endforeach
         </select>
         <x-helper>

@@ -20,9 +20,9 @@
     :dynamicNew="$dynamicNew ?? false"
     :allowClear="$allowClear ?? true"
     :parent="$isParent ?? false"
-    :route="route('search-list', [$campaign, config('entities.ids.organisation')] + (isset($entity) ? ['exclude' => $entity->id] : []))"
+    :route="route('search-list', [$campaign, module('organisation')->id()] + (isset($entity) ? ['exclude' => $entity->id] : []))"
     :selected="$preset"
     :helper="$helper ?? null"
     :dropdownParent="$dropdownParent ?? null"
-    :entityTypeID="config('entities.ids.organisation')">
+    :entityTypeID="module('organisation')->id()">
 </x-forms.foreign>

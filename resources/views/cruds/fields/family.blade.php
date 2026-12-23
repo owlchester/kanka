@@ -18,8 +18,8 @@
     :allowClear="$allowClear ?? true"
     :dynamicNew="$dynamicNew ?? false"
     :parent="$isParent ?? false"
-    :route="route('search-list', [$campaign, config('entities.ids.family')] + (isset($entity) ? ['exclude' => $entity->id] : []))"
+    :route="route('search-list', [$campaign, module('family')->id()] + (isset($entity) ? ['exclude' => $entity->id] : []))"
     :selected="$preset"
     :dropdownParent="$dropdownParent ?? null"
-    :entityTypeID="config('entities.ids.family')">
+    :entityTypeID="module('family')->id()">
 </x-forms.foreign>

@@ -2,6 +2,7 @@
 
 namespace App\Services\Entity;
 
+use App\Enums\EntityTypeCode;
 use App\Facades\EntityLogger;
 use App\Models\CategoryStatus;
 use App\Models\Character;
@@ -20,7 +21,6 @@ use App\Traits\EntityTypeAware;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class TransformService
 {
@@ -142,15 +142,15 @@ class TransformService
             $this->new->location_id = $this->child->location_id;
         }
 
-        $raceID = config('entities.ids.race');
-        $creatureID = config('entities.ids.creature');
-        $organisationID = config('entities.ids.organisation');
-        $characterID = config('entities.ids.character');
-        $familyID = config('entities.ids.family');
-        $eventID = config('entities.ids.event');
-        $questID = config('entities.ids.quest');
-        $journalID = config('entities.ids.journal');
-        $itemID = config('entities.ids.item');
+        $raceID = EntityTypeCode::Race->id();
+        $creatureID = EntityTypeCode::Creature->id();
+        $organisationID = EntityTypeCode::Organisation->id();
+        $characterID = EntityTypeCode::Character->id();
+        $familyID = EntityTypeCode::Family->id();
+        $eventID = EntityTypeCode::Event->id();
+        $questID = EntityTypeCode::Quest->id();
+        $journalID = EntityTypeCode::Journal->id();
+        $itemID = EntityTypeCode::Item->id();
         $entityLocations = [$raceID, $creatureID, $organisationID, $characterID, $familyID, $eventID, $questID, $journalID, $itemID];
 
         // If moving from a multi-location to single location
@@ -172,15 +172,15 @@ class TransformService
      */
     protected function locations(): self
     {
-        $raceID = config('entities.ids.race');
-        $creatureID = config('entities.ids.creature');
-        $organisationID = config('entities.ids.organisation');
-        $characterID = config('entities.ids.character');
-        $familyID = config('entities.ids.family');
-        $eventID = config('entities.ids.event');
-        $questID = config('entities.ids.quest');
-        $journalID = config('entities.ids.journal');
-        $itemID = config('entities.ids.item');
+        $raceID = EntityTypeCode::Race->id();
+        $creatureID = EntityTypeCode::Creature->id();
+        $organisationID = EntityTypeCode::Organisation->id();
+        $characterID = EntityTypeCode::Character->id();
+        $familyID = EntityTypeCode::Family->id();
+        $eventID = EntityTypeCode::Event->id();
+        $questID = EntityTypeCode::Quest->id();
+        $journalID = EntityTypeCode::Journal->id();
+        $itemID = EntityTypeCode::Item->id();
         $entityLocations = [$raceID, $creatureID, $organisationID, $characterID, $familyID, $eventID, $questID, $journalID, $itemID];
 
         // If the entity is switched from one location to entity locations
@@ -197,7 +197,7 @@ class TransformService
             ! in_array($this->child->entityTypeId(), $entityLocations) ||
             ! in_array($this->new->entityTypeId(), $entityLocations)
         ) {
-            if ($this->child->entityTypeId() === config('entities.ids.item') && ! in_array($this->new->entityTypeId(), $entityLocations)) {
+            if ($this->child->entityTypeId() === EntityTypeCode::Item->id() && ! in_array($this->new->entityTypeId(), $entityLocations)) {
                 $this->entity->locations()->sync([]);
             }
             if (property_exists($this->child, 'locations')) {
@@ -219,12 +219,12 @@ class TransformService
 
     protected function new(string $class): MiscModel
     {
-        $class = '\App\Models\\' . Str::studly($class);
-        try {
-            return app()->make($class);
-        } catch (Exception $e) {
+        $modelClass = EntityTypeCode::tryFromAny($class)?->modelClass();
+        if ($modelClass === null) {
             throw new Exception("Unknown target '{$class}' for transforming entity");
         }
+
+        return app()->make($modelClass);
     }
 
     protected function attributes(): self
@@ -262,8 +262,8 @@ class TransformService
     protected function members(): self
     {
         if (
-            $this->child->entityTypeId() == config('entities.ids.organisation') &&
-            $this->new->entityTypeId() == config('entities.ids.family')
+            $this->child->entityTypeId() == EntityTypeCode::Organisation->id() &&
+            $this->new->entityTypeId() == EntityTypeCode::Family->id()
         ) {
             // @phpstan-ignore-next-line
             foreach ($this->child->members as $member) {
@@ -272,8 +272,8 @@ class TransformService
                 $this->new->members()->attach($member->character_id);
             }
         } elseif (
-            $this->child->entityTypeId() == config('entities.ids.family') &&
-            $this->new->entityTypeId() == config('entities.ids.organisation')
+            $this->child->entityTypeId() == EntityTypeCode::Family->id() &&
+            $this->new->entityTypeId() == EntityTypeCode::Organisation->id()
         ) {
             // @phpstan-ignore-next-line
             foreach ($this->child->members as $character) {

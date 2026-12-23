@@ -3,5 +3,5 @@
     @include('cruds.fields.type', ['base' => \App\Models\Map::class, 'trans' => 'maps'])
 
     @include('cruds.fields.parent')
-    @include('cruds.fields.location', ['dynamicNew' => auth()->user()->can('create', [$campaign->getEntityTypes()->where('id', config('entities.ids.location'))->first(), $campaign])])
+    @include('cruds.fields.location', ['dynamicNew' => auth()->user()->can('create', [$campaign->getEntityTypes()->where('id', module('location')->id())->first(), $campaign])])
 </div>

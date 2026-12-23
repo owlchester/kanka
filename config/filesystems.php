@@ -60,22 +60,23 @@ return [
 
         'backup' => [
             'driver' => 's3',
-            'key' => env('HETZNER_S3_ACCESS_KEY_ID'),
-            'secret' => env('HETZNER_S3_ACCESS_KEY_SECRET'),
-            'region' => env('HETZNER_S3_REGION'),
-            'bucket' => env('S3_BUCKET_BACKUP'),
+            'key' => env('CF_ACCESS_KEY_ID'),
+            'secret' => env('CF_SECRET_ACCESS_KEY'),
+            'region' => env('CF_DEFAULT_REGION'),
+            'bucket' => env('BACKUP_BUCKET'),
             'root' => env('APP_ENV'),
-            'endpoint' => env('HETZNER_S3_ENDPOINT'),
+            'endpoint' => env('CF_ENDPOINT'),
             'use_path_style_endpoint' => true,
             'retries' => [
-                'mode' => 'adaptive', // handles backoff automatically
-                'max' => 10,
+                'mode' => 'standard', // handles backoff automatically
+                'max_attempts' => 5,
             ],
             'options' => [
-                'part_size' => 1024 * 1024 * 500,
+                'part_size' => 1024 * 1024 * 50,
+                'concurrency' => 10,
             ],
             'http' => [
-                'timeout' => 0, // No timeout for the request
+                'timeout' => 120,
                 'connect_timeout' => 10, // Time to wait for a connection
             ],
             'throw' => false,

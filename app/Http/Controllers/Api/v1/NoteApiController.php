@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\v1;
 
+use App\Enums\EntityTypeCode;
 use App\Http\Requests\StoreNote;
 use App\Http\Resources\NoteResource;
 use App\Models\Campaign;
@@ -23,7 +24,7 @@ class NoteApiController extends MiscApiController
 
     public function store(StoreNote $request, Campaign $campaign): NoteResource
     {
-        return new NoteResource($this->storeModel($request, $campaign, config('entities.ids.note')));
+        return new NoteResource($this->storeModel($request, $campaign, EntityTypeCode::Note->id()));
     }
 
     public function update(StoreNote $request, Campaign $campaign, Note $note): NoteResource

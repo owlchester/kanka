@@ -70,8 +70,9 @@ class ExploreResource extends JsonResource
             'selected' => false,
             'children' => $entity->children_count ?? 0,
             'images' => [
-                'thumb' => Avatar::for($entity)->fallback()->size(192, 144)->thumbnail(),
+                'thumb' => Avatar::for($entity)->campaignDefault()->size(192, 144)->thumbnail(),
                 'full' => Avatar::for($entity)->original(),
+                'icon' => $entity->entityType?->icon() ?: 'fa-regular fa-cube',
             ],
             'is_private' => $entity->is_private,
             'parent_id' => $parentEntity?->id,
@@ -234,7 +235,7 @@ class ExploreResource extends JsonResource
             $data['children_preview'] = $entity->children->take(3)->map(fn ($childEntity) => [
                 'id' => $childEntity->id,
                 'name' => $childEntity->name,
-                'image' => Avatar::for($childEntity)->fallback()->size(40, 40)->thumbnail(),
+                'image' => Avatar::for($childEntity)->campaignDefault()->size(40, 40)->thumbnail(),
             ])->values()->toArray();
         }
 

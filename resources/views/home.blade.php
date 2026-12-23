@@ -20,7 +20,7 @@ use App\Enums\Widget;
 @section('og')
     <meta property="og:description" content="{{ $campaign->hasPreview() ? $campaign->preview() : __('seo.dashboard', ['campaign' => $campaign->name]) }}" />
     @if ($campaign->image)<meta property="og:image" content="{{ Img::for($campaign->image)->crop(50, 50)->url()  }}" />@endif
-    <meta property="og:url" content="{{ route('dashboard', $campaign)  }}" />
+    <meta property="og:url" content="{{ Domain::isCustom() ? url('/') : route('dashboard', $campaign) }}" />
 @endsection
 
 @section('content')
@@ -40,6 +40,7 @@ use App\Enums\Widget;
         @endif
 
         @include('ads.top')
+        @include('ads.rail')
 
             <div class="dashboard-widgets grid grid-cols-12 gap-4 md:gap-5 ">
 
@@ -74,7 +75,7 @@ use App\Enums\Widget;
 
         @can('dashboard', $campaign)
             <div class="flex justify-center mt-8">
-                <a href="{{ route('dashboard.setup', !empty($dashboard) ? [$campaign, 'dashboard' => $dashboard->id] : [$campaign]) }}" class="btn2 btn-block flex gap-1" title="{{ __('dashboard.settings.title') }}">
+                <a href="{{ route('dashboard.setup', !empty($dashboard) ? [$campaign, 'dashboard' => $dashboard->id] : [$campaign]) }}" class="btn2 btn-block flex gap-1">
                     <x-icon class="cog" />
                     {{ __('dashboard.actions.customise') }}
                 </a>

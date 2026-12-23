@@ -11,20 +11,18 @@
 ])
 
 @section('content')
+    <x-hero>
+        <x-slot name="title">{{ __('settings.menu.premium') }}</x-slot>
+        <x-slot name="subtitle">{{ __('settings/premium.subtitle') }}</x-slot>
+        @if (config('app.debug'))
+            <a href="{{ route('settings.switch-back') }}" class="btn2 btn-xs btn-outline btn-error">
+                Switch to legacy
+            </a>
+        @endif
+    </x-hero>
+
     <x-grid type="1/1">
         @include('partials.errors')
-
-        <div class="flex gap-1 justify-between">
-            <h1 class="text-2xl">
-                {{ __('settings.menu.premium') }}
-            </h1>
-
-            @if (config('app.debug'))
-                <a href="{{ route('settings.switch-back') }}" class="btn2 btn-xs btn-outline btn-error">
-                    Switch to legacy
-                </a>
-            @endif
-        </div>
 
         @include('settings.premium.benefits')
 

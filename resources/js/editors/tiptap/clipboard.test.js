@@ -63,4 +63,37 @@ test('plain-text clipboard serialization uses the mention identity rather than a
 
     assert.equal(serialize({ attrs: { id: '123', mention: 'character:123', config: 'page:inventory' } }), '[character:123|page:inventory]')
     assert.equal(serialize({ attrs: { id: null, mention: 'post:123' } }), '[post:123]')
+    assert.equal(serialize({ attrs: { id: '123', mention: 'attribute_template:123' } }), '[attribute_template:123]')
+    assert.equal(serialize({ attrs: { id: '123', mention: 'my-category:123', config: 'page:inventory' } }), '[my-category:123|page:inventory]')
+    assert.equal(serialize({ attrs: { id: '123', mention: 'tier-1:123' } }), '[tier-1:123]')
+})
+
+test('plain-text paste handles underscores, hyphens, and digits in type codes while ignoring timestamps', () => {
+    for (const text of [
+        'Hello [attribute_template:123]',
+        'Hello [my-category:123|Custom name|page:inventory]',
+        'Hello [tier-1:123]',
+    ]) {
+        assert.deepEqual(paste(text), {
+            handled: true,
+            inserted: [text],
+        })
+    }
+
+    assert.deepEqual(paste('Meeting at [12:30]'), {
+        handled: false,
+        inserted: [],
+    })
+})
+
+test('parseMentionsFromContent extracts entity and post IDs for underscores, hyphens, and digits', () => {
+    const parserFn = source.match(/const parseMentionsFromContent = (\(content: string\) => \{[\s\S]*?return \{ entityIds, postIds \}\s*\})/)?.[1]
+    assert.ok(parserFn)
+    const parseMentions = runInNewContext(`(${parserFn.replace('(content: string)', '(content)').replaceAll(': number[]', '')})`)
+
+    const result = structuredClone(parseMentions('[attribute_template:10] [my-category:20] [tier-1:30] [post:40] [12:30]'))
+    assert.deepEqual(result, {
+        entityIds: [10, 20, 30],
+        postIds: [40],
+    })
 })

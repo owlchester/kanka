@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Enums\ConversationStyle;
 use App\Enums\ConversationTarget;
+use App\Enums\EntityTypeCode;
 use App\Models\Concerns\Acl;
 use App\Models\Concerns\HasCampaign;
 use App\Models\Concerns\Sanitizable;
@@ -19,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $image
  * @property string $type
  * @property ConversationTarget $target_id
+ * @property ConversationStyle|null $style
  * @property bool $is_private
  * @property bool $is_closed
  * @property ConversationParticipant[]|Collection $participants
@@ -35,12 +38,14 @@ class Conversation extends MiscModel
     protected $fillable = [
         'campaign_id',
         'target_id',
+        'style',
         'is_private',
         'is_closed',
     ];
 
     public $casts = [
         'target_id' => ConversationTarget::class,
+        'style' => ConversationStyle::class,
         'is_private' => 'boolean',
         'is_closed' => 'boolean',
     ];
@@ -77,7 +82,7 @@ class Conversation extends MiscModel
      */
     public function messages(): HasMany
     {
-        return $this->hasMany('App\Models\ConversationMessage', 'conversation_id');
+        return $this->hasMany(ConversationMessage::class, 'conversation_id');
     }
 
     /**
@@ -85,7 +90,7 @@ class Conversation extends MiscModel
      */
     public function participants(): HasMany
     {
-        return $this->hasMany('App\Models\ConversationParticipant', 'conversation_id')
+        return $this->hasMany(ConversationParticipant::class, 'conversation_id')
             ->with('participant');
     }
 
@@ -147,12 +152,17 @@ class Conversation extends MiscModel
      */
     public function entityTypeId(): int
     {
-        return (int) config('entities.ids.conversation');
+        return (int) EntityTypeCode::Conversation->id();
     }
 
     public function forEntities(): bool
     {
         return $this->target_id === ConversationTarget::entities;
+    }
+
+    public function style(): ConversationStyle
+    {
+        return $this->style ?? ConversationStyle::Chat;
     }
 
     /**

@@ -2,9 +2,9 @@
 
 namespace App\Services\Families;
 
+use App\Enums\EntityTypeCode;
 use App\Enums\Visibility;
 use App\Models\Entity;
-use App\Models\EntityType;
 use App\Models\Family;
 use App\Models\FamilyTree;
 use App\Services\Images\Avatar;
@@ -98,8 +98,8 @@ class FamilyTreeService
      */
     public function tree(): array
     {
-        $characterType = EntityType::find(config('entities.ids.character'));
-        $canCreateCharacter = (bool) ($this->user && $characterType && $this->user->can('create', [$characterType, $this->campaign]));
+        $characterType = EntityTypeCode::Character->entityType();
+        $canCreateCharacter = (bool) ($this->user && $this->user->can('create', [$characterType, $this->campaign]));
 
         return [
             'graph' => $this->graph,
@@ -184,7 +184,7 @@ class FamilyTreeService
         $entityIds = FamilyTreeMigrator::extractEntityIds($this->graph);
 
         if (! empty($entityIds)) {
-            $entities = Entity::inTypes([config('entities.ids.character')])
+            $entities = Entity::inTypes([EntityTypeCode::Character->id()])
                 ->with([
                     'status',
                     'entityType',
@@ -228,7 +228,7 @@ class FamilyTreeService
         $familyIds = $rows->pluck('family_id')->unique()->values()->all();
 
         $visibleFamilies = Entity::query()
-            ->where('type_id', config('entities.ids.family'))
+            ->where('type_id', EntityTypeCode::Family->id())
             ->whereIn('entity_id', $familyIds)
             ->get(['id', 'entity_id', 'name'])
             ->keyBy('entity_id');

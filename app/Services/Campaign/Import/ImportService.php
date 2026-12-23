@@ -3,6 +3,7 @@
 namespace App\Services\Campaign\Import;
 
 use App\Enums\CampaignImportStatus;
+use App\Enums\EntityTypeCode;
 use App\Enums\UserAction;
 use App\Exceptions\Campaign\ImportException;
 use App\Facades\CampaignCache;
@@ -676,7 +677,7 @@ class ImportService
             $oldId = (int) substr($id, 9);
             if (ImportIdMapper::hasOldEntityType($oldId)) {
                 $id = 'category:' . ImportIdMapper::getCustomEntityType($oldId);
-            } elseif (! in_array($oldId, config('entities.ids'), true)) {
+            } elseif (! EntityTypeCode::isStandardId($oldId)) {
                 return null;
             }
         }

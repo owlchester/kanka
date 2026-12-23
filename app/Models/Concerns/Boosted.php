@@ -14,7 +14,7 @@ trait Boosted
      */
     public function boosts(): HasMany
     {
-        return $this->hasMany('App\Models\CampaignBoost', 'campaign_id', 'id')
+        return $this->hasMany(CampaignBoost::class, 'campaign_id', 'id')
             ->with('user:id,name,pledge');
     }
 
@@ -53,6 +53,14 @@ trait Boosted
         }
 
         return $this->boost_count >= 4;
+    }
+
+    /**
+     * Determine if the campaign can use full-text search
+     */
+    public function canUseFullTextSearch(): bool
+    {
+        return ! config('entities.fulltext_premium_only', false) || $this->premium();
     }
 
     /**

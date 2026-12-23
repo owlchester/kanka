@@ -8,18 +8,27 @@ export interface MentionOptions {
     renderLabel: (props: { options: MentionOptions; node: any }) => string
     suggestion: any
     resolveEntity: (id: string | null) => any
+    resolvePost: (id: string | null) => any
 }
 
 export const MentionPluginKey = new PluginKey('mention')
 
 const mentionIdentity = (element: HTMLElement) =>
-    element.getAttribute('data-mention')?.match(/^\[?([a-zA-Z_-]+:\d+)(?=[|\]]|$)/)?.[1]
+    element.getAttribute('data-mention')?.match(/^\[?([0-9_-]*[a-zA-Z][a-zA-Z0-9_-]*:\d+)(?=[|\]]|$)/)?.[1]
 
 const mentionId = (element: HTMLElement) =>
     mentionIdentity(element)?.split(':')[1] ?? element.getAttribute('data-id')
 
+const isPostMention = (element: HTMLElement) =>
+    Boolean(mentionIdentity(element)?.startsWith('post:'))
+
 const entityId = (element: HTMLElement) =>
-    mentionIdentity(element)?.startsWith('post:') ? null : mentionId(element)
+    isPostMention(element) ? null : mentionId(element)
+
+const resolveTarget = (options: MentionOptions, element: HTMLElement) =>
+    isPostMention(element)
+        ? options.resolvePost(mentionId(element))
+        : options.resolveEntity(entityId(element))
 
 export const Mention = Node.create<MentionOptions>({
     name: 'mention',
@@ -28,6 +37,7 @@ export const Mention = Node.create<MentionOptions>({
         return {
             HTMLAttributes: {},
             resolveEntity: () => null,
+            resolvePost: () => null,
             renderLabel({ options, node }) {
                 // Use label if set, otherwise fall back to name (from data-name attribute)
                 return node.attrs.label || node.attrs.name || node.attrs.id
@@ -47,23 +57,30 @@ export const Mention = Node.create<MentionOptions>({
 
                     // Use inject for posts, new, and attributes; mention for entities
                     const textToInsert = props.section === 'entities' ? props.mention : props.inject
+                    const activeMarks = (
+                        (range.from < range.to ? editor.state.doc.nodeAt(range.from)?.marks : null)
+                        ?? editor.state.storedMarks
+                        ?? editor.state.doc.resolve(range.from).marks()
+                    ).map(mark => mark.toJSON())
+
+                    const textNode = (text: string) => (
+                        activeMarks.length > 0
+                            ? { type: 'text', text, marks: activeMarks }
+                            : { type: 'text', text }
+                    )
 
                     editor
                         .chain()
                         .focus()
                         .insertContentAt(range, [
-                            {
-                                type: 'text',
-                                text: textToInsert,
-                            },
-                            {
-                                type: 'text',
-                                text: ' ',
-                            },
+                            textNode(textToInsert),
+                            textNode(' '),
                         ])
                         .run()
 
-                    window.getSelection()?.collapseToEnd()
+                    if (typeof window !== 'undefined') {
+                        window.getSelection()?.collapseToEnd()
+                    }
                 },
                 allow: ({ state, range }) => {
                     const $from = state.doc.resolve(range.from)
@@ -146,7 +163,7 @@ export const Mention = Node.create<MentionOptions>({
 
             image: {
                 default: null,
-                parseHTML: element => this.options.resolveEntity(entityId(element))?.image || element.getAttribute('data-image'),
+                parseHTML: element => resolveTarget(this.options, element)?.image || element.getAttribute('data-image'),
                 renderHTML: attributes => {
                     return {}
                     if (!attributes.image) {
@@ -161,14 +178,14 @@ export const Mention = Node.create<MentionOptions>({
 
             imageAlt: {
                 default: null,
-                parseHTML: element => this.options.resolveEntity(entityId(element))?.image_alt || element.getAttribute('data-image-alt'),
+                parseHTML: element => resolveTarget(this.options, element)?.image_alt || element.getAttribute('data-image-alt'),
                 renderHTML: () => ({}),
             },
 
             entity: {
                 default: null,
                 // Resolve against the destination editor rather than trusting clipboard entity data.
-                parseHTML: element => this.options.resolveEntity(entityId(element)),
+                parseHTML: element => resolveTarget(this.options, element),
                 renderHTML: attributes => {
                     return {}
                 }
@@ -176,7 +193,7 @@ export const Mention = Node.create<MentionOptions>({
 
             url: {
                 default: null,
-                parseHTML: element => this.options.resolveEntity(entityId(element))?.url || element.getAttribute('data-url'),
+                parseHTML: element => resolveTarget(this.options, element)?.url || element.getAttribute('data-url'),
                 renderHTML: attributes => {
                     return {}
                     if (!attributes.url) {
@@ -210,6 +227,7 @@ export const Mention = Node.create<MentionOptions>({
         return [
             {
                 tag: 'a[data-mention]',
+                priority: 60,
             },
             {
                 tag: `span[data-mention]`,
@@ -233,6 +251,14 @@ export const Mention = Node.create<MentionOptions>({
                     src: node.attrs.image,
                     class: 'inline-block w-4 h-4 rounded-full object-cover mr-1 align-middle',
                     alt: node.attrs.imageAlt || label,
+                },
+            ])
+        } else if (node.attrs.mention?.startsWith('post:')) {
+            innerContent.push([
+                'i',
+                {
+                    class: 'fa-regular fa-newspaper text-xs opacity-70',
+                    'aria-hidden': 'true',
                 },
             ])
         }

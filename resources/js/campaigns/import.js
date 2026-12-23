@@ -1,7 +1,29 @@
 import axios from "axios";
 import { createS3UploadClient } from "./s3UploadClient.js";
 
-const MAX_SIZE = 536870912;
+const TYPE_CONFIG = {
+    markdown: {
+        accept: '.zip',
+        ext: 'zip',
+        maxBytes: 50 * 1024 * 1024,
+        maxLabel: '50 MiB',
+        errorExt: 'Please select a .zip file.',
+    },
+    csv: {
+        accept: '.csv',
+        ext: 'csv',
+        maxBytes: 50 * 1024 * 1024,
+        maxLabel: '50 MiB',
+        errorExt: 'Please select a .csv file.',
+    },
+    backup: {
+        accept: '.zip',
+        ext: 'zip',
+        maxBytes: 512 * 1024 * 1024,
+        maxLabel: '512 MiB',
+        errorExt: 'Please select a .zip file.',
+    },
+};
 
 const initExport = () => {
     const form = document.getElementById('campaign-import-form');
@@ -9,11 +31,38 @@ const initExport = () => {
         return;
     }
 
+    const fileInput = document.getElementById('export-files');
+    const limitationText = document.getElementById('import-limitation-text');
+    const typeInputs = form.querySelectorAll('input[name="import_type"]');
     const fileProgress = document.querySelector('.progress');
     const progressBar = document.querySelector('[role="progressbar"]');
     const progressPercent = document.querySelector('.progress-percent');
     const progressUploading = document.querySelector('.progress-uploading');
     const progressValidating = document.querySelector('.progress-validating');
+
+    const getSelectedType = () => {
+        const checked = form.querySelector('input[name="import_type"]:checked');
+        return checked ? checked.value : 'markdown';
+    };
+
+    const syncAccept = () => {
+        const type = getSelectedType();
+        const cfg = TYPE_CONFIG[type] || TYPE_CONFIG.markdown;
+        if (fileInput) {
+            fileInput.setAttribute('accept', cfg.accept);
+        }
+        if (limitationText) {
+            const text = limitationText.dataset[`limitation${type.charAt(0).toUpperCase()}${type.slice(1)}`];
+            if (text) {
+                limitationText.textContent = text;
+            }
+        }
+    };
+
+    typeInputs.forEach((input) => {
+        input.addEventListener('change', syncAccept);
+    });
+    syncAccept();
 
     const showError = (message) => {
         form.classList.remove('hidden');
@@ -24,22 +73,23 @@ const initExport = () => {
     form.onsubmit = async (e) => {
         e.preventDefault();
 
-        const fileInput = document.getElementById('export-files');
+        const type = getSelectedType();
+        const cfg = TYPE_CONFIG[type] || TYPE_CONFIG.markdown;
         const file = fileInput.files[0];
 
         if (!file) {
-            showError('Please select a .zip or .csv file.');
+            showError(cfg.errorExt);
             return;
         }
 
         const ext = file.name.toLowerCase().split('.').pop();
-        if (ext !== 'zip' && ext !== 'csv') {
-            showError('Please select a .zip or .csv file.');
+        if (ext !== cfg.ext) {
+            showError(cfg.errorExt);
             return;
         }
 
-        if (file.size > MAX_SIZE) {
-            showError('File is too large. Maximum size is 512 MiB.');
+        if (file.size > cfg.maxBytes) {
+            showError(`File is too large. Maximum size is ${cfg.maxLabel}.`);
             return;
         }
 
@@ -52,7 +102,7 @@ const initExport = () => {
 
         let presignData;
         try {
-            const presignRes = await axios.post(form.dataset.presignUrl, { ext });
+            const presignRes = await axios.post(form.dataset.presignUrl, { ext, type });
             presignData = presignRes.data;
         } catch {
             showError('Failed to prepare upload. Please try again.');

@@ -28,7 +28,7 @@ class EntityTag extends Model
      */
     public function tag(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Tag', 'tag_id');
+        return $this->belongsTo(Tag::class, 'tag_id');
     }
 
     /**
@@ -36,7 +36,7 @@ class EntityTag extends Model
      */
     public function entity(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Entity', 'entity_id');
+        return $this->belongsTo(Entity::class, 'entity_id');
     }
 
     public function exportFields(): array

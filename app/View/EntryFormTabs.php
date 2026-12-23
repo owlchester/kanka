@@ -2,6 +2,7 @@
 
 namespace App\View;
 
+use App\Enums\EntityTypeCode;
 use App\Facades\Module;
 use App\Models\Campaign;
 use App\Models\EntityType;
@@ -13,7 +14,7 @@ class EntryFormTabs
         if ($type->isCharacter()) {
             $tabs = $modern ? [] : ['traits' => __('characters.fields.traits')];
             if ($campaign->enabled('organisations')) {
-                $tabs['organisations'] = Module::plural(config('entities.ids.organisation'), __('entities.organisations'));
+                $tabs['organisations'] = Module::for(EntityTypeCode::Organisation)->plural();
             }
 
             return $tabs;
@@ -25,6 +26,7 @@ class EntryFormTabs
             $type->isStandardCode('calendar') => [
                 'calendar' => __('entries/workspace.settings'),
                 'eras' => __('calendars.panels.eras'),
+                'leap-years' => __('calendars.panels.leap_year'),
                 'months' => __('calendars.panels.months'),
                 'weeks' => __('calendars.panels.weeks'),
                 'moons' => __('calendars.fields.moons'),

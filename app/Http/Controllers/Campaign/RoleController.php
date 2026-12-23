@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Campaign;
 
+use App\Enums\EntityTypeCode;
 use App\Facades\Datagrid;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreCampaignRole;
@@ -10,6 +11,7 @@ use App\Models\CampaignRole;
 use App\Models\EntityType;
 use App\Services\EntityTypeService;
 use App\Services\Permissions\RolePermissionService;
+use App\Services\Search\DropdownPaginator;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
@@ -57,14 +59,7 @@ class RoleController extends Controller
 
         // Ajax Datagrid
         if (request()->ajax()) {
-            $html = view('layouts.datagrid._table')->with('rows', $rows)->with('campaign', $campaign)->render();
-            $deletes = view('layouts.datagrid.delete-forms')->with('models', Datagrid::deleteForms())->with('campaign', $campaign)->render();
-
-            return response()->json([
-                'success' => true,
-                'html' => $html,
-                'deletes' => $deletes,
-            ]);
+            return Datagrid::ajaxResponse($rows, $campaign);
         }
         $unlimited = $campaign->boosted() || empty(config('limits.campaigns.roles'));
 
@@ -142,9 +137,11 @@ class RoleController extends Controller
             ->with('user')
             ->paginate();
 
+        $campaignRole->setAttribute('users_count', $members->total());
+
         $entityTypeService = $this->entityTypeService
             ->campaign($campaign)
-            ->exclude([config('entities.ids.bookmark')]);
+            ->exclude([EntityTypeCode::Bookmark->id()]);
 
         if ($campaignRole->isPublic()) {
             $entityTypeService->withDisabled();
@@ -253,23 +250,28 @@ class RoleController extends Controller
         $this->authorize('members', $campaign);
 
         $term = $request->get('q', null);
-        if (empty($term)) {
-            $members = $campaign->roles()->where('is_admin', 0)->where('is_public', 0)->orderBy('name', 'asc')->limit(5)->get();
-        } elseif ($request->get('with-admin', null)) {
-            $members = $campaign->roles()->where('is_public', 0)->where('name', 'like', '%' . $term . '%')->limit(5)->get();
-        } else {
-            $members = $campaign->roles()->where('is_admin', 0)->where('is_public', 0)->where('name', 'like', '%' . $term . '%')->limit(5)->get();
+        $query = $campaign->roles()->where('is_public', 0);
+
+        if (empty($term) || ! $request->get('with-admin', null)) {
+            $query->where('is_admin', 0);
+        }
+        if (! empty($term)) {
+            $query->where('name', 'like', '%' . $term . '%');
         }
 
-        $results = [];
-        foreach ($members as $member) {
-            $results[] = [
-                'id' => $member->id,
-                'text' => $member->name,
-            ];
-        }
+        $query->orderBy('name', 'asc')->orderBy('id', 'asc');
 
-        return response()->json($results);
+        return response()->json(
+            DropdownPaginator::execute(
+                $query,
+                $request,
+                fn (CampaignRole $role): array => [
+                    'id' => $role->id,
+                    'text' => $role->name,
+                ],
+                legacyLimit: 5
+            )
+        );
     }
 
     /**
@@ -318,7 +320,7 @@ class RoleController extends Controller
 
         $entityTypeService = $this->entityTypeService
             ->campaign($campaign)
-            ->exclude([config('entities.ids.bookmark')]);
+            ->exclude([EntityTypeCode::Bookmark->id()]);
 
         if ($campaignRole->isPublic()) {
             $entityTypeService->withDisabled();

@@ -2,6 +2,7 @@
 
 namespace App\Services\Abilities;
 
+use App\Enums\EntityTypeCode;
 use App\Facades\Mentions;
 use App\Models\Attribute;
 use App\Models\Entity;
@@ -47,7 +48,7 @@ class AbilityService extends BaseAbilityService
             ->leftJoin('entities as ae', function (JoinClause $join) {
                 $join
                     ->on('ae.entity_id', '=', 'a.id')
-                    ->where('ae.type_id', '=', config('entities.ids.ability'));
+                    ->where('ae.type_id', '=', EntityTypeCode::Ability->id());
             })
             ->defaultOrder()
             ->get();

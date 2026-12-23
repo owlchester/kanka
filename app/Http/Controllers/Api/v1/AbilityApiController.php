@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\v1;
 
+use App\Enums\EntityTypeCode;
 use App\Http\Requests\StoreAbility;
 use App\Http\Resources\AbilityResource;
 use App\Models\Ability;
@@ -23,7 +24,7 @@ class AbilityApiController extends MiscApiController
 
     public function store(StoreAbility $request, Campaign $campaign): AbilityResource
     {
-        return new AbilityResource($this->storeModel($request, $campaign, config('entities.ids.ability')));
+        return new AbilityResource($this->storeModel($request, $campaign, EntityTypeCode::Ability->id()));
     }
 
     public function update(StoreAbility $request, Campaign $campaign, Ability $ability): AbilityResource

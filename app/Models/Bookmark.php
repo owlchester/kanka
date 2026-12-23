@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EntityTypeCode;
 use App\Facades\Dashboard;
 use App\Models\Concerns\Blameable;
 use App\Models\Concerns\HasCampaign;
@@ -13,6 +14,7 @@ use App\Models\Concerns\Privatable;
 use App\Models\Concerns\Sanitizable;
 use App\Models\Concerns\Searchable;
 use App\Models\Concerns\Sortable;
+use App\Models\Concerns\SortableTrait;
 use App\Models\Concerns\Taggable;
 use App\Observers\BookmarkObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
@@ -64,6 +66,7 @@ class Bookmark extends Model
     use Sanitizable;
     use Searchable;
     use Sortable;
+    use SortableTrait;
     use Taggable;
 
     protected $fillable = [
@@ -146,6 +149,18 @@ class Bookmark extends Model
         'is_active',
     ];
 
+    protected array $sortable = [
+        'name',
+        'position',
+        'is_active',
+        'is_private',
+    ];
+
+    protected array $defaultSort = [
+        ['position' => 'asc'],
+        ['name' => 'asc'],
+    ];
+
     /** @var string Default order for lists */
     public string $defaultOrderField = 'position';
 
@@ -191,7 +206,7 @@ class Bookmark extends Model
      */
     public function target(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Entity', 'entity_id');
+        return $this->belongsTo(Entity::class, 'entity_id');
     }
 
     /**
@@ -199,7 +214,7 @@ class Bookmark extends Model
      */
     public function entity(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Entity', 'entity_id');
+        return $this->belongsTo(Entity::class, 'entity_id');
     }
 
     /**
@@ -207,7 +222,7 @@ class Bookmark extends Model
      */
     public function dashboard(): BelongsTo
     {
-        return $this->belongsTo('App\Models\CampaignDashboard', 'dashboard_id');
+        return $this->belongsTo(CampaignDashboard::class, 'dashboard_id');
     }
 
     /**
@@ -234,13 +249,23 @@ class Bookmark extends Model
         return route('bookmarks.' . $route, [$campaign, $this->id]);
     }
 
+    public function url(string $where): string
+    {
+        return 'bookmarks.' . $where;
+    }
+
+    public function hasSearchableFields(): bool
+    {
+        return false;
+    }
+
     /**
      * Get the entity_type id from the entity_types table.
      * Needed to get custom module name
      */
     public function entityTypeId(): int
     {
-        return (int) config('entities.ids.bookmark');
+        return (int) EntityTypeCode::Bookmark->id();
     }
 
     public function isRandom(): bool

@@ -14,7 +14,7 @@ if (!is_array($filterOptions)) {
     $filterOptions = [$filterOptions];
 }
 // From source to exclude duplicates
-$searchParams = [$campaign, config('entities.ids.ability')];
+$searchParams = [$campaign, module('ability')->id()];
 if (Arr::has($options, 'exclude', false)) {
     $searchParams['exclude'] = Arr::get($options, 'exclude');
 } elseif (Arr::has($options, 'exclude-entity', false)) {
@@ -44,7 +44,7 @@ elseif(!empty($model) && !empty($model->entity)) {
 ?>
 @if ($label)
 <label>
-    {!! \App\Facades\Module::plural(config('entities.ids.ability'), __('entities.abilities')) !!}
+    {!! module('ability')->plural() !!}
 </label>
 @endif
 

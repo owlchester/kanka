@@ -3,9 +3,9 @@
         ? $model->organisationMemberships()->with('organisation.entity')->has('organisation')->orderBy('role')->get()
         : FormCopy::characterOrganisation();
     $isAdmin = auth()->user()->can('admin', $campaign);
-    $singular = App\Facades\Module::singular(config('entities.ids.organisation'), __('entities.organisation'));
-    $plural = App\Facades\Module::plural(config('entities.ids.organisation'), __('entities.organisations'));
-    $characterLabel = App\Facades\Module::singular(config('entities.ids.character'), __('entities.character'));
+    $singular = module('organisation')->singular();
+    $plural = module('organisation')->plural();
+    $characterLabel = module('character')->singular();
     $options = [
         '' => __('organisations.members.pinned.none'),
         App\Enums\OrganisationMemberPin::character->value => __('characters.organisations.form.profile', ['module' => $characterLabel]),

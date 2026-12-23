@@ -17,6 +17,7 @@ import './entities';
 import './post';
 import './calendar';
 import './forms/calendar-date';
+import { initRelationForms } from './forms/relation';
 import './keep-alive';
 import './quick-creator';
 import './datagrids';
@@ -35,6 +36,7 @@ import './utility/formError';
 import './utility/dialog';
 import './utility/colour-picker';
 import './share';
+import { initSpoilers } from './spoiler';
 import './visibility-picker';
 
 if (document.getElementById('sidebar-v2-editor')) {
@@ -45,6 +47,7 @@ if (document.getElementById('sidebar-v2-editor')) {
 import './header';
 import './gallery/selection';
 import './forms/entity-name';
+import './forms/colour-picker';
 import './forms/category-statuses';
 import './utility/tippy';
 import './maintenance';
@@ -60,6 +63,7 @@ import.meta.glob([
 window.onEvent(function() {
     // Also re-bind select2 elements on modal show
     window.initForeignSelect();
+    initRelationForms();
     window.initTags();
     window.initDialogs();
     window.initTooltips();
@@ -71,6 +75,7 @@ window.onEvent(function() {
     initImageRemoval();
     initDismissible();
     initPermBtn();
+    initSpoilers();
 });
 
 function initAdblocker() {
@@ -229,6 +234,7 @@ const initPermBtn = () => {
 
 
 window.initForeignSelect();
+initRelationForms();
 window.initDialogs();
 
 manageTabs();
@@ -238,3 +244,4 @@ initDynamicDelete();
 initImageRemoval();
 initDismissible();
 initAdblocker();
+initSpoilers();

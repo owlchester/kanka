@@ -29,17 +29,6 @@ class TableController extends Controller
             ->sort(request()->only(['o', 'k']))
             ->paginate();
 
-        // $this->campaign($campaign)->datagrid();
-
-        $html = view('layouts.datagrid._table')
-            ->with('rows', $this->rows)
-            ->with('campaign', $campaign)
-            ->render();
-        $data = [
-            'success' => true,
-            'html' => $html,
-        ];
-
-        return response()->json($data);
+        return Datagrid::ajaxResponse($this->rows, $campaign);
     }
 }

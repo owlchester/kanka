@@ -46,7 +46,7 @@ class CampaignStyleApiController extends ApiController
     }
 
     /**
-     * @return resource
+     * @return resource|JsonResponse
      *
      * @throws AuthorizationException
      */
@@ -54,6 +54,20 @@ class CampaignStyleApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('update', $campaign);
+
+        if (! $campaign->canHaveMoreStyles()) {
+            $limit = $campaign->styleLimit();
+            $maxLimit = max(
+                (int) config('limits.campaigns.styles.wyvern'),
+                (int) config('limits.campaigns.styles.elemental'),
+            );
+            $message = $limit < $maxLimit
+                ? __('campaigns/styles.errors.subscription_upgrade', ['max' => $limit, 'upgrade' => $maxLimit])
+                : __('campaigns/styles.errors.max_reached', ['max' => $limit]);
+
+            return response()->json(['error' => $message], 422);
+        }
+
         $model = new CampaignStyle($request->all());
         $model->campaign_id = $campaign->id;
         $model->save();

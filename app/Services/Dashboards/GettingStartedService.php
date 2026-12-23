@@ -2,6 +2,7 @@
 
 namespace App\Services\Dashboards;
 
+use App\Enums\EntityTypeCode;
 use App\Traits\CampaignAware;
 use Illuminate\Support\Arr;
 
@@ -55,7 +56,7 @@ class GettingStartedService
     {
         $completed = $this->campaign
             ->entities()
-            ->where('type_id', config('entities.ids.character'))
+            ->where('type_id', EntityTypeCode::Character->id())
             ->where('source', 'user')
             ->count() > 0;
         $this->track(
@@ -71,7 +72,7 @@ class GettingStartedService
     {
         $completed = $this->campaign
             ->entities()
-            ->where('type_id', config('entities.ids.location'))
+            ->where('type_id', EntityTypeCode::Location->id())
             ->where('source', 'user')
             ->count() > 0;
         $this->track(

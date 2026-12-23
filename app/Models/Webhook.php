@@ -62,7 +62,7 @@ class Webhook extends Model
     public function tags(): BelongsToMany
     {
         return $this->belongsToMany(
-            'App\Models\Tag',
+            Tag::class,
             'webhook_tags',
             'webhook_id',
             'tag_id',

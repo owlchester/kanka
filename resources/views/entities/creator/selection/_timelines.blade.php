@@ -3,7 +3,7 @@
     @include('entities.creator.selection._main', [
         'singular' => 'timeline',
         'plural' => 'timelines',
-        'id' => config('entities.ids.timeline'),
+        'id' => module('timeline')->id(),
     ])
     @include('entities.creator.selection._full', ['key' => 'timelines'])
 </div>

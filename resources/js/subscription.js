@@ -41,6 +41,7 @@ const initConfirmListener = () => {
     }
 
     document.getElementById('subscription-confirm')?.addEventListener('submit', subscribe);
+    document.getElementById('cancellation-confirm')?.addEventListener('submit', cancelSubscription);
 
     couponField = document.getElementById('coupon-check');
     if (couponField) {
@@ -97,7 +98,7 @@ const checkCoupon = (event) => {
             document.getElementById('pricing-now').innerHTML = result.price;
             const pricingButton = document.getElementById('pricing-button');
             if (pricingButton) {
-                pricingButton.textContent = result.price;
+                pricingButton.innerHTML = result.price;
             }
             couponError.classList.add('hidden');
             couponSuccess.innerHTML = result.discount;
@@ -199,11 +200,24 @@ const initPeriodToggle = () => {
 };
 
 
+const cancelSubscription = (event) => {
+    const form = event.target;
+    if (form.dataset.submitting === 'true') {
+        event.preventDefault();
+        return;
+    }
+    form.dataset.submitting = 'true';
+    disableSubmit(event);
+};
+
 const disableSubmit = (event) => {
     const form = event.target;
     const submitBtn = form.querySelector('.subscription-confirm-button');
-    submitBtn.classList.add('disabled', 'loading');
-    submitBtn.disabled = true;
+    if (submitBtn) {
+        submitBtn.classList.add('disabled', 'loading');
+        submitBtn.disabled = true;
+        submitBtn.querySelector?.('.spinner')?.classList.remove('hidden');
+    }
     return true;
 };
 

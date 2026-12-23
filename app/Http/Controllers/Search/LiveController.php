@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers\Search;
 
+use App\Enums\EntityTypeCode;
 use App\Http\Controllers\Controller;
 use App\Models\Ability;
 use App\Models\Campaign;
 use App\Models\Organisation;
 use App\Models\OrganisationMember;
 use App\Models\Tag;
+use App\Services\Search\DropdownPaginator;
 use App\Services\Search\NameLookupService;
 use Illuminate\Http\Request;
 
@@ -25,24 +27,15 @@ class LiveController extends Controller
         if (auth()->check()) {
             $this->searchService->user(auth()->user());
         }
-        if (request()->has('new')) {
-            $this->searchService->new(true);
-        }
-        if ($request->get('v2') === 'true') {
-            $this->searchService->v2();
-        }
-        if ($request->has('posts')) {
-            $this->searchService->posts()->new();
-        }
         if ($request->has('thumb')) {
             $size = min(max($request->get('thumb'), 64), 512);
             $this->searchService->thumb($size);
         }
 
         $this->searchService
+            ->v2()
             ->term($term)
             ->campaign($campaign)
-            ->full()
             ->excludeIds($exclude);
 
         return response()->json(
@@ -61,11 +54,12 @@ class LiveController extends Controller
             $this->searchService
                 ->term($term)
                 ->campaign($campaign)
+                ->page(DropdownPaginator::requestedPage($request))
                 ->exclude([
-                    config('entities.ids.calendar'),
-                    config('entities.ids.tag'),
-                    config('entities.ids.map'),
-                    config('entities.ids.timeline'),
+                    EntityTypeCode::Calendar->id(),
+                    EntityTypeCode::Tag->id(),
+                    EntityTypeCode::Map->id(),
+                    EntityTypeCode::Timeline->id(),
                 ])
                 ->find()
         );
@@ -87,7 +81,8 @@ class LiveController extends Controller
             $this->searchService
                 ->term($term)
                 ->campaign($campaign)
-                ->exclude([config('entities.ids.bookmark')])
+                ->page(DropdownPaginator::requestedPage($request))
+                ->exclude([EntityTypeCode::Bookmark->id()])
                 ->excludeIds($exclude)
                 ->only($request->get('only'))
                 ->find()
@@ -113,6 +108,7 @@ class LiveController extends Controller
             $this->searchService
                 ->term($term)
                 ->campaign($campaign)
+                ->page(DropdownPaginator::requestedPage($request))
                 ->excludeIds($exclude)
                 ->find()
         );
@@ -136,7 +132,8 @@ class LiveController extends Controller
             $this->searchService
                 ->term($term)
                 ->campaign($campaign)
-                ->exclude([config('entities.ids.tag')])
+                ->page(DropdownPaginator::requestedPage($request))
+                ->exclude([EntityTypeCode::Tag->id()])
                 ->excludeIds($exclude)
                 ->find()
         );

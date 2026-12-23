@@ -3,6 +3,7 @@
 namespace App\Services\Caches;
 
 use App\Enums\EntityAssetType;
+use App\Enums\EntityTypeCode;
 use App\Models\Bookmark;
 use App\Models\Campaign;
 use App\Models\Character;
@@ -63,7 +64,7 @@ class SuggestionCache
                 ->select(DB::raw('sex, MAX(e.created_at) as cmat'))
                 ->join('entities as e', function ($join) {
                     $join->on('e.entity_id', '=', 'characters.id')
-                        ->where('e.type_id', config('entities.ids.character'));
+                        ->where('e.type_id', EntityTypeCode::Character->id());
                 })
                 ->where('characters.campaign_id', $campaignId)
                 ->whereNotNull('sex')
@@ -87,7 +88,7 @@ class SuggestionCache
                 ->select(DB::raw('pronouns, MAX(e.created_at) as cmat'))
                 ->join('entities as e', function ($join) {
                     $join->on('e.entity_id', '=', 'characters.id')
-                        ->where('e.type_id', config('entities.ids.character'));
+                        ->where('e.type_id', EntityTypeCode::Character->id());
                 })
                 ->where('characters.campaign_id', $campaignId)
                 ->whereNotNull('pronouns')

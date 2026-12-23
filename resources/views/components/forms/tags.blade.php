@@ -2,7 +2,7 @@
 @if (!empty($label))
     <label>
         <span class="text-xs font-medium opacity-80">
-            {{ \App\Facades\Module::plural(config('entities.ids.tag'), __('entities.tags')) }}
+            {{ module('tag')->plural() }}
         </span>
         @if(!empty($helper))
             <x-helpers.tooltip :title="$helper" />
@@ -15,7 +15,7 @@
     name="tags[]"
     id="{{ $id }}"
     class="form-tags"
-    data-url="{{ $model instanceof App\Models\Tag ? route('search-list', [$campaign, config('entities.ids.tag'), 'exclude' => $model->id] ) : route('search-list', [$campaign, config('entities.ids.tag')]) }}"
+    data-url="{{ $model instanceof App\Models\Tag ? route('search-list', [$campaign, module('tag')->id(), 'exclude' => $model->id] ) : route('search-list', [$campaign, module('tag')->id()]) }}"
     data-allow-new="{{ $allowNew ? 'true' : 'false' }}"
     data-placeholder="{{ __('crud.placeholders.search') }}"
 @if ($allowClear)   data-allow-clear="true" @endif

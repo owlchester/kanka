@@ -1,5 +1,5 @@
 @php
-$plural = \App\Facades\Module::plural(config('entities.ids.organisation'), __('entities.organisations'));
+$plural = module('organisation')->plural();
 @endphp
 @extends('layouts.app', [
     'title' => $entity->name . ' - ' . $plural,

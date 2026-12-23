@@ -2,6 +2,7 @@
 
 namespace App\Services\Entity;
 
+use App\Enums\EntityTypeCode;
 use App\Facades\EntityLogger;
 use App\Models\Entity;
 use App\Models\EntityType;
@@ -61,7 +62,7 @@ class TagService
         $campaign = $this->campaign ?? $this->entity->campaign;
 
         return $this->canCreate = $this->user->can('create', [
-            $campaign->getEntityTypes()->firstWhere('id', config('entities.ids.tag')),
+            $campaign->getEntityTypes()->firstWhere('id', EntityTypeCode::Tag->id()),
             $campaign,
         ]);
     }
@@ -71,7 +72,7 @@ class TagService
         $campaign = $this->campaign ?? $this->entity->campaign;
         $tag = app(StandardEntityCreationService::class)
             ->campaign($campaign)
-            ->entityType(EntityType::findOrFail(config('entities.ids.tag')))
+            ->entityType(EntityType::findOrFail(EntityTypeCode::Tag->id()))
             ->create([
                 'name' => Purify::clean($name),
                 'slug' => Str::slug($name, ''),

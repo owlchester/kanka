@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\v1;
 
+use App\Enums\EntityTypeCode;
 use App\Http\Requests\StoreTag;
 use App\Http\Resources\TagResource;
 use App\Models\Campaign;
@@ -23,7 +24,7 @@ class TagApiController extends MiscApiController
 
     public function store(StoreTag $request, Campaign $campaign): TagResource
     {
-        return new TagResource($this->storeModel($request, $campaign, config('entities.ids.tag')));
+        return new TagResource($this->storeModel($request, $campaign, EntityTypeCode::Tag->id()));
     }
 
     public function update(StoreTag $request, Campaign $campaign, Tag $tag): TagResource

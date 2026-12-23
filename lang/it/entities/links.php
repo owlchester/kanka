@@ -27,7 +27,7 @@ return [
         'title'         => 'Stai lasciando Kanka',
     ],
     'helpers'           => [
-        'icon'      => 'Puoi personalizzare l\'icona visualizzata per il collegamento. Puoi utilizzare una delle icone di :fontawesome, :rpgawesome o lasciare questo campo vuoto per il valore predefinito. Per saperne di più, consulta i nostri :docs.',
+        'icon'      => 'Puoi personalizzare l\'icona visualizzata per il collegamento. Puoi utilizzare una delle icone di :fontawesome o lasciare questo campo vuoto per il valore predefinito. Per saperne di più, consulta i nostri :docs.',
         'parent'    => 'Visualizza questo collegamento rapido dopo un elemento della barra laterale, anziché nella sezione dei collegamenti rapidi della barra laterale.',
     ],
     'placeholders'      => [

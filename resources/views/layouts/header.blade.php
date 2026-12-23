@@ -1,10 +1,10 @@
 @php
-    $impersonation = auth()->check() && \App\Facades\Identity::isImpersonating() ? [
+    $impersonation = auth()->check() && Identity::isImpersonating() ? [
         'label' => __('campaigns.members.impersonating.acting_as', ['name' => auth()->user()->name]),
         'shortLabel' => __('campaigns.members.impersonating.acting_as_short'),
         'returnLabel' => __('campaigns.members.actions.switch-back'),
-        'returnUrl' => route('identity.back', $campaign ?? \App\Facades\Identity::getCampaignId()),
-        'roles' => \App\Facades\Identity::campaignRoleNames(auth()->user()),
+        'returnUrl' => route('identity.back', $campaign ?? Identity::getCampaignId()),
+        'roles' => Identity::campaignRoleNames(auth()->user()),
         'rolesLabel' => __('campaigns.members.fields.roles'),
         'noRolesLabel' => __('campaigns.members.impersonating.no_roles'),
     ] : null;
@@ -44,13 +44,19 @@
 
             <div class="flex justify-end items-center gap-2">
                 @guest
-                    <a href="{{ route('login') }}" class="text-link">
-                        {{ __('front.menu.login') }}
-                    </a>
-                    @if(config('auth.register_enabled'))
-                        <a href="{{ route('register') }}" class="btn2 btn-primary btn-xs">
-                            {{ __('front.menu.register') }}
+                    @if (Domain::isCustom())
+                        <a href="{{ Domain::currentAppUrl($campaign ?? null) }}" class="text-link text-sm">
+                            {{ __('campaigns/custom-domain.ui.open_in_app', ['app' => config('app.name')]) }}
                         </a>
+                    @else
+                        <a href="{{ route('login') }}" class="text-link">
+                            {{ __('front.menu.login') }}
+                        </a>
+                        @if(config('auth.register_enabled'))
+                            <a href="{{ route('register') }}" class="btn2 btn-primary btn-xs">
+                                {{ __('front.menu.register') }}
+                            </a>
+                        @endif
                     @endif
                 @endguest
 
@@ -161,10 +167,15 @@
             world-url="{{ route('dashboard', $campaign) }}"
             back-label="{{ __('crud.actions.back') }}"
             close-label="{{ __('crud.actions.close') }}"
-            login-label="{{ __('front.menu.login') }}"
-            login-url="{{ \Illuminate\Support\Facades\URL::signedRoute('login', ['return_to' => request()->getRequestUri()]) }}"
-            @if (config('auth.register_enabled'))
-                register-url="{{ \Illuminate\Support\Facades\URL::signedRoute('register', ['return_to' => request()->getRequestUri()]) }}"
+            @if (Domain::isCustom())
+                login-label="{{ __('campaigns/custom-domain.ui.open_in_app', ['app' => config('app.name')]) }}"
+                login-url="{{ Domain::currentAppUrl($campaign) }}"
+            @else
+                login-label="{{ __('front.menu.login') }}"
+                login-url="{{ \Illuminate\Support\Facades\URL::signedRoute('login', ['return_to' => request()->getRequestUri()]) }}"
+                @if (config('auth.register_enabled'))
+                    register-url="{{ \Illuminate\Support\Facades\URL::signedRoute('register', ['return_to' => request()->getRequestUri()]) }}"
+                @endif
             @endif
             @auth
                 account-api="{{ route('layout.navigation') }}"

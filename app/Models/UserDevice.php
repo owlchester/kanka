@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * @property int $id
  * @property int $user_id
+ * @property ?string $app
  * @property string $token
  * @property ?string $session_id
  * @property ?string $ip_address
@@ -24,6 +25,7 @@ class UserDevice extends Model
 
     public $fillable = [
         'user_id',
+        'app',
         'token',
         'session_id',
         'ip_address',

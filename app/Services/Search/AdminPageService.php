@@ -136,6 +136,13 @@ class AdminPageService
                 'group' => 'admin',
                 'keywords' => ['settings', 'templates', 'privacy'],
             ],
+            ...(config('domains.custom.enabled') ? [[
+                'name' => __('campaigns.show.tabs.custom-domain'),
+                'icon' => 'fa-regular fa-globe',
+                'url' => route('campaign.custom-domain', $campaign),
+                'group' => 'admin',
+                'keywords' => ['domain', 'custom', 'url', 'cname', 'dns', 'hostname'],
+            ]] : []),
             [
                 'name' => __('campaigns.show.tabs.export'),
                 'icon' => 'fa-regular fa-download',

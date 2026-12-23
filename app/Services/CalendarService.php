@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\EntityTypeCode;
 use App\Exceptions\TranslatableException;
 use App\Http\Requests\AddCalendarWeather;
 use App\Models\Calendar;
@@ -113,7 +114,7 @@ class CalendarService
     protected function entity(array $data = []): Entity
     {
         if (empty($data['entity_id']) && ! empty($data['name'])) {
-            $entityType = EntityType::find(config('entities.ids.event'));
+            $entityType = EntityType::find(EntityTypeCode::Event->id());
             if (! $this->user->can('create', [$entityType, $this->campaign])) {
                 throw new TranslatableException(__('calendars.event.errors.missing_permissions'));
             }

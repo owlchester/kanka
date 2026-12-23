@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Bookmarks;
 
 use App\Datagrids\Actions\BookmarkDatagridActions;
+use App\Enums\EntityTypeCode;
 use App\Facades\Module;
 use App\Http\Controllers\CampaignTableController;
 use App\Http\Requests\StoreBookmark;
@@ -21,6 +22,8 @@ class BookmarkController extends CampaignTableController
     protected string $model = Bookmark::class;
 
     protected string $datagridActions = BookmarkDatagridActions::class;
+
+    protected string $datagridLayout = \App\Renderers\Layouts\Campaign\Bookmark::class;
 
     public function index(Request $request, Campaign $campaign)
     {
@@ -47,13 +50,13 @@ class BookmarkController extends CampaignTableController
             ]);
         }
 
-        $singular = Module::singular($type->id);
+        $singular = Module::for($type)->customSingular();
 
         return view('bookmarks.forms.create', [
             'campaign' => $campaign,
             'name' => $this->view,
             'title' => empty($singular) ? __('bookmarks.create.title') : __('crud.titles.new', ['module' => $singular]),
-            'plural' => Module::plural($type->id, __('entities.bookmarks')),
+            'plural' => Module::for($type)->plural(),
             'dashboards' => $this->dashboardOptions(),
             'parents' => $this->sidebarParents(),
         ]);
@@ -162,14 +165,21 @@ class BookmarkController extends CampaignTableController
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(): never
+    public function destroy(Campaign $campaign, Bookmark $bookmark)
     {
-        abort(404);
+        $this->authorize('delete', $bookmark);
+
+        $name = $bookmark->name;
+        $bookmark->delete();
+
+        return redirect()
+            ->route('bookmarks.index', $campaign)
+            ->with('success', __('general.success.deleted', ['name' => $name]));
     }
 
     protected function getEntityType(): EntityType
     {
-        return EntityType::findOrFail(config('entities.ids.bookmark'));
+        return EntityType::findOrFail(EntityTypeCode::Bookmark->id());
     }
 
     protected function dashboardOptions(): array

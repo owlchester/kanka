@@ -19,7 +19,7 @@
 {!! __('emails/welcome/2024.what_2') !!}
 
 - {!! __('emails/welcome/2024.what_3', [
-    'kb' => '[' . __('footer.kb') . '](' . \App\Facades\Domain::toFront('kb') . ')',
+    'kb' => '[' . __('footer.kb') . '](' . Domain::toFront('kb') . ')',
 ]) !!}
 - {!! __('emails/welcome/2024.what_4', [
     'doc' => '[' . __('footer.documentation') . '](https://docs.kanka.io/en/latest/index.html)',

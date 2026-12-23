@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\EntityTypeCode;
 use App\Exceptions\TranslatableException;
 use App\Http\Requests\BulkRequest;
 use App\Models\Campaign;
 use App\Models\EntityType;
+use App\Models\Relation;
 use App\Services\BulkService;
 use App\Traits\BulkControllerTrait;
 use App\Traits\CampaignAware;
@@ -81,9 +83,12 @@ class BulkController extends Controller
         if (isset($this->entityType)) {
             $entityObj = $this->entityType->getClass();
             $this->bulkService->entityType($this->entityType);
+        } elseif ($this->entity === 'relations') {
+            $entityObj = new Relation;
         } else {
-            $classes = config('entities.classes-plural');
-            $entityObj = new $classes[$this->entity];
+            $class = EntityTypeCode::tryFromPlural((string) $this->entity)?->modelClass()
+                ?? throw new Exception('Unknown bulk entity ' . $this->entity);
+            $entityObj = new $class;
         }
 
         $langFile = $this->entity === 'relations' ? 'entities/relations.bulk.success.' : 'entries/bulk.success.';

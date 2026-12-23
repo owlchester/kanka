@@ -29,12 +29,18 @@ function setup({ savedCard = true, confirmSetup = async () => ({}), couponValue 
     const coupon = element({ value: couponValue, dataset: { url: '/coupon' } });
     const card = { value: savedCard ? 'pm_saved' : '' };
     const pricingNow = element({ dataset: { originalPrice: '50.00' }, textContent: '50.00', innerHTML: '50.00' });
-    const pricingButton = element({ dataset: { originalPrice: '50.00' }, textContent: '50.00' });
+    const pricingButton = element({ dataset: { originalPrice: '50.00' }, textContent: '50.00', innerHTML: '50.00' });
     const couponError = element();
     const couponSuccess = element();
+    const cancelButton = element({ disabled: false });
+    const cancelForm = element({
+        dataset: {},
+        querySelector: () => cancelButton,
+    });
     const ids = {
         'stripe-token': { value: 'pk_test' },
         'subscription-confirm': form,
+        'cancellation-confirm': cancelForm,
         'subscribe-confirm': element(),
         'payment-element': element({ dataset: { returnUrl: 'https://example.test/payment-return' } }),
         'coupon-check': coupon,
@@ -71,6 +77,8 @@ function setup({ savedCard = true, confirmSetup = async () => ({}), couponValue 
     return {
         button,
         form,
+        cancelButton,
+        cancelForm,
         coupon,
         couponError,
         couponSuccess,
@@ -78,8 +86,16 @@ function setup({ savedCard = true, confirmSetup = async () => ({}), couponValue 
         pricingButton,
         fetchCalls: () => fetchCalls,
         submitEvent: () => form.listeners.submit({ target: form, preventDefault() {} }),
+        cancelSubmitEvent: () => {
+            let prevented = false;
+            cancelForm.listeners.submit({
+                target: cancelForm,
+                preventDefault() { prevented = true; },
+            });
+            return prevented;
+        },
         couponChange: () => coupon.listeners.change({ target: coupon }),
-        resolveCoupon: valid => resolveCoupon({ json: async () => ({ valid, error: 'Invalid coupon', price: '10', coupon: 'VALID' }) }),
+        resolveCoupon: valid => resolveCoupon({ json: async () => ({ valid, error: 'Invalid coupon', price: '<del>50.00</del> 10', coupon: 'VALID' }) }),
         submissions: () => submissions,
     };
 }
@@ -139,12 +155,23 @@ test('valid coupon updates both pricing-now and pricing-button, and invalid rest
     const first = state.couponChange();
     state.resolveCoupon(true);
     await first;
-    assert.equal(state.pricingNow.innerHTML, '10');
-    assert.equal(state.pricingButton.textContent, '10');
+    assert.equal(state.pricingNow.innerHTML, '<del>50.00</del> 10');
+    assert.equal(state.pricingButton.innerHTML, '<del>50.00</del> 10');
 
     const second = state.couponChange();
     state.resolveCoupon(false);
     await second;
     assert.equal(state.pricingNow.textContent, '50.00');
     assert.equal(state.pricingButton.textContent, '50.00');
+});
+
+test('cancellation form disables submit button and prevents repeated submit events', () => {
+    const state = setup();
+    const firstPrevented = state.cancelSubmitEvent();
+    assert.equal(firstPrevented, false);
+    assert.equal(state.cancelButton.disabled, true);
+    assert.equal(state.cancelForm.dataset.submitting, 'true');
+
+    const secondPrevented = state.cancelSubmitEvent();
+    assert.equal(secondPrevented, true);
 });

@@ -1,16 +1,20 @@
 <?php
 
 return [
-    'actions'   => [
-        'add_url'       => 'Añadir desde URL',
-        'change'        => 'Cambiar',
-        'gallery'       => 'De la galería',
-        'paste_error'   => 'URL no válida',
-        'upload'        => 'Subir desde dispositivo',
-        'url'           => 'Subir una imagen desde una URL',
-        'url_hint'      => 'Pega un enlace de imagen',
+    'actions'       => [
+        'add_url'           => 'Añadir desde URL',
+        'change'            => 'Cambiar',
+        'copied'            => 'Copiado al portapapeles',
+        'copy_admin_link'   => 'Copiar enlace de administración',
+        'copy_url'          => 'Copiar URL',
+        'download'          => 'Descargar',
+        'gallery'           => 'De la galería',
+        'paste_error'       => 'URL no válida',
+        'upload'            => 'Subir desde dispositivo',
+        'url'               => 'Subir una imagen desde una URL',
+        'url_hint'          => 'Pega un enlace de imagen',
     ],
-    'browse'    => [
+    'browse'        => [
         'folder_count'      => ':count imágenes',
         'folder_count_one'  => '1 imagen',
         'layouts'           => [
@@ -26,15 +30,30 @@ return [
         'title'             => 'Galería',
         'unauthorized'      => 'Ninguno de tus roles tiene el permiso "navegar por la galería".',
     ],
-    'cta'       => [
+    'bulk'          => [
+        'clear'             => 'Limpiar selección',
+        'move_to'           => 'Mover a carpeta',
+        'select_all'        => 'Seleccionar todo en la página',
+        'selected_count'    => ':count seleccionados',
+    ],
+    'cta'           => [
         'action'    => 'Desbloquear más espacio de almacenamiento',
         'helper'    => 'Desbloquea hasta :size GB de espacio de almacenamiento con una campaña :premium.',
         'title'     => 'Almacenamiento lleno',
     ],
-    'delete'    => [
+    'delete'        => [
         'success'   => '[0] Se han eliminado 0 elementos|[1] Se ha eliminado un elemento|{2,*} Se han eliminado :count elementos',
     ],
-    'download'  => [
+    'delete_modal'  => [
+        'asset_warning' => 'Eliminar una imagen adjunta a un recurso de entidad eliminará permanentemente ese registro de recurso.',
+        'checking'      => 'Comprobando dónde se usa este elemento...',
+        'confirm_button'=> 'Eliminar permanentemente',
+        'entry_warning' => 'Esta imagen está incrustada en entradas o artículos. Eliminarla NO editará esas entradas y dejará imágenes rotas.',
+        'folder_warning'=> 'Eliminar carpetas eliminará permanentemente todas las subcarpetas anidadas y los archivos dentro de ellas.',
+        'title'         => 'Confirmar eliminación',
+        'unused_note'   => 'Estos archivos no se usan en ninguna parte de tu campaña.',
+    ],
+    'download'      => [
         'errors'    => [
             'copy_failed'           => 'Nuestros servidores no han podido descargar la imagen.',
             'gallery_full_free'     => 'El espacio de almacenamiento de la galería está lleno. Activa las funciones premium para obtener más espacio de almacenamiento.',
@@ -45,22 +64,113 @@ return [
             'unauthorized'          => 'Ninguno de tus roles tiene el permiso "subir a galería".',
         ],
     ],
-    'drop'      => [
+    'drop'          => [
         'active'    => 'Suelta para subir',
         'hint'      => 'Haz clic o arrastra una imagen aquí',
+        'overlay'   => 'Suelta archivos para subir',
     ],
-    'file'      => [
+    'empty'         => [
+        'filtered'  => 'Ningún archivo coincide con tu búsqueda o filtros actuales.',
+        'title'     => 'Esta carpeta está vacía',
+    ],
+    'fields'        => [
+        'dimensions'    => 'Dimensiones',
+        'updated_at'    => 'Modificado',
+    ],
+    'file'          => [
         'saved' => 'Guardado',
     ],
-    'filters'   => [
-        'only_unused'   => 'Mostrar sólo los archivos no utilizados',
-        'sort'          => 'Ordenar por',
+    'filters'       => [
+        'all'                   => 'Todos',
+        'only_unused'           => 'Mostrar sólo los archivos no utilizados',
+        'orientation'           => 'Orientación',
+        'orientation_all'       => 'Todas las orientaciones',
+        'orientation_landscape' => 'Horizontal',
+        'orientation_portrait'  => 'Vertical',
+        'orientation_square'    => 'Cuadrada',
+        'reset'                 => 'Restablecer filtros',
+        'sort'                  => 'Ordenar por',
+        'type'                  => 'Tipo de archivo',
+        'type_all'              => 'Todos los tipos',
+        'type_font'             => 'Fuentes (WOFF2)',
+        'type_image'            => 'Imágenes',
+        'type_svg'              => 'Vector (SVG)',
+        'uploader'              => 'Subido por',
+        'usage'                 => 'Uso',
+        'usage_all'             => 'Todos los archivos',
+        'usage_unused'          => 'Solo sin usar',
+        'usage_used'            => 'Solo en uso',
     ],
-    'move'      => [
+    'focus'         => [
+        'description'       => 'Haz clic o arrastra para definir el punto focal usado cuando Kanka recorta esta imagen en avatares, tarjetas y encabezados.',
+        'preview_avatar'    => 'Avatar (1:1)',
+        'preview_card'      => 'Tarjeta (4:3)',
+        'preview_header'    => 'Encabezado (16:9)',
+    ],
+    'folders'       => [
+        'title' => 'Carpetas',
+    ],
+    'font'          => [
+        'copy_css'  => 'Copiar @font-face CSS',
+        'sample'    => 'El veloz murciélago hindú comía feliz cardillo y kiwi',
+    ],
+    'move'          => [
         'success'   => '[0] Se han movido 0 elementos|[1] Se ha movido un elemento|{2,*} Se han movido :count elementos',
     ],
-    'update'    => [
+    'pagination'    => [
+        'next'      => 'Siguiente',
+        'per_page'  => 'Por página',
+        'previous'  => 'Anterior',
+        'showing'   => 'Mostrando :from–:to de :total',
+    ],
+    'replace'       => [
+        'button'    => 'Reemplazar archivo',
+        'errors'    => [
+            'folder'    => 'Las carpetas no se pueden reemplazar.',
+        ],
+        'hint'      => 'Reemplaza esta imagen en todos los lugares donde se usa sin cambiar su enlace ni UUID.',
+        'success'   => 'Archivo reemplazado.',
+    ],
+    'search'        => [
+        'placeholder'   => 'Buscar nombre, descripción, autor o tipo...',
+        'scope_all'     => 'Todas las carpetas',
+        'scope_folder'  => 'Esta carpeta',
+    ],
+    'sort'          => [
+        'oldest'        => 'Más antiguos primero',
+        'size_asc'      => 'Más pequeños primero',
+        'size_desc'     => 'Más grandes primero',
+        'updated_asc'   => 'Modificado (más antiguo)',
+        'updated_desc'  => 'Modificado (más reciente)',
+        'used_asc'      => 'Menos usados',
+        'used_desc'     => 'Más usados',
+    ],
+    'storage'       => [
+        'cleanup_unused'    => 'Buscar archivos grandes sin usar',
+    ],
+    'update'        => [
+        'errors'    => [
+            'folder_cycle'  => 'Una carpeta no se puede mover dentro de sí misma ni dentro de una de sus subcarpetas.',
+        ],
         'home'      => 'Carpeta de inicio',
         'success'   => '[0] Se han atualizado 0 elementos|[1] Se ha actualizado un elemento|{2,*} Se han actualizado :count elementos',
+    ],
+    'upload'        => [
+        'files' => 'Subir archivos',
+    ],
+    'usage'         => [
+        'default'               => 'Marcador de posición predeterminado de la campaña',
+        'entity_assets'         => 'Recursos de entidades',
+        'entity_headers'        => 'Encabezados de entidades',
+        'entity_images'         => 'Imágenes de entradas',
+        'entry_mentions'        => 'Entradas y artículos',
+        'entry_mentions_note'   => 'Incrustada en texto — eliminar esta imagen dejará una imagen rota.',
+        'inventories'           => 'Objetos de inventario',
+        'map_layers'            => 'Capas de mapa',
+    ],
+    'views'         => [
+        'compact'   => 'Compacta',
+        'grid'      => 'Cuadrícula',
+        'table'     => 'Tabla',
     ],
 ];

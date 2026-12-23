@@ -3,6 +3,7 @@
 namespace App\Services\Entity;
 
 use App\Facades\Mentions;
+use App\Services\SpoilerService;
 use App\Traits\CampaignAware;
 use App\Traits\EntityAware;
 use Illuminate\Support\Str;
@@ -22,9 +23,9 @@ class TooltipService
             $limit = 1000;
             // If the campaign is boosted, entities can have a custom tooltip. This allows them to use some
             // html syntax, and thus a lot more control on what is displayed.
-            $boostedTooltip = strip_tags($this->entity->tooltip);
+            $boostedTooltip = strip_tags(SpoilerService::strip((string) $this->entity->tooltip));
             if (! empty(mb_trim($boostedTooltip))) {
-                $text = Mentions::mapEntity($this->entity);
+                $text = SpoilerService::strip(Mentions::mapEntity($this->entity));
                 $text = strip_tags($text, $this->allowedTooltipTags());
                 if (! empty($text)) {
                     return '<div>' . nl2br($text) . '<div>';
@@ -35,7 +36,7 @@ class TooltipService
         if (! method_exists($this->entity, 'parsedEntry')) {
             return '';
         }
-        $text = $this->entity->parsedEntry();
+        $text = SpoilerService::strip($this->entity->parsedEntry());
         $text = strip_tags($text, $this->allowedTooltipTags());
         $text = $this->limitTooltipTextLength($text, $limit);
 

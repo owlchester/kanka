@@ -2,9 +2,11 @@
 
 namespace App\Datagrids\Filters;
 
+use App\Enums\EntityTypeCode;
 use App\Facades\Module;
 use App\Models\Character;
 use App\Models\Entity;
+use App\Models\EntityType;
 use App\Models\Family;
 use App\Models\Journal;
 use App\Models\Location;
@@ -26,6 +28,19 @@ abstract class DatagridFilter
 {
     use CampaignAware;
     use EntityTypeAware;
+
+    public const array COMMON = ['name', 'type', 'parent_id', 'tags'];
+
+    public static function forType(EntityType $type): self
+    {
+        $class = match (true) {
+            $type->isCustom() => CustomEntityFilter::class,
+            in_array($type->code, ['ability', 'calendar', 'note', 'timeline'], true) => StandardTreeFilter::class,
+            default => __NAMESPACE__ . '\\' . class_basename($type->getClass()) . 'Filter',
+        };
+
+        return app($class)->entityType($type);
+    }
 
     /** @var array Filters to be rendered */
     protected array $filters = [];
@@ -70,7 +85,7 @@ abstract class DatagridFilter
      */
     protected function location(): self
     {
-        $name = Module::singular(config('entities.ids.location'));
+        $name = Module::for(EntityTypeCode::Location)->customSingular();
         $placeholder = __('crud.placeholders.location');
         if (! empty($name)) {
             $placeholder = __('crud.placeholders.fallback', ['module' => $name]);
@@ -78,9 +93,9 @@ abstract class DatagridFilter
 
         $this->filters[] = [
             'field' => 'location_id',
-            'label' => Module::singular(config('entities.ids.location'), __('entities.location')),
+            'label' => Module::for(EntityTypeCode::Location)->singular(),
             'type' => 'select2',
-            'route' => route('search-list', [$this->campaign, config('entities.ids.location')]),
+            'route' => route('search-list', [$this->campaign, EntityTypeCode::Location->id()]),
             'placeholder' => $placeholder,
             'model' => Location::class,
             'withChildren' => true,
@@ -94,16 +109,16 @@ abstract class DatagridFilter
      */
     protected function locations(): self
     {
-        $name = Module::plural(config('entities.ids.location'));
+        $name = Module::for(EntityTypeCode::Location)->customPlural();
         $placeholder = __('crud.placeholders.search');
         if (! empty($name)) {
             $placeholder = __('crud.placeholders.fallback', ['module' => $name]);
         }
         $this->filters[] = [
             'field' => 'locations',
-            'label' => Module::plural(config('entities.ids.location'), __('entities.locations')),
+            'label' => Module::for(EntityTypeCode::Location)->plural(),
             'type' => 'selectMultiple',
-            'route' => route('search-list', [$this->campaign, config('entities.ids.location')]),
+            'route' => route('search-list', [$this->campaign, EntityTypeCode::Location->id()]),
             'placeholder' => $placeholder,
             'model' => Location::class,
             'multiple' => true,
@@ -118,16 +133,16 @@ abstract class DatagridFilter
      */
     protected function races(): self
     {
-        $name = Module::plural(config('entities.ids.race'));
+        $name = Module::for(EntityTypeCode::Race)->customPlural();
         $placeholder = __('crud.placeholders.search');
         if (! empty($name)) {
             $placeholder = __('crud.placeholders.fallback', ['module' => $name]);
         }
         $this->filters[] = [
             'field' => 'races',
-            'label' => Module::plural(config('entities.ids.race'), __('entities.races')),
+            'label' => Module::for(EntityTypeCode::Race)->plural(),
             'type' => 'selectMultiple',
-            'route' => route('search-list', [$this->campaign, config('entities.ids.race')]),
+            'route' => route('search-list', [$this->campaign, EntityTypeCode::Race->id()]),
             'placeholder' => $placeholder,
             'model' => Race::class,
             'multiple' => true,
@@ -142,16 +157,16 @@ abstract class DatagridFilter
      */
     protected function organisations(): self
     {
-        $name = Module::plural(config('entities.ids.organisation'));
+        $name = Module::for(EntityTypeCode::Organisation)->customPlural();
         $placeholder = __('crud.placeholders.search');
         if (! empty($name)) {
             $placeholder = __('crud.placeholders.fallback', ['module' => $name]);
         }
         $this->filters[] = [
             'field' => 'organisations',
-            'label' => Module::plural(config('entities.ids.organisation'), __('entities.organisations')),
+            'label' => Module::for(EntityTypeCode::Organisation)->plural(),
             'type' => 'selectMultiple',
-            'route' => route('search-list', [$this->campaign, config('entities.ids.organisation')]),
+            'route' => route('search-list', [$this->campaign, EntityTypeCode::Organisation->id()]),
             'placeholder' => $placeholder,
             'model' => Organisation::class,
             'multiple' => true,
@@ -166,16 +181,16 @@ abstract class DatagridFilter
      */
     protected function families(): self
     {
-        $name = Module::plural(config('entities.ids.family'));
+        $name = Module::for(EntityTypeCode::Family)->customPlural();
         $placeholder = __('crud.placeholders.search');
         if (! empty($name)) {
             $placeholder = __('crud.placeholders.fallback', ['module' => $name]);
         }
         $this->filters[] = [
             'field' => 'families',
-            'label' => Module::plural(config('entities.ids.family'), __('entities.families')),
+            'label' => Module::for(EntityTypeCode::Family)->plural(),
             'type' => 'selectMultiple',
-            'route' => route('search-list', [$this->campaign, config('entities.ids.family')]),
+            'route' => route('search-list', [$this->campaign, EntityTypeCode::Family->id()]),
             'placeholder' => $placeholder,
             'model' => Family::class,
             'multiple' => true,
@@ -190,16 +205,16 @@ abstract class DatagridFilter
      */
     protected function character(string $field = 'character_id'): self
     {
-        $name = Module::singular(config('entities.ids.character'));
+        $name = Module::for(EntityTypeCode::Character)->customSingular();
         $placeholder = __('crud.placeholders.search');
         if (! empty($name)) {
             $placeholder = __('crud.placeholders.fallback', ['module' => $name]);
         }
         $this->filters[] = [
             'field' => $field,
-            'label' => Module::singular(config('entities.ids.character'), __('entities.character')),
+            'label' => Module::for(EntityTypeCode::Character)->singular(),
             'type' => 'select2',
-            'route' => route('search-list', [$this->campaign, config('entities.ids.character')]),
+            'route' => route('search-list', [$this->campaign, EntityTypeCode::Character->id()]),
             'placeholder' => $placeholder,
             'model' => Character::class,
         ];
@@ -212,16 +227,16 @@ abstract class DatagridFilter
      */
     protected function journal(): self
     {
-        $name = Module::singular(config('entities.ids.journal'));
+        $name = Module::for(EntityTypeCode::Journal)->customSingular();
         $placeholder = __('crud.placeholders.journal');
         if (! empty($name)) {
             $placeholder = __('crud.placeholders.fallback', ['module' => $name]);
         }
         $this->filters[] = [
             'field' => 'journal_id',
-            'label' => Module::singular(config('entities.ids.journal'), __('entities.journal')),
+            'label' => Module::for(EntityTypeCode::Journal)->singular(),
             'type' => 'select2',
-            'route' => route('search-list', [$this->campaign, config('entities.ids.journal')]),
+            'route' => route('search-list', [$this->campaign, EntityTypeCode::Journal->id()]),
             'placeholder' => $placeholder,
             'model' => Journal::class,
         ];
@@ -234,16 +249,16 @@ abstract class DatagridFilter
      */
     protected function tags(): self
     {
-        $name = Module::singular(config('entities.ids.tag'));
+        $name = Module::for(EntityTypeCode::Tag)->customSingular();
         $placeholder = __('crud.placeholders.tag');
         if (! empty($name)) {
             $placeholder = __('crud.placeholders.fallback', ['module' => $name]);
         }
         $this->filters[] = [
             'field' => 'tags',
-            'label' => Module::plural(config('entities.ids.tag'), __('entities.tags')),
+            'label' => Module::for(EntityTypeCode::Tag)->plural(),
             'type' => 'tag',
-            'route' => route('search-list', [$this->campaign, config('entities.ids.tag')]),
+            'route' => route('search-list', [$this->campaign, EntityTypeCode::Tag->id()]),
             'placeholder' => $placeholder,
             'model' => Tag::class,
         ];

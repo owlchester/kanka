@@ -30,7 +30,7 @@ class PostLayout extends Model
      */
     public function entityType(): BelongsTo
     {
-        return $this->belongsTo('App\Models\EntityType', 'entity_type_id', 'id');
+        return $this->belongsTo(EntityType::class, 'entity_type_id', 'id');
     }
 
     public function scopeEntity(Builder $query, EntityType $entityType): Builder

@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\Kinship;
+use App\Enums\KinshipSubtype;
 use App\Enums\Visibility;
 use App\Models\Concerns\Blameable;
 use App\Models\Concerns\HasCampaign;
@@ -24,6 +26,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @property int $id
  * @property string $relation
+ * @property ?Kinship $kinship
+ * @property ?KinshipSubtype $kinship_subtype
  * @property int $attitude
  * @property ?int $mirror_id
  * @property int $owner_id
@@ -57,6 +61,8 @@ class Relation extends Model
         'owner_id',
         'target_id',
         'relation',
+        'kinship',
+        'kinship_subtype',
         'visibility_id',
         'mirror_id',
         'attitude',
@@ -70,7 +76,14 @@ class Relation extends Model
         'relation',
         'target.name',
         'attitude',
+        'is_pinned',
+        'mirror_id',
         'visibility_id',
+    ];
+
+    protected array $defaultSort = [
+        ['relation' => 'asc'],
+        ['attitude' => 'asc'],
     ];
 
     /**
@@ -89,6 +102,8 @@ class Relation extends Model
     public string $defaultOrderField = 'relation';
 
     public $casts = [
+        'kinship' => Kinship::class,
+        'kinship_subtype' => KinshipSubtype::class,
         'visibility_id' => Visibility::class,
         'is_pinned' => 'boolean',
     ];
@@ -109,7 +124,7 @@ class Relation extends Model
      */
     public function owner(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Entity', 'owner_id', 'id');
+        return $this->belongsTo(Entity::class, 'owner_id', 'id');
     }
 
     /**
@@ -117,7 +132,7 @@ class Relation extends Model
      */
     public function target(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Entity', 'target_id', 'id');
+        return $this->belongsTo(Entity::class, 'target_id', 'id');
     }
 
     /**
@@ -125,7 +140,27 @@ class Relation extends Model
      */
     public function mirror(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Relation', 'mirror_id', 'id');
+        return $this->belongsTo(Relation::class, 'mirror_id', 'id');
+    }
+
+    /**
+     * Check if a relation has a structured kinship type
+     */
+    public function hasKinship(): bool
+    {
+        return $this->kinship !== null;
+    }
+
+    /**
+     * Scope to relations with a structured kinship type
+     */
+    public function scopeKinship(Builder $query, ?Kinship $kinship = null): Builder
+    {
+        if ($kinship === null) {
+            return $query->whereNotNull('kinship');
+        }
+
+        return $query->where('kinship', $kinship->value);
     }
 
     /**
@@ -139,14 +174,25 @@ class Relation extends Model
     /**
      * Create a mirror of the relation
      */
-    public function createMirror(): void
+    public function createMirror(?string $targetRelation = null): self
     {
-        $target = request()->get('target_relation');
+        $target = $targetRelation ?? request()->get('target_relation');
+
+        if (! empty($target)) {
+            $mirrorRelation = $target;
+        } elseif ($this->kinship !== null && ! $this->kinship->isSymmetric()) {
+            $mirrorRelation = $this->kinship->inverse()->defaultLabel();
+        } else {
+            $mirrorRelation = $this->relation;
+        }
+
         $mirror = Relation::create([
             'owner_id' => $this->target_id,
             'target_id' => $this->owner_id,
             'campaign_id' => $this->campaign_id,
-            'relation' => ! empty($target) ? $target : $this->relation,
+            'relation' => $mirrorRelation,
+            'kinship' => $this->kinship?->inverse(),
+            'kinship_subtype' => $this->kinship !== null ? $this->kinship_subtype : null,
             'attitude' => $this->attitude,
             'colour' => $this->colour,
             'visibility_id' => $this->visibility_id,
@@ -156,6 +202,8 @@ class Relation extends Model
 
         // Update this relation to keep track of everything
         $this->update(['mirror_id' => $mirror->id]);
+
+        return $mirror;
     }
 
     /**
@@ -179,7 +227,7 @@ class Relation extends Model
      */
     public function scopePreparedSelect(Builder $query): Builder
     {
-        $defaults = ['id', 'target_id', 'owner_id', 'relation', 'mirror_id', 'is_pinned', 'attitude', 'visibility_id', 'colour'];
+        $defaults = ['id', 'target_id', 'owner_id', 'relation', 'kinship', 'kinship_subtype', 'mirror_id', 'is_pinned', 'attitude', 'visibility_id', 'colour'];
         $tableName = $this->getTable();
         $prefixedFields = [];
         foreach ($defaults as $field) {
@@ -259,6 +307,8 @@ class Relation extends Model
             'name',
             'attitude',
             'relation',
+            'kinship',
+            'kinship_subtype',
             'owner_id',
             'target_id',
             'is_pinned',
@@ -278,6 +328,8 @@ class Relation extends Model
             'owner_id',
             'target_id',
             'relation',
+            'kinship',
+            'kinship_subtype',
             'visibility_id',
             'mirror_id',
             'attitude',

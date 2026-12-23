@@ -2,6 +2,7 @@
 
 namespace App\Services\Entity;
 
+use App\Enums\EntityTypeCode;
 use App\Models\Entity;
 use App\Models\EntityType;
 use App\Models\Tag;
@@ -42,8 +43,8 @@ class NewService
         }
 
         $excludedTypes = [
-            config('entities.ids.bookmark'),
-            config('entities.ids.attribute_template'),
+            EntityTypeCode::Bookmark->id(),
+            EntityTypeCode::AttributeTemplate->id(),
         ];
 
         foreach ($this->campaign->getEntityTypes() as $entityType) {

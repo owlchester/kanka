@@ -77,7 +77,7 @@ class MarkdownMentionsService
      */
     protected function parseMentions(): self
     {
-        $this->text = preg_replace_callback('`\[([a-z_-]+):(.*?)\]`i', function ($matches) {
+        $this->text = preg_replace_callback(self::MENTION_PATTERN, function ($matches) {
             $data = $this->extractData($matches);
 
             if ($data['type'] === 'post') {

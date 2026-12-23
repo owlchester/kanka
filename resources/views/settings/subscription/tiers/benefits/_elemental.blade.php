@@ -42,3 +42,12 @@
         {{ __('tiers.features.feature_influence') }}
     </a>
 </div>
+
+<div class="flex gap-1">
+    <div class="w-8 shrink-0 text-center">
+        <x-icon class="fa-regular fa-globe" />
+    </div>
+    <a href="https://docs.kanka.io/en/latest/features/campaigns/custom-domain.html" class="text-link" target="_blank" rel="noopener noreferrer">
+        {{ __('tiers.features.custom_domain') }}
+    </a>
+</div>

@@ -23,9 +23,19 @@ final readonly class CalendarDefinition
             throw new InvalidArgumentException('A calendar must define at least one month.');
         }
 
+        $negativeTotals = [];
         foreach ($this->leapRules as $rule) {
             if ($rule->month > count($this->months)
                 || $this->months[$rule->month - 1]['length'] + $rule->amount < 1) {
+                throw new InvalidArgumentException('Invalid calendar leap rule.');
+            }
+            if ($rule->amount < 0) {
+                $negativeTotals[$rule->month] = ($negativeTotals[$rule->month] ?? 0) + $rule->amount;
+            }
+        }
+
+        foreach ($negativeTotals as $month => $negativeSum) {
+            if ($this->months[$month - 1]['length'] + $negativeSum < 1) {
                 throw new InvalidArgumentException('Invalid calendar leap rule.');
             }
         }
@@ -33,15 +43,15 @@ final readonly class CalendarDefinition
 
     public static function fromCalendar(Calendar $calendar): self
     {
-        $rules = [];
-        if ((bool) $calendar->has_leap_year) {
-            $rules[] = new LeapRule(
-                (int) $calendar->leap_year_amount,
-                (int) $calendar->leap_year_month,
-                max(1, (int) $calendar->leap_year_offset),
-                (int) $calendar->leap_year_start,
-            );
-        }
+        $rules = array_map(
+            static fn (array $rule): LeapRule => new LeapRule(
+                $rule['amount'],
+                $rule['month'],
+                $rule['interval'],
+                $rule['start'],
+            ),
+            $calendar->resolvedLeapRules(),
+        );
 
         return new self(
             self::normalizeMonths($calendar->months ?? []),

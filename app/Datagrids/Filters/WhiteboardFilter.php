@@ -2,6 +2,8 @@
 
 namespace App\Datagrids\Filters;
 
+use App\Enums\EntityTypeCode;
+
 class WhiteboardFilter extends DatagridFilter
 {
     /**
@@ -12,7 +14,7 @@ class WhiteboardFilter extends DatagridFilter
         $this
             ->add('name')
             ->add('type')
-            ->parent(config('entities.ids.whiteboard'))
+            ->parent(EntityTypeCode::Whiteboard->id())
             ->isPrivate()
             ->template()
             ->hasImage()

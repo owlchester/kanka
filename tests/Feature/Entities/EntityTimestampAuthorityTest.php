@@ -1,8 +1,8 @@
 <?php
 
+use App\Enums\EntityTypeCode;
 use App\Models\Campaign;
 use App\Models\Character;
-use App\Models\EntityType;
 use App\Models\MiscModel;
 use App\Models\Post;
 use App\Services\Caches\SuggestionCache;
@@ -19,13 +19,12 @@ function createTimestampAuthorityChild(string $type, string $name = 'Timestamp a
 {
     return app(StandardEntityCreationService::class)
         ->campaign(Campaign::findOrFail(1))
-        ->entityType(EntityType::findOrFail(config('entities.ids.' . $type)))
+        ->entityType(EntityTypeCode::from($type)->entityType())
         ->create(['name' => $name]);
 }
 
 beforeEach(function () {
     $this->asUser()->withCampaign();
-    config(['entities.ids.whiteboard' => EntityType::where('code', 'whiteboard')->value('id')]);
     $this->travelTo(now()->startOfSecond());
 });
 

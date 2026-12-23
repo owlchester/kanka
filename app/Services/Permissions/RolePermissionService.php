@@ -2,6 +2,7 @@
 
 namespace App\Services\Permissions;
 
+use App\Enums\EntityTypeCode;
 use App\Enums\Permission;
 use App\Models\CampaignPermission;
 use App\Models\EntityType;
@@ -77,7 +78,7 @@ class RolePermissionService
             $entityActions = [CampaignPermission::ACTION_READ];
         }
 
-        foreach (EntityType::exclude([config('entities.ids.bookmark')])->inCampaign($this->campaign)->get() as $entityType) {
+        foreach (EntityType::exclude([EntityTypeCode::Bookmark->id()])->inCampaign($this->campaign)->get() as $entityType) {
             foreach ($entityActions as $action) {
                 if (! isset($permissions[$entityType->plural()])) {
                     $permissions[$entityType->plural()] = [

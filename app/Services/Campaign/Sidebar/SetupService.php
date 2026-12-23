@@ -2,6 +2,7 @@
 
 namespace App\Services\Campaign\Sidebar;
 
+use App\Enums\EntityTypeCode;
 use App\Facades\Module;
 use App\Models\EntityType;
 use App\Traits\CampaignAware;
@@ -9,6 +10,7 @@ use App\Traits\RequestAware;
 use App\Traits\UserAware;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 
 class SetupService
 {
@@ -86,47 +88,47 @@ class SetupService
             ],
             'characters' => [
                 'type' => 'character',
-                'category_id' => config('entities.ids.character'),
+                'category_id' => EntityTypeCode::Character->id(),
                 'mode' => true,
             ],
             'locations' => [
                 'type' => 'location',
-                'category_id' => config('entities.ids.location'),
+                'category_id' => EntityTypeCode::Location->id(),
                 'mode' => true,
             ],
             'maps' => [
                 'mode' => true,
-                'category_id' => config('entities.ids.map'),
+                'category_id' => EntityTypeCode::Map->id(),
                 'type' => 'map',
             ],
             'organisations' => [
                 'mode' => true,
-                'category_id' => config('entities.ids.organisation'),
+                'category_id' => EntityTypeCode::Organisation->id(),
                 'type' => 'organisation',
             ],
             'families' => [
                 'mode' => true,
-                'category_id' => config('entities.ids.family'),
+                'category_id' => EntityTypeCode::Family->id(),
                 'type' => 'family',
             ],
             'calendars' => [
                 'mode' => true,
-                'category_id' => config('entities.ids.calendar'),
+                'category_id' => EntityTypeCode::Calendar->id(),
                 'type' => 'calendar',
             ],
             'timelines' => [
                 'mode' => true,
-                'category_id' => config('entities.ids.timeline'),
+                'category_id' => EntityTypeCode::Timeline->id(),
                 'type' => 'timeline',
             ],
             'races' => [
                 'mode' => true,
-                'category_id' => config('entities.ids.race'),
+                'category_id' => EntityTypeCode::Race->id(),
                 'type' => 'race',
             ],
             'creatures' => [
                 'mode' => true,
-                'category_id' => config('entities.ids.creature'),
+                'category_id' => EntityTypeCode::Creature->id(),
                 'type' => 'creature',
             ],
             'game' => [
@@ -137,27 +139,27 @@ class SetupService
             ],
             'quests' => [
                 'mode' => true,
-                'category_id' => config('entities.ids.quest'),
+                'category_id' => EntityTypeCode::Quest->id(),
                 'type' => 'quest',
             ],
             'journals' => [
                 'mode' => true,
-                'category_id' => config('entities.ids.journal'),
+                'category_id' => EntityTypeCode::Journal->id(),
                 'type' => 'journal',
             ],
             'items' => [
                 'mode' => true,
-                'category_id' => config('entities.ids.item'),
+                'category_id' => EntityTypeCode::Item->id(),
                 'type' => 'item',
             ],
             'events' => [
                 'mode' => true,
-                'category_id' => config('entities.ids.event'),
+                'category_id' => EntityTypeCode::Event->id(),
                 'type' => 'event',
             ],
             'abilities' => [
                 'mode' => true,
-                'category_id' => config('entities.ids.ability'),
+                'category_id' => EntityTypeCode::Ability->id(),
                 'type' => 'ability',
             ],
             'notes' => [
@@ -270,7 +272,9 @@ class SetupService
                 $rewrite[] = 'game';
             }
             if (! isset($this->elements[$name])) {
-                dd('E601 - cant find element ' . $name);
+                Log::warning('Sidebar element missing from setup elements', ['element' => $name, 'campaign_id' => $this->campaign->id]);
+
+                continue;
             }
             $element = $this->customElement($name);
             // Add a route if it should have one
@@ -378,7 +382,7 @@ class SetupService
             }
 
             if (! $found) {
-                dd('E637: Couldn\'t place sidebar element ' . $element);
+                Log::warning('Sidebar custom layout could not place element', ['element' => $element, 'campaign_id' => $this->campaign->id]);
             }
         }
 

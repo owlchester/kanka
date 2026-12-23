@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EntityTypeCode;
 use App\Models\Concerns\Acl;
 use App\Models\Concerns\HasCampaign;
 use App\Models\Concerns\Sanitizable;
@@ -74,7 +75,7 @@ class Timeline extends MiscModel
      */
     public function calendar(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Calendar', 'calendar_id', 'id');
+        return $this->belongsTo(Calendar::class, 'calendar_id', 'id');
     }
 
     /**
@@ -82,7 +83,7 @@ class Timeline extends MiscModel
      */
     public function eras(): HasMany
     {
-        return $this->hasMany('App\Models\TimelineEra');
+        return $this->hasMany(TimelineEra::class);
     }
 
     /**
@@ -91,7 +92,7 @@ class Timeline extends MiscModel
     public function elements(): HasMany
     {
         return $this->hasMany(
-            'App\Models\TimelineElement',
+            TimelineElement::class,
         );
     }
 
@@ -100,7 +101,7 @@ class Timeline extends MiscModel
      */
     public function entityTypeId(): int
     {
-        return (int) config('entities.ids.timeline');
+        return (int) EntityTypeCode::Timeline->id();
     }
 
     /**

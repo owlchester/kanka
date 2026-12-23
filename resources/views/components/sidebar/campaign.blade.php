@@ -42,7 +42,7 @@
                 <li class="px-2 {{ (!isset($element['route']) || $element['route'] !== false ? $active($name) : null) }} section-{{ $name }}">
                     @if (!isset($element['route']) && isset($element['type']))
                         <x-sidebar.element
-                            :url="route('entities.index', [$campaign, config('entities.ids.' . $element['type'])])"
+                            :url="route('entities.index', [$campaign, module($element['type'])->id()])"
                             :icon="$element['custom_icon'] ?? $element['icon'] ?? 'fa-solid fa-question'"
                             :text="$element['custom_label'] ?? __($element['label_key']) ?? 'unknown'"
                         ></x-sidebar.element>
@@ -68,7 +68,7 @@
                                 <li class="p-0 m-0 {{ (!isset($child['route']) || $child['route'] !== false ? $active($childName) : null) }} subsection section-{{ $childName }}">
                                     @if (!isset($child['route']) && isset($child['type']))
                                         <x-sidebar.element
-                                            :url="route('entities.index', [$campaign, config('entities.ids.' . $child['type'])])"
+                                            :url="route('entities.index', [$campaign, module($child['type'])->id()])"
                                             :icon="$child['custom_icon'] ?? $child['icon'] ?? 'fa-solid fa-question'"
                                             :text="$child['custom_label'] ?? __($child['label_key']) ?? 'unknown'"
                                         ></x-sidebar.element>

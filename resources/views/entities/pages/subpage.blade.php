@@ -1,5 +1,5 @@
 @include('partials.errors')
-@include('ads.cta')
+@include('ads.top')
 
 
 <div class="entity-grid flex flex-col gap-5">

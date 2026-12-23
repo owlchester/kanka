@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EntityTypeCode;
 use App\Models\Concerns\Acl;
 use App\Models\Concerns\HasCampaign;
 use App\Models\Concerns\Sanitizable;
@@ -50,6 +51,6 @@ class Note extends MiscModel
      */
     public function entityTypeId(): int
     {
-        return (int) config('entities.ids.note');
+        return (int) EntityTypeCode::Note->id();
     }
 }

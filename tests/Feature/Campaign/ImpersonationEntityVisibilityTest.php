@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\CampaignVisibility;
+use App\Enums\EntityTypeCode;
 use App\Enums\Permission;
 use App\Facades\Identity;
 use App\Models\Campaign;
@@ -73,7 +74,7 @@ it('explains an entity role deny and compares only the relevant campaign setting
     ($this->viewGrant)(['campaign_role_id' => $unassigned->id, 'campaign_id' => null, 'entity_id' => null]);
     $unrelated = $this->campaign->roles()->create(['name' => 'Unrelated role']);
     ($this->viewGrant)(['campaign_role_id' => $unrelated->id, 'action' => Permission::Update->value]);
-    ($this->viewGrant)(['campaign_role_id' => $unrelated->id, 'entity_id' => null, 'entity_type_id' => config('entities.ids.location')]);
+    ($this->viewGrant)(['campaign_role_id' => $unrelated->id, 'entity_id' => null, 'entity_type_id' => EntityTypeCode::Location->id()]);
 
     ($this->impersonate)();
     $this->get(route('entities.show-slug', [$this->campaign, $this->entity, 'anything']))

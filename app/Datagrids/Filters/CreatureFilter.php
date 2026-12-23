@@ -2,8 +2,12 @@
 
 namespace App\Datagrids\Filters;
 
+use App\Enums\EntityTypeCode;
+
 class CreatureFilter extends DatagridFilter
 {
+    public const array COMMON = ['locations', 'tags', 'type', 'status_id'];
+
     /**
      * Filters available for creatures
      */
@@ -12,7 +16,7 @@ class CreatureFilter extends DatagridFilter
         $this
             ->add('name')
             ->add('type')
-            ->parent(config('entities.ids.creature'))
+            ->parent(EntityTypeCode::Creature->id())
             ->locations()
             ->add('status_id')
             ->standardFilters();

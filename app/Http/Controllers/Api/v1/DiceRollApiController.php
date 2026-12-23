@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\v1;
 
+use App\Enums\EntityTypeCode;
 use App\Http\Requests\StoreDiceRoll;
 use App\Http\Resources\DiceRollResource;
 use App\Models\Campaign;
@@ -23,7 +24,7 @@ class DiceRollApiController extends MiscApiController
 
     public function store(StoreDiceRoll $request, Campaign $campaign): DiceRollResource
     {
-        return new DiceRollResource($this->storeModel($request, $campaign, config('entities.ids.dice_roll')));
+        return new DiceRollResource($this->storeModel($request, $campaign, EntityTypeCode::DiceRoll->id()));
     }
 
     public function update(StoreDiceRoll $request, Campaign $campaign, DiceRoll $diceRoll): DiceRollResource

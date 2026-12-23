@@ -2,8 +2,12 @@
 
 namespace App\Datagrids\Filters;
 
+use App\Enums\EntityTypeCode;
+
 class OrganisationFilter extends DatagridFilter
 {
+    public const array COMMON = ['locations', 'tags', 'member_id', 'status_id'];
+
     /**
      * Filters available for organisations
      */
@@ -12,7 +16,7 @@ class OrganisationFilter extends DatagridFilter
         $this
             ->add('name')
             ->add('type')
-            ->parent(config('entities.ids.organisation'))
+            ->parent(EntityTypeCode::Organisation->id())
             ->locations()
             ->character('member_id')
             ->add('status_id')

@@ -28,7 +28,8 @@ class EntityResource extends JsonResource
         return [
             'id' => $entity->id,
             'name' => $entity->name,
-            'image' => Avatar::for($entity)->size(192)->fallback()->thumbnail(),
+            'image' => Avatar::for($entity)->size(192)->campaignDefault()->thumbnail(),
+            'icon' => $entity->entityType?->icon() ?: 'fa-regular fa-cube',
             'link' => route('entities.show', [$this->campaign, $entity]),
             'tooltip' => route('entities.tooltip', [$this->campaign, $entity]),
         ];

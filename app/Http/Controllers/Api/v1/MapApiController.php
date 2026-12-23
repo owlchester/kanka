@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\v1;
 
+use App\Enums\EntityTypeCode;
 use App\Http\Requests\StoreMap;
 use App\Http\Resources\MapResource;
 use App\Models\Campaign;
@@ -23,7 +24,7 @@ class MapApiController extends MiscApiController
 
     public function store(StoreMap $request, Campaign $campaign): MapResource
     {
-        return new MapResource($this->storeModel($request, $campaign, config('entities.ids.map')));
+        return new MapResource($this->storeModel($request, $campaign, EntityTypeCode::Map->id()));
     }
 
     public function update(StoreMap $request, Campaign $campaign, Map $map): MapResource

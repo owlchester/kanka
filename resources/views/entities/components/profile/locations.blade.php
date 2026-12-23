@@ -18,7 +18,7 @@ $child = $entity->child;
     @if (!$child->maps->isEmpty())
         <div class="profile-maps">
             <div class="title text-uppercase text-xs">
-                {!! \App\Facades\Module::singular(config('entities.ids.map'), __('entities.map')) !!}
+                {!! module('map')->singular() !!}
             </div>
             @foreach ($child->maps as $map)
                 <x-entity-link

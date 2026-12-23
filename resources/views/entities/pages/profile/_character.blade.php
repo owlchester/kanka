@@ -32,7 +32,7 @@ $traits = $model->characterTraits()->personality()->orderBy('default_order')->ge
                         @endif
                         @php $existingRaces[$race->race_id] = true; @endphp
                     <p class="entity-race" data-foreign="{{ $race->race_id }}">
-                        <b>{{ \App\Facades\Module::plural(config('entities.ids.race'), __('entities.races')) }}</b><br />
+                        <b>{{ module('race')->plural() }}</b><br />
 
                         <x-entity-link
                             :entity="$race->race->entity"
@@ -48,7 +48,7 @@ $traits = $model->characterTraits()->personality()->orderBy('default_order')->ge
                         @endif
                         @php $existingFamilies[$family->family_id] = true; @endphp
                         <p class="entity-family" data-foreign="{{ $family->family_id }}">
-                            <b>{{ \App\Facades\Module::plural(config('entities.ids.family'), __('entities.families')) }}</b><br />
+                            <b>{{ module('family')->plural() }}</b><br />
                             <x-entity-link
                                 :entity="$family->family->entity"
                                 :campaign="$campaign" />
@@ -115,7 +115,7 @@ $traits = $model->characterTraits()->personality()->orderBy('default_order')->ge
                 @foreach ($traits as $trait)
                     <p class="entity-trait-{{ \Illuminate\Support\Str::slug($trait->name) }}">
                         <b>{{ $trait->name }}</b><br />
-                        {!! nl2br(\App\Facades\Mentions::mapAny($trait, 'entry')) !!}
+                        {!! nl2br(Mentions::mapAny($trait, 'entry')) !!}
                     </p>
                 @endforeach
             </x-box>

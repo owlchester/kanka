@@ -16,7 +16,6 @@
 
     <x-hero>
         <x-slot name="title">
-            💔
             {!! __('subscriptions/cancelled.title', ['name' => $user->name]) !!}
         </x-slot>
         <x-slot name="subtitle">{{ __('subscriptions/cancelled.subtitle') }}</x-slot>
@@ -24,8 +23,7 @@
 
     <x-grid type="1/1">
         <x-box class="flex flex-col gap-4">
-                <div class="text-xl">
-                    ⏳
+                <div class="text-2xl font-light">
                     {{ __('subscriptions/cancelled.active.title') }}
                 </div>
                 <p>
@@ -33,9 +31,9 @@
     'date' => '<strong>' . $endDate . '</strong>'
 ]) !!}
                 </p>
-            <ul>
+            <ul class="list-disc space-y-1 pl-5">
                 <li>{!! __('subscriptions/cancelled.active.premium' ) !!}</li>
-                <li>{!! __('subscriptions/cancelled.active.discord', ['discord' => '<a href="' . \App\Facades\Domain::toFront('go/discord') . '" class="text-link">Discord</a>'] ) !!}</li>
+                <li>{!! __('subscriptions/cancelled.active.discord', ['discord' => '<a href="' . Domain::toFront('go/discord') . '" class="text-link">Discord</a>'] ) !!}</li>
                 <li>{!! __('subscriptions/cancelled.active.adfree' ) !!}</li>
                 <li>{!! __('subscriptions/cancelled.active.limit' ) !!}</li>
                 <li>{!! __('subscriptions/cancelled.active.more' ) !!}</li>
@@ -43,22 +41,20 @@
         </x-box>
 
         <x-box class="flex flex-col gap-4">
-                <div class="text-xl">
-                    ❌
+                <div class="text-2xl font-light">
                     {{ __('subscriptions/cancelled.next.title') }}
                 </div>
                 <p>{!! __('subscriptions/cancelled.next.helper', [
 ]) !!}</p>
-            <ul>
+            <ul class="list-disc space-y-1 pl-5">
                 <li>{!! __('subscriptions/cancelled.next.premium' ) !!}</li>
-                <li>{!! __('subscriptions/cancelled.next.discord', ['discord' => '<a href="' . \App\Facades\Domain::toFront('go/discord') . '" class="text-link">Discord</a>'] ) !!}</li>
+                <li>{!! __('subscriptions/cancelled.next.discord', ['discord' => '<a href="' . Domain::toFront('go/discord') . '" class="text-link">Discord</a>'] ) !!}</li>
                 <li>{!! __('subscriptions/cancelled.next.data' ) !!}</li>
             </ul>
         </x-box>
 
         <x-box class="flex flex-col gap-4">
-                <div class="text-xl">
-                    💡
+                <div class="text-2xl font-light">
                     {{ __('subscriptions/cancelled.change.title') }}
                 </div>
                 <p>{!! __('subscriptions/cancelled.change.helper', [
@@ -71,14 +67,13 @@
         </x-box>
 
         <x-box class="flex flex-col gap-4">
-            <div class="text-xl">
-                👋
+            <div class="text-2xl font-light">
                 {{ __('subscriptions/cancelled.contact.title') }}
             </div>
             <p>{!! __('subscriptions/cancelled.contact.helper', []) !!}</p>
             <p>
                 {!! __('subscriptions/cancelled.contact.feedback', []) !!}
-                <a href="{{ \App\Facades\Domain::toFront('contact') }}" class="text-link">
+                <a href="{{ Domain::toFront('contact') }}" class="text-link">
                     {{ __('subscriptions/cancelled.contact.send') }}
                 </a>
             </p>

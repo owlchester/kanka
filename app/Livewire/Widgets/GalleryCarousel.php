@@ -20,9 +20,6 @@ class GalleryCarousel extends Component
     public array $images = [];
 
     #[Locked]
-    public bool $readyToLoad = false;
-
-    #[Locked]
     public bool $showName = false;
 
     public function mount(CampaignDashboardWidget $widget, Campaign $campaign): void
@@ -30,12 +27,20 @@ class GalleryCarousel extends Component
         $this->widget = $widget;
         $this->campaign = $campaign;
         $this->showName = $this->widget->conf('show_name') == '1';
+        $this->loadImages();
+    }
+
+    public function placeholder(): string
+    {
+        return <<<'BLADE'
+            <div class="aspect-4/3">
+                <x-icon class="loading"></x-icon>
+            </div>
+        BLADE;
     }
 
     public function loadImages(): void
     {
-        $this->readyToLoad = true;
-
         $folderId = $this->widget->conf('folder_id');
         if (empty($folderId)) {
             return;

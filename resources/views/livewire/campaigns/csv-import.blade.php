@@ -64,7 +64,7 @@
                     </div>
                 @endforeach
 
-                @if ($type->id == config('entities.ids.character'))
+                @if ($type->id == module('character')->id())
                     <div class="flex flex-col gap-1">
                         <div class="flex gap-2 justify-between">
                             <label class="text-xs font-semibold opacity-80">

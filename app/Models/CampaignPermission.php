@@ -84,7 +84,7 @@ class CampaignPermission extends Model
      */
     public function campaignRole(): BelongsTo
     {
-        return $this->belongsTo('App\Models\CampaignRole', 'campaign_role_id', 'id');
+        return $this->belongsTo(CampaignRole::class, 'campaign_role_id', 'id');
     }
 
     /**
@@ -94,7 +94,7 @@ class CampaignPermission extends Model
      */
     public function entity(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Entity', 'entity_id');
+        return $this->belongsTo(Entity::class, 'entity_id');
     }
 
     public function scopeRoleIDs(Builder $query, array $roleIds): Builder

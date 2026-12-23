@@ -20,6 +20,7 @@ use App\Models\Concerns\Sanitizable;
 use App\Models\Relations\CampaignRelations;
 use App\Models\Scopes\CampaignScopes;
 use App\Observers\CampaignObserver;
+use App\Services\SpoilerService;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -146,8 +147,8 @@ class Campaign extends Model
         if (! empty(strip_tags($this->excerpt))) {
             return $this->excerpt();
         }
-        if (! empty(strip_tags($this->entry))) {
-            return strip_tags(mb_substr($this->parsedEntry(), 0, 1000)) . ' ...';
+        if (! empty(strip_tags(SpoilerService::strip((string) $this->entry)))) {
+            return strip_tags(mb_substr(SpoilerService::strip($this->parsedEntry()), 0, 1000)) . ' ...';
         }
 
         return '';

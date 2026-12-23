@@ -6,6 +6,7 @@ use App\Http\Controllers\Search\CampaignController;
 use App\Http\Controllers\Search\CommandController;
 use App\Http\Controllers\Search\FullTextController;
 use App\Http\Controllers\Search\ImageController;
+use App\Http\Controllers\Search\LegacyMentionController;
 use App\Http\Controllers\Search\ListController;
 use App\Http\Controllers\Search\LiveController;
 use App\Http\Controllers\Search\LogController;
@@ -43,6 +44,8 @@ Route::get('/search/{map}/map_groups', [MapGroupController::class, 'index'])->na
 Route::get('/search/type/{entity_type}/templates', [TemplateController::class, 'index'])->name('search.templates');
 
 Route::get('/search/live', [LiveController::class, 'index'])->name('search.live');
+// Legacy mentions for Summernote and TinyMCE editors
+Route::get('/search/legacy-mentions', [LegacyMentionController::class, 'index'])->name('search.legacy-mentions');
 Route::get('/search/recent', [RecentController::class, 'index'])->name('search.recent');
 Route::get('/search/command', [CommandController::class, 'index'])->name('search.command');
 Route::post('/search/log/{entity}', [LogController::class, 'store'])->name('search.log');

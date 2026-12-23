@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Campaign;
 
+use App\Enums\EntityTypeCode;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateModuleName;
 use App\Models\Campaign;
@@ -25,7 +26,7 @@ class ModuleController extends Controller
 
         $entityTypes = $this->entityTypeService
             ->campaign($campaign)
-            ->exclude(config('entities.ids.attribute_template'))
+            ->exclude(EntityTypeCode::AttributeTemplate->id())
             ->withDisabled()
             ->ordered();
 

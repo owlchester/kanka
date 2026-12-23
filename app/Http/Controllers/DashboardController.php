@@ -6,9 +6,11 @@ use App\Enums\Widget;
 use App\Facades\DataLayer;
 use App\Models\Campaign;
 use App\Models\CampaignDashboardWidget;
+use App\Models\Conversation;
 use App\Models\Entity;
 use App\Models\Image;
 use App\Services\DashboardService;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 
 class DashboardController extends Controller
 {
@@ -35,13 +37,21 @@ class DashboardController extends Controller
                 ->positioned()
                 ->get();
 
+        $this->eagerLoadWidgets($widgets, $campaign);
+
         // Images are in the json, not their own column, so we eager load them this way
-        $cardImages = Image::where('campaign_id', $campaign->id)
-            ->whereIn('id', $widgets->pluck('config')->map(fn ($config) => $config['image_uuid'] ?? null)->filter()->unique())
-            ->get()
-            ->keyBy('id');
-        foreach ($widgets as $widget) {
-            $widget->setRelation('cardImage', $cardImages->get($widget->conf('image_uuid')));
+        $imageUuids = $widgets->pluck('config')
+            ->map(fn ($config) => $config['image_uuid'] ?? null)
+            ->filter()
+            ->unique();
+        if ($imageUuids->isNotEmpty()) {
+            $cardImages = Image::where('campaign_id', $campaign->id)
+                ->whereIn('id', $imageUuids)
+                ->get()
+                ->keyBy('id');
+            foreach ($widgets as $widget) {
+                $widget->setRelation('cardImage', $cardImages->get($widget->conf('image_uuid')));
+            }
         }
 
         // A user with campaigns doesn't need this process.
@@ -72,6 +82,81 @@ class DashboardController extends Controller
         ))
             ->with('hasMap', $hasMap)
             ->with('hasCampaignHeader', $hasCampaignHeader);
+    }
+
+    /**
+     * Conditionally eager-load relations per widget type to avoid over-fetching and N+1s.
+     *
+     * @param  EloquentCollection<int, CampaignDashboardWidget>  $widgets
+     */
+    protected function eagerLoadWidgets(EloquentCollection $widgets, Campaign $campaign): void
+    {
+        if ($widgets->isEmpty()) {
+            return;
+        }
+
+        $withEntityType = $widgets->filter(fn (CampaignDashboardWidget $w) => ! empty($w->entity_type_id));
+        if ($withEntityType->isNotEmpty()) {
+            (new EloquentCollection($withEntityType->all()))->loadMissing('entityType');
+        }
+
+        $recentWidgets = $widgets->filter(fn (CampaignDashboardWidget $w) => $w->widget === Widget::Recent);
+        if ($recentWidgets->isNotEmpty()) {
+            (new EloquentCollection($recentWidgets->all()))->loadMissing('tags');
+        }
+
+        $headerWidgets = $widgets->filter(fn (CampaignDashboardWidget $w) => $w->widget === Widget::Header && ! empty($w->target_id));
+        if ($headerWidgets->isNotEmpty()) {
+            (new EloquentCollection($headerWidgets->all()))->loadMissing([
+                'target' => fn ($morph) => $morph->morphWith([
+                    Entity::class => ['entityType:id,code,is_special,icon,campaign_id'],
+                ]),
+            ]);
+        }
+
+        $entityWidgets = $widgets->filter(fn (CampaignDashboardWidget $w) => ! empty($w->entity_id));
+        if ($entityWidgets->isEmpty()) {
+            return;
+        }
+
+        (new EloquentCollection($entityWidgets->all()))->loadMissing([
+            'entity',
+            'entity.image',
+            'entity.entityType',
+            'entity.header',
+            'entity.status',
+            'entity.child' => fn ($child) => $child
+                ->morphWith(CampaignDashboardWidget::previewChildRelations())
+                ->morphWithCount([Conversation::class => ['participants']]),
+        ]);
+
+        $previewEntryWidgets = $entityWidgets->filter(
+            fn (CampaignDashboardWidget $w) => $w->widget === Widget::Preview && $w->conf('full') !== '2'
+        );
+        if ($previewEntryWidgets->isEmpty()) {
+            return;
+        }
+
+        (new EloquentCollection($previewEntryWidgets->all()))->loadMissing([
+            'entity.mentions',
+            'entity.mentions.target',
+            'entity.mentions.target.tags:id,name,slug',
+            'entity.mentions.target.entityType:id,code,is_special,icon,campaign_id',
+        ]);
+
+        if (! $campaign->boosted()) {
+            return;
+        }
+
+        $withAttributes = $previewEntryWidgets->filter(fn (CampaignDashboardWidget $w) => $w->showAttributes());
+        if ($withAttributes->isNotEmpty()) {
+            (new EloquentCollection($withAttributes->all()))->loadMissing('entity.pinnedAttributes');
+        }
+
+        $withRelations = $previewEntryWidgets->filter(fn (CampaignDashboardWidget $w) => $w->showRelations());
+        if ($withRelations->isNotEmpty()) {
+            (new EloquentCollection($withRelations->all()))->loadMissing('entity.pinnedRelations');
+        }
     }
 
     /**

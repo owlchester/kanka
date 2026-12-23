@@ -1,12 +1,13 @@
 <?php
 
+use App\Enums\EntityTypeCode;
 use App\Events\Entities\EntityCreationCompleted;
 use App\Models\Campaign;
 use App\Models\Character;
 use App\Models\Entity;
 use App\Models\EntityType;
-use App\Models\Item;
 use App\Models\Location;
+use App\Models\Map;
 use App\Services\Entity\StandardEntityCreationService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -14,7 +15,6 @@ use Illuminate\Support\Facades\Event;
 
 beforeEach(function () {
     $this->asUser()->withCampaign();
-    config(['entities.ids.whiteboard' => EntityType::where('code', 'whiteboard')->value('id')]);
 });
 
 it('creates and links a child without model observers', function (string $modelClass) {
@@ -119,7 +119,7 @@ it('only backfills supported standard categories including incomplete child poin
     unset($attributes['id']);
     $attributes['type_id'] = $customType->id;
     $customId = DB::table('entities')->insertGetId($attributes);
-    $attributes['type_id'] = config('entities.ids.bookmark');
+    $attributes['type_id'] = EntityTypeCode::Bookmark->id();
     $bookmarkId = DB::table('entities')->insertGetId($attributes);
 
     $migration = require database_path('migrations/2026_10_27_231450_backfill_entity_child_types.php');
@@ -142,14 +142,14 @@ it('does not persist entities when making factory models', function () {
 
 it('preserves factory relationships and callbacks through service creation', function () {
     $location = Location::factory()
-        ->has(Item::factory()->state(['campaign_id' => 1]), 'items')
+        ->has(Map::factory()->state(['campaign_id' => 1]), 'maps')
         ->afterCreating(function (Location $location): void {
             expect($location->entity->fresh()->entity_id)->toBe($location->id);
         })
         ->create(['campaign_id' => 1]);
 
-    expect($location->items)->toHaveCount(1)
-        ->and($location->items->first()->entity->entity_id)->toBe($location->items->first()->id);
+    expect($location->maps)->toHaveCount(1)
+        ->and($location->maps->first()->entity->entity_id)->toBe($location->maps->first()->id);
 });
 
 it('does not create an entity implicitly when saving a child', function () {
@@ -168,7 +168,7 @@ it('rolls back the entity if saving its child fails', function () {
 
     expect(fn () => app(StandardEntityCreationService::class)
         ->campaign(Campaign::findOrFail(1))
-        ->entityType(EntityType::findOrFail(config('entities.ids.character')))
+        ->entityType(EntityType::findOrFail(EntityTypeCode::Character->id()))
         ->create(['name' => 'Failed child'], $child))
         ->toThrow(RuntimeException::class, 'Child save failed');
 

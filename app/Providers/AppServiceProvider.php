@@ -5,18 +5,23 @@ namespace App\Providers;
 use App\Auth\PassportTokenGuard;
 use App\Http\Validators\HashValidator;
 use App\Jobs\Search\MakeSearchable;
+use App\Jobs\Search\RemoveFromSearch;
 use App\Models\User;
 use App\Services\AttributeMentionService;
+use App\Services\Auth\DeviceService;
 use App\Services\BreadcrumbService;
 use App\Services\Caches\AdCacheService;
 use App\Services\Caches\CampaignCacheService;
 use App\Services\Caches\UserCacheService;
+use App\Services\Campaign\EntityTypeRegistry;
 use App\Services\Campaign\Import\ImportIdMapper;
 use App\Services\Campaign\ModuleService;
 use App\Services\DashboardService;
 use App\Services\DomainService;
+use App\Services\Entity\ColumnDefinitionService;
 use App\Services\LimitService;
 use App\Services\Logs\ApiLogService;
+use App\Services\Search\ShardedMeilisearchEngine;
 use App\View\Composers\EntryWorkspaceComposer;
 use Exception;
 use Illuminate\Contracts\Encryption\Encrypter;
@@ -33,9 +38,11 @@ use Laravel\Cashier\Cashier;
 use Laravel\Passport\ClientRepository;
 use Laravel\Passport\Passport;
 use Laravel\Passport\PassportUserProvider;
+use Laravel\Scout\EngineManager;
 use Laravel\Scout\Scout;
 use League\OAuth2\Server\ResourceServer;
 use Livewire\Livewire;
+use Meilisearch\Client as MeilisearchClient;
 use Symfony\Component\Console\Exception\InvalidOptionException;
 use Symfony\Component\Process\Process;
 
@@ -48,8 +55,11 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(AttributeMentionService::class);
         $this->app->scoped(BreadcrumbService::class);
         $this->app->scoped(CampaignCacheService::class);
+        $this->app->scoped(ColumnDefinitionService::class);
         $this->app->scoped(DashboardService::class);
+        $this->app->scoped(DeviceService::class);
         $this->app->scoped(DomainService::class);
+        $this->app->scoped(EntityTypeRegistry::class);
         $this->app->scoped(ImportIdMapper::class);
         $this->app->scoped(LimitService::class);
         $this->app->scoped(ModuleService::class);
@@ -70,6 +80,8 @@ class AppServiceProvider extends ServiceProvider
         Passport::$clientUuids = false;
         Passport::authorizationView('vendor.passport.authorize');
 
+        Auth::viaRequest('null', fn () => null);
+
         // Override Passport's TokenGuard to fix a false positive in 13.7 where
         // personal access tokens are rejected when user ID == client ID.
         Auth::resolved(function ($auth): void {
@@ -89,6 +101,11 @@ class AppServiceProvider extends ServiceProvider
         $this->bootWeb();
         Cashier::useCustomerModel(User::class);
         Scout::makeSearchableUsing(MakeSearchable::class);
+        Scout::removeFromSearchUsing(RemoveFromSearch::class);
+        app(EngineManager::class)->extend('meilisearch', fn () => new ShardedMeilisearchEngine(
+            app(MeilisearchClient::class),
+            config('scout.soft_delete', false),
+        ));
 
         if (config('app.lazy')) {
             Model::preventLazyLoading();

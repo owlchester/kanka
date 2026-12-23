@@ -2,6 +2,7 @@
 
 namespace App\Services\Entity;
 
+use App\Enums\EntityTypeCode;
 use App\Models\EntityType;
 use App\Traits\CampaignAware;
 use App\Traits\UserAware;
@@ -31,11 +32,11 @@ class PopularService
     protected function popularEntityIds(): array
     {
         return [
-            config('entities.ids.character'),
-            config('entities.ids.location'),
-            config('entities.ids.race'),
-            config('entities.ids.item'),
-            config('entities.ids.organisation'),
+            EntityTypeCode::Character->id(),
+            EntityTypeCode::Location->id(),
+            EntityTypeCode::Race->id(),
+            EntityTypeCode::Item->id(),
+            EntityTypeCode::Organisation->id(),
         ];
     }
 }

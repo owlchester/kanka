@@ -15,30 +15,35 @@ class RandomEntity extends Component
     public CampaignDashboardWidget $widget;
 
     #[Locked]
-    public Entity $entity;
+    public ?Entity $entity = null;
 
     #[Locked]
     public Campaign $campaign;
 
     #[Locked]
-    public ?string $customName;
+    public ?string $customName = null;
 
     #[Locked]
-    public string $specificPreview;
+    public string $specificPreview = '';
 
-    #[Locked]
-    public bool $readyToLoad = false;
-
-    public function mount(CampaignDashboardWidget $widget, Campaign $campaign)
+    public function mount(CampaignDashboardWidget $widget, Campaign $campaign): void
     {
         $this->widget = $widget;
         $this->campaign = $campaign;
+        $this->loadEntity();
+    }
+
+    public function placeholder(): string
+    {
+        return <<<'BLADE'
+            <div>
+                <x-icon class="loading"></x-icon>
+            </div>
+        BLADE;
     }
 
     public function loadEntity(): void
     {
-        $this->readyToLoad = true;
-
         $entity = $this->widget->randomEntity();
         if (! $entity) {
             return;

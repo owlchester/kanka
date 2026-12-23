@@ -24,7 +24,7 @@ trait HasMentions
      */
     public function mentions(): HasMany
     {
-        return $this->hasMany('App\Models\EntityMention', 'entity_id', 'id');
+        return $this->hasMany(EntityMention::class, 'entity_id', 'id');
     }
 
     /**
@@ -34,7 +34,7 @@ trait HasMentions
      */
     public function imageMentions(): HasMany
     {
-        return $this->hasMany('App\Models\ImageMention', 'entity_id', 'id');
+        return $this->hasMany(ImageMention::class, 'entity_id', 'id');
     }
 
     /**
@@ -44,7 +44,7 @@ trait HasMentions
      */
     public function targetMentions(): HasMany
     {
-        return $this->hasMany('App\Models\EntityMention', 'target_id', 'id');
+        return $this->hasMany(EntityMention::class, 'target_id', 'id');
     }
 
     /**

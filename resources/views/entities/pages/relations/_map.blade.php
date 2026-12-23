@@ -9,13 +9,23 @@ $options = [
     'mentions' => __('entities/relations.options.mentions'),
 ];
 
-$pageUrl = isset($isPost) ? '' : route('entities.relations.index', [$campaign, $entity, 'mode' => 'map', 'option' => $option]);
+$isEmbedded = $isPost ?? false;
+$initialMode = ($mode ?? 'map') === 'kinship' ? 'kinship' : 'map';
+$initialActive = $isEmbedded || ($mode ?? 'map') !== 'table';
+$pageUrl = $isEmbedded ? '' : route('entities.relations.index', [$campaign, $entity, 'mode' => $initialMode, 'option' => $option]);
 
 ?>
 @if(!$campaign->boosted())
     <x-premium-cta :campaign="$campaign">
-        <p>{{ __('entities/relations.call-to-action') }}</p>
+        <p data-upsell-copy="map" @if ($initialMode === 'kinship') hidden @endif>{{ __('entities/relations.call-to-action') }}</p>
+        <p data-upsell-copy="kinship" @if ($initialMode !== 'kinship') hidden @endif>{{ __('entities/relations.call-to-action-kinship') }}</p>
     </x-premium-cta>
+    @if (!$isEmbedded)
+        @section('scripts')
+            @parent
+            @vite('resources/js/relations.js')
+        @endsection
+    @endif
     <?php return ?>
 @endif
 
@@ -24,9 +34,11 @@ $pageUrl = isset($isPost) ? '' : route('entities.relations.index', [$campaign, $
         url="{{ route('entities.relations_map', [$campaign, $entity, 'option' => $option]) }}"
         page-url="{{ $pageUrl }}"
         empty-label="{{ __('entities/relations.empty') }}"
+        mode="{{ $initialMode }}"
+        :active="@js($initialActive)"
         :option="@js($option ?? '')"
         :labels="@js($options)"
-        :embedded="@js($isPost ?? false)"
+        :embedded="@js($isEmbedded)"
     ></relations-map>
 </div>
 

@@ -2,6 +2,7 @@
 
 namespace App\Services\Entity;
 
+use App\Enums\EntityTypeCode;
 use App\Models\EntityType;
 use App\Models\User;
 use App\Traits\CampaignAware;
@@ -151,7 +152,7 @@ class RecoverySetupService
         ];
 
         // Modules
-        $modules = config('entities.ids');
+        $modules = EntityTypeCode::ids();
         foreach ($modules as $name => $id) {
             $moduleName = __('entities.' . $name);
             if ($this->campaign->superboosted() && $this->campaign->hasModuleName($id)) {

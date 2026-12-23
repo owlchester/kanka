@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Search;
 
 use App\Http\Controllers\Controller;
 use App\Models\GameSystem;
+use App\Services\Search\DropdownPaginator;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -16,34 +17,47 @@ class GameSystemSearchController extends Controller
      */
     public function index(): JsonResponse
     {
-        /** @var GameSystem[] $systems */
-        $systems = GameSystem::where('name', 'like', '%' . request()->get('q') . '%')
+        $request = request();
+        $query = GameSystem::where('name', 'like', '%' . $request->get('q') . '%')
             ->withCount('campaignSystem')
             ->orderBy('campaign_system_count', 'desc')
             ->orderBy('name', 'asc')
-            ->limit(20)
-            ->get();
+            ->orderBy('id', 'asc');
 
-        foreach ($systems as $system) {
-            $format = [
+        $payload = DropdownPaginator::execute(
+            $query,
+            $request,
+            fn (GameSystem $system): array => [
                 'id' => $system->id,
                 'text' => $system->name,
-            ];
+            ],
+            legacyLimit: 20,
+            perPage: 20
+        );
 
-            $formatted[] = $format;
-        }
+        $page = DropdownPaginator::requestedPage($request);
 
         // Add Other if it's empty
-        if (empty($formatted)) {
+        if ($page === null && empty($payload)) {
             $other = GameSystem::where('name', 'Other')->first();
-            $formatted[] = [
-                'id' => $other->id,
-                'text' => __('sidebar.other'),
-            ];
+            if ($other) {
+                $payload[] = [
+                    'id' => $other->id,
+                    'text' => __('sidebar.other'),
+                ];
+            }
+        } elseif ($page === 1 && empty($payload['results'])) {
+            $other = GameSystem::where('name', 'Other')->first();
+            if ($other) {
+                $payload['results'] = [[
+                    'id' => $other->id,
+                    'text' => __('sidebar.other'),
+                ]];
+                $payload['pagination']['total'] = 1;
+                $payload['pagination']['more'] = false;
+            }
         }
 
-        return response()->json(
-            $formatted
-        );
+        return response()->json($payload);
     }
 }

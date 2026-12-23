@@ -1,5 +1,5 @@
 @php
-    $canSwitchWorlds = auth()->check() && !\App\Facades\Identity::isImpersonating();
+    $canSwitchWorlds = auth()->check() && !Identity::isImpersonating();
 @endphp
 <section class="sidebar-campaign relative h-36 flex-none overflow-hidden flex items-end">
     <div class="hidden md:flex absolute top-2 right-2 items-center gap-1 z-10">

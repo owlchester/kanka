@@ -63,7 +63,6 @@
 @endif
 @section('modals')
     @parent
-    @include('layouts.datagrid.delete-forms', ['models' => Datagrid::deleteForms()])
 
     @include('partials.helper-modal', [
         'id' => 'webhooks-help',

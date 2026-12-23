@@ -7,6 +7,10 @@
 ])
 
 @section('content')
+    <x-hero>
+        <x-slot name="title">{{ __('settings.account.title') }}</x-slot>
+        <x-slot name="subtitle">{{ __('settings/account.subtitle') }}</x-slot>
+    </x-hero>
 
     <x-box class="mb-12 rounded-2xl">
         <x-slot name="title">

@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\CampaignVisibility;
+use App\Enums\EntityTypeCode;
 use App\Http\Middleware\ReplicationSwitcher;
 use App\Models\Campaign;
 use App\Models\Character;
@@ -10,7 +11,7 @@ use Illuminate\Support\Facades\Auth;
 it('renders account navigation without adding an extra world breadcrumb', function () {
     $this->asUser()->withCampaign();
     $campaign = Campaign::firstOrFail();
-    $entityType = EntityType::findOrFail(config('entities.ids.character'));
+    $entityType = EntityType::findOrFail(EntityTypeCode::Character->id());
 
     $this->get(route('entities.index', [1, $entityType]))
         ->assertSuccessful()
@@ -32,7 +33,7 @@ it('offers guest authentication without exposing account or creation controls', 
     Auth::forgetGuards();
     Auth::shouldUse('web');
     $this->withoutMiddleware(ReplicationSwitcher::class);
-    $entityType = EntityType::findOrFail(config('entities.ids.character'));
+    $entityType = EntityType::findOrFail(EntityTypeCode::Character->id());
 
     $response = $this->get(route('entities.index', [1, $entityType]));
 
@@ -61,7 +62,7 @@ it('provides profile settings and documentation links in account navigation', fu
 
 it('returns the saved name filter and mobile list labels', function () {
     $this->asUser()->withCampaign();
-    $entityType = EntityType::findOrFail(config('entities.ids.character'));
+    $entityType = EntityType::findOrFail(EntityTypeCode::Character->id());
     $character = Character::factory()->create(['campaign_id' => 1, 'name' => 'Mira']);
 
     $this->getJson(route('entities.index-api', [1, $entityType, 'name' => 'Mira', '_clean' => 1]))
@@ -87,7 +88,7 @@ it('keeps events and posts available through the quick creator', function () {
     $this->get(route('entity-creator.selection', $campaign))
         ->assertSuccessful()
         ->assertSee('data-dialog-back', false)
-        ->assertSee(route('entity-creator.form', [$campaign, config('entities.ids.event')]), false)
+        ->assertSee(route('entity-creator.form', [$campaign, EntityTypeCode::Event->id()]), false)
         ->assertSee('data-entity-type="post"', false)
         ->assertSee(route('entity-creator.post', $campaign), false);
 });
@@ -96,7 +97,7 @@ it('offers a mobile back action from a quick creation form to the type chooser',
     $this->asUser()->withCampaign();
     $campaign = Campaign::firstOrFail();
 
-    $this->get(route('entity-creator.form', [$campaign, config('entities.ids.character')]))
+    $this->get(route('entity-creator.form', [$campaign, EntityTypeCode::Character->id()]))
         ->assertSuccessful()
         ->assertSee('data-toggle="entity-creator" data-url="' . route('entity-creator.selection', $campaign) . '"', false)
         ->assertSee(__('crud.actions.back'));
@@ -104,7 +105,7 @@ it('offers a mobile back action from a quick creation form to the type chooser',
 
 it('offers sorting in the filter sheet without losing entity specific sort preferences', function () {
     $this->asUser()->withCampaign();
-    $entityType = EntityType::findOrFail(config('entities.ids.character'));
+    $entityType = EntityType::findOrFail(EntityTypeCode::Character->id());
 
     $this->getJson(route('entities.index-api', [1, $entityType, 'order' => 'title', 'desc' => 1]))
         ->assertSuccessful()

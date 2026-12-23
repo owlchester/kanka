@@ -16,5 +16,4 @@
 @section('modals')
     @parent
     <x-dialog id="edit-dialog" :loading="true" />
-    @include('layouts.datagrid.delete-forms', ['models' => Datagrid::deleteForms(), 'params' => []])
 @endsection

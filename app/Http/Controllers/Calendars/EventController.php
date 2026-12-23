@@ -59,7 +59,6 @@ class EventController extends Controller
         }
 
         $this->rows = $rows
-        // @phpstan-ignore-next-line
             ->with(['calendar',
                 'calendar.entity' => fn ($sub) => $sub->grid(),
                 'remindable' => function (MorphTo $morphTo) {

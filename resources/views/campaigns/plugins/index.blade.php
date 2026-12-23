@@ -49,7 +49,6 @@
 
 @section('modals')
     @parent
-    @include('layouts.datagrid.delete-forms', ['models' => Datagrid::deleteForms()])
 
     <x-dialog id="plugin-update" :loading="true"></x-dialog>
 @endsection

@@ -9,6 +9,7 @@ use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use PragmaRX\Google2FA\Google2FA;
 
 class PasswordSecurity extends Model
@@ -22,6 +23,26 @@ class PasswordSecurity extends Model
         'google2fa_enable',
         'google2fa_secret',
     ];
+
+    public static function twoFactorCacheKey(int $userId): string
+    {
+        return 'user_2fa_enabled:' . $userId;
+    }
+
+    protected static function booted(): void
+    {
+        static::saved(function (self $model): void {
+            if ($model->user_id) {
+                Cache::forget(static::twoFactorCacheKey((int) $model->user_id));
+            }
+        });
+
+        static::deleted(function (self $model): void {
+            if ($model->user_id) {
+                Cache::forget(static::twoFactorCacheKey((int) $model->user_id));
+            }
+        });
+    }
 
     /**
      * Generates the QR code for 2FA

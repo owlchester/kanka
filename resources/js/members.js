@@ -1,4 +1,5 @@
 import TomSelect from 'tom-select';
+import { createRemotePagination } from './components/tomSelectPagination.js';
 
 window.onEvent(function () {
     initFormMembersSelect();
@@ -10,13 +11,16 @@ const initFormMembersSelect = () => {
             return;
         }
 
-        const plugins = ['remove_button'];
+        const plugins = ['remove_button', 'no_backspace_delete'];
         if (form.dataset.allowClear === 'true') {
             plugins.push('clear_button');
         }
 
-        new TomSelect(form, {
+        const pagination = createRemotePagination(form.dataset.url, { minQueryLength: 2 });
+        const ts = new TomSelect(form, {
             plugins,
+            maxOptions: pagination.maxOptions,
+            score: pagination.score,
             placeholder: form.dataset.placeholder || '',
             allowEmptyOption: true,
             loadThrottle: 500,
@@ -28,21 +32,14 @@ const initFormMembersSelect = () => {
             labelField: 'text',
             searchField: 'text',
             create: false,
-            load: function (query, callback) {
-                if (query.length < 2) { callback(); return; }
-                fetch(form.dataset.url + '?q=' + encodeURIComponent(query.trim()), {
-                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
-                })
-                    .then(r => r.json())
-                    .then(data => callback(data))
-                    .catch(() => callback());
-            },
+            load: pagination.load,
             render: {
                 item: function (data, escape) {
                     return '<div>' + escape(data.text) + '</div>';
                 },
             },
         });
+        pagination.attach(ts);
     });
 };
 

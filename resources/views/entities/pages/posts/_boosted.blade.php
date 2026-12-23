@@ -5,7 +5,7 @@
             {!! __('settings/premium.actions.unlock', ['campaign' => $campaign->name]) !!}
         </a>
     @else
-        <a href="{{ \App\Facades\Domain::toFront('premium')  }}" class="text-link">
+        <a href="{{ Domain::toFront('premium')  }}" class="text-link">
             {!! __('callouts.premium.learn-more') !!}
         </a>
     @endif

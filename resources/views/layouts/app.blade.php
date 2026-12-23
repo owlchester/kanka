@@ -6,7 +6,7 @@
 $seoTitle = isset($seoTitle) ? $seoTitle : (isset($title) ? $title : null);
 $showSidebar = (!empty($sidebar) && $sidebar === 'settings') || !empty($campaign);
 $sidebarCollapsed = Cookie::get('toggleState') === 'collapsed';
-$cleanCanonical = \Illuminate\Support\Str::before(request()->fullUrl(), '%3');
+$cleanCanonical = Domain::canonicalUrl(request(), $campaign ?? null);
 $themeOverride = request()->get('_theme');
 if (!empty($themeOverride) && in_array($themeOverride, ['dark', 'midnight', 'base'])) {
     $specificTheme = ($themeOverride === 'base') ? 'light' : $themeOverride;
@@ -26,14 +26,17 @@ if (!empty($themeOverride) && in_array($themeOverride, ['dark', 'midnight', 'bas
 ?><!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" class="scroll-pt-16 overflow-auto">
 <head>
-@include('layouts.tracking.tracking')
+@includeWhen(!Domain::isCustom(), 'layouts.tracking.tracking')
     <meta charset="utf-8">
     <title>{!! $seoTitle !!}</title>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta content='width=device-width, initial-scale=1, maximum-scale=5' name='viewport'>
     <meta property="og:title" content="{!! $seoTitle !!}" />
-    <meta property="og:site_name" content="{{ config('app.site_name') }}" />
+    <meta property="og:site_name" content="{{ Domain::isCustom() && !empty($campaign) ? $campaign->name : config('app.site_name') }}" />
     <link rel="canonical" href="{{ $cleanCanonical }}" />
+    @if (!empty($campaign) && $campaign->isUnlisted())
+        <meta name="robots" content="noindex, nofollow" />
+    @endif
 
 
     @yield('og')
@@ -45,13 +48,15 @@ if (!empty($themeOverride) && in_array($themeOverride, ['dark', 'midnight', 'bas
     <link rel="preconnect" href="https://images.kanka.io" crossorigin>
     <link rel="preconnect" href="https://th.kanka.io" crossorigin>
     <link rel="dns-prefetch" href="//cdnjs.cloudflare.com">
-    <link rel="dns-prefetch" href="//www.googletagmanager.com">
+    @if (!Domain::isCustom())
+        <link rel="dns-prefetch" href="//www.googletagmanager.com">
+    @endif
     @vite([
         'resources/css/vendor.css',
         'resources/css/app.css',
     ])
-    @includeWhen(!config('fontawesome.kit'), 'layouts.styles.fontawesome')
-    @includeWhen (config('ads.nitro.enabled'), 'ads.nitro.styles')
+    @includeWhen(config('fontawesome.pro_url') || !config('fontawesome.kit'), 'layouts.styles.fontawesome')
+    @includeWhen(config('ads.nitro.enabled') && !Domain::isCustom(), 'ads.nitro.styles')
     @yield('styles')
     @include('layouts._theme_css')
 
@@ -59,7 +64,7 @@ if (!empty($themeOverride) && in_array($themeOverride, ['dark', 'midnight', 'bas
     @livewireStyles
 </head>
 {{-- Hide the sidebar if the there is no current campaign --}}
-<body class=" @if(\App\Facades\DataLayer::groupB())ab-testing-second @else ab-testing-first @endif
+<body class=" @if(DataLayer::groupB())ab-testing-second @else ab-testing-first @endif
 @if(!empty($campaign)) has-mobile-navigation @endif
 @if(isset($entity)){{ $entity->bodyClasses() }}@endif
 @if(isset($dashboard))dashboard-{{ $dashboard->id }}@endif @if(isset($bodyClass)){{ $bodyClass }}@endif @if (!empty($campaign) && auth()->check() && auth()->user()->can('admin', $campaign)) is-admin @endif @guest is-guest @endif @if(!app()->isProduction()) env-{{ app()->environment() }} @endif @if($showSidebar) has-sidebar @endif @if(!$showSidebar || $sidebarCollapsed) sidebar-collapse @endif antialiased" data-theme="{{ $specificTheme }}" @if (!empty($campaign)) data-user-member="{{ auth()->check() && auth()->user()->can('member', $campaign) ? 1 : 0 }}" @endif >
@@ -120,11 +125,19 @@ if (!empty($themeOverride) && in_array($themeOverride, ['dark', 'midnight', 'bas
 
     <div class="toast-container fixed overflow-y-auto overflow-x-hidden bottom-4 right-4 max-h-full flex flex-col gap-2 z-1001"></div>
 
-    @includeWhen(config('fontawesome.kit'), 'layouts.scripts.fontawesome')
+    @includeWhen(!config('fontawesome.pro_url') && config('fontawesome.kit'), 'layouts.scripts.fontawesome')
+    <script>
+        window.kankaDropdownI18n = {{ \Illuminate\Support\Js::from([
+            'load_more' => __('search.dropdown.load_more'),
+            'loading_more' => __('search.dropdown.loading_more'),
+            'refine_hint' => __('search.dropdown.refine_hint'),
+            'showing_of' => __('search.dropdown.showing_of'),
+        ]) }};
+    </script>
     @vite('resources/js/app.js')
     @yield('scripts')
 
-@includeWhen(config('tracking.consent'), 'partials.cookieconsent')
+@includeWhen(config('tracking.consent') && !Domain::isCustom(), 'partials.cookieconsent')
 @include('ads.anchor')
 @livewireScripts
 </body>

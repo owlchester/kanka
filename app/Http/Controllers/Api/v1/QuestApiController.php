@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\v1;
 
+use App\Enums\EntityTypeCode;
 use App\Http\Requests\StoreQuest;
 use App\Http\Resources\QuestResource;
 use App\Models\Campaign;
@@ -23,7 +24,7 @@ class QuestApiController extends MiscApiController
 
     public function store(StoreQuest $request, Campaign $campaign): QuestResource
     {
-        return new QuestResource($this->storeModel($request, $campaign, config('entities.ids.quest')));
+        return new QuestResource($this->storeModel($request, $campaign, EntityTypeCode::Quest->id()));
     }
 
     public function update(StoreQuest $request, Campaign $campaign, Quest $quest): QuestResource

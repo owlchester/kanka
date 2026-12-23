@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\v1;
 
+use App\Enums\EntityTypeCode;
 use App\Http\Requests\StoreRace;
 use App\Http\Resources\RaceResource;
 use App\Models\Campaign;
@@ -23,7 +24,7 @@ class RaceApiController extends MiscApiController
 
     public function store(StoreRace $request, Campaign $campaign): RaceResource
     {
-        return new RaceResource($this->storeModel($request, $campaign, config('entities.ids.race')));
+        return new RaceResource($this->storeModel($request, $campaign, EntityTypeCode::Race->id()));
     }
 
     public function update(StoreRace $request, Campaign $campaign, Race $race): RaceResource

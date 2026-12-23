@@ -31,7 +31,7 @@ $traits = $entity->child->personality;
                     @foreach ($traits as $trait)
                         <p class="entity-trait-{{ \Illuminate\Support\Str::slug($trait->name) }}" data-word-count="{{ $trait->words }}">
                             <b>{{ $trait->name }}</b><br />
-                            {!! nl2br(\App\Facades\Mentions::mapAny($trait, 'entry')) !!}
+                            {!! nl2br(Mentions::mapAny($trait, 'entry')) !!}
                         </p>
                     @endforeach
                 </div>

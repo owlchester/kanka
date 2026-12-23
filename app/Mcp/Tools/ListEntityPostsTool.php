@@ -17,7 +17,7 @@ use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
-#[Description('Lists visible posts on an entity. Hidden posts and their counts are not disclosed.')]
+#[Description('Lists visible posts on an entity with short previews. Hidden posts and their counts are not disclosed. Use get_entity_post to read a post in full.')]
 #[IsReadOnly]
 #[IsIdempotent]
 class ListEntityPostsTool extends Tool

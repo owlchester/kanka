@@ -80,15 +80,14 @@ class CampaignController extends Controller
         }
 
         $data = $request->all();
-        // Missing sidebar config? Because we shouldn't have used the same array...
-        if (! empty($campaign->ui_settings['sidebar'])) {
-            $data['ui_settings']['sidebar'] = $campaign->ui_settings['sidebar'];
-        }
-        // Also, let's unset ui_settings that are set to true
-        foreach ($data['ui_settings'] as $key => $value) {
-            if ($value === '0') {
-                unset($data['ui_settings'][$key]);
+        if (isset($data['ui_settings']) && is_array($data['ui_settings'])) {
+            $uiSettings = array_replace($campaign->ui_settings ?? [], $data['ui_settings']);
+            foreach ($data['ui_settings'] as $key => $value) {
+                if ($value === '0') {
+                    unset($uiSettings[$key]);
+                }
             }
+            $data['ui_settings'] = $uiSettings;
         }
         // Same mumbo jumbo for module settings...
         if (! empty($campaign->settings['modules'])) {

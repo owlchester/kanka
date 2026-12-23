@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EntityTypeCode;
 use App\Enums\OrganisationMemberPin;
 use App\Enums\OrganisationMemberStatus;
 use App\Models\CampaignPermission;
@@ -104,7 +105,7 @@ it('does not expose membership privacy controls to non-admins', function () {
     CampaignPermission::create([
         'campaign_id' => 1,
         'campaign_role_id' => 3,
-        'entity_type_id' => config('entities.ids.character'),
+        'entity_type_id' => EntityTypeCode::Character->id(),
         'action' => CampaignPermission::ACTION_ADD,
         'access' => true,
     ]);

@@ -133,14 +133,14 @@ class PermissionService
     {
         $this->loadPermissions();
 
-        return $this->entityIds;
+        return array_values($this->entityIds);
     }
 
     public function allowedEntityTypes(): array
     {
         $this->loadPermissions();
 
-        return $this->entityTypesIds;
+        return array_values($this->entityTypesIds);
     }
 
     public function createTemporaryTable(): self
@@ -148,9 +148,14 @@ class PermissionService
         if ($this->tempPermissionFilled) {
             return $this;
         }
+        if ($this->entityIds === [] && ! $this->tempPermissionCreated) {
+            $this->tempPermissionFilled = true;
+
+            return $this;
+        }
         if (! $this->tempPermissionCreated) {
             Schema::create('tmp_permissions', function (Blueprint $table) {
-                $table->unsignedInteger('id');
+                $table->unsignedInteger('id')->primary();
                 $table->temporary();
             });
             $this->tempPermissionCreated = true;
@@ -160,7 +165,7 @@ class PermissionService
         }
         $batch = [];
         foreach ($this->entityIds as $id) {
-            $batch[] = $id;
+            $batch[] = (int) $id;
             if (count($batch) > 900) {
                 DB::statement('INSERT INTO tmp_permissions (id) VALUES (' . implode(') ,(', $batch) . ')');
                 $batch = [];
@@ -169,10 +174,6 @@ class PermissionService
         if (count($batch) > 0) {
             DB::statement('INSERT INTO tmp_permissions (id) VALUES (' . implode(') ,(', $batch) . ')');
         }
-        //        dump(in_array(329259, $batch));
-        //        $wa = DB::table('tmp_permissions')
-        //            ->where('id', 329259)->get();
-        //        dd($wa);
         $this->tempPermissionFilled = true;
         $this->tune('Temp table filled');
 
@@ -183,7 +184,7 @@ class PermissionService
     {
         $this->loadPermissions();
 
-        return $this->deniedIds;
+        return array_values($this->deniedIds);
     }
 
     protected function allowedPostIDs(): array
@@ -200,7 +201,7 @@ class PermissionService
     {
         $this->loadPermissions();
 
-        return in_array($this->entityType, $this->entityTypesIds);
+        return isset($this->entityTypesIds[$this->entityType]);
     }
 
     /**
@@ -209,7 +210,7 @@ class PermissionService
     public function grant(Entity $entity): self
     {
         $this->granted = true;
-        $this->entityIds[] = $entity->id;
+        $this->entityIds[$entity->id] = $entity->id;
         $this->tempPermissionFilled = false;
 
         return $this;
@@ -413,15 +414,13 @@ class PermissionService
         }
 
         if (empty($permission->entity_id)) {
-            if (! in_array($permission->entity_type_id, $this->entityTypesIds)) {
-                $this->entityTypesIds[] = $permission->entity_type_id;
-            }
-        } elseif ($permission->access && ! in_array($permission->entity_id, $this->entityIds)) {
+            $this->entityTypesIds[$permission->entity_type_id] = $permission->entity_type_id;
+        } elseif ($permission->access) {
             // This permission targets an entity directly
-            $this->entityIds[] = $permission->entity_id;
-        } elseif (! $permission->access && ! in_array($permission->entity_id, $this->deniedIds)) {
+            $this->entityIds[$permission->entity_id] = $permission->entity_id;
+        } else {
             // This permission targets an entity directly
-            $this->deniedIds[] = $permission->entity_id;
+            $this->deniedIds[$permission->entity_id] = $permission->entity_id;
         }
     }
 
@@ -455,20 +454,14 @@ class PermissionService
         // If the permission set is negative, we need to add it to the denied ones too, in case a role of
         // the user has access to this entity.
         if ($permission->access) {
-            if (! in_array($permission->entity_id, $this->entityIds)) {
-                $this->entityIds[] = $permission->entity_id;
-            }
+            $this->entityIds[$permission->entity_id] = $permission->entity_id;
             // If the user was denied through a role but has access through a direct permissions, still allow them
-            if (($key = array_search($permission->entity_id, $this->deniedIds)) !== false) {
-                unset($this->deniedIds[$key]);
-            }
+            unset($this->deniedIds[$permission->entity_id]);
 
             return;
         }
 
-        if (! in_array($permission->entity_id, $this->deniedIds)) {
-            $this->deniedIds[] = $permission->entity_id;
-        }
+        $this->deniedIds[$permission->entity_id] = $permission->entity_id;
     }
 
     protected function tune(string $log): void

@@ -8,7 +8,7 @@ $hasOthers = false;
         <x-icon class="fa-regular fa-caret-down" />
     </a>
     <div class="dropdown-menu hidden" role="menu">
-        @foreach (\App\Facades\Datagrid::bulks() as $bulk)
+        @foreach (Datagrid::bulks() as $bulk)
             @if ($bulk === \App\Renderers\Layouts\Layout::ACTION_EDIT)
                 <x-dropdowns.item link="#" css="datagrid-bulk" :data="['action' => 'edit']" icon="pencil">
                     {{ __('crud.bulk.actions.modify') }}

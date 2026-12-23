@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Entity\Abilities;
 
+use App\Enums\EntityTypeCode;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ReorderAbility;
 use App\Models\Campaign;
@@ -29,7 +30,7 @@ class ReorderController extends Controller
             ->leftJoin('entities as ae', function (JoinClause $join) {
                 $join
                     ->on('ae.entity_id', '=', 'a.id')
-                    ->where('ae.type_id', '=', config('entities.ids.ability'));
+                    ->where('ae.type_id', '=', EntityTypeCode::Ability->id());
             })
             ->defaultOrder()
             ->get();

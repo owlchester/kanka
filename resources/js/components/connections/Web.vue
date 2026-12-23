@@ -88,6 +88,7 @@
 import { ref, onMounted, onBeforeUnmount} from 'vue';
 import tippy, { Instance, ReferenceElement } from 'tippy.js'
 import { cssVariable } from '../../utility/colours';
+import { renderIconDataUrl } from '../../utility/iconCanvas';
 
 
 const props = defineProps<{
@@ -114,6 +115,9 @@ const urls = ref(null)
 
 onMounted(async () => {
     await initCytoscape()
+    if (document.fonts?.ready) {
+        await document.fonts.ready
+    }
     await loadData()
     await addToCy()
     ready.value = true
@@ -137,12 +141,12 @@ onBeforeUnmount(() => {
     document.removeEventListener('submit', handleDialogFormSubmit, true)
 })
 
-const parseData = (data) => {
+const parseData = async (data) => {
     parsing.value = true
 
-    Object.values(data.entities).forEach((entity: any) => {
-        addEntity(entity)
-    });
+    for (const entity of Object.values(data.entities) as any[]) {
+        await addEntity(entity)
+    }
     data.nodes.forEach((node: any) => {
         addNode(node)
     })
@@ -152,7 +156,7 @@ const parseData = (data) => {
     parsing.value = false
 }
 
-const addEntity = (entity) => {
+const addEntity = async (entity) => {
     // Already loaded entity
     if (elements.value.find(e => e.data.id == entity.id)) {
         return;
@@ -163,14 +167,14 @@ const addEntity = (entity) => {
         data: {
             id: entity.id,
             name: entity.name,
-            image: entity.image,
+            image: entity.image || await renderIconDataUrl(entity.icon || 'fa-regular fa-cube'),
             link: entity.link,
             tooltip: entity.tooltip,
         }
     };
     elements.value.push(element);
 
-    if (ready.value && cy.value) {
+    if (ready.value && cy.value && !parsing.value) {
         cy.value.add(element);
     }
 }
@@ -276,7 +280,7 @@ const loadData = async () => {
     loading.value = false;
 
     const data = res.data;
-    parseData(data);
+    await parseData(data);
 
 }
 const addToCy = async () => {
@@ -459,42 +463,23 @@ const handleDialogFormSubmit = async (event: SubmitEvent) => {
             },
         })
 
-        if (response.data.created) {
-            handleRelationCreate(response.data)
-        } else {
-            handleRelationUpdate(response.data)
-        }
+        window.closeDialog?.('primary-dialog')
 
-        if (window.closeDialog) {
-            window.closeDialog('primary-dialog')
+        // The response describes one edge. Mirroring can add, split or merge edges.
+        if (formData.getAll('targets[]').length > 1 || formData.getAll('two_way').includes('1') || formData.has('unmirror')) {
+            await reloadData()
+        } else if (response.data.created) {
+            await handleRelationCreate(response.data)
+        } else {
+            await handleRelationUpdate(response.data)
         }
     } catch (error) {
         if (error.response && error.response.status === 422 && error.response.data?.errors) {
-            showDialogErrors(form, error.response.data.errors)
+            window.formErrorHandler(error.response, form)
         } else {
             console.error(error)
         }
     }
-}
-
-const showDialogErrors = (form: HTMLFormElement, errors: Record<string, string[]>) => {
-    const article = form.closest('article')
-    if (!article) return
-
-    // Remove any previous error alert
-    article.querySelector('.alert.alert-error.js-web-errors')?.remove()
-
-    const messages = Object.values(errors).flat()
-    const alert = document.createElement('div')
-    alert.className = 'alert alert-error border-0 rounded-lg p-4 flex shadow-xs gap-2 items-center js-web-errors'
-    const list = document.createElement('ul')
-    messages.forEach((msg) => {
-        const li = document.createElement('li')
-        li.textContent = msg
-        list.appendChild(li)
-    })
-    alert.appendChild(list)
-    article.prepend(alert)
 }
 
 const handleRelationUpdate = async (data) => {
@@ -511,15 +496,15 @@ const handleRelationUpdate = async (data) => {
 
     if (data.deleted) {
         edge.remove();
+        return;
     }
 
-    // Reuse your existing logic for width
     const width = getWidthFromAttitude(data.attitude ?? 0)
 
     // Cytoscape edges are immutable (source/target), so if the target changes, we need to re-create the edge
     if (edge.data().target != data.target.id) {
         // Maybe import the new entity
-        addEntity(data.target);
+        await addEntity(data.target);
         await finishDrawing();
 
         const newEdge = {
@@ -548,7 +533,7 @@ const handleRelationCreate = async (data) => {
     if (!cy.value || !data) return
 
     // Add both source and target entities (they may already exist)
-    addEntity(data.target);
+    await addEntity(data.target);
     if (data.source) {
         const sourceNode = cy.value.getElementById(data.source);
         if (sourceNode.length === 0) {
@@ -595,7 +580,6 @@ const reloadData = async () => {
         }
     });
     runLayout();
-    addListeners();
     await finishDrawing();
 }
 

@@ -36,8 +36,12 @@ class RelationController extends Controller
     {
         $this->campaign($campaign)->authEntityView($entity);
 
+        $supportsKinship = $entity->isCharacter() || $entity->isFamily();
         $mode = request()->get('mode', null);
-        if (! in_array($mode, ['map', 'table'])) {
+        if (! in_array($mode, ['map', 'table', 'kinship'])) {
+            $mode = null;
+        }
+        if ($mode === 'kinship' && ! $supportsKinship) {
             $mode = null;
         }
 
@@ -51,7 +55,7 @@ class RelationController extends Controller
         $rows = $connections = $connectionService = [];
         // @phpstan-ignore-next-line
         $defaultToTable = ! $campaign->boosted() || ($campaign->boosted() && $campaign->defaultToConnection());
-        if ($mode == 'table' || (empty($mode) && $defaultToTable)) {
+        if ($mode === 'table' || (empty($mode) && $defaultToTable)) {
             $mode = 'table';
 
             Datagrid::layout(\App\Renderers\Layouts\Entity\Relation::class)
@@ -73,10 +77,23 @@ class RelationController extends Controller
                 ->connections();
 
             $connectionService = $this->connectionService;
+
+            if (request()->boolean('partial')) {
+                return view('entities.pages.relations._tables', compact(
+                    'campaign',
+                    'entity',
+                    'rows',
+                    'mode',
+                    'connections',
+                    'connectionService',
+                ));
+            }
+        } else {
+            $mode = $mode ?: 'map';
         }
         // @phpstan-ignore-next-line
         $defaultToMap = ! $campaign->boosted() || ($campaign->boosted() && $campaign->defaultToConnectionMode());
-        if ($mode != 'table' && empty($option) && $defaultToMap) {
+        if ($mode === 'map' && empty($option) && $defaultToMap) {
             if ($campaign->defaultToConnectionMode() == 1) {
                 $option = 'only_relations';
             } elseif ($campaign->defaultToConnectionMode() == 2) {
@@ -96,7 +113,7 @@ class RelationController extends Controller
             'option',
             'connections',
             'connectionService',
-            'campaign'
+            'supportsKinship',
         ));
     }
 
@@ -169,15 +186,13 @@ class RelationController extends Controller
     public function update(StoreRelation $request, Campaign $campaign, Entity $entity, Relation $relation)
     {
         $this->authorize('update', $entity);
-        $data = $request->only(['target_id', 'attitude', 'relation', 'colour', 'is_pinned', 'two_way', 'visibility_id']);
-
-        if ($request->unmirror && $relation->mirror) {
-            $relation->mirror->update(['mirror_id' => null]);
-            $data['mirror_id'] = null;
+        if ($request->ajax() && $request->input('from') !== 'web') {
+            return response()->json(['success' => true]);
         }
 
-        $relation->update($data);
-        $relation->refresh();
+        $data = $request->only(['target_id', 'attitude', 'relation', 'kinship', 'kinship_subtype', 'colour', 'is_pinned', 'two_way', 'visibility_id']);
+
+        $relation = $this->relationService->updateRelation($relation, $data, $request->boolean('unmirror'));
         $mode = $this->getModeOption();
 
         if (request()->has('from')) {

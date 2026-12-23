@@ -281,7 +281,7 @@ $breadcrumb = Breadcrumb::campaign($campaign)->entity($entity)->list();
             </a>
             @else
                 <p class="">{{ __('callouts.booster.limitation') }}</p>
-                <a href="{{ \App\Facades\Domain::toFront('premium')  }}" class="btn2 bg-boost text-white btn-block">
+                <a href="{{ Domain::toFront('premium')  }}" class="btn2 bg-boost text-white btn-block">
                     {!! __('callouts.premium.learn-more') !!}
                 </a>
             @endif

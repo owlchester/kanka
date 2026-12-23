@@ -43,7 +43,7 @@ export const MentionParser = Extension.create<MentionParserOptions>({
                     let modified = false
 
                     // Regular expression to match mentions like [moduleName:id] or [moduleName:id|page:inventory|alias:456]
-                    const mentionRegex = /\[([a-zA-Z_]+):(\d+)(?:\|[^\]]+)?\]/g
+                    const mentionRegex = /\[([0-9_-]*[a-zA-Z][a-zA-Z0-9_-]*):(\d+)(?:\|[^\]]+)?\]/g
 
                     newState.doc.descendants((node, pos) => {
                         if (node.isText && node.text) {
@@ -56,10 +56,6 @@ export const MentionParser = Extension.create<MentionParserOptions>({
                                 const fullMention = match[0]
                                 const module = match[1]
                                 const id = match[2]
-
-                                if (module === 'post') {
-                                    continue
-                                }
 
                                 const baseMention = `${module}:${id}`
 
@@ -118,8 +114,9 @@ export const MentionParser = Extension.create<MentionParserOptions>({
                                     // Check if mention node type exists
                                     const mentionType = newState.schema.nodes.mention
                                     if (mentionType) {
-                                        // Find entity by id to get the name and image
-                                        const entity = entities.find(e => e.id === parseInt(id))
+                                        // Find entity or post by type and id to avoid ID collisions
+                                        const isPost = module === 'post'
+                                        const entity = entities.find(e => (e.type === 'post') === isPost && e.id === parseInt(id))
                                         const defaultLabel = entity ? entity.name : `${module}:${id}`
                                         const label = customLabel || ''
                                         const image = entity?.image || null
@@ -149,7 +146,7 @@ export const MentionParser = Extension.create<MentionParserOptions>({
                                             url: url,
                                             config: config || null,
                                             entity: entity
-                                        })
+                                        }, null, node.marks)
 
                                         tr.replaceWith(mappedStart, mappedEnd, mentionNode)
                                         modified = true

@@ -70,7 +70,7 @@ class Faq extends Model
      */
     public function category(): BelongsTo
     {
-        return $this->belongsTo('App\Models\FaqCategory', 'faq_category_id', 'id');
+        return $this->belongsTo(FaqCategory::class, 'faq_category_id', 'id');
     }
 
     /**

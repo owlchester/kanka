@@ -2,7 +2,7 @@
     <fieldset class="flex min-w-0 flex-col gap-4" aria-label="{{ __('characters.organisations.create.title') }}" data-membership-fields>
         <x-forms.field field="membership-organisation" :id="'membership-organisation-' . $key" :label="$singular">
             <select name="organisations[{{ $key }}]" id="membership-organisation-{{ $key }}" class="w-full {{ $isTemplate ? 'tmp-org' : 'select2' }}"
-                data-url="{{ route('search-list', [$campaign, config('entities.ids.organisation')]) }}"
+                data-url="{{ route('search-list', [$campaign, module('organisation')->id()]) }}"
                 data-placeholder="{{ __('crud.placeholders.search') }}"
                 data-language="{{ LaravelLocalization::getCurrentLocale() }}"
                 data-allow-clear="false">

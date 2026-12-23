@@ -27,6 +27,10 @@ class InventoryResource extends EntityChild
             'is_equipped' => $model->is_equipped,
             'copy_item_entry' => $model->copy_item_entry,
             'description' => $model->description,
+            'sort_order' => $model->sort_order,
+            'price' => $model->price,
+            'weight' => $model->weight,
+            'charges' => $model->charges,
         ]);
     }
 }

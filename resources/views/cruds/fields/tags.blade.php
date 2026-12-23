@@ -12,7 +12,7 @@
             :allowNew="isset($bulk) ? false : $enableNew ?? true"
             allowClear="false"
             enableAuto="true"
-            :entityTypeID="config('entities.ids.tag')"
+            :entityTypeID="module('tag')->id()"
         ></x-forms.tags>
     </x-forms.field>
 

@@ -9,6 +9,8 @@ use App\Models\Concerns\HasSuggestions;
 use App\Models\Concerns\HasVisibility;
 use App\Models\Concerns\Sanitizable;
 use App\Models\Concerns\SimpleSortableTrait;
+use App\Services\Search\SearchIndex;
+use App\Services\Search\SearchText;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -71,7 +73,7 @@ class QuestElement extends Model
      */
     public function quest(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Quest', 'quest_id');
+        return $this->belongsTo(Quest::class, 'quest_id');
     }
 
     /**
@@ -79,7 +81,7 @@ class QuestElement extends Model
      */
     public function entity(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Entity', 'entity_id');
+        return $this->belongsTo(Entity::class, 'entity_id');
     }
 
     public function colourClass(): string
@@ -145,12 +147,17 @@ class QuestElement extends Model
      */
     public function searchableAs(): string
     {
-        return 'entities';
+        return SearchIndex::forCampaign($this->quest->campaign_id ?? $this->quest?->entity?->campaign_id);
+    }
+
+    public function shouldBeSearchable(): bool
+    {
+        return (bool) $this->quest?->entity?->campaign?->canUseFullTextSearch();
     }
 
     protected function makeAllSearchableUsing($query)
     {
-        return $query
+        $query
             ->select([$this->getTable() . '.*', 'entities.id as entity_id'])
             ->leftJoin('quests', 'quests.id', '=', 'quest_elements.quest_id')
             ->leftJoin('entities', function ($join) {
@@ -158,7 +165,15 @@ class QuestElement extends Model
             })
             ->has('quest')
             ->has('quest.entity')
-            ->with('quest', 'quest.entity');
+            ->with(['quest', 'quest.entity', 'quest.entity.campaign']);
+
+        if (config('entities.fulltext_premium_only', false)) {
+            $query
+                ->join('campaigns', 'quests.campaign_id', '=', 'campaigns.id')
+                ->where('campaigns.boost_count', '>=', 4);
+        }
+
+        return $query;
     }
 
     public function toSearchableArray()
@@ -172,7 +187,7 @@ class QuestElement extends Model
             'entity_id' => $this->quest->entity->id,
             'name' => $this->name,
             'type' => 'quest_element',
-            'entry' => mb_substr(strip_tags($this->entry), 0, 50000),
+            'entry' => SearchText::truncate($this->entry),
         ];
     }
 }

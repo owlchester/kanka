@@ -1,9 +1,5 @@
 @if ($isYearly)
-    @if ($user->subscribed('kanka'))
-{{--        <x-helper>--}}
-{{--            Looking for the promotion? Unfortunately it is only available for new and returning subscribers.--}}
-{{--        </x-helper>--}}
-    @else
+    @if ($canUseCoupon)
         <div class="flex flex-col gap-2">
             <div class="field text-left ">
                 <label>{{ __('settings.subscription.coupon.label') }}</label>

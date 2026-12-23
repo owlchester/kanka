@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\EntityTypeCode;
 use App\Models\PostLayout;
 use Illuminate\Database\Seeder;
 
@@ -18,11 +19,11 @@ class PostLayoutTableSeeder extends Seeder
         foreach ($layouts as $code) {
             $entity_type = null;
             if ($code == 'character_orgs') {
-                $entity_type = config('entities.ids.character');
+                $entity_type = EntityTypeCode::Character->id();
             } elseif ($code == 'quest_elements') {
-                $entity_type = config('entities.ids.quest');
+                $entity_type = EntityTypeCode::Quest->id();
             } elseif (in_array($code, ['location_characters', 'location_events', 'location_quests'])) {
-                $entity_type = config('entities.ids.location');
+                $entity_type = EntityTypeCode::Location->id();
             }
 
             $layout = PostLayout::firstOrNew([

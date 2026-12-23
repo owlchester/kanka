@@ -2,6 +2,7 @@
 
 namespace App\Services\Entity;
 
+use App\Enums\EntityTypeCode;
 use App\Models\Campaign;
 use App\Models\CategoryStatus;
 use App\Models\EntityType;
@@ -14,8 +15,16 @@ class ColumnDefinitionService
     /** @var array<string, array<int, CategoryStatus>> */
     protected array $statusCache = [];
 
+    /** @var array<string, array<int, array<string, mixed>>> */
+    protected array $columnsCache = [];
+
     public function columns(EntityType $entityType, Campaign $campaign): array
     {
+        $cacheKey = $campaign->id . ':' . $entityType->id;
+        if (isset($this->columnsCache[$cacheKey])) {
+            return $this->columnsCache[$cacheKey];
+        }
+
         $method = Str::camel($entityType->code);
         if (method_exists($this, $method)) {
             $columns = $this->{$method}();
@@ -34,7 +43,7 @@ class ColumnDefinitionService
             }
         }
 
-        return $this->filterByModules($columns, $campaign);
+        return $this->columnsCache[$cacheKey] = $this->filterByModules($columns, $campaign);
     }
 
     /**
@@ -151,7 +160,7 @@ class ColumnDefinitionService
                     $needed[$relation] = fn (Builder $query) => $query->where(fn (Builder $element) => $element
                         ->whereNull('entity_id')
                         ->orHas('entity'));
-                } elseif ($relation === 'participants' && (int) $entityType->id === (int) config('entities.ids.event')) {
+                } elseif ($relation === 'participants' && (int) $entityType->id === (int) EntityTypeCode::Event->id()) {
                     $needed[$relation] = fn (Builder $query) => $query->has('entity');
                 } else {
                     $needed[] = $relation;

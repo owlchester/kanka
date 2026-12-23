@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'dropdown'      => [
+        'load_more'     => 'Cargar más',
+        'loading_more'  => 'Cargando más...',
+        'refine_hint'   => 'Afina tu búsqueda',
+        'showing_of'    => 'Se muestran :shown de :total',
+    ],
     'everywhere'    => 'En todos lados',
     'lookup'        => [
         'empty'         => 'No hay resultados',

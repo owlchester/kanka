@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EntityTypeCode;
 use App\Models\Campaign;
 use App\Models\CampaignPermission;
 use App\Models\Character;
@@ -57,7 +58,7 @@ it('ignores private visibility when a non-admin creates a character', function (
     CampaignPermission::create([
         'campaign_id' => 1,
         'campaign_role_id' => 3,
-        'entity_type_id' => config('entities.ids.character'),
+        'entity_type_id' => EntityTypeCode::Character->id(),
         'action' => CampaignPermission::ACTION_ADD,
         'access' => true,
     ]);
@@ -105,7 +106,7 @@ it('ignores entity ids passed directly to the standard creation service', functi
 
     $character = app(StandardEntityCreationService::class)
         ->campaign(Campaign::findOrFail(1))
-        ->entityType(EntityType::findOrFail(config('entities.ids.character')))
+        ->entityType(EntityType::findOrFail(EntityTypeCode::Character->id()))
         ->create([
             'name' => 'Service Entity Link',
             'entity_id' => ['Value' => 0],
@@ -133,7 +134,7 @@ it('rolls back an entity when its child cannot be created', function () {
     $this->asUser()->withCampaign();
 
     $entityType = Mockery::mock(EntityType::class)->makePartial();
-    $entityType->id = config('entities.ids.character');
+    $entityType->id = EntityTypeCode::Character->id();
     $entityType->code = 'character';
     $entityType->shouldReceive('isStandard')->andReturnTrue();
     $entityType->shouldReceive('hasEntity')->once()->andReturnTrue();

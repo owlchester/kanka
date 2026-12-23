@@ -18,6 +18,8 @@ use App\Models\Concerns\Templatable;
 use App\Models\Concerns\TouchSilently;
 use App\Observers\PostObserver;
 use App\Services\MentionsService;
+use App\Services\Search\SearchIndex;
+use App\Services\Search\SearchText;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
@@ -113,7 +115,7 @@ class Post extends Model
      */
     public function entity(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Entity', 'entity_id');
+        return $this->belongsTo(Entity::class, 'entity_id');
     }
 
     /**
@@ -121,7 +123,7 @@ class Post extends Model
      */
     public function layout(): BelongsTo
     {
-        return $this->belongsTo('App\Models\PostLayout', 'layout_id');
+        return $this->belongsTo(PostLayout::class, 'layout_id');
     }
 
     /**
@@ -149,7 +151,7 @@ class Post extends Model
      */
     public function imageMentions(): HasMany
     {
-        return $this->hasMany('App\Models\ImageMention', 'post_id', 'id');
+        return $this->hasMany(ImageMention::class, 'post_id', 'id');
     }
 
     /**
@@ -247,16 +249,29 @@ class Post extends Model
      */
     public function searchableAs(): string
     {
-        return 'entities';
+        return SearchIndex::forCampaign($this->entity?->campaign_id);
+    }
+
+    public function shouldBeSearchable(): bool
+    {
+        return (bool) $this->entity?->campaign?->canUseFullTextSearch();
     }
 
     protected function makeAllSearchableUsing($query)
     {
-        return $query
+        $query
             ->select([$this->getTable() . '.*', 'entities.id as entity_id', 'entities.campaign_id as campaign_id'])
             ->leftJoin('entities', $this->getTable() . '.entity_id', '=', 'entities.id')
             ->has('entity')
-            ->with('entity');
+            ->with('entity.campaign');
+
+        if (config('entities.fulltext_premium_only', false)) {
+            $query
+                ->join('campaigns', 'entities.campaign_id', '=', 'campaigns.id')
+                ->where('campaigns.boost_count', '>=', 4);
+        }
+
+        return $query;
     }
 
     public function toSearchableArray()
@@ -270,7 +285,7 @@ class Post extends Model
             'entity_id' => $this->entity_id,
             'name' => $this->name,
             'type' => 'post',
-            'entry' => mb_substr(strip_tags($this->entry), 0, 50000),
+            'entry' => SearchText::truncate($this->entry),
         ];
     }
 

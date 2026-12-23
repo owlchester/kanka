@@ -77,6 +77,13 @@ class CampaignPolicy
             ->exists();
     }
 
+    public function customDomain(User $user, Campaign $campaign): bool
+    {
+        return (bool) config('domains.custom.enabled', true)
+            && $this->member($user, $campaign)
+            && $user->can('admin', $campaign);
+    }
+
     /**
      * Determine whether the user can manage the roles of the campaign.
      */
@@ -250,6 +257,11 @@ class CampaignPolicy
     }
 
     public function mapPresets(?User $user, Campaign $campaign): bool
+    {
+        return $user && $user->can('admin', $campaign);
+    }
+
+    public function relationPresets(?User $user, Campaign $campaign): bool
     {
         return $user && $user->can('admin', $campaign);
     }

@@ -52,7 +52,18 @@ class SubscriptionCreatedEmailJob implements ShouldQueue
             return;
         }
         if ($this->new) {
-            $hasCancelledSubscription = Subscription::where('user_id', $user->id)->canceled()->exists();
+            $hasCancelledSubscription = Subscription::where('user_id', $user->id)
+                ->canceled()
+                ->where('stripe_id', 'not like', 'manual_%')
+                ->where(function ($query): void {
+                    $query->whereNull('stripe_price')
+                        ->orWhere(function ($query): void {
+                            $query->where('stripe_price', 'not like', 'trial_%')
+                                ->where('stripe_price', 'not like', 'paypal_%');
+                        });
+                })
+                ->where('ends_at', '>=', now()->subDays(30))
+                ->exists();
             $hasManualCancellation = SubscriptionCancellation::where('user_id', $user->id)
                 ->whereNull('new_tier')
                 ->exists();

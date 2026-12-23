@@ -89,7 +89,15 @@ class CampaignImport extends Model
 
     public function isCsv(): bool
     {
-        $files = $this->config['files'];
+        if (Arr::get($this->config, 'type') === 'csv') {
+            return true;
+        }
+
+        if (Arr::get($this->config, 'type') !== null) {
+            return false;
+        }
+
+        $files = $this->config['files'] ?? [];
         foreach ($files as $file) {
             if (is_string($file) && str_ends_with($file, '.csv')) {
                 return true;
@@ -97,6 +105,21 @@ class CampaignImport extends Model
         }
 
         return false;
+    }
+
+    public function isMarkdown(): bool
+    {
+        return Arr::get($this->config, 'type') === 'markdown';
+    }
+
+    public function isBackup(): bool
+    {
+        return ! $this->isCsv() && ! $this->isMarkdown();
+    }
+
+    public function importType(): string
+    {
+        return Arr::get($this->config, 'type') ?? ($this->isCsv() ? 'csv' : 'backup');
     }
 
     protected function pruning(): void

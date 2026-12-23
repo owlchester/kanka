@@ -12,6 +12,8 @@ use App\Jobs\Users\AbandonedCart;
 use App\Models\Campaign;
 use App\Models\Tier;
 use App\Models\User;
+use App\Services\Subscription\PauseService;
+use App\Services\Subscription\YearlyNudgeService;
 use App\Services\SubscriptionService;
 use App\Services\SubscriptionUpgradeService;
 use App\Services\Users\CurrencyService;
@@ -59,7 +61,13 @@ class SubscriptionController extends Controller
     {
         /** @var User $user */
         $user = auth()->user();
-        $this->rememberCampaignContext(request(), clearWhenMissing: true);
+        $contextCampaign = $this->rememberCampaignContext(request(), clearWhenMissing: true);
+        if ($contextCampaign === null && $user->last_campaign_id) {
+            $contextCampaign = Campaign::acl($user->last_campaign_id)->withCount('members')->first();
+        }
+        if ($contextCampaign?->boosted()) {
+            $contextCampaign = null;
+        }
         $stripeApiToken = config('cashier.key');
         $this->currencyService->user($user)->setDefaultCurrency();
         $status = $this->subscription->user($user)->status();
@@ -67,6 +75,8 @@ class SubscriptionController extends Controller
         $currency = $user->currencySymbol();
         $tiers = Tier::with('prices')->ordered()->get();
         $hasManual = $user->hasManualSubscription();
+        $pausedUntil = app(PauseService::class)->user($user)->pausedUntil();
+        $yearlyNudge = app(YearlyNudgeService::class)->user($user)->offer();
         $tempTiers = [];
         $downgrades = [];
         $upgrades = [];
@@ -91,6 +101,9 @@ class SubscriptionController extends Controller
             'hasManual',
             'upgrades',
             'downgrades',
+            'contextCampaign',
+            'pausedUntil',
+            'yearlyNudge',
         ));
     }
 
@@ -120,6 +133,8 @@ class SubscriptionController extends Controller
                 ->with('user', $user);
         }
 
+        $this->currencyService->user($user)->setDefaultCurrency();
+
         $amount = $this->subscription
             ->user($request->user())
             ->tier($tier)
@@ -133,6 +148,7 @@ class SubscriptionController extends Controller
         $isDowngrading = $this->subscription->downgrading();
         $isYearly = $period->isYearly();
         $hasPromo = true; // \Carbon\Carbon::create(2023, 11, 28)->isFuture();
+        $canUseCoupon = $this->subscription->canUseCoupon();
         $upgrade = $this->subscriptionUpgrade
             ->user($user)
             ->tier($tier)
@@ -167,6 +183,7 @@ class SubscriptionController extends Controller
             'upgrade',
             'isDowngrading',
             'hasPromo',
+            'canUseCoupon',
             'isYearly',
             'nextBillingDate'
         ));
@@ -392,18 +409,22 @@ class SubscriptionController extends Controller
             ->with('sub_id', $sub->tierPrice()->id);
     }
 
-    private function rememberCampaignContext(Request $request, bool $clearWhenMissing = false): void
+    private function rememberCampaignContext(Request $request, bool $clearWhenMissing = false): ?Campaign
     {
         if ($clearWhenMissing) {
             session()->forget(self::SUCCESS_SESSION_KEY);
         }
 
         if ($request->has('w')) {
-            Campaign::acl($request->integer('w'))->firstOrFail();
+            $campaign = Campaign::acl($request->integer('w'))->withCount('members')->firstOrFail();
             session()->put(self::CAMPAIGN_SESSION_KEY, $request->integer('w'));
+
+            return $campaign;
         } elseif ($clearWhenMissing) {
             session()->forget(self::CAMPAIGN_SESSION_KEY);
         }
+
+        return null;
     }
 
     private function markSubscriptionSuccess(bool $eligible): void

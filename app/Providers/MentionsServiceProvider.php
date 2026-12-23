@@ -3,7 +3,9 @@
 namespace App\Providers;
 
 use App\Facades\CampaignLocalization;
-use App\Services\Entity\NewService;
+use App\Services\Mentions\MentionEditorRenderer;
+use App\Services\Mentions\MentionRenderer;
+use App\Services\Mentions\MentionRepository;
 use App\Services\MentionsService;
 use App\Services\TOC\TocSlugify;
 use Illuminate\Support\ServiceProvider;
@@ -19,9 +21,12 @@ class MentionsServiceProvider extends ServiceProvider
     public function register()
     {
         $this->app->singleton(MentionsService::class, function () {
+            $repository = new MentionRepository;
             $service = new MentionsService(
                 new MarkupFixer(null, new TocSlugify),
-                app()->make(NewService::class)
+                $repository,
+                new MentionRenderer($repository),
+                new MentionEditorRenderer($repository),
             );
             if (CampaignLocalization::hasCampaign()) {
                 $service->campaign(CampaignLocalization::getCampaign());

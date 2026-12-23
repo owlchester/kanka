@@ -21,7 +21,7 @@ $child = $entity->child;
     @if ($campaign->enabled('families') && !$child->characterFamilies->isEmpty())
         <div class="element profile-family">
             <div class="title text-uppercase text-xs">
-                {!! \App\Facades\Module::singular(config('entities.ids.family'), __('entities.families')) !!}
+                {!! module('family')->singular() !!}
                 @can('update', $entity)
                     <span role="button" tabindex="0" class="entity-families-icon hover:text-primary" data-toggle="dialog" data-url="{{ route('characters.families.management', [$campaign, $entity->child]) }}" aria-haspopup="dialog">
                         <x-icon class="cog" tooltip title="{{ __('characters.families.title2') }}" />
@@ -38,7 +38,7 @@ $child = $entity->child;
         @if (!$child->characterRaces->isEmpty() && !$child->hasAge())
         <div class="element profile-race">
             <div class="title text-uppercase text-xs">
-                {!! \App\Facades\Module::plural(config('entities.ids.race'), __('entities.races')) !!}
+                {!! module('race')->plural() !!}
                 @can('update', $entity)
                     <span role="button" tabindex="0" class="entity-races-icon hover:text-primary" data-toggle="dialog" data-url="{{ route('characters.races.management', [$campaign, $entity->child]) }}" aria-haspopup="dialog">
                         <x-icon class="cog" tooltip title="{{ __('characters.races.title2') }}" />
@@ -57,7 +57,7 @@ $child = $entity->child;
         @else
         <div class="element profile-race-age">
             <div class="title text-uppercase text-xs">
-                {!! \App\Facades\Module::plural(config('entities.ids.race'), __('entities.races')) !!}
+                {!! module('race')->plural() !!}
                 @can('update', $entity)
                     <span role="button" tabindex="0" class="entity-races-icon hover:text-primary" data-toggle="dialog" data-url="{{ route('characters.races.management', [$campaign, $child]) }}" aria-haspopup="dialog">
                         <x-icon class="cog" tooltip title="{{ __('characters.races.title2') }}" />

@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property Collection|CampaignPermission[] $rolePermissions
  * @property Collection|CampaignDashboardRole[] $dashboardRoles
  * @property Collection|CampaignRoleUser[] $users
+ * @property int|null $users_count
  *
  * @method static self|Builder admin(bool $with)
  * @method static self|Builder public(bool $with)
@@ -77,7 +78,7 @@ class CampaignRole extends Model
      */
     public function campaign(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Campaign', 'campaign_id', 'id');
+        return $this->belongsTo(Campaign::class, 'campaign_id', 'id');
     }
 
     /**
@@ -85,7 +86,7 @@ class CampaignRole extends Model
      */
     public function users(): HasMany
     {
-        return $this->hasMany('App\Models\CampaignRoleUser', 'campaign_role_id');
+        return $this->hasMany(CampaignRoleUser::class, 'campaign_role_id');
     }
 
     /**
@@ -126,7 +127,7 @@ class CampaignRole extends Model
      */
     public function permissions(): HasMany
     {
-        return $this->hasMany('App\Models\CampaignPermission', 'campaign_role_id');
+        return $this->hasMany(CampaignPermission::class, 'campaign_role_id');
     }
 
     /**

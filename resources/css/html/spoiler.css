@@ -1,0 +1,34 @@
+.spoiler {
+    background-color: hsl(var(--b3) / 1);
+    color: transparent;
+    border-radius: 0.25rem;
+    padding: 0 0.25em;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 150ms ease, color 150ms ease;
+
+    &:not(.spoiler-revealed) {
+        &:hover {
+            background-color: hsl(var(--b2) / 1);
+        }
+
+        * {
+            visibility: hidden;
+            pointer-events: none;
+        }
+    }
+
+    &.spoiler-revealed {
+        background-color: hsl(var(--b2) / 1);
+        color: inherit;
+        cursor: text;
+        user-select: auto;
+    }
+}
+
+@media print {
+    .spoiler:not(.spoiler-revealed) {
+        background-color: #000;
+        color: transparent;
+    }
+}

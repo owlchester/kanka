@@ -6,7 +6,7 @@
 
     $entityTypes = $entityTypeService
         ->campaign($campaign)
-        ->exclude([config('entities.ids.bookmark')])
+        ->exclude([module('bookmark')->id()])
         ->prepend(['' => __('dashboard.widgets.random.type.all')])
         ->toSelect();
 @endphp

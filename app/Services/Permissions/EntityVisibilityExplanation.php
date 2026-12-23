@@ -137,13 +137,13 @@ class EntityVisibilityExplanation
         if ($reason === null || ! $type) {
             return null;
         }
-        $module = $type->plural ?: Module::campaign($campaign)->plural($type->id, $type->defaultPluralKey());
+        $module = Module::campaign($campaign)->for($type)->plural();
 
         return [
             'member' => $member->name,
             'reason' => $reason,
             'blockingRoles' => $blockingRoles,
-            'module' => $module ?? $type->pluralCode(),
+            'module' => $module,
             'direct' => $direct,
             'roles' => $rows,
         ];

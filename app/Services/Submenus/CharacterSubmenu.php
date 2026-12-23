@@ -2,6 +2,7 @@
 
 namespace App\Services\Submenus;
 
+use App\Enums\EntityTypeCode;
 use App\Facades\Module;
 
 class CharacterSubmenu extends BaseSubmenu
@@ -21,7 +22,7 @@ class CharacterSubmenu extends BaseSubmenu
         $count = $this->entity->child->organisationMemberships()->has('organisation')->has('organisation.entity')->count();
         if ($this->campaign->enabled('organisations') && ($count > 0 || $canEdit)) {
             $items['second']['organisations'] = [
-                'name' => Module::plural(config('entities.ids.organisation'), 'entities.organisations'),
+                'name' => Module::for(EntityTypeCode::Organisation)->plural(),
                 'route' => 'characters.organisations',
                 'count' => $count,
             ];

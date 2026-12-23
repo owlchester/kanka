@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'actions'   => [
+    'actions'       => [
         'add_url'           => 'Add from URL',
         'change'            => 'Change',
         'copied'            => 'Copied to clipboard',
@@ -14,7 +14,7 @@ return [
         'url'               => 'Upload an image from a URL',
         'url_hint'          => 'Paste an image URL',
     ],
-    'browse'    => [
+    'browse'        => [
         'folder_count'      => ':count images',
         'folder_count_one'  => '1 image',
         'layouts'           => [
@@ -30,30 +30,30 @@ return [
         'title'             => 'Gallery',
         'unauthorized'      => 'None of your roles have the "browse gallery" permission.',
     ],
-    'cta'       => [
-        'action'    => 'Unlock more storage space',
-        'helper'    => 'Unlock up to :size GiB storage space with a :premium-campaign.',
-        'title'     => 'Storage full',
-    ],
-    'bulk'      => [
+    'bulk'          => [
         'clear'             => 'Clear selection',
         'move_to'           => 'Move to folder',
         'select_all'        => 'Select all on page',
         'selected_count'    => ':count selected',
     ],
-    'delete'    => [
+    'cta'           => [
+        'action'    => 'Unlock more storage space',
+        'helper'    => 'Unlock up to :size GiB storage space with a :premium-campaign.',
+        'title'     => 'Storage full',
+    ],
+    'delete'        => [
         'success'   => '[0] Deleted 0 elements|[1] Deleted one element|{2,*} Deleted :count elements',
     ],
     'delete_modal'  => [
-        'asset_warning'     => 'Deleting an image attached to an entity asset will permanently delete that asset record.',
-        'checking'          => 'Checking where this item is used...',
-        'confirm_button'    => 'Delete permanently',
-        'entry_warning'     => 'This image is embedded in entries or articles. Deleting it will NOT edit those entries and will leave broken images behind.',
-        'folder_warning'    => 'Deleting folders will permanently remove all nested subfolders and files inside them.',
-        'title'             => 'Confirm deletion',
-        'unused_note'       => 'These files are not used anywhere in your campaign.',
+        'asset_warning' => 'Deleting an image attached to an entity asset will permanently delete that asset record.',
+        'checking'      => 'Checking where this item is used...',
+        'confirm_button'=> 'Delete permanently',
+        'entry_warning' => 'This image is embedded in entries or articles. Deleting it will NOT edit those entries and will leave broken images behind.',
+        'folder_warning'=> 'Deleting folders will permanently remove all nested subfolders and files inside them.',
+        'title'         => 'Confirm deletion',
+        'unused_note'   => 'These files are not used anywhere in your campaign.',
     ],
-    'download'  => [
+    'download'      => [
         'errors'    => [
             'copy_failed'           => 'Our servers couldn\'t download the given image.',
             'gallery_full_free'     => 'The gallery storage space is full. Enable premium features for more storage.',
@@ -64,23 +64,23 @@ return [
             'unauthorized'          => 'None of your roles have the "upload to gallery" permission.',
         ],
     ],
-    'drop'      => [
+    'drop'          => [
         'active'    => 'Drop to upload',
         'hint'      => 'Click or drag image here',
         'overlay'   => 'Drop files to upload',
     ],
-    'empty'     => [
+    'empty'         => [
         'filtered'  => 'No files match your current search or filters.',
         'title'     => 'This folder is empty',
     ],
-    'fields'    => [
+    'fields'        => [
         'dimensions'    => 'Dimensions',
         'updated_at'    => 'Modified',
     ],
-    'file'      => [
+    'file'          => [
         'saved' => 'Saved',
     ],
-    'filters'   => [
+    'filters'       => [
         'all'                   => 'All',
         'only_unused'           => 'Only show unused files',
         'orientation'           => 'Orientation',
@@ -101,29 +101,29 @@ return [
         'usage_unused'          => 'Unused only',
         'usage_used'            => 'Used only',
     ],
-    'focus'     => [
+    'focus'         => [
         'description'       => 'Click or drag to set the focal point used when Kanka crops this image into avatars, cards, and banners.',
         'preview_avatar'    => 'Avatar (1:1)',
         'preview_card'      => 'Card (4:3)',
         'preview_header'    => 'Header (16:9)',
     ],
-    'folders'   => [
+    'folders'       => [
         'title' => 'Folders',
     ],
-    'font'      => [
+    'font'          => [
         'copy_css'  => 'Copy @font-face CSS',
         'sample'    => 'The quick brown fox jumps over the lazy dog',
     ],
-    'move'      => [
+    'move'          => [
         'success'   => '[0] Moved 0 elements|[1] Moved one element|{2,*} Moved :count elements',
     ],
-    'pagination' => [
+    'pagination'    => [
         'next'      => 'Next',
         'per_page'  => 'Per page',
         'previous'  => 'Previous',
         'showing'   => 'Showing :from–:to of :total',
     ],
-    'replace'   => [
+    'replace'       => [
         'button'    => 'Replace file',
         'errors'    => [
             'folder'    => 'Folders cannot be replaced.',
@@ -131,12 +131,12 @@ return [
         'hint'      => 'Replaces this image everywhere it is used without changing its link or UUID.',
         'success'   => 'File replaced.',
     ],
-    'search'    => [
+    'search'        => [
         'placeholder'   => 'Search name, description, author, or type...',
         'scope_all'     => 'All folders',
         'scope_folder'  => 'This folder',
     ],
-    'sort'      => [
+    'sort'          => [
         'oldest'        => 'Oldest first',
         'size_asc'      => 'Smallest first',
         'size_desc'     => 'Largest first',
@@ -145,20 +145,20 @@ return [
         'used_asc'      => 'Least used',
         'used_desc'     => 'Most used',
     ],
-    'storage'   => [
+    'storage'       => [
         'cleanup_unused'    => 'Find large unused files',
     ],
-    'update'    => [
+    'update'        => [
         'errors'    => [
             'folder_cycle'  => 'A folder cannot be moved into itself or one of its subfolders.',
         ],
         'home'      => 'Home folder',
         'success'   => '[0] Updated 0 elements|[1] Updated one element|{2,*} Updated :count elements',
     ],
-    'upload'    => [
+    'upload'        => [
         'files' => 'Upload files',
     ],
-    'usage'     => [
+    'usage'         => [
         'default'               => 'Campaign default placeholder',
         'entity_assets'         => 'Entity assets',
         'entity_headers'        => 'Entity headers',
@@ -168,7 +168,7 @@ return [
         'inventories'           => 'Inventory items',
         'map_layers'            => 'Map layers',
     ],
-    'views'     => [
+    'views'         => [
         'compact'   => 'Compact',
         'grid'      => 'Grid',
         'table'     => 'Table',

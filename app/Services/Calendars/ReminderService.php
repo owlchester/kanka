@@ -10,6 +10,7 @@ use App\ValueObjects\Calendars\CalendarDate;
 use App\ValueObjects\Calendars\ReminderOccurrence;
 use App\ValueObjects\Calendars\ReminderWindow;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Collection;
 use InvalidArgumentException;
 
@@ -104,10 +105,9 @@ class ReminderService
     /** @return Collection<int, Reminder> */
     private function reminders(): Collection
     {
-        // @phpstan-ignore-next-line
         return $this->calendar->calendarEvents()
             ->with([
-                'remindable' => function ($morphTo): void {
+                'remindable' => function (MorphTo $morphTo): void {
                     $morphTo->morphWith([
                         Entity::class => [],
                         Post::class => ['entity'],

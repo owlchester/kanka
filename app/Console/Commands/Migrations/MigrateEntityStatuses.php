@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands\Migrations;
 
+use App\Enums\EntityTypeCode;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -41,7 +42,7 @@ class MigrateEntityStatuses extends Command
      */
     protected function migrateCharacters(): void
     {
-        $characterTypeId = config('entities.ids.character');
+        $characterTypeId = EntityTypeCode::Character->id();
 
         $mapping = [
             0 => 'alive',
@@ -75,7 +76,7 @@ class MigrateEntityStatuses extends Command
      */
     protected function migrateQuests(): void
     {
-        $questTypeId = config('entities.ids.quest');
+        $questTypeId = EntityTypeCode::Quest->id();
 
         $mapping = [
             0 => 'not_started',
@@ -112,7 +113,7 @@ class MigrateEntityStatuses extends Command
      */
     protected function migrateBooleans(string $entityTypeKey, string $table, array $columns): void
     {
-        $typeId = config('entities.ids.' . $entityTypeKey);
+        $typeId = EntityTypeCode::from($entityTypeKey)->id();
         $statusIds = $this->getCategoryStatusIds($typeId, $columns);
 
         foreach ($columns as $column => $key) {

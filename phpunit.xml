@@ -19,6 +19,7 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
+        <env name="AUTH_DRIVER" value="local"/>
         <env name="CACHE_DRIVER" value="array"/>
         <env name="SUBSCRIPTION_LOCK_STORE" value="array"/>
         <env name="SESSION_DRIVER" value="array"/>

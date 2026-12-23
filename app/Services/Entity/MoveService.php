@@ -2,6 +2,7 @@
 
 namespace App\Services\Entity;
 
+use App\Enums\EntityTypeCode;
 use App\Exceptions\TranslatableException;
 use App\Facades\CampaignLocalization;
 use App\Models\Campaign;
@@ -133,7 +134,7 @@ class MoveService
                 $entityType = $this->entity->entityType;
             } else {
                 $newModel = null;
-                $entityType = EntityType::findOrFail(config('entities.ids.note'));
+                $entityType = EntityType::findOrFail(EntityTypeCode::Note->id());
             }
 
             $image = $this->entity->image; // Load the image before switching campaigns
@@ -255,14 +256,12 @@ class MoveService
 
             // Get the child of the entity (the actual Location, Character etc) and remove the permissions, since they
             // won't make sense on the new campaign either.
-            /* @var MiscModel $child */
-            if ($this->entity->hasChild()) {
-                $child = $this->entity->child;
-            }
+            /** @var ?MiscModel $child */
+            $child = $this->entity->hasChild() ? $this->entity->child : null;
             $this->entity->permissions()->delete();
 
             // Detach is a custom function on a child to remove itself from where it is parent to other entities.
-            if ($this->entity->hasChild()) {
+            if ($child !== null) {
                 $this->cleanupChild($child);
             }
 
@@ -287,7 +286,7 @@ class MoveService
             $this->entity->saveQuietly();
 
             // Update child second. We do this otherwise we'll have an old entity and a new one
-            if ($this->entity->hasChild()) {
+            if ($child !== null) {
                 $child->campaign_id = $this->entity->campaign_id;
                 $child->saveQuietly();
             }

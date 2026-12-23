@@ -27,6 +27,13 @@ class StoreConversationParticipant extends FormRequest
         $entityConversation = $this->route('conversation') instanceof Conversation
             && $this->route('conversation')->forEntities();
 
+        if ($this->is('api/*')) {
+            return [
+                'entity_id' => [$entityConversation ? 'required' : 'prohibited', 'integer', 'exists:entities,id'],
+                'user_id' => [$entityConversation ? 'prohibited' : 'required', 'integer', 'exists:users,id'],
+            ];
+        }
+
         $rules = [
             'entity_ids' => ['nullable', 'array', $entityConversation ? 'required' : 'prohibited'],
             'entity_ids.*' => ['integer', 'distinct', 'exists:entities,id'],

@@ -94,7 +94,7 @@ trait EntityRelations
      */
     public function attributes(): HasMany
     {
-        return $this->hasMany('App\Models\Attribute', 'entity_id', 'id');
+        return $this->hasMany(Attribute::class, 'entity_id', 'id');
     }
 
     /** @return HasMany<EntitySheet, $this> */
@@ -110,8 +110,10 @@ trait EntityRelations
 
     /**
      * Call $entity->entityAttributes to avoid multiple calls to the db
+     *
+     * @return HasMany<Attribute, $this>
      */
-    public function entityAttributes()
+    public function entityAttributes(): HasMany
     {
         return $this->attributes()
             ->with(['entity' => function ($sub) {
@@ -133,7 +135,7 @@ trait EntityRelations
      */
     public function entityTags(): HasMany
     {
-        return $this->hasMany('App\Models\EntityTag', 'entity_id', 'id');
+        return $this->hasMany(EntityTag::class, 'entity_id', 'id');
     }
 
     /**
@@ -141,7 +143,7 @@ trait EntityRelations
      */
     public function inventories(): HasMany
     {
-        return $this->hasMany('App\Models\Inventory', 'entity_id');
+        return $this->hasMany(Inventory::class, 'entity_id');
     }
 
     /**
@@ -149,7 +151,7 @@ trait EntityRelations
      */
     public function timelines(): HasMany
     {
-        return $this->hasMany('App\Models\TimelineElement', 'entity_id');
+        return $this->hasMany(TimelineElement::class, 'entity_id');
     }
 
     /**
@@ -157,7 +159,7 @@ trait EntityRelations
      */
     public function abilities(): HasMany
     {
-        return $this->hasMany('App\Models\EntityAbility', 'entity_id');
+        return $this->hasMany(EntityAbility::class, 'entity_id');
     }
 
     /**
@@ -165,7 +167,7 @@ trait EntityRelations
      */
     public function quests(): HasMany
     {
-        return $this->hasMany('App\Models\QuestElement', 'entity_id');
+        return $this->hasMany(QuestElement::class, 'entity_id');
     }
 
     /** @return MorphMany<ConversationParticipant, $this> */
@@ -199,7 +201,7 @@ trait EntityRelations
      */
     public function widgets(): HasMany
     {
-        return $this->hasMany('App\Models\CampaignDashboardWidget', 'id', 'entity_id');
+        return $this->hasMany(CampaignDashboardWidget::class, 'id', 'entity_id');
     }
 
     /**
@@ -207,10 +209,13 @@ trait EntityRelations
      */
     public function relationships(): HasMany
     {
-        return $this->hasMany('App\Models\Relation', 'owner_id', 'id');
+        return $this->hasMany(Relation::class, 'owner_id', 'id');
     }
 
-    public function allRelationships()
+    /**
+     * @return HasMany<Relation, $this>
+     */
+    public function allRelationships(): HasMany
     {
         return
             $this
@@ -230,7 +235,7 @@ trait EntityRelations
      */
     public function targetRelationships(): HasMany
     {
-        return $this->hasMany('App\Models\Relation', 'target_id', 'id');
+        return $this->hasMany(Relation::class, 'target_id', 'id');
     }
 
     /**
@@ -238,7 +243,7 @@ trait EntityRelations
      */
     public function posts(): HasMany
     {
-        return $this->hasMany('App\Models\Post', 'entity_id', 'id');
+        return $this->hasMany(Post::class, 'entity_id', 'id');
     }
 
     public function files(): HasMany
@@ -314,7 +319,7 @@ trait EntityRelations
      */
     public function permissions(): HasMany
     {
-        return $this->hasMany('App\Models\CampaignPermission', 'entity_id', 'id');
+        return $this->hasMany(CampaignPermission::class, 'entity_id', 'id');
     }
 
     /**
@@ -322,7 +327,7 @@ trait EntityRelations
      */
     public function mapMarkers(): HasMany
     {
-        return $this->hasMany('App\Models\MapMarker', 'entity_id', 'id');
+        return $this->hasMany(MapMarker::class, 'entity_id', 'id');
     }
 
     /**
@@ -340,7 +345,7 @@ trait EntityRelations
      */
     public function image(): HasOne
     {
-        return $this->hasOne('App\Models\Image', 'id', 'image_uuid');
+        return $this->hasOne(Image::class, 'id', 'image_uuid');
     }
 
     /**
@@ -350,7 +355,7 @@ trait EntityRelations
      */
     public function header(): HasOne
     {
-        return $this->hasOne('App\Models\Image', 'id', 'header_uuid');
+        return $this->hasOne(Image::class, 'id', 'header_uuid');
     }
 
     /**
@@ -371,9 +376,25 @@ trait EntityRelations
             ->with('image');
     }
 
+    /**
+     * @return HasMany<Attribute, $this>
+     */
+    public function pinnedAttributes(): HasMany
+    {
+        return $this->entityAttributes()->where('is_pinned', 1);
+    }
+
     public function starredAttributes()
     {
-        return $this->entityAttributes->where('is_pinned', 1);
+        if ($this->relationLoaded('pinnedAttributes')) {
+            return $this->getRelation('pinnedAttributes');
+        }
+
+        if ($this->relationLoaded('entityAttributes')) {
+            return $this->entityAttributes->where('is_pinned', 1);
+        }
+
+        return $this->pinnedAttributes()->get();
     }
 
     public function pinnedRelations(): HasMany

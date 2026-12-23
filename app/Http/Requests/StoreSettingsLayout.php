@@ -24,10 +24,12 @@ class StoreSettingsLayout extends FormRequest
     public function rules()
     {
         return [
-            'entry_form_layout' => 'sometimes|required|in:legacy,modern',
-            'date_format' => 'nullable|string|max:5',
-            'theme' => 'nullable',
-            //            'editor' => 'in:,summernote,markdown',
+            'theme' => ['nullable', 'string', 'in:dark,midnight'],
+            'date_format' => ['nullable', 'string', 'in:Y-m-d,d.m.Y,d-m-y,m/d/Y'],
+            'campaign_switcher_order_by' => ['nullable', 'string', 'in:r_date_created,alphabetical,r_alphabetical,date_joined,r_date_joined'],
+            'entry_form_layout' => ['sometimes', 'required', 'in:legacy,modern'],
+            'editor' => ['nullable', 'string', 'in:tiptap,legacy'],
+            'advanced_mentions' => ['nullable', 'boolean'],
         ];
     }
 }

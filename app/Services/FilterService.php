@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Http\Middleware\ConditionalStartSession;
 use App\Models\Location;
 use App\Models\MiscModel;
 use App\Traits\CampaignAware;
@@ -10,11 +11,14 @@ use Illuminate\Contracts\Translation\Translator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class FilterService
 {
     use CampaignAware, EntityTypeAware;
+
+    private const int MAX_TRACKED_CLIENTS = 16;
 
     /** @var array The filters as saved in the session */
     protected array $filters = [];
@@ -33,6 +37,21 @@ class FilterService
 
     /** @var bool If the filters are stored in the session */
     protected bool $session = true;
+
+    /** @var bool Whether to write resolved filters/order back to the session */
+    protected bool $persistSession = true;
+
+    /** @var string Resolved filter session key for deferred writes */
+    protected ?string $filterSessionKey = null;
+
+    /** @var string Resolved order session key for deferred writes */
+    protected ?string $orderSessionKey = null;
+
+    /** @var string Sequence session key for concurrent live filter edits */
+    protected ?string $sequenceSessionKey = null;
+
+    /** @var string Sequence session key for concurrent live sort edits */
+    protected ?string $orderSequenceSessionKey = null;
 
     /** @var Request The request object */
     protected Request $request;
@@ -117,6 +136,8 @@ class FilterService
             'updated_by',
             'attribute_name',
             'attribute_value',
+            'connection_target',
+            'connection_name',
             'archived',
         ];
 
@@ -133,6 +154,327 @@ class FilterService
         $this->prepareFilters($baseFilters)
             ->prepareOrder($orderFields)
             ->prepareSearch();
+    }
+
+    public function persistSession(?string $clientId = null, ?int $seq = null): self
+    {
+        if (! $this->session) {
+            return $this;
+        }
+
+        if ($this->isStatelessRequest()) {
+            if ($this->filterSessionKey !== null) {
+                session()->put($this->filterSessionKey, $this->filters);
+            }
+            if ($this->orderSessionKey !== null) {
+                session()->put($this->orderSessionKey, $this->order ?? []);
+            }
+
+            return $this;
+        }
+
+        $session = session()->driver();
+        $sessionId = $session->getId();
+        Cache::lock($this->cacheLockKey($sessionId), 5)->block(5, function () use ($session, $sessionId, $clientId, $seq): void {
+            $cacheKey = $this->cacheStateKey($sessionId);
+            $cacheEntry = Cache::get($cacheKey);
+            if (! is_array($cacheEntry)) {
+                $cacheEntry = ['keys' => []];
+            }
+            $keys = is_array($cacheEntry['keys'] ?? null) ? $cacheEntry['keys'] : [];
+
+            $handler = $session->getHandler();
+            $committed = $this->readCommittedSession($handler->read($sessionId));
+            $hasCommitted = $committed !== null;
+            $committedData = $committed ?? [];
+
+            $clientKey = $clientId !== null && $clientId !== '' ? $clientId : null;
+
+            $resolveCommitted = function (string $key, array $default = []) use ($keys, $hasCommitted, $committedData, $session): array {
+                $cached = $keys[$key] ?? null;
+                $sessionHas = $session->has($key);
+                $sessionVal = $session->get($key, $default);
+                $sessionArray = is_array($sessionVal) ? $sessionVal : $default;
+
+                if (is_array($cached) && array_key_exists('value', $cached)) {
+                    $cachedVal = is_array($cached['value']) ? $cached['value'] : $default;
+                    if ($sessionHas) {
+                        $sessionVer = $session->get($key . ':ver');
+                        $sessionSig = $session->get($key . ':sig');
+                        $sessionHash = $this->stateHash($sessionArray);
+
+                        $isSignedFilterState = is_int($sessionVer) && is_string($sessionSig) && $sessionSig === $sessionHash;
+                        $isPreMigrationSnapshot = $sessionVer === null && $sessionSig === null
+                            && isset($cached['initial_sig']) && $cached['initial_sig'] === $sessionHash;
+
+                        if (! $isSignedFilterState && ! $isPreMigrationSnapshot) {
+                            return $sessionArray;
+                        }
+                    }
+
+                    return $cachedVal;
+                }
+
+                if ($hasCommitted && array_key_exists($key, $committedData) && is_array($committedData[$key])) {
+                    return $committedData[$key];
+                }
+
+                return $sessionArray;
+            };
+
+            $writeKeyToCacheAndSession = function (string $key, array $value) use (&$keys, $session): void {
+                $prev = is_array($keys[$key] ?? null) ? $keys[$key] : [];
+                $nextVer = ((int) ($prev['ver'] ?? 0)) + 1;
+                $initialSig = $prev['initial_sig'] ?? null;
+                if ($prev === [] && $session->has($key) && is_array($session->get($key)) && $session->get($key . ':sig') === null) {
+                    $initialSig = $this->stateHash($session->get($key));
+                }
+                $sig = $this->stateHash($value);
+
+                $keys[$key] = [
+                    'ver' => $nextVer,
+                    'value' => $value,
+                    'initial_sig' => $initialSig,
+                ];
+                $session->put($key, $value);
+                $session->put($key . ':ver', $nextVer);
+                $session->put($key . ':sig', $sig);
+            };
+
+            $restoreKeyToSession = function (string $key, array $value) use ($keys, $session): void {
+                $ver = $keys[$key]['ver'] ?? null;
+                $session->put($key, $value);
+                if ($ver !== null) {
+                    $session->put($key . ':ver', $ver);
+                    $session->put($key . ':sig', $this->stateHash($value));
+                }
+            };
+
+            if ($this->filterSessionKey !== null) {
+                $committedFilters = $resolveCommitted($this->filterSessionKey, []);
+                $committedWatermarks = $this->sequenceSessionKey !== null
+                    ? $resolveCommitted($this->sequenceSessionKey, [])
+                    : [];
+
+                if ($seq !== null && $clientKey !== null && $this->sequenceSessionKey !== null && $this->isStaleClientSequence($committedWatermarks, $clientKey, $seq)) {
+                    $restoreKeyToSession($this->filterSessionKey, $committedFilters);
+                    $restoreKeyToSession($this->sequenceSessionKey, $committedWatermarks);
+                } else {
+                    $writeKeyToCacheAndSession($this->filterSessionKey, $this->filters);
+                    if ($seq !== null && $clientKey !== null && $this->sequenceSessionKey !== null) {
+                        $nextWatermarks = $this->recordClientSequence($committedWatermarks, $clientKey, $seq);
+                        $writeKeyToCacheAndSession($this->sequenceSessionKey, $nextWatermarks);
+                    }
+                }
+            }
+
+            if ($this->orderSessionKey !== null) {
+                $committedOrder = $resolveCommitted($this->orderSessionKey, []);
+                $committedOrderWatermarks = $this->orderSequenceSessionKey !== null
+                    ? $resolveCommitted($this->orderSequenceSessionKey, [])
+                    : [];
+
+                if ($seq !== null && $clientKey !== null && $this->orderSequenceSessionKey !== null && $this->isStaleClientSequence($committedOrderWatermarks, $clientKey, $seq)) {
+                    $restoreKeyToSession($this->orderSessionKey, $committedOrder);
+                    $restoreKeyToSession($this->orderSequenceSessionKey, $committedOrderWatermarks);
+                } else {
+                    $writeKeyToCacheAndSession($this->orderSessionKey, $this->order ?? []);
+                    if ($seq !== null && $clientKey !== null && $this->orderSequenceSessionKey !== null) {
+                        $nextOrderWatermarks = $this->recordClientSequence($committedOrderWatermarks, $clientKey, $seq);
+                        $writeKeyToCacheAndSession($this->orderSequenceSessionKey, $nextOrderWatermarks);
+                    }
+                }
+            }
+
+            $cacheEntry['keys'] = $keys;
+            Cache::put($cacheKey, $cacheEntry, now()->addMinutes(max(60, (int) config('session.lifetime', 120))));
+        });
+
+        return $this;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function readCommittedSession(mixed $raw): ?array
+    {
+        if (! is_string($raw) || $raw === '') {
+            return null;
+        }
+
+        $data = config('session.serialization') === 'json'
+            ? json_decode($raw, true)
+            : @unserialize($raw);
+
+        return is_array($data) ? $data : null;
+    }
+
+    private function isStatelessRequest(): bool
+    {
+        return $this->hasRequest
+            && $this->request->attributes->get(ConditionalStartSession::STATELESS_ATTRIBUTE) === true;
+    }
+
+    private function cacheStateKey(string $sessionId): string
+    {
+        return 'filter-service-state:' . sha1($sessionId . '|' . $this->crud);
+    }
+
+    private function cacheLockKey(string $sessionId): string
+    {
+        return 'filter-session:' . sha1($sessionId . '|' . $this->crud);
+    }
+
+    private function stateHash(array $value): string
+    {
+        return sha1(serialize($value));
+    }
+
+    private function normalizeClientKey(string $clientKey): string
+    {
+        return 'c:' . $clientKey;
+    }
+
+    private function readVersionedState(string $key, array $default = []): array
+    {
+        $session = session()->driver();
+        $hasSession = $session->has($key);
+        $sessionVal = $session->get($key, $default);
+        $sessionArray = is_array($sessionVal) ? $sessionVal : $default;
+
+        if ($this->isStatelessRequest()) {
+            return $sessionArray;
+        }
+
+        $sessionId = $session->getId();
+        $cacheEntry = Cache::get($this->cacheStateKey($sessionId));
+        $cached = is_array($cacheEntry) ? ($cacheEntry['keys'][$key] ?? null) : null;
+        if (is_array($cached) && array_key_exists('value', $cached)) {
+            $cachedVal = is_array($cached['value']) ? $cached['value'] : $default;
+            if ($hasSession) {
+                $sessionVer = $session->get($key . ':ver');
+                $sessionSig = $session->get($key . ':sig');
+                $sessionHash = $this->stateHash($sessionArray);
+
+                $isSignedFilterState = is_int($sessionVer) && is_string($sessionSig) && $sessionSig === $sessionHash;
+                $isPreMigrationSnapshot = $sessionVer === null && $sessionSig === null
+                    && isset($cached['initial_sig']) && $cached['initial_sig'] === $sessionHash;
+
+                if (! $isSignedFilterState && ! $isPreMigrationSnapshot) {
+                    return $sessionArray;
+                }
+            }
+
+            return $cachedVal;
+        }
+
+        return $sessionArray;
+    }
+
+    private function writeVersionedState(string $key, array $value): void
+    {
+        $session = session()->driver();
+        if ($this->isStatelessRequest()) {
+            $session->put($key, $value);
+
+            return;
+        }
+
+        $sessionId = $session->getId();
+
+        Cache::lock($this->cacheLockKey($sessionId), 5)->block(5, function () use ($session, $sessionId, $key, $value): void {
+            $cacheKey = $this->cacheStateKey($sessionId);
+            $cacheEntry = Cache::get($cacheKey);
+            if (! is_array($cacheEntry)) {
+                $cacheEntry = ['keys' => []];
+            }
+            $keys = is_array($cacheEntry['keys'] ?? null) ? $cacheEntry['keys'] : [];
+            $prev = is_array($keys[$key] ?? null) ? $keys[$key] : [];
+            $nextVer = ((int) ($prev['ver'] ?? 0)) + 1;
+            $initialSig = $prev['initial_sig'] ?? null;
+            if ($prev === [] && $session->has($key) && is_array($session->get($key)) && $session->get($key . ':sig') === null) {
+                $initialSig = $this->stateHash($session->get($key));
+            }
+            $sig = $this->stateHash($value);
+
+            $keys[$key] = [
+                'ver' => $nextVer,
+                'value' => $value,
+                'initial_sig' => $initialSig,
+            ];
+            $cacheEntry['keys'] = $keys;
+            Cache::put($cacheKey, $cacheEntry, now()->addMinutes(max(60, (int) config('session.lifetime', 120))));
+
+            $session->put($key, $value);
+            $session->put($key . ':ver', $nextVer);
+            $session->put($key . ':sig', $sig);
+        });
+    }
+
+    private function isStaleClientSequence(mixed $watermarks, string $clientKey, int $seq): bool
+    {
+        if (! is_array($watermarks)) {
+            return false;
+        }
+
+        $normalized = $this->normalizeClientKey($clientKey);
+        if (array_key_exists($normalized, $watermarks)) {
+            return $seq <= (int) $watermarks[$normalized];
+        }
+        if (array_key_exists($clientKey, $watermarks)) {
+            return $seq <= (int) $watermarks[$clientKey];
+        }
+
+        return false;
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    private function recordClientSequence(mixed $watermarks, string $clientKey, int $seq): array
+    {
+        $map = [];
+        if (is_array($watermarks)) {
+            foreach ($watermarks as $key => $value) {
+                if ((is_string($key) || is_int($key)) && is_numeric($value)) {
+                    $rawKey = (string) $key;
+                    $mapKey = str_starts_with($rawKey, 'c:') ? $rawKey : $this->normalizeClientKey($rawKey);
+                    $map[$mapKey] = (int) $value;
+                }
+            }
+        }
+        $targetKey = $this->normalizeClientKey($clientKey);
+        unset($map[$targetKey]);
+        $map[$targetKey] = $seq;
+        if (count($map) > self::MAX_TRACKED_CLIENTS) {
+            $map = array_slice($map, -self::MAX_TRACKED_CLIENTS, null, true);
+        }
+
+        return $map;
+    }
+
+    protected function isCleanRequest(): bool
+    {
+        if (! $this->hasRequest) {
+            return false;
+        }
+
+        $value = $this->request->get('_clean');
+        if (is_bool($value)) {
+            return $value;
+        }
+        if (! is_scalar($value)) {
+            return false;
+        }
+
+        return in_array(strtolower(trim((string) $value)), ['1', 'true'], true);
+    }
+
+    public function deferSessionWrite(bool $defer = true): self
+    {
+        $this->persistSession = ! $defer;
+
+        return $this;
     }
 
     public function make(string $crud)
@@ -158,19 +500,24 @@ class FilterService
 
         // Load the filters from the session if we're revisiting a page
         $sessionKey = 'filterService-filter-' . $this->crud;
+        $sequenceKey = 'filterService-seq-' . $this->crud;
         if (
             $this->hasRequest &&
             $this->request->get('_from', false) == 'bookmark'
         ) {
             $sessionKey .= '-bookmark';
+            $sequenceKey .= '-bookmark';
         }
+        $this->sequenceSessionKey = $sequenceKey;
+        $this->orderSequenceSessionKey = 'filterService-order-seq-' . $this->crud;
         $this->filters = Arr::except(
             $this->sessionLoad($sessionKey),
             $this->ignored,
         );
+        $this->stripLegacyOptionOnlyFilters();
 
         // If the request has _clean, we only want filters that are set in the url
-        if ($this->hasRequest && $this->request->get('_clean', false)) {
+        if ($this->isCleanRequest()) {
             $this->filters = [];
         }
 
@@ -195,7 +542,7 @@ class FilterService
             ! isset($this->data['tags'])
         ) {
             // Not calling from a page or order result, we can junk the filters
-            if (empty($this->data['page']) && empty($this->data['order'])) {
+            if (empty($this->data['page']) && empty($this->data['order']) && empty($this->data['k'])) {
                 unset($this->data['tags']);
             }
         }
@@ -206,7 +553,7 @@ class FilterService
             ! isset($this->data['locations'])
         ) {
             // Not calling from a page or order result, we can junk the filters
-            if (empty($this->data['page']) && empty($this->data['order'])) {
+            if (empty($this->data['page']) && empty($this->data['order']) && empty($this->data['k'])) {
                 unset($this->data['locations']);
             }
         }
@@ -218,7 +565,7 @@ class FilterService
             ! isset($this->data['organisations'])
         ) {
             // Not calling from a page or order result, we can junk the filters
-            if (empty($this->data['page']) && empty($this->data['order'])) {
+            if (empty($this->data['page']) && empty($this->data['order']) && empty($this->data['k'])) {
                 unset($this->data['organisations']);
             }
         }
@@ -230,7 +577,7 @@ class FilterService
             ! isset($this->data['races'])
         ) {
             // Not calling from a page or order result, we can junk the filters
-            if (empty($this->data['page']) && empty($this->data['order'])) {
+            if (empty($this->data['page']) && empty($this->data['order']) && empty($this->data['k'])) {
                 unset($this->data['races']);
             }
         }
@@ -242,7 +589,7 @@ class FilterService
             ! isset($this->data['families'])
         ) {
             // Not calling from a page or order result, we can junk the filters
-            if (empty($this->data['page']) && empty($this->data['order'])) {
+            if (empty($this->data['page']) && empty($this->data['order']) && empty($this->data['k'])) {
                 unset($this->data['families']);
             }
         }
@@ -276,9 +623,12 @@ class FilterService
                 continue;
             }
 
-            // Of if it's the _option of a filter
+            // Or if it's the _option of a filter
             if (Str::endsWith($key, '_option')) {
                 $stripedKey = Str::before($key, '_option');
+                if (in_array($stripedKey, ['family_id', 'race_id'], true) && ! array_key_exists($stripedKey, $this->data)) {
+                    continue;
+                }
                 if (in_array($stripedKey, $availableFilters)) {
                     // Update the value we have in the session.
                     $this->filters[$key] = $value;
@@ -290,11 +640,12 @@ class FilterService
 
         // Foreign keys that are not set might have been cleared. If so, remove them from the filters.
         // However, only do this if not ordering or changing pages, and not doing a clean reset.
-        $isClean = $this->hasRequest && $this->request->get('_clean', false);
+        $isClean = $this->isCleanRequest();
         if (
             ! $isClean &&
             ! empty($this->data) &&
             ! array_key_exists('order', $this->data) &&
+            ! array_key_exists('k', $this->data) &&
             ! array_key_exists('page', $this->data)
         ) {
             foreach ($availableFilters as $filter) {
@@ -315,8 +666,13 @@ class FilterService
             $this->filters = [];
         }
 
+        $this->stripLegacyOptionOnlyFilters();
+        $this->filterSessionKey = $sessionKey;
+
         // Save the new data into the session
-        $this->sessionSave($sessionKey, $this->filters);
+        if ($this->persistSession) {
+            $this->sessionSave($sessionKey, $this->filters);
+        }
 
         return $this;
     }
@@ -333,10 +689,7 @@ class FilterService
         $direction = Arr::get($this->data, 'desc');
 
         $sessionKey = 'filterService-order-' . $this->crud;
-        $this->order = session()->get($sessionKey, []);
-        if ($this->order === null) {
-            $this->order = [];
-        }
+        $this->order = $this->session ? $this->readVersionedState($sessionKey, []) : [];
 
         // Validate that the session's saved order field is still valid
         if (! empty($this->order) && ! empty($availableFields)) {
@@ -366,10 +719,27 @@ class FilterService
             $this->order = [];
         }
 
+        $this->orderSessionKey = $sessionKey;
+
         // Save the new data into the session
-        session()->put($sessionKey, $this->order);
+        if ($this->session && $this->persistSession) {
+            $this->writeVersionedState($sessionKey, $this->order ?? []);
+        }
 
         return $this;
+    }
+
+    private function stripLegacyOptionOnlyFilters(): void
+    {
+        foreach (['family_id', 'race_id'] as $legacy) {
+            $value = $this->filters[$legacy] ?? null;
+            $hasValue = is_array($value)
+                ? array_filter($value, fn ($v) => $v !== null && $v !== '') !== []
+                : ($value !== null && $value !== '');
+            if (! $hasValue) {
+                unset($this->filters[$legacy], $this->filters[$legacy . '_option']);
+            }
+        }
     }
 
     private function checkFilterData(string $key, array $availableFilters): void
@@ -381,7 +751,7 @@ class FilterService
             ! isset($this->data[$key])
         ) {
             // Not calling from a page or order result, we can junk the filters
-            if (empty($this->data['page']) && empty($this->data['order'])) {
+            if (empty($this->data['page']) && empty($this->data['order']) && empty($this->data['k'])) {
                 unset($this->data[$key]);
             }
         }
@@ -549,11 +919,7 @@ class FilterService
             return [];
         }
 
-        if (! session()->has($key)) {
-            return [];
-        }
-
-        return session()->get($key);
+        return $this->readVersionedState($key, []);
     }
 
     /**
@@ -565,7 +931,7 @@ class FilterService
             return $this;
         }
 
-        session()->put($key, $data);
+        $this->writeVersionedState($key, is_array($data) ? $data : []);
 
         return $this;
     }
@@ -579,7 +945,7 @@ class FilterService
         foreach ($this->filters as $key => $val) {
             if ($val !== null) {
                 if (! is_array($val)) {
-                    $filters[] = $key . '=' . $val;
+                    $filters[] = $key . '=' . urlencode((string) $val);
 
                     continue;
                 }
@@ -590,7 +956,7 @@ class FilterService
                     if (is_array($arrValue)) {
                         continue;
                     }
-                    $filters[] = $key . '[]=' . $arrValue;
+                    $filters[] = $key . '[]=' . urlencode((string) $arrValue);
                 }
             }
         }

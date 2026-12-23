@@ -3,7 +3,6 @@
 use App\Models\Campaign;
 use App\Models\Character;
 use App\Models\Entity;
-use App\Models\EntityType;
 use App\Models\Family;
 use App\Models\Location;
 use App\Models\MiscModel;
@@ -16,7 +15,6 @@ use Illuminate\Support\Facades\Schema;
 
 beforeEach(function () {
     $this->asUser()->withCampaign();
-    config(['entities.ids.whiteboard' => EntityType::where('code', 'whiteboard')->value('id')]);
 });
 
 it('searches misc models by their entity name', function (string $modelClass) {

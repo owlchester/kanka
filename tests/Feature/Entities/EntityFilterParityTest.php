@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\EntityAssetType;
+use App\Enums\EntityTypeCode;
 use App\Facades\Permissions;
 use App\Models\Ability;
 use App\Models\Attribute;
@@ -34,7 +35,7 @@ it('keeps parent filter options consistent across entity and child queries', fun
     $root->entity->update(['type' => 'Spell']);
     $wrongType->entity->update(['type' => 'Feat']);
 
-    $entityType = EntityType::findOrFail(config('entities.ids.ability'));
+    $entityType = EntityType::findOrFail(EntityTypeCode::Ability->id());
     $filters = [
         'type' => 'Spell',
         'parent_id' => (string) $parent->entity->id,
@@ -97,7 +98,7 @@ it('keeps entity-backed filters consistent across entity and child queries', fun
         'reference' => 'test-sheet-uuid',
     ]);
 
-    $entityType = EntityType::findOrFail(config('entities.ids.character'));
+    $entityType = EntityType::findOrFail(EntityTypeCode::Character->id());
     $childIds = fn (array $filters): array => Character::query()
         ->filter($filters)
         ->pluck('characters.id')
@@ -133,7 +134,7 @@ it('applies journal date range filters to the journal date column', function () 
     $within = Journal::factory()->create(['campaign_id' => 1, 'date' => '2021-06-01']);
     $end = Journal::factory()->create(['campaign_id' => 1, 'date' => '2022-07-29']);
     $after = Journal::factory()->create(['campaign_id' => 1, 'date' => '2022-07-30']);
-    $entityType = EntityType::findOrFail(config('entities.ids.journal'));
+    $entityType = EntityType::findOrFail(EntityTypeCode::Journal->id());
 
     $entityIds = fn (array $filters): array => Entity::query()
         ->where('entities.type_id', $entityType->id)
@@ -185,7 +186,7 @@ it('keeps tag options consistent across entity and child queries', function () {
     EntityTag::factory()->create(['entity_id' => $both->entity->id, 'tag_id' => $firstTag->id]);
     EntityTag::factory()->create(['entity_id' => $both->entity->id, 'tag_id' => $secondTag->id]);
 
-    $entityType = EntityType::findOrFail(config('entities.ids.character'));
+    $entityType = EntityType::findOrFail(EntityTypeCode::Character->id());
     $childIds = fn (array $filters): array => Character::query()
         ->filter($filters)
         ->pluck('characters.id')
@@ -263,7 +264,7 @@ it('supports legacy family id filters on entity queries', function () {
     $matching = Character::factory()->create(['campaign_id' => 1]);
     $other = Character::factory()->create(['campaign_id' => 1]);
     $matching->characterFamilies()->create(['family_id' => $family->id]);
-    $entityType = EntityType::findOrFail(config('entities.ids.character'));
+    $entityType = EntityType::findOrFail(EntityTypeCode::Character->id());
 
     $results = Entity::query()
         ->where('entities.type_id', $entityType->id)
@@ -304,7 +305,7 @@ it('does not match character race links through a wrong entity type or an overla
     $character->races()->attach($race->id);
     $wrongType = Family::factory()->create(['campaign_id' => 1])->entity;
     $wrongType->update(['entity_id' => $character->id]);
-    $type = EntityType::findOrFail(config('entities.ids.character'));
+    $type = EntityType::findOrFail(EntityTypeCode::Character->id());
 
     $matches = Entity::query()->where('entities.id', $wrongType->id)
         ->filter(['races' => [$race->id]], $type)->pluck('entities.id')->all();
@@ -322,7 +323,7 @@ it('treats private character race links as absent for non-admin filter operators
 
     $filters = ['races' => [$race->id], 'races_option' => $option];
     $childIds = Character::query()->filter($filters)->pluck('characters.id')->all();
-    $type = EntityType::findOrFail(config('entities.ids.character'));
+    $type = EntityType::findOrFail(EntityTypeCode::Character->id());
     $entityIds = Entity::query()->where('entities.type_id', $type->id)
         ->filter($filters, $type)->pluck('entities.entity_id')->all();
 
@@ -341,7 +342,7 @@ it('treats inaccessible race entities as absent through global ACL in both filte
     $race->entity->update(['is_private' => true]);
     $this->asPlayer();
 
-    $type = EntityType::findOrFail(config('entities.ids.character'));
+    $type = EntityType::findOrFail(EntityTypeCode::Character->id());
     foreach ([['', false], ['all', false], ['not_empty', false], ['exclude', true], ['exclude_all', true], ['none', true]] as [$option, $shouldMatch]) {
         $filters = ['races' => [$race->id], 'races_option' => $option];
         $childIds = Character::query()->filter($filters)->pluck('characters.id')->all();
@@ -366,7 +367,7 @@ it('treats inaccessible family and organisation entities as absent in both filte
     $hidden->entity->update(['is_private' => true]);
     $this->asPlayer();
 
-    $type = EntityType::findOrFail(config('entities.ids.character'));
+    $type = EntityType::findOrFail(EntityTypeCode::Character->id());
     $queryIds = fn (array $filters): array => Character::query()->filter($filters)->pluck('characters.id')->all();
     $entityIds = fn (array $filters): array => Entity::query()->where('entities.type_id', $type->id)
         ->filter($filters, $type)->pluck('entities.entity_id')->all();
@@ -412,7 +413,7 @@ it('hides private family and organisation links from non-admin filters in both p
     $publicCharacter->{$relation}()->attach($target->id, ['is_private' => false]);
     $this->asPlayer();
 
-    $type = EntityType::findOrFail(config('entities.ids.character'));
+    $type = EntityType::findOrFail(EntityTypeCode::Character->id());
     $queryIds = fn (array $filters): array => Character::query()->filter($filters)->pluck('characters.id')->all();
     $entityIds = fn (array $filters): array => Entity::query()->where('entities.type_id', $type->id)
         ->filter($filters, $type)->pluck('entities.entity_id')->all();
@@ -447,7 +448,7 @@ it('treats inaccessible participant entities as absent through global ACL in bot
     $character->entity->update(['is_private' => true]);
     $this->asPlayer();
 
-    $type = EntityType::findOrFail(config('entities.ids.event'));
+    $type = EntityType::findOrFail(EntityTypeCode::Event->id());
     foreach ([['', false], ['all', false], ['not_empty', false], ['exclude', true], ['exclude_all', true], ['none', true]] as [$option, $shouldMatch]) {
         $filters = ['participants' => [$character->entity->id], 'participants_option' => $option];
         $childIds = Event::query()->filter($filters)->pluck('events.id')->all();
@@ -466,7 +467,7 @@ it('matches event participants consistently for any and all operators', function
     $events[1]->participants()->create(['entity_id' => $two->entity->id]);
     $events[2]->participants()->create(['entity_id' => $one->entity->id]);
     $events[2]->participants()->create(['entity_id' => $two->entity->id]);
-    $type = EntityType::findOrFail(config('entities.ids.event'));
+    $type = EntityType::findOrFail(EntityTypeCode::Event->id());
     $filters = ['participants' => ['', $one->entity->id, $one->entity->id, $two->entity->id], 'participants_option' => $option];
     $child = Event::query()->filter($filters)->pluck('events.id')->all();
     $entities = Entity::query()->where('type_id', $type->id)->filter($filters, $type)->pluck('entities.entity_id')->all();
@@ -495,7 +496,7 @@ it('matches character relation filters consistently for all operators', function
         }
     }
 
-    $type = EntityType::findOrFail(config('entities.ids.character'));
+    $type = EntityType::findOrFail(EntityTypeCode::Character->id());
     $filters = [$field . '_option' => $option];
     if (in_array($option, ['', 'all', 'exclude', 'exclude_all'], true)) {
         $filters[$field] = ['', $values[0]->id, $values[0]->id, $values[1]->id];
@@ -530,7 +531,7 @@ it('expands descendant relation selections consistently for legacy and unified f
     }
 
     $filters = [$field => [(string) $parent->id, '', (string) $parent->id], $field . '_option' => 'children'];
-    $entityType = EntityType::findOrFail(config('entities.ids.character'));
+    $entityType = EntityType::findOrFail(EntityTypeCode::Character->id());
     expect(Character::query()->filter($filters)->pluck('characters.id')->all())
         ->toBe([$character->id])
         ->and(Entity::query()->where('entities.type_id', $entityType->id)->filter($filters, $entityType)->pluck('entities.entity_id')->all())
@@ -548,7 +549,7 @@ it('supports Empty participant matching without selected values', function () {
     $filled = Event::factory()->create(['campaign_id' => 1]);
     $character = Character::factory()->create(['campaign_id' => 1]);
     $filled->participants()->create(['entity_id' => $character->entity->id]);
-    $type = EntityType::findOrFail(config('entities.ids.event'));
+    $type = EntityType::findOrFail(EntityTypeCode::Event->id());
     expect(Event::query()->filter(['participants_option' => 'none'])->pluck('events.id')->all())->toBe([$empty->id]);
     expect(Entity::query()->where('type_id', $type->id)->filter(['participants' => [], 'participants_option' => 'none'], $type)->pluck('entities.entity_id')->all())->toBe([$empty->id]);
 });
@@ -559,7 +560,7 @@ it('matches event participants that are not empty', function () {
     $filled = Event::factory()->create(['campaign_id' => 1]);
     $character = Character::factory()->create(['campaign_id' => 1]);
     $filled->participants()->create(['entity_id' => $character->entity->id]);
-    $type = EntityType::findOrFail(config('entities.ids.event'));
+    $type = EntityType::findOrFail(EntityTypeCode::Event->id());
     expect(Event::query()->filter(['participants_option' => 'not_empty'])->pluck('events.id')->all())->toBe([$filled->id]);
     expect(Entity::query()->where('type_id', $type->id)->filter(['participants_option' => 'not_empty'], $type)->pluck('entities.entity_id')->all())->toBe([$filled->id]);
 });
@@ -569,7 +570,7 @@ it('ignores empty selections for participant matching operators', function (stri
     $events = collect(range(1, 3))->map(fn () => Event::factory()->create(['campaign_id' => 1]));
     $character = Character::factory()->create(['campaign_id' => 1]);
     $events[0]->participants()->create(['entity_id' => $character->entity->id]);
-    $type = EntityType::findOrFail(config('entities.ids.event'));
+    $type = EntityType::findOrFail(EntityTypeCode::Event->id());
     foreach ([['participants_option' => $option], ['participants' => [], 'participants_option' => $option]] as $filters) {
         expect(Event::query()->filter($filters)->pluck('events.id')->all())->toEqualCanonicalizing($events->pluck('id')->all());
         expect(Entity::query()->where('type_id', $type->id)->filter($filters, $type)->pluck('entities.entity_id')->all())->toEqualCanonicalizing($events->pluck('id')->all());
@@ -597,7 +598,7 @@ it('handles private intermediate ancestors when filtering relation children as a
 
     $this->asPlayer();
 
-    $characterType = EntityType::findOrFail(config('entities.ids.character'));
+    $characterType = EntityType::findOrFail(EntityTypeCode::Character->id());
 
     expect(
         Entity::query()

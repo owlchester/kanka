@@ -1,42 +1,5 @@
 import TomSelect from "tom-select";
-
-const tsCache = {};
-const tsPending = {};
-
-const fetchWithCache = (url, query) => {
-    const key = url + (url.includes("?") ? "&" : "?") + "q=" + query;
-    if (tsCache[key] !== undefined) {
-        return Promise.resolve(tsCache[key]);
-    }
-    if (tsPending[key]) {
-        return tsPending[key];
-    }
-    const promise = fetch(key, {
-        headers: { "X-Requested-With": "XMLHttpRequest" },
-    })
-        .then((r) => {
-            if (!r.ok) {
-                if (r.status === 503) {
-                    r.json().then((data) =>
-                        window.showToast(data.message, "error"),
-                    );
-                }
-                return [];
-            }
-            return r.json();
-        })
-        .then((data) => {
-            tsCache[key] = data;
-            delete tsPending[key];
-            return data;
-        })
-        .catch(() => {
-            delete tsPending[key];
-            return [];
-        });
-    tsPending[key] = promise;
-    return promise;
-};
+import { createRemotePagination } from "./tomSelectPagination.js";
 
 const resolveDropdownParent = (field) => {
     const attr = field.dataset.dropdownParent;
@@ -59,7 +22,7 @@ window.initForeignSelect = function () {
         if (field.classList.contains("campaign-genres")) {
             new TomSelect(field, {
                 maxItems: 3,
-                plugins: ["remove_button"],
+                plugins: ["remove_button", "no_backspace_delete"],
             });
             return;
         }
@@ -69,13 +32,31 @@ window.initForeignSelect = function () {
         const placeholder = field.dataset.placeholder || "";
         const allowNew = field.dataset.allowNew === "true";
         const dropdownParent = resolveDropdownParent(field);
-        const plugins = ["dropdown_input"];
+        const plugins = {
+            dropdown_input: {},
+        };
 
         if (field.multiple) {
-            plugins.push("remove_button");
+            plugins.remove_button = {};
+            plugins.no_backspace_delete = {};
+            if (field.dataset.sortable === "true") {
+                plugins.drag_drop = {};
+            }
         }
         if (allowClear) {
-            plugins.push("clear_button");
+            plugins.clear_button = {};
+        }
+        if (url && allowNew) {
+            plugins.restore_on_backspace = {
+                text: (option) => {
+                    const id = String(option.id ?? "");
+                    if (id.startsWith("new:")) {
+                        return id.slice(4);
+                    }
+
+                    return option.text ?? "";
+                },
+            };
         }
 
         const baseOptions = {
@@ -93,8 +74,11 @@ window.initForeignSelect = function () {
             return;
         }
 
-        new TomSelect(field, {
+        const pagination = createRemotePagination(url);
+        const ts = new TomSelect(field, {
             ...baseOptions,
+            maxOptions: pagination.maxOptions,
+            score: pagination.score,
             preload: "focus",
             loadThrottle: 500,
             create: allowNew
@@ -110,11 +94,7 @@ window.initForeignSelect = function () {
                       });
                   }
                 : false,
-            load: function (query, callback) {
-                fetchWithCache(url, query.trim())
-                    .then((data) => callback(data))
-                    .catch(() => callback());
-            },
+            load: pagination.load,
             render: {
                 option: function (data, escape) {
                     if (data.image) {
@@ -136,6 +116,7 @@ window.initForeignSelect = function () {
                 },
             },
         });
+        pagination.attach(ts);
     });
 
     initLocalSelects();

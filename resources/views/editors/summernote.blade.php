@@ -42,7 +42,7 @@
 
     <div
         id="summernote-config"
-        data-mention="{{ isset($campaign) ? route('search.live', $campaign) : null }}"
+        data-mention="{{ isset($campaign) ? route('search.legacy-mentions', $campaign) : null }}"
         data-advanced-mention="{{ auth()->user()->alwaysAdvancedMentions() }}"
         data-months="{{ isset($campaign) ? route('search.calendar-months', $campaign) : null }}"
         data-gallery-title="{{ __('sidebar.gallery') }}"

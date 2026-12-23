@@ -3,7 +3,7 @@
     @include('entities.creator.selection._main', [
         'singular' => 'character',
         'plural' => 'characters',
-        'id' => config('entities.ids.character'),
+        'id' => module('character')->id(),
     ])
     @include('entities.creator.selection._full', ['key' => 'characters'])
 </div>

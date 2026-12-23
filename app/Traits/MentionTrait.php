@@ -7,6 +7,10 @@ use Illuminate\Support\Str;
 
 trait MentionTrait
 {
+    protected const string MENTION_TYPE_PATTERN = '[0-9_-]*[a-z][a-z0-9_-]*';
+
+    protected const string MENTION_PATTERN = '`\[(' . self::MENTION_TYPE_PATTERN . '):(.*?)\]`i';
+
     /**
      * Extract the mentions from a text
      */
@@ -17,7 +21,7 @@ trait MentionTrait
             return $mentions;
         }
 
-        preg_match_all('`\[([a-z]+):(.*?)\]`i', $text, $segments);
+        preg_match_all(self::MENTION_PATTERN, $text, $segments);
 
         foreach ($segments[1] as $id => $type) {
             $options = explode('|', $segments[2][$id]);

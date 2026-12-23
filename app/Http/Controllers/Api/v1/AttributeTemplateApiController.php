@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\v1;
 
+use App\Enums\EntityTypeCode;
 use App\Http\Requests\StoreAttributeTemplate;
 use App\Http\Resources\AttributeTemplateResource;
 use App\Models\AttributeTemplate;
@@ -23,7 +24,7 @@ class AttributeTemplateApiController extends MiscApiController
 
     public function store(StoreAttributeTemplate $request, Campaign $campaign): AttributeTemplateResource
     {
-        return new AttributeTemplateResource($this->storeModel($request, $campaign, config('entities.ids.attribute_template')));
+        return new AttributeTemplateResource($this->storeModel($request, $campaign, EntityTypeCode::AttributeTemplate->id()));
     }
 
     public function update(StoreAttributeTemplate $request, Campaign $campaign, AttributeTemplate $attributeTemplate): AttributeTemplateResource

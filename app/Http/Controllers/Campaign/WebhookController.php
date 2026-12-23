@@ -46,14 +46,7 @@ class WebhookController extends Controller
 
         // Ajax Datagrid
         if (request()->ajax()) {
-            $html = view('layouts.datagrid._table')->with('rows', $rows)->with('campaign', $campaign)->render();
-            $deletes = view('layouts.datagrid.delete-forms')->with('models', Datagrid::deleteForms())->with('campaign', $campaign)->render();
-
-            return response()->json([
-                'success' => true,
-                'html' => $html,
-                'deletes' => $deletes,
-            ]);
+            return Datagrid::ajaxResponse($rows, $campaign);
         }
 
         return view('campaigns.webhooks', compact('campaign', 'rows'));

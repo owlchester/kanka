@@ -161,6 +161,7 @@ initTooltips();
 initAjaxTooltips();
 initDropdowns();
 
+window.tippy = tippy;
 window.initTooltips = initTooltips;
 window.ajaxTooltip = initAjaxTooltips;
 window.showTooltip = showTooltip;

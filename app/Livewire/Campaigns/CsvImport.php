@@ -3,6 +3,7 @@
 namespace App\Livewire\Campaigns;
 
 use App\Enums\CampaignImportStatus;
+use App\Enums\EntityTypeCode;
 use App\Facades\Module;
 use App\Jobs\Campaigns\ImportCsv;
 use App\Models\Campaign;
@@ -61,19 +62,19 @@ class CsvImport extends Component
     {
         $this->campaign = $campaign;
 
-        $this->tagLabel = Module::plural(config('entities.ids.tag'), __('entities.tags'));
+        $this->tagLabel = Module::for(EntityTypeCode::Tag)->plural();
 
         $this->import = $campaignImport;
         $entityTypeService = app(EntityTypeService::class);
 
         $excluded = [
-            config('entities.ids.bookmark'),
-            config('entities.ids.whiteboard'),
-            config('entities.ids.bookmark'),
-            config('entities.ids.dice_roll'),
-            config('entities.ids.attribute_template'),
-            config('entities.ids.conversation'),
-            config('entities.ids.calendar'),
+            EntityTypeCode::Bookmark->id(),
+            EntityTypeCode::Whiteboard->id(),
+            EntityTypeCode::Bookmark->id(),
+            EntityTypeCode::DiceRoll->id(),
+            EntityTypeCode::AttributeTemplate->id(),
+            EntityTypeCode::Conversation->id(),
+            EntityTypeCode::Calendar->id(),
         ];
         $this->entityTypes = $entityTypeService
             ->campaign($campaign)

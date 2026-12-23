@@ -39,7 +39,7 @@ class ImageMention extends Model
      */
     public function entity(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Entity', 'entity_id', 'id');
+        return $this->belongsTo(Entity::class, 'entity_id', 'id');
     }
 
     /**
@@ -47,7 +47,7 @@ class ImageMention extends Model
      */
     public function post(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Post', 'post_id', 'id');
+        return $this->belongsTo(Post::class, 'post_id', 'id');
     }
 
     /**

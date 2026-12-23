@@ -30,7 +30,7 @@
                         <a href="{{ route('spotlights.form', $campaign) }}" class="btn-round">
                             {!! __('spotlights.overview.cta', ['name' => $campaign->name]) !!}
                         </a>
-                        <a href="{{ \App\Facades\Domain::toFront('showcase') }}" class="btn-round">
+                        <a href="{{ Domain::toFront('showcase') }}" class="btn-round">
                             {!! __('spotlights.overview.showcase') !!}
                         </a>
                     </div>
@@ -117,7 +117,7 @@
                     <li>{{ __('spotlights.faq.selected.a.req1') }}</li>
                     <li>{!! __('spotlights.faq.selected.a.req2', [
     'blog' => '<a class="text-blue font-medium" href="https://blog.kanka.io">Blog</a>',
-    'showcase' => '<a class="text-blue font-medium" href="' . \App\Facades\Domain::toFront('showcase') . '">' . __('footer.showcase') . '</a>'
+    'showcase' => '<a class="text-blue font-medium" href="' . Domain::toFront('showcase') . '">' . __('footer.showcase') . '</a>'
 ]) !!}</li>
                     <li>{{ __('spotlights.faq.selected.a.req3') }}</li>
                 </ul>

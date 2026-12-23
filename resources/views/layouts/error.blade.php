@@ -17,7 +17,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta content='width=device-width, initial-scale=1, maximum-scale=5' name='viewport'>
     @include('layouts.links.icons')
-    @includeWhen(!config('fontawesome.kit'), 'layouts.styles.fontawesome')
+    @includeWhen(config('fontawesome.pro_url') || !config('fontawesome.kit'), 'layouts.styles.fontawesome')
 
     @if (config('app.asset_url'))
         <link rel="dns-prefetch" href="{{ config('app.asset_url') }}">
@@ -64,7 +64,7 @@
 </section>
 
 <section class="lg:max-w-7xl mx-auto flex flex-col gap-10 lg:gap-10 py-10 lg:py-12 px-4 xl:px-0 text-dark text-center" >
-    @if ($error !== 503 && auth()->check() && !\App\Facades\Identity::isImpersonating())
+    @if ($error !== 503 && auth()->check() && !Identity::isImpersonating())
         <p class="text-md">{{ __('errors.back-to-campaigns') }}</p>
         <div class="flex flex-wrap justify-center items-center gap-10 max-w-3xl mx-auto">
 
@@ -80,7 +80,7 @@
 
 @includeWhen(Route::has('home'), 'front.footer')
 @vite('resources/js/front.js')
-@includeWhen(config('fontawesome.kit'), 'layouts.scripts.fontawesome')
+@includeWhen(!config('fontawesome.pro_url') && config('fontawesome.kit'), 'layouts.scripts.fontawesome')
 
 @includeWhen(config('tracking.consent'), 'partials.cookieconsent')
 </body>

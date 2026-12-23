@@ -58,11 +58,11 @@
 
     <x-grid :hidden="!$model && empty($source)">
         <x-forms.field field="latitude" :label="__('maps/markers.fields.latitude')">
-            <input type="number" name="latitude" value="{{ \App\Facades\FormCopy::field('latitude')->string() ?: old('latitude', $model->latitude ?? null) }}" id="marker-latitude" step="0.001" />
+            <input type="number" name="latitude" value="{{ FormCopy::field('latitude')->string() ?: old('latitude', $model->latitude ?? null) }}" id="marker-latitude" step="0.001" />
         </x-forms.field>
 
         <x-forms.field field="longitude" :label="__('maps/markers.fields.longitude')">
-            <input type="number" name="longitude" value="{{ \App\Facades\FormCopy::field('longitude')->string() ?: old('longitude', $model->longitude ?? null) }}" id="marker-longitude" step="0.001" />
+            <input type="number" name="longitude" value="{{ FormCopy::field('longitude')->string() ?: old('longitude', $model->longitude ?? null) }}" id="marker-longitude" step="0.001" />
         </x-forms.field>
     </x-grid>
 </div>

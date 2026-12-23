@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\CampaignImportStatus;
+use App\Enums\EntityTypeCode;
 use App\Enums\UserAction;
 use App\Jobs\Campaigns\Import as ValidateImport;
 use App\Jobs\Campaigns\ImportCsv;
@@ -132,7 +133,7 @@ it('fails an import when the export CSV is missing without attempting to parse i
     $import->status_id = CampaignImportStatus::QUEUED;
     $import->config = ['files' => [$key]];
     $import->save();
-    $job = new ImportCsv($import, $user->id, config('entities.ids.character'), [], [], [], []);
+    $job = new ImportCsv($import, $user->id, EntityTypeCode::Character->id(), [], [], [], []);
 
     try {
         $job->handle();
@@ -170,7 +171,7 @@ it('fails an import when saving the downloaded CSV fails', function () {
     Storage::shouldReceive('disk')->with('export')->andReturn($exportDisk);
     Storage::shouldReceive('disk')->with('local')->andReturn($localDisk);
 
-    $job = new ImportCsv($import, $user->id, config('entities.ids.character'), [], [], [], []);
+    $job = new ImportCsv($import, $user->id, EntityTypeCode::Character->id(), [], [], [], []);
 
     try {
         $job->handle();
@@ -224,7 +225,7 @@ it('imports a CSV using the local disk and cleans up the downloaded file', funct
     $job = new ImportCsv(
         $import,
         $user->id,
-        config('entities.ids.character'),
+        EntityTypeCode::Character->id(),
         ['name' => 0, 'entry' => 1],
         [],
         [],
@@ -263,7 +264,7 @@ it('imports canonical entity data safely with explicit public privacy', function
 
     $service = app(CsvImportService::class)
         ->job($import)
-        ->entityType(EntityType::findOrFail(config('entities.ids.character')));
+        ->entityType(EntityType::findOrFail(EntityTypeCode::Character->id()));
     $data = new ReflectionProperty(CsvImportService::class, 'data');
     $data->setValue($service, [
         'name' => 'Alice',

@@ -37,7 +37,7 @@ class CampaignRoleUser extends Model
      */
     public function campaignRole(): BelongsTo
     {
-        return $this->belongsTo('App\Models\CampaignRole', 'campaign_role_id', 'id');
+        return $this->belongsTo(CampaignRole::class, 'campaign_role_id', 'id');
     }
 
     public function recentlyCreated(): bool

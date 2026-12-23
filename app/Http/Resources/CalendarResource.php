@@ -36,6 +36,7 @@ class CalendarResource extends EntityResource
             'leap_year_month' => $calendar->leap_year_month, // At the end of month X
             'leap_year_offset' => $calendar->leap_year_offset, // every X years
             'leap_year_start' => $calendar->leap_year_start, // X year is a leap year
+            'leap_rules' => $calendar->resolvedLeapRules(),
         ]);
     }
 }

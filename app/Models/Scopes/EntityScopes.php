@@ -3,6 +3,7 @@
 namespace App\Models\Scopes;
 
 use App\Enums\EntityEventTypes;
+use App\Enums\EntityTypeCode;
 use App\Models\Campaign;
 use App\Models\Concerns\FiltersEntityFields;
 use App\Models\Entity;
@@ -10,6 +11,7 @@ use App\Models\EntityType;
 use App\Models\EventParticipant;
 use App\Models\Journal;
 use App\Models\Quest;
+use App\Models\QuestElement;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Arr;
@@ -122,8 +124,8 @@ trait EntityScopes
             $typeNames = explode(',', $types);
             $typeIds = [];
             foreach ($typeNames as $type) {
-                $id = config('entities.ids.' . $type);
-                if (empty($id)) {
+                $id = EntityTypeCode::tryFromAny($type)?->id();
+                if ($id === null) {
                     continue;
                 }
                 $typeIds[] = $id;
@@ -257,7 +259,7 @@ trait EntityScopes
                     ->orderBy('cd.year', $order)
                     ->orderBy('cd.month', $order)
                     ->orderBy('cd.day', $order);
-            } elseif ($field === 'participants_count' && (int) $entityType?->id === (int) config('entities.ids.event')) {
+            } elseif ($field === 'participants_count' && (int) $entityType?->id === (int) EntityTypeCode::Event->id()) {
                 $participant = new EventParticipant;
                 $query->orderBy(
                     $participant->newQuery()
@@ -270,7 +272,7 @@ trait EntityScopes
                 $query->leftJoin('entity_tags as tags_order', 'tags_order.entity_id', '=', $entityTable . '.id')
                     ->leftJoin('entities as tag_order', function ($join) {
                         $join->on('tag_order.entity_id', '=', 'tags_order.tag_id')
-                            ->where('tag_order.type_id', config('entities.ids.tag'));
+                            ->where('tag_order.type_id', EntityTypeCode::Tag->id());
                     })
                     ->orderBy('tag_order.name', $order);
             } elseif (! in_array($field, $entityFields) && $entityType?->isStandard()) {
@@ -313,19 +315,63 @@ trait EntityScopes
         return $query;
     }
 
+    private function filterQuestElements(Builder $query, array $filters): void
+    {
+        $target = $filters['quest_element_id'] ?? null;
+        $mode = $filters['quest_element_id_option'] ?? null;
+        $role = $filters['element_role'] ?? '';
+        $elements = fn () => QuestElement::query()->selectRaw('1')
+            ->whereColumn('quest_elements.quest_id', 'entities.entity_id')
+            ->where(fn ($link) => $link->whereNull('quest_elements.entity_id')
+                ->orWhereHas('entity'));
+
+        if ($mode === 'none') {
+            $query->whereNotExists($elements()->whereNotNull('quest_elements.entity_id')->toBase());
+            $target = null;
+        } elseif ($target && $mode === 'exclude') {
+            $query->whereNotExists($elements()->where('quest_elements.entity_id', $target)->toBase());
+            $target = null;
+        }
+        if (Str::startsWith($role, '!')) {
+            $query->whereNotExists($elements()->where('quest_elements.role', mb_ltrim($role, '!'))->toBase());
+            $role = '';
+        }
+        if ($target || $role !== '') {
+            $query->whereExists($elements()
+                ->when($target, fn ($link) => $link->where('quest_elements.entity_id', $target))
+                ->when($role !== '', fn ($link) => $link->where('quest_elements.role', $role))
+                ->toBase());
+        }
+    }
+
     public function scopeFilter(Builder $query, array $filters = [], ?EntityType $entityType = null): Builder
     {
         // Older saved filters use the child foreign-key names. These are
         // relationship filters, not columns on the child model.
         foreach (['family_id' => 'families', 'race_id' => 'races'] as $legacy => $current) {
-            if (array_key_exists($legacy, $filters)) {
-                $filters[$current] ??= $filters[$legacy];
+            $legacyValue = $filters[$legacy] ?? null;
+            $hasLegacyId = is_array($legacyValue)
+                ? array_filter($legacyValue, fn ($v) => $v !== null && $v !== '') !== []
+                : ($legacyValue !== null && $legacyValue !== '');
+            if ($hasLegacyId) {
+                $filters[$current] ??= $legacyValue;
                 $filters[$current . '_option'] ??= $filters[$legacy . '_option'] ?? null;
-                unset($filters[$legacy], $filters[$legacy . '_option']);
             }
+            unset($filters[$legacy], $filters[$legacy . '_option']);
+        }
+
+        if ($entityType?->isStandardCode(EntityTypeCode::Quest->value)) {
+            $this->filterQuestElements($query, $filters);
+            unset($filters['quest_element_id'], $filters['element_role']);
         }
 
         $childFilterKeys = [];
+        $foreignKeys = ['location_id', 'author_id', 'instigator_id', 'character_id'];
+        foreach ($foreignKeys as $key) {
+            if (Arr::get($filters, $key . '_option') === 'none') {
+                $childFilterKeys[$key] = null;
+            }
+        }
         $relationFilters = [
             'locations' => ['entity_locations', 'entity_id', 'entities.id', 'location_id', 'location'],
             'participants' => ['event_participants', 'event_id', 'entities.entity_id', 'entity_id', null],
@@ -348,7 +394,7 @@ trait EntityScopes
                 } elseif ($field !== 'locations') {
                     $visible = $this->visibleRelationshipTargets($table . '.' . $targetKey, $type, privatePivot: true);
                     $constraint = static function ($subquery) use ($visible): void {
-                        $subquery->where('entities.type_id', config('entities.ids.character'));
+                        $subquery->where('entities.type_id', EntityTypeCode::Character->id());
                         $visible($subquery);
                     };
                 }
@@ -409,7 +455,7 @@ trait EntityScopes
                 }
             } elseif (in_array($name, ['connection_target', 'connection_name'])) {
                 // connection_name is handled together with connection_target
-                if ($name === 'connection_target' || ! isset($filters['connection_target'])) {
+                if ($name === 'connection_target' || blank(Arr::get($filters, 'connection_target'))) {
                     $this->applyEntityConnectionsFilter(
                         $query,
                         'entities',
@@ -462,18 +508,21 @@ trait EntityScopes
                 $option = Arr::get($filters, $name . '_option');
                 if (in_array($name, ['families', 'races', 'organisations'], true)) {
                     continue;
-                } elseif ($name === 'location_id') {
-                    if ($option === 'exclude') {
-                        $query->where(function ($sub) use ($values) {
-                            $sub->where('child_filter.location_id', '!=', (int) $values)
-                                ->orWhereNull('child_filter.location_id');
+                } elseif (in_array($name, $foreignKeys, true)) {
+                    $column = 'child_filter.' . $name;
+                    if ($option === 'none') {
+                        $query->whereNull($column);
+                    } elseif ($option === 'exclude') {
+                        $query->where(function ($sub) use ($column, $values) {
+                            $sub->where($column, '!=', (int) $values)
+                                ->orWhereNull($column);
                         });
                     } else {
-                        $query->where('child_filter.location_id', (int) $values);
+                        $query->where($column, (int) $values);
                     }
                 } elseif ($name === 'member_id') {
                     // @phpstan-ignore-next-line
-                    $memberTable = $entityType?->id == config('entities.ids.family')
+                    $memberTable = $entityType?->id == EntityTypeCode::Family->id()
                         ? ['table' => 'character_family', 'fk' => 'family_id']
                         : ['table' => 'organisation_member', 'fk' => 'organisation_id'];
                     if ($option === 'exclude') {
@@ -503,21 +552,11 @@ trait EntityScopes
         }
 
         if (Arr::get($filters, 'member_id_option') === 'none') {
-            $memberTable = $entityType?->id == config('entities.ids.family')
+            $memberTable = $entityType?->id == EntityTypeCode::Family->id()
                 ? ['table' => 'character_family', 'fk' => 'family_id']
                 : ['table' => 'organisation_member', 'fk' => 'organisation_id'];
             $query->whereNotExists(
                 fn ($q) => $q->selectRaw(1)->from($memberTable['table'])->whereColumn($memberTable['table'] . '.' . $memberTable['fk'], 'entities.entity_id')
-            );
-        }
-
-        if (Arr::get($filters, 'location_id_option') === 'none' && $entityType?->isStandard()) {
-            $childTable = $entityType->getClass()->getTable();
-            $query->whereExists(
-                fn ($q) => $q->selectRaw(1)
-                    ->from($childTable)
-                    ->whereColumn($childTable . '.id', 'entities.entity_id')
-                    ->whereNull($childTable . '.location_id')
             );
         }
 

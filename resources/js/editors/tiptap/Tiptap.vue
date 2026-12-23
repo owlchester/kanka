@@ -3,7 +3,7 @@
     import StarterKit from '@tiptap/starter-kit'
     import { Placeholder } from '@tiptap/extensions'
     import { BubbleMenu, FloatingMenu } from '@tiptap/vue-3/menus'
-    import Link from '@tiptap/extension-link'
+    import { CustomLink } from './extensions/CustomLink'
     import TableRow from '@tiptap/extension-table-row'
     import { CustomTableCell } from './extensions/table/CustomTableCell'
     import { CustomTableHeader } from './extensions/table/CustomTableHeader'
@@ -25,11 +25,13 @@
     import { Div } from './extensions/Div'
     import { PreserveClass } from './extensions/PreserveClass'
     import { PreserveStyle } from './extensions/PreserveStyle'
+    import { PreserveId } from './extensions/PreserveId'
     import { Details, DetailsContent, DetailsSummary } from '@tiptap/extension-details'
     import { TextStyle } from '@tiptap/extension-text-style'
     import { Color } from '@tiptap/extension-color'
     import Highlight from '@tiptap/extension-highlight'
     import TextAlign from '@tiptap/extension-text-align'
+    import { Spoiler, hydrateSpoilers, serializeSpoilers } from './extensions/Spoiler'
 
     // Bubble menus & toolbar
     import MentionBubbleMenu from './bubblemenus/MentionBubbleMenu.vue'
@@ -87,6 +89,7 @@
     const sourceModeCursorBlock = ref(0)
     const isFullscreen = ref(false)
     const showToolbar = ref<boolean>(getInitialToolbarState())
+    let isHydratingMentions = false
 
     const toggleToolbar = () => {
         showToolbar.value = !showToolbar.value
@@ -120,6 +123,7 @@
     const enterSourceMode = () => {
         // Remember which top-level block the cursor is in so source mode can scroll there
         sourceModeCursorBlock.value = editor.value?.state.selection.$from.index(0) ?? 0
+        html.value = serializeSpoilers(html.value)
         sourceMode.value = true
     }
 
@@ -140,7 +144,7 @@
 
     const exitSourceMode = (cursorBlockIndex = 0) => {
         // Sync HTML back to editor when exiting source mode
-        editor.value?.commands.setContent(html.value)
+        editor.value?.commands.setContent(hydrateSpoilers(html.value))
         sourceMode.value = false
         // Focus the editor after a short delay to ensure it's mounted, landing
         // back on the block the user was editing in source mode
@@ -181,7 +185,7 @@
     }
 
     const addEntityToMentions = (entity: any) => {
-        const exists = mentions.value.find(e => e.id === entity.id)
+        const exists = mentions.value.find(e => (e.type === 'post') === (entity.type === 'post') && e.id === entity.id)
         if (!exists) {
             mentions.value.push(entity)
         }
@@ -191,8 +195,8 @@
         getEditor: () => editor.value,
         getEntities: () => mentions.value,
         addEntity: addEntityToMentions,
-        fetchEntities: async (ids) => {
-            const response = await axios.post(props.mentions, { entities: ids, posts: [] })
+        fetchEntities: async (entityIds, postIds = []) => {
+            const response = await axios.post(props.mentions, { entities: entityIds, posts: postIds })
             return response.data
         },
     })
@@ -207,15 +211,13 @@
         }),
         PreserveClass,
         PreserveStyle,
+        PreserveId,
         Placeholder.configure({
             placeholder: t('placeholder', 'Start writing...'),
         }),
-        Link.configure({
+        CustomLink.configure({
             openOnClick: false,
             defaultProtocol: 'https',
-            HTMLAttributes: {
-                class: 'text-link',
-            },
         }),
         ListKit.configure({
             taskItem: {
@@ -268,6 +270,7 @@
         TextAlign.configure({
             types: ['heading', 'paragraph'],
         }),
+        Spoiler,
         window.tiptapCustomExtensions ?? [],
     ];
 
@@ -283,7 +286,8 @@
     if (props.mentions) {
         extensions.push(
             Mention.configure({
-                resolveEntity: id => id === null ? null : mentions.value.find(e => e.id === Number(id)) || null,
+                resolveEntity: id => id === null ? null : mentions.value.find(e => e.type !== 'post' && e.id === Number(id)) || null,
+                resolvePost: id => id === null ? null : mentions.value.find(e => e.type === 'post' && e.id === Number(id)) || null,
                 HTMLAttributes: {
                     class: 'mention',
                 },
@@ -298,7 +302,7 @@
                     const type = mentionMatch ? mentionMatch[1] : null
 
                     if (type && id) {
-                        const entity = mentions.value.find(e => e.id === parseInt(id))
+                        const entity = mentions.value.find(e => (e.type === 'post') === (type === 'post') && e.id === parseInt(id))
                         const entityName = entity ? entity.name : null
                         const parts = [`${type}:${id}`]
 
@@ -323,7 +327,7 @@
     }
 
     const editor = useEditor({
-        content: html.value,
+        content: hydrateSpoilers(html.value),
         extensions: extensions,
         onFocus: () => {
             isFocused.value = true
@@ -336,12 +340,16 @@
                 void mentionEntityLoader.load()
             }
             // Convert data-table-class to class for new tables, preserve existing classes
-            html.value = editor.getHTML().replace(
-                /<table([^>]*) data-table-class="([^"]+)"([^>]*)>/g,
-                '<table$1 class="$2"$3>'
+            html.value = serializeSpoilers(
+                editor.getHTML().replace(
+                    /<table([^>]*) data-table-class="([^"]+)"([^>]*)>/g,
+                    '<table$1 class="$2"$3>'
+                )
             )
             emit('update:modelValue', html.value)
-            window.entityFormHasUnsavedChanges = true
+            if (!isHydratingMentions) {
+                window.entityFormHasUnsavedChanges = true
+            }
             if (!hasReceivedInput.value && !editor.isEmpty) {
                 hasReceivedInput.value = true
             }
@@ -413,7 +421,7 @@
                     }
                 }
 
-                const mentionPattern = /\[([a-zA-Z_]+):(\d+)(?:\|[^\]]+)?\]/
+                const mentionPattern = /\[([0-9_-]*[a-zA-Z][a-zA-Z0-9_-]*):(\d+)(?:\|[^\]]+)?\]/
                 // Keep rich-text pastes on Tiptap's default path, even when they contain mentions.
                 if (!htmlText && mentionPattern.test(plainText)) {
                     editor.value?.commands.insertContent(plainText)
@@ -461,7 +469,7 @@
     const serializeMentionToText = (node: any): string => {
         const config = node.attrs.config
         const id = node.attrs.id
-        const identity = node.attrs.mention?.match(/^\[?([a-zA-Z_-]+:\d+)(?=[|\]]|$)/)?.[1]
+        const identity = node.attrs.mention?.match(/^\[?([0-9_-]*[a-zA-Z][a-zA-Z0-9_-]*:\d+)(?=[|\]]|$)/)?.[1]
         if (!identity) return node.attrs.label || node.attrs.name || id || ''
 
         const parts = [identity]
@@ -489,7 +497,7 @@
         const postIds: number[] = []
 
         // Match patterns like [entity_type:123] or [entity_type:123|label] or [entity_type:123|label|config]
-        const mentionPattern = /\[([a-zA-Z_]+):(\d+)(?:\|[^\]]+)?\]/g
+        const mentionPattern = /\[([0-9_-]*[a-zA-Z][a-zA-Z0-9_-]*):(\d+)(?:\|[^\]]+)?\]/g
         let match
 
         while ((match = mentionPattern.exec(content)) !== null) {
@@ -525,7 +533,12 @@
                 }).then(res => {
                     res.data.forEach(addEntityToMentions)
                     // Re-set content to trigger MentionParser with loaded mentions
-                    editor.value?.commands.setContent(props.content)
+                    isHydratingMentions = true
+                    try {
+                        editor.value?.commands.setContent(hydrateSpoilers(props.content))
+                    } finally {
+                        isHydratingMentions = false
+                    }
                 })
             }
         }
@@ -900,6 +913,16 @@
     [data-resize-state='true'] [data-resize-wrapper] {
         outline: 2px solid hsl(var(--p)/1);
         border-radius: 0.125rem;
+    }
+
+    .spoiler {
+        background-color: hsl(var(--bc) / 0.12);
+        border-bottom: 1px dashed hsl(var(--bc) / 0.45);
+        border-radius: 0.25rem;
+        padding: 0.05em 0.25em;
+        color: inherit;
+        cursor: text;
+        user-select: text;
     }
 
 }

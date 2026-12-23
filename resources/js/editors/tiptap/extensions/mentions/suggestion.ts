@@ -17,6 +17,8 @@ interface MentionItem {
     alias_id?: number
     inject?: string
     value?: string
+    entity_name?: string
+    is_current_entity?: boolean
     section: 'entities' | 'posts' | 'new' | 'attributes'
 }
 
@@ -56,8 +58,9 @@ const updatePosition = (editor, element) => {
     })
 }
 
-export default (mentionsUrl: string, onEntityAdded?: (entity: any) => void) => {
+export default (mentionsUrl: string, onEntityAdded?: (entity: any) => void, options?: { allowNew?: boolean }) => {
     let abortController: AbortController | null = null
+    let isFetching = false
 
     return {
         char: '@',
@@ -65,6 +68,7 @@ export default (mentionsUrl: string, onEntityAdded?: (entity: any) => void) => {
         items: async ({ query }: { query: string }): Promise<MentionItem[]> => {
             // Only query if we have at least 3 characters
             if (query.length < 3) {
+                isFetching = false
                 return []
             }
 
@@ -73,14 +77,16 @@ export default (mentionsUrl: string, onEntityAdded?: (entity: any) => void) => {
                 abortController.abort()
             }
 
-            abortController = new AbortController()
+            const controller = new AbortController()
+            abortController = controller
+            isFetching = true
 
             try {
                 const url = new URL(mentionsUrl)
                 url.searchParams.set('q', query)
 
                 const response = await fetch(url.toString(), {
-                    signal: abortController.signal,
+                    signal: controller.signal,
                 })
 
                 if (!response.ok) {
@@ -115,6 +121,9 @@ export default (mentionsUrl: string, onEntityAdded?: (entity: any) => void) => {
                         items.push({
                             id: item.id,
                             name: item.name,
+                            entity_name: item.entity_name,
+                            is_current_entity: item.is_current_entity,
+                            url: item.url,
                             inject: item.inject,
                             section: 'posts',
                         })
@@ -135,7 +144,7 @@ export default (mentionsUrl: string, onEntityAdded?: (entity: any) => void) => {
                 }
 
                 // Map new entity suggestions
-                if (data.new?.length) {
+                if (options?.allowNew !== false && data.new?.length) {
                     data.new.forEach((item: any) => {
                         items.push({
                             name: item.name,
@@ -154,36 +163,48 @@ export default (mentionsUrl: string, onEntityAdded?: (entity: any) => void) => {
                 }
                 console.error('Error fetching mentions:', error)
                 return []
+            } finally {
+                if (abortController === controller) {
+                    isFetching = false
+                }
             }
         },
 
         render: () => {
             let component
+            const wrapCommand = (command: (item: MentionItem) => void) => (item: MentionItem) => {
+                if (onEntityAdded && item.id) {
+                    if (item.section === 'entities') {
+                        onEntityAdded({
+                            id: parseInt(item.id),
+                            name: item.name,
+                            type: item.type,
+                            image: item.image,
+                            image_alt: item.image_alt,
+                            url: item.url,
+                            aliases: item.aliases,
+                        })
+                    } else if (item.section === 'posts') {
+                        onEntityAdded({
+                            id: parseInt(item.id),
+                            type: 'post',
+                            name: item.name,
+                            url: item.url,
+                            entity_name: item.entity_name,
+                        })
+                    }
+                }
+
+                command(item)
+            }
 
             return {
                 onStart: (props: any) => {
                     component = new VueRenderer(MentionList, {
                         props: {
                             items: props.items,
-                            command: (item: MentionItem) => {
-                                // Add entity to the mentions array if callback provided
-                                // Only for actual entities (not posts, new, or attributes)
-                                if (onEntityAdded && item.section === 'entities') {
-                                    onEntityAdded({
-                                        id: parseInt(item.id),
-                                        name: item.name,
-                                        type: item.type,
-                                        image: item.image,
-                                        image_alt: item.image_alt,
-                                        url: item.url,
-                                        aliases: item.aliases,
-                                    })
-                                }
-
-                                // Execute the original command
-                                props.command(item)
-                            },
-                            loading: props.query && props.query.length >= 3,
+                            command: wrapCommand(props.command),
+                            loading: isFetching,
                             query: props.query || '',
                         },
                         editor: props.editor,
@@ -200,31 +221,20 @@ export default (mentionsUrl: string, onEntityAdded?: (entity: any) => void) => {
                     updatePosition(props.editor, component.element)
                 },
 
-                onUpdate(props: any) {
-                    // Determine loading state: loading if query is >= 3 chars and items haven't loaded yet
-                    const isLoading = props.query && props.query.length >= 3 && props.items.length === 0
-
-                    // Update the command wrapper with the new command
-                    const wrappedCommand = (item: MentionItem) => {
-                        // Only add to mentions for actual entities
-                        if (onEntityAdded && item.section === 'entities') {
-                            onEntityAdded({
-                                id: parseInt(item.id),
-                                name: item.name,
-                                type: item.type,
-                                image: item.image,
-                                image_alt: item.image_alt,
-                                url: item.url,
-                                aliases: item.aliases,
-                            })
-                        }
-                        props.command(item)
+                onBeforeUpdate(props: any) {
+                    if (component && props.query && props.query.length >= 3) {
+                        component.updateProps({
+                            loading: true,
+                            query: props.query,
+                        })
                     }
+                },
 
+                onUpdate(props: any) {
                     component.updateProps({
                         items: props.items,
-                        command: wrappedCommand,
-                        loading: isLoading,
+                        command: wrapCommand(props.command),
+                        loading: isFetching,
                         query: props.query || '',
                     })
 

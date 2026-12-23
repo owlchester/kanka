@@ -5,6 +5,7 @@ return [
         'add_epoch'         => 'Añadir época',
         'add_era'           => 'Era',
         'add_intercalary'   => 'Añadir días intercalares',
+        'add_leap_rule'     => 'Regla de año bisiesto',
         'add_month'         => 'Añadir mes',
         'add_moon'          => 'Añadir luna',
         'add_reminder'      => 'Añadir recordatorio',
@@ -95,6 +96,7 @@ return [
     'helpers'       => [
         'default_layout'    => 'Seleccione qué diseño debe usar el calendario de forma predeterminada.',
         'format'            => 'Añadir formato de fecha personalizado para entidades del calendario.',
+        'leap_rules'        => 'Añade una o más reglas para los años bisiestos. Las reglas se combinan automáticamente (incluidos los días negativos). Por ejemplo, el calendario gregoriano añade 1 día al mes 2 cada 4 años desde el año 4, resta 1 día cada 100 años desde el año 100 y añade 1 día cada 400 años desde el año 400.',
         'month_type'        => 'Los meses intercalares no usan los días de la semana, pero influyen en las lunas y las estaciones.',
         'moon_offset'       => 'De forma predeterminada, la primera luna llena aparece el primer día del año 0. Cambiar el desplazamiento alterará el cuando se muestra la primera luna llena. Este valor puede ser negativo (hasta la duración del primer mes) o positivo (hasta la duración del primer mes).',
         'start_offset'      => 'Por defecto, el calendario empieza en el primer día de la semana del año 0. En este campo puedes cambiar dónde se situará el primer día del calendario.',
@@ -184,6 +186,12 @@ return [
             'month'     => 'Al final de qué mes',
             'name'      => 'Nombre de la intercalación',
         ],
+        'leap_rule'     => [
+            'amount'    => 'Añadir días',
+            'interval'  => 'Cada (años)',
+            'month'     => 'Mes',
+            'start'     => 'Primer año bisiesto',
+        ],
         'month'         => [
             'alias' => 'Alias del mes',
             'length'=> 'Número de días',
@@ -247,9 +255,10 @@ return [
         'before'=> 'Hasta hoy',
     ],
     'validators'    => [
-        'era_overlap'   => 'Los rangos de años de las eras no pueden superponerse.',
-        'format'        => 'El formato de la fecha es inválido.',
-        'moon_offset'   => 'El desplazamiento de la primera luna llena de la luna no puede ser mayor que la duración del primer mes del calendario.',
+        'era_overlap'               => 'Los rangos de años de las eras no pueden superponerse.',
+        'format'                    => 'El formato de la fecha es inválido.',
+        'leap_rule_month_length'    => 'Las reglas de año bisiesto combinadas no pueden reducir un mes a menos de 1 día.',
+        'moon_offset'               => 'El desplazamiento de la primera luna llena de la luna no puede ser mayor que la duración del primer mes del calendario.',
     ],
     'warnings'      => [
         'event_length'  => 'Los recordatorios que abarcan varios años sólo son visibles en los dos primeros años. Más información en nuestra :documentation.',

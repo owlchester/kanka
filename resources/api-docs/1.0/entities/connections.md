@@ -28,6 +28,8 @@ You can get a list all the relations of an entity by using the following endpoin
             "owner_id": 168,
             "target_id": 72,
             "relation": "Just Friends",
+            "kinship": null,
+            "kinship_subtype": null,
             "attitude": 22,
             "visibility_id": 1,
             "is_pinned": false,
@@ -57,6 +59,8 @@ To get the details of a single relation, use the following endpoint.
         "owner_id": 168,
         "target_id": 72,
         "relation": "Just Friends",
+        "kinship": null,
+        "kinship_subtype": null,
         "attitude": 22,
         "visibility_id": 1,
         "is_pinned": false,
@@ -82,7 +86,9 @@ To create a relation, use the following endpoint.
 
 | Parameter | Type | Detail |
 | :- |   :-   |  :-  |
-| `relation` | `string` (Required, max 255) | Description of the relation |
+| `relation` | `string` (Required unless `kinship` is set, max 255) | Description of the relation |
+| `kinship` | `string` | Optional structured kinship (`parent`, `child`, `partner`, `sibling`) |
+| `kinship_subtype` | `string` | Optional kinship subtype (`biological`, `adopted`, `foster`, `step`, `bastard`, `full`, `half`, `married`, `betrothed`, `partner`, `divorced`, `widowed`, `affair`) |
 | `owner_id` | `int` (Required) | The relation's entity |
 | `target_id` | `int` (Required if `targets` is not set) | The relation's target entity |
 | `targets` | `array` (Required if `target_id` is not set) | An array of the relation's target entities |

@@ -11,7 +11,7 @@
         tooltip
         entityT
         :helper="__('crud.hints.kit')"
-        :entityTypeID="config('entities.ids.attribute_template')">
+        :entityTypeID="module('attribute_template')->id()">
         <x-forms.select name="template_id" :options="$attributeTemplates" id="template_id" placeholder="{{ __('entities/attributes.placeholders.template') }}" />
     </x-forms.field>
 </div>

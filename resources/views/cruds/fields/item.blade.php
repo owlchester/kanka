@@ -23,10 +23,10 @@
     :allowClear="$allowClear ?? true"
     :parent="$isParent ?? false"
     :placeholder="isset($multiple) && $multiple ? __('crud.placeholders.search') : null"
-    :route="route('search-list', [$campaign, config('entities.ids.item')] + (isset($entity) ? ['exclude' => $entity->id] : []))"
+    :route="route('search-list', [$campaign, module('item')->id()] + (isset($entity) ? ['exclude' => $entity->id] : []))"
     :selected="$preset"
     :helper="$helper ?? null"
     :multiple="isset($multiple) ? $multiple : false"
     :dropdownParent="$dropdownParent ?? null"
-    :entityTypeID="config('entities.ids.item')">
+    :entityTypeID="module('item')->id()">
 </x-forms.foreign>

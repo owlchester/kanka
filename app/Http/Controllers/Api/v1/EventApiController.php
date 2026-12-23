@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\v1;
 
+use App\Enums\EntityTypeCode;
 use App\Http\Requests\StoreEvent;
 use App\Http\Resources\EventResource;
 use App\Models\Campaign;
@@ -23,7 +24,7 @@ class EventApiController extends MiscApiController
 
     public function store(StoreEvent $request, Campaign $campaign): EventResource
     {
-        return new EventResource($this->storeModel($request, $campaign, config('entities.ids.event')));
+        return new EventResource($this->storeModel($request, $campaign, EntityTypeCode::Event->id()));
     }
 
     public function update(StoreEvent $request, Campaign $campaign, Event $event): EventResource

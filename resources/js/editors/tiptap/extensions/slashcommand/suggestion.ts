@@ -255,6 +255,15 @@ const buildCommands = (callbacks: SlashCommandCallbacks): SlashCommandItem[] => 
             editor.chain().focus().setHorizontalRule().run()
         },
     },
+    {
+        title: t('slash_spoiler_title', 'Spoiler'),
+        description: t('slash_spoiler_desc', 'Hide text behind a clickable spoiler'),
+        icon: 'fa-regular fa-eye-slash',
+        searchTerms: ['spoiler', 'hide', 'hidden', 'secret'],
+        command: (editor: Editor) => {
+            editor.chain().focus().toggleSpoiler().run()
+        },
+    },
 ]
 
 export default (callbacks: SlashCommandCallbacks = {}) => {

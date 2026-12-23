@@ -5,10 +5,8 @@
  * @var \App\Models\CampaignDashboardWidget $widget
  */
 ?>
-<div wire:init="loadEntity">
-    @if (!$readyToLoad)
-        <x-icon class="loading"></x-icon>
-    @elseif ($entity)
+<div>
+    @if ($entity)
         <x-box padding="0" class="widget-random {{ $widget->customClass() }}" id="dashboard-widget-{{ $widget->id }}">
             @if(view()->exists($specificPreview))
                 @include($specificPreview, ['entity' => $entity, 'customName' => $customName])

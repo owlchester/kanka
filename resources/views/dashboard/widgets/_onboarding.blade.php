@@ -45,9 +45,9 @@
     ]);
 
     $entityUrls = json_encode([
-        'character' => route('entities.index', [$campaign, config('entities.ids.character')]),
-        'location' => route('entities.index', [$campaign, config('entities.ids.location')]),
-        'organisation' => route('entities.index', [$campaign, config('entities.ids.organisation')]),
+        'character' => route('entities.index', [$campaign, module('character')->id()]),
+        'location' => route('entities.index', [$campaign, module('location')->id()]),
+        'organisation' => route('entities.index', [$campaign, module('organisation')->id()]),
     ]);
 @endphp
 <x-box class="widget-welcome" id="dashboard-widget-{{ $widget->id }}">

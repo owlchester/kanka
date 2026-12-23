@@ -2,11 +2,11 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Attribute;
 use App\Models\Entity;
 use App\Models\Post;
 use App\Models\QuestElement;
 use App\Models\TimelineElement;
+use App\Services\Search\SearchIndex;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
@@ -49,13 +49,17 @@ class SetupMeilisearch extends Command
         $client = new Client(config('scout.meilisearch.host'), config('scout.meilisearch.key'));
         $client->getKeys();
         $client->deleteIndex('entities');
-        $client->index('entities')->resetSeparatorTokens();
-        $client->index('entities')->updateNonSeparatorTokens([':']);
-        $client->index('entities')->updateFilterableAttributes(['campaign_id']);
-        $client->index('entities')->updateSearchableAttributes(['name', 'entry']);
+
+        foreach (SearchIndex::all() as $index) {
+            $client->deleteIndex($index);
+            $client->index($index)->resetSeparatorTokens();
+            $client->index($index)->updateNonSeparatorTokens([':']);
+            $client->index($index)->updateFilterableAttributes(['campaign_id']);
+            $client->index($index)->updateSearchableAttributes(['name', 'entry']);
+            $client->index($index)->updateFacetSearch(false);
+        }
 
         $models = [
-            Attribute::class,
             Entity::class,
             Post::class,
             QuestElement::class,

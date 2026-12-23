@@ -3,6 +3,7 @@
 use App\Http\Controllers\Attributes\ApiController;
 use App\Http\Controllers\Campaign\CategoryStatusController;
 use App\Http\Controllers\Campaign\CssController;
+use App\Http\Controllers\Campaign\CustomDomainController;
 use App\Http\Controllers\Campaign\EntityTypeController;
 use App\Http\Controllers\Campaign\LogController;
 use App\Http\Controllers\Campaign\MemberController;
@@ -41,12 +42,16 @@ use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\Onboarding\InitialController;
 use App\Http\Controllers\Onboarding\QuickCreateController;
 use App\Http\Controllers\PresetController;
+use App\Http\Controllers\RelationPresetController;
 use App\Http\Controllers\Templates\LoadController;
 use App\Http\Controllers\Widgets\CalendarWidgetController;
+use App\Http\Middleware\CachedResponse;
 use App\Models\PresetType;
 use Illuminate\Support\Facades\Route;
 
-Route::get('', [DashboardController::class, 'index'])->name('dashboard');
+Route::get('', [DashboardController::class, 'index'])
+    ->name('dashboard')
+    ->middleware(CachedResponse::class);
 
 Route::post('/follow', 'Campaign\FollowController@update')->name('campaign.follow');
 
@@ -218,6 +223,7 @@ Route::get('/campaign-import', 'Campaign\ImportController@index')->name('campaig
 Route::post('/campaign-import/{campaign_import}/presign', 'Campaign\ImportController@presign')->name('campaign.import.presign');
 Route::post('/campaign-import/{campaign_import}/confirm', 'Campaign\ImportController@confirm')->name('campaign.import.confirm');
 Route::get('/campaign-import/{campaign_import}/csv', 'Campaign\ImportController@csv')->name('campaign.import.csv');
+Route::get('/campaign-import/{campaign_import}/markdown', 'Campaign\ImportController@markdown')->name('campaign.import.markdown');
 Route::get('/campaign-{ts}.styles', [CssController::class, 'index'])->name('campaign.css');
 Route::get('/campaign_plugin-{ts}.styles', 'Campaign\Plugins\CssController@index')->name('campaign_plugins.css');
 Route::get('/campaign-visibility', 'Campaign\VisibilityController@edit')->name('campaign-visibility');
@@ -246,10 +252,18 @@ Route::delete('/sidebar-setup/reset', 'Campaign\SidebarController@reset')->name(
 Route::get('/campaign-defaults', 'Campaign\DefaultsController@index')->name('campaign-defaults');
 Route::post('/campaign-defaults', 'Campaign\DefaultsController@save')->name('campaign-defaults-save');
 
+Route::get('/custom-domain', [CustomDomainController::class, 'index'])->name('campaign.custom-domain');
+Route::post('/custom-domain', [CustomDomainController::class, 'store'])->name('campaign.custom-domain.store');
+Route::delete('/custom-domain', [CustomDomainController::class, 'destroy'])->name('campaign.custom-domain.destroy');
+
 Route::get('/presets/type/{preset_type}/list', [PresetController::class, 'presets'])->name('presets.list');
 Route::get('/presets/type/{preset_type}/create', [PresetController::class, 'create'])->name('presets.create');
 Route::post('/presets/type/{preset_type}/store', [PresetController::class, 'store'])->name('presets.store');
 Route::post('/presets/{preset}/load', [PresetController::class, 'load'])->name('presets.show');
+
+Route::post('/relations/presets', [RelationPresetController::class, 'store'])->name('relations.presets.store');
+Route::patch('/relations/presets/{preset}', [RelationPresetController::class, 'update'])->name('relations.presets.update');
+Route::delete('/relations/presets/{preset}', [RelationPresetController::class, 'destroy'])->name('relations.presets.destroy');
 
 Route::model('preset_type', PresetType::class);
 

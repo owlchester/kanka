@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Campaign;
 
+use App\Enums\EntityTypeCode;
 use App\Enums\Widget;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreCampaignDashboardWidget;
@@ -66,7 +67,7 @@ class DashboardWidgetController extends Controller
 
         $entityTypes = $this->entityTypeService
             ->campaign($campaign)
-            ->exclude([config('entities.ids.bookmark')])
+            ->exclude([EntityTypeCode::Bookmark->id()])
             ->prepend(['' => __('dashboard.widgets.random.type.all')])
             ->toSelect();
 
@@ -124,7 +125,7 @@ class DashboardWidgetController extends Controller
 
         $entityTypes = $this->entityTypeService
             ->campaign($campaign)
-            ->exclude([config('entities.ids.bookmark')])
+            ->exclude([EntityTypeCode::Bookmark->id()])
             ->prepend(['' => __('dashboard.widgets.random.type.all')])
             ->toSelect();
 

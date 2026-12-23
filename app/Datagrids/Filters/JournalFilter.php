@@ -2,10 +2,13 @@
 
 namespace App\Datagrids\Filters;
 
+use App\Enums\EntityTypeCode;
 use App\Models\Entity;
 
 class JournalFilter extends DatagridFilter
 {
+    public const array COMMON = ['author_id', 'tags', 'locations', 'date_start'];
+
     /**
      * Filters available for journals
      */
@@ -14,7 +17,7 @@ class JournalFilter extends DatagridFilter
         $this
             ->add('name')
             ->add('type')
-            ->parent(config('entities.ids.journal'))
+            ->parent(EntityTypeCode::Journal->id())
             ->dateRange()
             ->add([
                 'field' => 'author_id',

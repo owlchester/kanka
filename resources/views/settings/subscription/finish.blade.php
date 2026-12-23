@@ -73,7 +73,7 @@
                     {{ __('subscriptions/finish.discord.action') }}
                 </a>
             @else
-                <a href="{{ \App\Facades\Domain::toFront('go/discord') }}" class="text-link">
+                <a href="{{ Domain::toFront('go/discord') }}" class="text-link">
                     {{ __('subscriptions/finish.discord.enjoy') }}
                 </a>
             @endif
@@ -98,7 +98,7 @@
                 {{ __('subscriptions/finish.help.title') }}
             </h2>
             <p>{!! __('subscriptions/finish.help.helper', [
-    'contact-us' => '<a href="' . \App\Facades\Domain::toFront('contact') . '" class="text-link">' . __('subscriptions/finish.help.contact-us') . '</a>',
+    'contact-us' => '<a href="' . Domain::toFront('contact') . '" class="text-link">' . __('subscriptions/finish.help.contact-us') . '</a>',
     'docs' => '<a href="https://docs.kanka.io" class="text-link">' . __('footer.documentation') . '</a>'
 ]) !!}</p>
         </div>

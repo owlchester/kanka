@@ -124,6 +124,7 @@ return [
             'text'      => 'Desvincular tu cuenta de Patreon de Kanka eliminará tus bonus, tu nombre en el salón de la fama, tus mejoras y otras funcionalidades vinculadas. Sin embargo, tu contenido mejorado no se perderá: si vuelves a suscribirte, volverás a tener acceso a esos datos, incluyendo la posibilidad de volver a mejorar dicha campaña.',
             'title'     => 'Desvincular mi cuenta de Patreon de Kanka',
         ],
+        'subtitle'      => 'Vista heredada para mecenas que vincularon su cuenta de Patreon antes de que Kanka pasara a las suscripciones integradas.',
         'title'         => 'Patreon',
     ],
     'profile'       => [
@@ -137,6 +138,7 @@ return [
         'avatar_success'    => 'Éxito',
         'remove_image'      => 'Eliminar imagen',
         'select_image'      => 'Seleccionar una imagen',
+        'subtitle'          => 'Administra cómo aparecen tu perfil, avatar, biografía y preferencias a otros usuarios de Kanka.',
         'success'           => 'Perfil actualizado.',
         'title'             => 'Perfil personal',
     ],

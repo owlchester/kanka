@@ -3,7 +3,7 @@
 namespace App\Providers;
 
 use App\Facades\CampaignLocalization;
-use App\Renderers\DatagridRenderer2;
+use App\Renderers\DatagridRenderer;
 use Illuminate\Support\ServiceProvider;
 
 class DatagridRendererProvider extends ServiceProvider
@@ -15,8 +15,8 @@ class DatagridRendererProvider extends ServiceProvider
      */
     public function register()
     {
-        $this->app->singleton(DatagridRenderer2::class, function () {
-            $service = new DatagridRenderer2;
+        $this->app->scoped(DatagridRenderer::class, function () {
+            $service = new DatagridRenderer;
             if (CampaignLocalization::hasCampaign()) {
                 $service->campaign(CampaignLocalization::getCampaign());
             }
@@ -24,6 +24,6 @@ class DatagridRendererProvider extends ServiceProvider
             return $service;
         });
 
-        $this->app->alias(DatagridRenderer2::class, 'datagrid');
+        $this->app->alias(DatagridRenderer::class, 'datagrid');
     }
 }

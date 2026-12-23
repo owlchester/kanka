@@ -11,6 +11,7 @@ use App\Models\Plugin;
 use App\Models\Tier;
 use App\Models\UserValidation;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
+use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 
@@ -39,10 +40,33 @@ class RouteServiceProvider extends ServiceProvider
 
         // This is important, ensures only campaigns the user has access get injected in the route model binding.
         Route::bind('campaign', function (string $value) {
+            if (Domain::isCustom()) {
+                $customCampaign = Domain::customCampaign();
+                $matchesKey = $customCampaign !== null && (
+                    is_numeric($value)
+                        ? (int) $value === $customCampaign->id
+                        : $value === $customCampaign->slug
+                );
+
+                abort_unless($matchesKey, 404);
+            }
+
             $campaign = Campaign::acl($value)->firstOrFail();
             URL::defaults(['campaign' => $campaign->getRouteKey()]);
 
             return $campaign;
+        });
+
+        URL::formatHostUsing(function (string $root, ?RoutingRoute $route = null): string {
+            if (! Domain::isCustom() || $route === null || $route->getDomain() !== null) {
+                return $root;
+            }
+
+            if (Domain::isCustomDomainRoute($route)) {
+                return $root;
+            }
+
+            return Domain::appBaseUrl();
         });
         Route::model('entityType', EntityType::class);
         Route::model('userValidation', UserValidation::class);

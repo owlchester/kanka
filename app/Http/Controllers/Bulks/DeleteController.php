@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Bulks;
 
 use App\Datagrids\Actions\BookmarkDatagridActions;
+use App\Enums\EntityTypeCode;
 use App\Http\Controllers\Controller;
 use App\Models\Campaign;
 use App\Models\EntityType;
@@ -20,7 +21,7 @@ class DeleteController extends Controller
     public function index(Request $request, Campaign $campaign, EntityType $entityType)
     {
         $datagrid = null;
-        if ($entityType->id === config('entities.ids.bookmark')) {
+        if ($entityType->id === EntityTypeCode::Bookmark->id()) {
             $datagrid = new BookmarkDatagridActions;
         }
         $entities = $request->get('entities');

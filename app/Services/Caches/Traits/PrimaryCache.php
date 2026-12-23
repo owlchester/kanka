@@ -3,6 +3,7 @@
 namespace App\Services\Caches\Traits;
 
 use ArrayObject;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Collection;
 
 trait PrimaryCache
@@ -11,12 +12,12 @@ trait PrimaryCache
      * Shared per-request primary cache store (kept as an ArrayObject so cloned
      * scoped instances share invalidations cleanly).
      *
-     * @var ArrayObject<int, Collection<string, mixed>>|null
+     * @var ArrayObject<int, Collection<array-key, mixed>>|null
      */
     protected ?ArrayObject $primary = null;
 
     /**
-     * @return ArrayObject<int, Collection<string, mixed>>
+     * @return ArrayObject<int, Collection<array-key, mixed>>
      */
     protected function primaryStore(): ArrayObject
     {
@@ -42,7 +43,7 @@ trait PrimaryCache
             return $store[$cache] = new Collection($data);
         }
 
-        $data = $this->primaryData();
+        $data = Relation::withConstraints(fn (): array => $this->primaryData());
 
         $this->forever($key, $data);
 

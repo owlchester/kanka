@@ -7,12 +7,12 @@
 /** @var \App\Models\Tag[] $entityTags */
 $entityTags = $post->visibleTags();
 ?>
-<article class="flex flex-col gap-2 post-block post-{{ $post->id }} entity-note-{{ $post->id }} entity-note-position-{{ $post->position }} post-position-{{ $post->position }}@if (isset($post->settings['class']) && $campaign->boosted()) {{ $post->settings['class'] }}@endif @foreach ($entityTags as $tag) tag-{{ $tag->slug }} @endforeach" data-visibility="{{ $post->visibility_id }}" data-position="{{ $post->position }}" data-template="{{ $post->isTemplate() ? '1' : '0' }}" id="post-{{ $post->id }}" data-word-count="{{ $post->words }}">
+<article class="flex flex-col gap-2 post-block post-{{ $post->id }} entity-note-{{ $post->id }} entity-note-position-{{ $post->position }} post-position-{{ $post->position }}@if (isset($post->settings['class']) && $campaign->boosted()) {{ $post->settings['class'] }}@endif @foreach ($entityTags as $tag) tag-{{ $tag->slug }} @endforeach" data-visibility="{{ $post->visibility_id }}" data-position="{{ $post->position }}" data-template="{{ $post->isTemplate() ? '1' : '0' }}" id="post-{{ $post->id }}" data-word-count="{{ $post->words }}" data-reader-section>
     <div class="post-header flex gap-1 md:gap-2 items-center justify-between ">
         <div class="flex gap-2 items-center cursor-pointer element-toggle group overflow-hidden {{ $post->collapsed() ? "animate-collapsed" : null }}" data-animate="collapse" data-target="#post-body-{{ $post->id }}">
             <x-icon class="fa-regular fa-chevron-up icon-show transition-transform duration-200 group-hover:-translate-y-0.5" />
             <x-icon class="fa-regular fa-chevron-down icon-hide transition-transform duration-200 group-hover:translate-y-0.5" />
-            <h3 class="post-title truncate text-xl {{ $post->collapsed() ? "collapsed" : null }}"  >
+            <h3 class="post-title truncate text-xl {{ $post->collapsed() ? "collapsed" : null }}" data-reader-section-title>
                 {!! $post->name !!}
             </h3>
         </div>
@@ -70,20 +70,20 @@ $entityTags = $post->visibleTags();
                 </div>
                 @endif
 
-                <div class="entity-note-body post-body overflow-x-auto">
+                <div class="entity-note-body post-body overflow-x-auto" data-reader-section-body>
                     {!! $post->parsedEntry(renderMapPreview: true) !!}
                 </div>
 
                 <div class="post-footer entity-note-footer text-right text-muted text-xs ">
 
                     <span class="post-footer-element post-created entity-note-footer-element entity-note-created" data-title="{{ __('entities/notes.footer.created', [
-        'user' => $post->created_by ? e(\App\Facades\UserCache::name($post->created_by)) : __('crud.users.unknown'),
+        'user' => $post->created_by ? e(UserCache::name($post->created_by)) : __('crud.users.unknown'),
         'date' => $post->created_at->isoFormat('MMMM Do Y, hh:mm a')]) }}" data-toggle="tooltip">
                         {{ $post->created_at->isoFormat('MMMM Do, Y') }}
                     </span>
                         @if ($post->updated_at->greaterThan($post->created_at))
                             <span class="post-footer-element post-updated entity-note-footer-element entity-note-updated" data-title="{{ __('entities/notes.footer.updated', [
-        'user' => $post->updated_by ? e(\App\Facades\UserCache::name($post->updated_by)) : __('crud.users.unknown'),
+        'user' => $post->updated_by ? e(UserCache::name($post->updated_by)) : __('crud.users.unknown'),
         'date' => $post->updated_at->isoFormat('MMMM Do Y, hh:mm a')]) }}" data-toggle="tooltip">
                         {{ $post->updated_at->isoFormat('MMMM Do, Y') }}
                     </span>

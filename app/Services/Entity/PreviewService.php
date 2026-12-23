@@ -2,6 +2,7 @@
 
 namespace App\Services\Entity;
 
+use App\Enums\EntityTypeCode;
 use App\Facades\Module;
 use App\Models\Attribute;
 use App\Models\Character;
@@ -194,13 +195,13 @@ class PreviewService
     {
         if ($child->characterFamilies->isNotEmpty()) {
             $races = $child->characterFamilies->pluck('family.entity.name')->toArray();
-            $key = Module::plural(config('entities.ids.family'), 'entities.families');
+            $key = Module::for(EntityTypeCode::Family)->plural();
             $this->addProfile($key, 'families', implode(', ', $races));
         }
 
         if ($child->characterRaces->isNotEmpty()) {
             $races = $child->characterRaces->pluck('race.name')->toArray();
-            $key = Module::plural(config('entities.ids.race'), 'entities.races');
+            $key = Module::for(EntityTypeCode::Race)->plural();
             $this->addProfile($key, 'races', implode(', ', $races));
         }
 

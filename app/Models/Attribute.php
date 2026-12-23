@@ -15,7 +15,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
-use Laravel\Scout\Searchable;
 
 /**
  * Class Attribute
@@ -41,7 +40,6 @@ class Attribute extends Model
     use Paginatable;
     use Pinnable;
     use Privatable;
-    use Searchable;
 
     protected $fillable = [
         'entity_id',
@@ -98,7 +96,7 @@ class Attribute extends Model
      */
     public function entity(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Entity', 'entity_id', 'id');
+        return $this->belongsTo(Entity::class, 'entity_id', 'id');
     }
 
     /**
@@ -106,7 +104,7 @@ class Attribute extends Model
      */
     public function origin(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Attribute', 'origin_attribute_id', 'id');
+        return $this->belongsTo(Attribute::class, 'origin_attribute_id', 'id');
     }
 
     /**
@@ -385,49 +383,6 @@ class Attribute extends Model
             'default_order',
             'is_pinned',
             'is_hidden',
-        ];
-    }
-
-    /**
-     * Get the value used to index the model.
-     */
-    public function getScoutKey()
-    {
-        return $this->getTable() . '_' . $this->id;
-    }
-
-    /**
-     * Get the name of the index associated with the model.
-     */
-    public function searchableAs(): string
-    {
-        return 'entities';
-    }
-
-    protected function makeAllSearchableUsing($query)
-    {
-        return $query
-            ->select([$this->getTable() . '.*', 'entities.id as entity_id'])
-            ->leftJoin('entities', $this->getTable() . '.entity_id', '=', 'entities.id')
-            ->has('entity')
-            ->with('entity');
-    }
-
-    /**
-     * @return array
-     */
-    public function toSearchableArray()
-    {
-        if (! $this->entity) {
-            return [];
-        }
-
-        return [
-            'campaign_id' => $this->entity->campaign_id,
-            'entity_id' => $this->entity_id,
-            'name' => $this->name,
-            'type' => 'attribute',
-            'entry' => mb_substr(strip_tags($this->value), 0, 1000),
         ];
     }
 }

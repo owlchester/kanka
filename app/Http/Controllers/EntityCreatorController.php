@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\EntityTypeCode;
 use App\Facades\Module;
 use App\Http\Requests\QuickCreator\StoreEntity;
 use App\Http\Requests\QuickCreator\StorePost;
@@ -184,7 +185,7 @@ class EntityCreatorController extends Controller
 
         if (isset($entityType)) {
             $newLabel = __($entityType->pluralCode() . '.create.title');
-            $singular = Module::singular($entityType->id);
+            $singular = Module::for($entityType)->customSingular();
             if ($entityType->isCustom()) {
                 $singular = $entityType->name();
             }
@@ -222,7 +223,7 @@ class EntityCreatorController extends Controller
         $types = $this->entityTypeService
             ->campaign($this->campaign)
             ->user(auth()->user())
-            ->exclude([config('entities.ids.bookmark'), config('entities.ids.whiteboard')])
+            ->exclude([EntityTypeCode::Bookmark->id(), EntityTypeCode::Whiteboard->id()])
             ->creatable()
             ->ordered();
 

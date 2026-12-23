@@ -4,6 +4,7 @@ namespace App\Services\Subscription;
 
 use App\Enums\PricingPeriod;
 use App\Models\Tier;
+use App\Models\TierPrice;
 use App\Traits\UserAware;
 use Exception;
 use Illuminate\Support\Number;
@@ -39,6 +40,13 @@ class CouponService
                 'valid' => false,
                 'error' => 'Empty code',
             ];
+        }
+
+        if ($this->user->subscribed('kanka')) {
+            $currentPrice = TierPrice::stripe($this->user->subscription('kanka')->stripe_price)->first();
+            if ($currentPrice === null || $currentPrice->isYearly()) {
+                return $this->error(__('subscriptions/promos.errors.only-new'));
+            }
         }
 
         try {

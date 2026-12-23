@@ -34,6 +34,7 @@ class Kernel extends HttpKernel
      */
     protected $middleware = [
         Middleware\TrustProxies::class,
+        Middleware\ResolveCustomDomain::class,
         HandleCors::class,
         CheckForMaintenanceMode::class,
         ValidatePostSize::class,
@@ -48,10 +49,12 @@ class Kernel extends HttpKernel
         'web' => [
             Middleware\EncryptCookies::class,
             AddQueuedCookiesToResponse::class,
-            StartSession::class,
+            Middleware\ConditionalStartSession::class,
+            Middleware\EnforceCustomDomain::class,
             AuthenticateSession::class,
             ShareErrorsFromSession::class,
             Middleware\VerifyCsrfToken::class,
+            ReplicationSwitcher::class,
             SubstituteBindings::class,
             // Middleware\HttpsProtocol::class, // Force https in prod
             Middleware\LocaleChange::class, // Save language changing
@@ -61,10 +64,10 @@ class Kernel extends HttpKernel
             Middleware\UpdateLastLoginAt::class,
             Middleware\UpdateDeviceActivity::class,
             Middleware\OTP::class,
-            ReplicationSwitcher::class,
         ],
         'api' => [
             // Do this in the routes 'throttle:rate_limit,1',
+            Middleware\EnforceCustomDomain::class,
             'bindings',
             Middleware\ApiLogMiddleware::class,
         ],
@@ -73,13 +76,15 @@ class Kernel extends HttpKernel
             Middleware\EncryptCookies::class,
             AddQueuedCookiesToResponse::class,
             StartSession::class,
+            Middleware\EnforceCustomDomain::class,
             ShareErrorsFromSession::class,
             Middleware\VerifyCsrfToken::class,
+            ReplicationSwitcher::class,
             SubstituteBindings::class,
             Middleware\HttpsProtocol::class,
-            ReplicationSwitcher::class,
         ],
         'webhooks' => [
+            Middleware\EnforceCustomDomain::class,
             SubstituteBindings::class,
             Middleware\HttpsProtocol::class,
         ],

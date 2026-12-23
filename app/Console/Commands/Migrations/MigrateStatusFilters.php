@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands\Migrations;
 
+use App\Enums\EntityTypeCode;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -96,8 +97,8 @@ class MigrateStatusFilters extends Command
         $changed = false;
 
         // Handle character/quest enum status_id values
-        $characterTypeId = config('entities.ids.character');
-        $questTypeId = config('entities.ids.quest');
+        $characterTypeId = EntityTypeCode::Character->id();
+        $questTypeId = EntityTypeCode::Quest->id();
 
         if (isset($params['status_id']) && ($entityTypeId === $characterTypeId || $entityTypeId === $questTypeId)) {
             $oldValue = (int) $params['status_id'];
@@ -155,14 +156,7 @@ class MigrateStatusFilters extends Command
 
     protected function resolveEntityTypeCode(int $entityTypeId): ?string
     {
-        $ids = config('entities.ids');
-        foreach ($ids as $code => $id) {
-            if ($id === $entityTypeId) {
-                return $code;
-            }
-        }
-
-        return null;
+        return EntityTypeCode::tryFromId($entityTypeId)?->value;
     }
 
     /**

@@ -259,7 +259,7 @@ class EntityResource extends JsonResource
             //                'singular' => $misc->entity->entityType->name(),
             //                'plural' => $misc->entity->entityType->plural(),
             //            ],
-            'tags' => $misc->entity->tags()->pluck('tags.id')->toArray(),
+            'tags' => $misc->entity->tags->pluck('id')->toArray(),
 
             'created_at' => $misc->entity->created_at,
             'created_by' => $misc->entity->created_by,

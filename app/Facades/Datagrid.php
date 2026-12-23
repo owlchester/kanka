@@ -2,15 +2,15 @@
 
 namespace App\Facades;
 
-use App\Renderers\DatagridRenderer2;
+use App\Renderers\DatagridRenderer;
 use Illuminate\Support\Facades\Facade;
 
 /**
  * Class Datagrid
  *
- * @see DatagridRenderer2
+ * @see DatagridRenderer
  *
- * @mixin DatagridRenderer2
+ * @mixin DatagridRenderer
  */
 class Datagrid extends Facade
 {
@@ -21,6 +21,6 @@ class Datagrid extends Facade
      */
     protected static function getFacadeAccessor()
     {
-        return DatagridRenderer2::class;
+        return DatagridRenderer::class;
     }
 }

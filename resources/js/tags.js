@@ -1,4 +1,5 @@
 import TomSelect from 'tom-select';
+import { createRemotePagination } from './components/tomSelectPagination.js';
 
 window.initTags = function () {
     document.querySelectorAll('select.form-tags')?.forEach(function (ele) {
@@ -7,13 +8,19 @@ window.initTags = function () {
         }
 
         const allowNew = ele.dataset.allowNew === 'true';
-        const plugins = ['dropdown_input', 'remove_button'];
+        const plugins = ['dropdown_input', 'remove_button', 'no_backspace_delete'];
+        if (allowNew) {
+            plugins.push('restore_on_backspace');
+        }
         if (ele.dataset.allowClear === 'true') {
             plugins.push('clear_button');
         }
 
+        const pagination = createRemotePagination(ele.dataset.url);
         const ts = new TomSelect(ele, {
             plugins,
+            maxOptions: pagination.maxOptions,
+            score: pagination.score,
             allowEmptyOption: true,
             preload: 'focus',
             loadThrottle: 500,
@@ -27,14 +34,7 @@ window.initTags = function () {
                 if (!term) { return; }
                 callback({ id: term, text: term, newTag: true });
             } : false,
-            load: function (query, callback) {
-                fetch(ele.dataset.url + (ele.dataset.url.includes('?') ? '&' : '?') + 'q=' + encodeURIComponent(query.trim()), {
-                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
-                })
-                    .then(r => r.json())
-                    .then(data => callback(data))
-                    .catch(() => callback());
-            },
+            load: pagination.load,
             render: {
                 option: function (data, escape) {
                     if (data.colour) {
@@ -65,6 +65,7 @@ window.initTags = function () {
                 },
             },
         });
+        pagination.attach(ts);
     });
 
     document.querySelectorAll('select.position-dropdown')?.forEach(function (ele) {
@@ -72,7 +73,7 @@ window.initTags = function () {
             return;
         }
         new TomSelect(ele, {
-            plugins: ['remove_button', 'clear_button'],
+            plugins: ['remove_button', 'clear_button', 'no_backspace_delete', 'restore_on_backspace'],
             placeholder: ele.dataset.placeholder || '',
             allowEmptyOption: true,
             dropdownParent: ele.dataset.dropdownParent || null,

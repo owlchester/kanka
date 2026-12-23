@@ -68,7 +68,7 @@ class FaqCategory extends Model
      */
     public function faqs(): HasMany
     {
-        return $this->hasMany('App\Models\Faq', 'faq_category_id', 'id');
+        return $this->hasMany(Faq::class, 'faq_category_id', 'id');
     }
 
     /**

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\AttributeType;
+use App\Enums\EntityTypeCode;
 use App\Enums\Widget;
 use App\Facades\CampaignLocalization;
 use App\Models\Attribute;
@@ -72,7 +73,7 @@ class StarterService
         // Generate locations
         $kingdom = $this->entityCreationService
             ->campaign($this->campaign)
-            ->entityType(EntityType::findOrFail(config('entities.ids.location')))
+            ->entityType(EntityType::findOrFail(EntityTypeCode::Location->id()))
             ->create([
                 'name' => __('starter.kingdom.name'),
                 'is_private' => false,
@@ -114,7 +115,7 @@ class StarterService
 
         $city = $this->entityCreationService
             ->campaign($this->campaign)
-            ->entityType(EntityType::findOrFail(config('entities.ids.location')))
+            ->entityType(EntityType::findOrFail(EntityTypeCode::Location->id()))
             ->create([
                 'name' => __('starter.city.name'),
                 'location_id' => $kingdom->id,
@@ -157,7 +158,7 @@ class StarterService
         // Generate characters
         $james = $this->entityCreationService
             ->campaign($this->campaign)
-            ->entityType(EntityType::findOrFail(config('entities.ids.character')))
+            ->entityType(EntityType::findOrFail(EntityTypeCode::Character->id()))
             ->create([
                 'name' => __('starter.character1.name'),
                 'age' => __('starter.character1.age'),
@@ -215,7 +216,7 @@ class StarterService
 
         $irwie = $this->entityCreationService
             ->campaign($this->campaign)
-            ->entityType(EntityType::findOrFail(config('entities.ids.character')))
+            ->entityType(EntityType::findOrFail(EntityTypeCode::Character->id()))
             ->create([
                 'name' => __('starter.character2.name'),
                 'age' => __('starter.character1.age'),

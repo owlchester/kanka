@@ -21,7 +21,7 @@
                         <x-tab.tab target="entry" :default="true" :title="__('crud.tabs.overview')"></x-tab.tab>
                     </ul>
                 </div>
-                <div class="flex gap-2 items-center">
+                <div class="flex gap-2 items-center" data-form-footer>
                     @if(!empty($model) && $model->exists)
                         <x-button.delete-confirm target="#delete-relation-form" />
                     @endif

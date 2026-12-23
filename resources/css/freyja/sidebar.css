@@ -4,7 +4,6 @@
     --sidebar-gap: 0.75rem;
     --sidebar-radius: 0.75rem;
 }
-
 .main-sidebar {
     width: var(--sidebar-width);
     --tw-bg-opacity: 1;
@@ -31,6 +30,7 @@
         padding-block: 0.5rem;
         scrollbar-width: thin;
         scrollbar-color: hsl(var(--sic)/0.2) transparent;
+        clip-path: inset(0 round var(--sidebar-radius));
     }
 
     .sidebar-menu {

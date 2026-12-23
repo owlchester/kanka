@@ -2,6 +2,8 @@
 
 namespace App\Renderers\Layouts\Campaign;
 
+use App\Models\Webhook as WebhookModel;
+use App\Renderers\Layouts\Column;
 use App\Renderers\Layouts\Layout;
 use Illuminate\Support\Str;
 
@@ -10,58 +12,38 @@ class Webhook extends Layout
     /**
      * Available columns
      *
-     * @return array[]
+     * @return Column[]
      */
     public function columns(): array
     {
-        $columns = [
-            'action' => [
-                'key' => 'action',
-                'label' => __('campaigns/webhooks.fields.event'),
-                'render' => function ($model) {
-                    /** @var \App\Models\Webhook $model */
-                    return $model->actionKey();
-                },
-            ],
-            'type' => [
-                'key' => 'type',
-                'label' => __('campaigns/webhooks.fields.type'),
-                'render' => function ($model) {
-                    return $model->typeKey();
-                },
-            ],
-            'message' => [
-                'label' => __('campaigns/webhooks.fields.message'),
-                'render' => function ($model) {
-                    /** @var \App\Models\Webhook $model */
+        return [
+            Column::make('action', __('campaigns/webhooks.fields.event'))
+                ->render(fn (WebhookModel $model) => $model->actionKey()),
+            Column::make('type', __('campaigns/webhooks.fields.type'))
+                ->render(fn (WebhookModel $model) => $model->typeKey()),
+            Column::make('message', __('campaigns/webhooks.fields.message'))
+                ->sortable(false)
+                ->render(function (WebhookModel $model) {
                     return '<div data-toggle="tooltip" data-title="' . nl2br($model->message) . '" data-html="1">'
                         . Str::limit(strip_tags($model->message ?? ''), 30)
                         . '</div>';
-                },
-            ],
-            'url' => [
-                'label' => __('campaigns/webhooks.fields.url'),
-                'render' => function ($model) {
+                }),
+            Column::make('url', __('campaigns/webhooks.fields.url'))
+                ->sortable(false)
+                ->render(function (WebhookModel $model) {
                     return '<div data-toggle="tooltip" data-title="' . $model->url . '">'
                         . $model->shortUrl()
                         . '</div>';
-                },
-            ],
-
-            'status' => [
-                'key' => 'status',
-                'label' => __('campaigns/webhooks.fields.enabled'),
-                'render' => function (\App\Models\Webhook $model) {
+                }),
+            Column::make('status', __('campaigns/webhooks.fields.enabled'))
+                ->render(function (WebhookModel $model) {
                     if ($model->status) {
                         return '<i class="fa-regular fa-check-circle" aria-hidden="true"></i><span class="sr-only">' . __('campaigns/webhooks.fields.enabled') . '</span>';
                     }
 
                     return '';
-                },
-            ],
+                }),
         ];
-
-        return $columns;
     }
 
     /**

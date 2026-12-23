@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EntityTypeCode;
 use App\Facades\CampaignLocalization;
 use App\Models\Concerns\Acl;
 use App\Models\Concerns\Blameable;
@@ -26,6 +27,9 @@ use App\Models\Scopes\EntityScopes;
 use App\Observers\EntityObserver;
 use App\Services\Entity\CustomStatusAssignmentService;
 use App\Services\Images\Img;
+use App\Services\Search\SearchIndex;
+use App\Services\Search\SearchText;
+use App\Services\SpoilerService;
 use Carbon\Carbon;
 use Collator;
 use Exception;
@@ -199,9 +203,9 @@ class Entity extends Model
     public function mappedPreview(Campaign $campaign): string
     {
         if ($campaign->boosted()) {
-            $boostedTooltip = strip_tags($this->tooltip);
+            $boostedTooltip = strip_tags(SpoilerService::strip((string) $this->tooltip));
             if (! empty(mb_trim($boostedTooltip))) {
-                $text = $this->parsedEntry();
+                $text = SpoilerService::strip($this->parsedEntry());
 
                 return (string) strip_tags($text);
             }
@@ -210,7 +214,7 @@ class Entity extends Model
             return '';
         }
 
-        return Str::limit(strip_tags($this->parsedEntry()), 500);
+        return Str::limit(strip_tags(SpoilerService::strip($this->parsedEntry())), 500);
     }
 
     /**
@@ -271,7 +275,7 @@ class Entity extends Model
      */
     public function hasFiles(): bool
     {
-        return $this->type_id != config('entities.ids.bookmark');
+        return $this->type_id != EntityTypeCode::Bookmark->id();
     }
 
     public function hasHeaderImage(): bool
@@ -452,7 +456,10 @@ class Entity extends Model
             $items = new Collection($inventory[$position]);
             $ordered[$position] = $items->sortBy(function ($model) {
                 /** @var Inventory $model */
-                return $model->itemName();
+                return [
+                    (int) ($model->sort_order ?? 0),
+                    mb_strtolower($model->itemName()),
+                ];
             });
         }
 
@@ -542,7 +549,24 @@ class Entity extends Model
      */
     public function searchableAs(): string
     {
-        return 'entities';
+        return SearchIndex::forCampaign($this->campaign_id);
+    }
+
+    public function shouldBeSearchable(): bool
+    {
+        return (bool) $this->campaign?->canUseFullTextSearch();
+    }
+
+    protected function makeAllSearchableUsing($query)
+    {
+        if (config('entities.fulltext_premium_only', false)) {
+            $query
+                ->select($this->getTable() . '.*')
+                ->join('campaigns', $this->getTable() . '.campaign_id', '=', 'campaigns.id')
+                ->where('campaigns.boost_count', '>=', 4);
+        }
+
+        return $query->with('campaign');
     }
 
     public function toSearchableArray()
@@ -552,7 +576,7 @@ class Entity extends Model
             'entity_id' => $this->id,
             'name' => $this->name,
             'type' => $this->type,
-            'entry' => mb_substr(strip_tags($this->entry), 0, 50000),
+            'entry' => SearchText::truncate($this->entry),
         ];
     }
 

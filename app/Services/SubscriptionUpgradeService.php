@@ -40,10 +40,10 @@ class SubscriptionUpgradeService
             return $price;
         }
 
-        return $this->stripeUpgradePrice();
+        return $this->stripeUpgradePrice($price);
     }
 
-    protected function stripeUpgradePrice(): float
+    protected function stripeUpgradePrice(float $fullPrice): float
     {
         /** @var TierPrice $tierPrice */
         $tierPrice = TierPrice::active()
@@ -53,6 +53,10 @@ class SubscriptionUpgradeService
             ->sole();
 
         $invoice = $this->user->subscription('kanka')->previewInvoice($tierPrice->stripe_id);
+
+        if ($invoice === null) {
+            return $fullPrice;
+        }
 
         return max(0, $this->prorationAmount($invoice) / 100);
     }

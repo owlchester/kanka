@@ -5,7 +5,6 @@ namespace App\Renderers\Layouts;
 use App\Facades\Datagrid;
 use App\Renderers\Layouts\Columns\Standard;
 use App\Traits\CampaignAware;
-use Exception;
 use Illuminate\Support\Arr;
 
 class Header
@@ -49,14 +48,9 @@ class Header
         $this->orderDir = request()->get('o');
 
         // We have some HTML going on, let blade render it
-        try {
-            return view('layouts.datagrid._head')
-                ->with('head', $this)
-                ->render();
-        } catch (Exception $e) {
-            throw $e;
-            // return $e->getMessage();
-        }
+        return view('layouts.datagrid._head')
+            ->with('head', $this)
+            ->render();
     }
 
     public function css(): ?string
@@ -118,12 +112,7 @@ class Header
             $options['page'] = (int) request()->get('page');
         }
 
-        try {
-            return route($route, $options);
-        } catch (Exception $e) {
-            throw $e;
-            // return 'invalid';
-        }
+        return route($route, $options);
     }
 
     public function label(): string

@@ -28,15 +28,19 @@ class StoreInventory extends FormRequest
     {
         return [
             'entity_id' => 'required|integer|exists:entities,id',
-            'name' => 'nullable|string|required_without:item_id',
+            'name' => 'nullable|string|max:45|required_without:item_id',
             'item_id' => 'nullable|array|required_without:name',
             'item_id.*' => 'integer|exists:items,id',
-            'amount' => 'required|numeric',
+            'amount' => 'required|numeric|min:0',
             'position' => 'nullable|string|max:191',
-            'description' => 'nullable|string|max:191',
+            'description' => 'nullable|string|max:2000',
             'visibility_id' => 'nullable|integer|exists:visibilities,id',
             'image_uuid' => 'nullable|exists:images,id',
             'is_equipped' => 'boolean',
+            'price' => 'nullable|string|max:45',
+            'weight' => 'nullable|string|max:45',
+            'charges' => 'nullable|string|max:45',
+            'sort_order' => 'nullable|integer|min:0',
         ];
     }
 }

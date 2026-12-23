@@ -80,7 +80,7 @@
                         @include('entities.creator.forms.post')
                     @endif
 
-                    @if (!isset($entityType) || !in_array($entityType->id, [config('entities.ids.attribute_template')]))
+                    @if (!isset($entityType) || !in_array($entityType->id, [module('attribute_template')->id()]))
                         <div id="quick-creator-tags-field" class="relative">
                             @include('cruds.fields.tags', ['dropdownParent' => '#quick-creator-tags-field'])
                         </div>

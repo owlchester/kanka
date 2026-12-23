@@ -3,6 +3,7 @@
 namespace App\Models\Concerns;
 
 use App\Enums\EntityEventTypes;
+use App\Enums\EntityTypeCode;
 use App\Models\Entity;
 use App\Models\MiscModel;
 use Illuminate\Database\Eloquent\Builder;
@@ -59,7 +60,7 @@ trait Orderable
                 ->leftJoin('locations', 'locations.id', '=', 'entity_locations.location_id')
                 ->leftJoin('entities as location_order_entities', function ($join) {
                     $join->on('location_order_entities.entity_id', '=', 'locations.id')
-                        ->where('location_order_entities.type_id', config('entities.ids.location'));
+                        ->where('location_order_entities.type_id', EntityTypeCode::Location->id());
                 })
                 ->orderBy('location_order_entities.name', $direction);
         }

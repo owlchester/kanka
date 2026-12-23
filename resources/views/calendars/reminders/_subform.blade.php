@@ -66,7 +66,7 @@
             <x-forms.select name="type_id" :options="[null => '', 2 => __('entities/events.types.birth'), 3 =>  __('entities/events.types.death')]" :selected="$reminder->type_id ?? null" />
         </x-forms.field>
     @endif
-    @if (!empty($entity) && in_array($entity->typeId(), [config('entities.ids.location'), config('entities.ids.family'), config('entities.ids.organisation')]))
+    @if (!empty($entity) && in_array($entity->typeId(), [module('location')->id(), module('family')->id(), module('organisation')->id()]))
         <x-forms.field
             field="type"
             :label="__('entities/events.fields.type')"

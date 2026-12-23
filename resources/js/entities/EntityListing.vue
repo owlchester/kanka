@@ -3,7 +3,7 @@
         <div class="flex gap-2 justify-between items-center">
             <h1
                 class="grow text-2xl category-title truncate"
-                v-html="props.module"
+                v-html="listingTitle"
             ></h1>
             <div class="flex gap-2 items-center">
                 <button class="btn2 btn-disabled" disabled="disabled">
@@ -26,7 +26,7 @@
         <div class="flex flex-col gap-4 md:hidden">
             <div class="flex items-center justify-between gap-3">
                 <div class="flex min-w-0 items-baseline gap-2">
-                    <h1 class="text-2xl category-title truncate" v-html="props.module"></h1>
+                    <h1 class="text-2xl category-title truncate" v-html="listingTitle"></h1>
                     <span v-if="entityApi.entitiesData.value?.meta.total !== undefined" class="text-sm text-neutral-content">{{ entityApi.entitiesData.value.meta.total }}</span>
                 </div>
                 <div v-if="!bulkActions.selecting.value" class="flex shrink-0 items-center gap-1">
@@ -42,19 +42,19 @@
             <div v-if="!bulkActions.selecting.value" class="flex items-center gap-2">
                 <form class="entity-list-search flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-base-300 bg-base-100 px-3 focus-within:outline-2 focus-within:outline-primary/30" role="search" @submit.prevent="applyNameFilter">
                     <i class="fa-regular fa-magnifying-glass pointer-events-none shrink-0 text-sm text-neutral-content" aria-hidden="true"></i>
-                    <input v-model="nameFilter" type="search" class="min-h-11 min-w-0 w-full flex-1 appearance-none border-0! bg-transparent! p-0! outline-none!" :placeholder="i18n.findInList" :aria-label="i18n.findInList" @search="applyNameFilter" />
+                    <input :value="mobileNameValue" type="search" class="min-h-11 min-w-0 w-full flex-1 appearance-none border-0! bg-transparent! p-0! outline-none!" :placeholder="i18n.findInList" :aria-label="i18n.findInList" @input="onMobileNameInput($event.target.value)" @search="onMobileNameSearch($event.target.value)" />
                 </form>
-                <button type="button" class="flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-base-300 bg-base-100 px-3 text-xs font-medium" :class="filters > 0 ? 'text-primary' : ''" @click="openFilters">
-                    <i class="fa-regular fa-sliders" aria-hidden="true"></i>
-                    <span>{{ i18n.filterSort }}</span>
+                <button v-if="filtersEnabled" ref="mobileFiltersTrigger" type="button" class="flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-base-300 bg-base-100 px-3 text-xs font-medium" :class="filters > 0 ? 'text-primary' : ''" :aria-label="filtersTriggerLabel" :aria-expanded="expanded" @click="openFilters">
+                    <i :class="filterPending ? 'fa-solid fa-spinner fa-spin' : 'fa-regular fa-sliders'" aria-hidden="true"></i>
+                    <span>{{ i18n.filters }}</span>
                     <span v-if="filters > 0" class="rounded-full bg-primary px-1.5 text-primary-content">{{ filters }}</span>
                 </button>
             </div>
-            <div v-if="filters > 0 && !bulkActions.selecting.value" class="flex flex-wrap items-center gap-2">
-                <button type="button" class="flex min-h-11 items-center gap-2 rounded-xl bg-base-200 px-3 text-xs text-neutral-content" @click="clearFilters">
+            <div v-if="filters > 0 && !bulkActions.selecting.value && !expanded" class="flex flex-wrap items-center gap-2">
+                <button type="button" class="flex min-h-11 items-center gap-2 rounded-xl bg-base-200 px-3 text-xs text-neutral-content" @click="clearFiltersFromCollapsed">
                     <span>{{ i18n.clearFilters }}</span><i class="fa-regular fa-times" aria-hidden="true"></i>
                 </button>
-                <button v-if="bookmarkable" type="button" class="flex min-h-11 items-center gap-2 px-3 text-xs text-link" @click="bookmark">
+                <button v-if="bookmarkable" type="button" class="flex min-h-11 items-center gap-2 px-3 text-xs text-link disabled:opacity-40 disabled:cursor-not-allowed" :disabled="!filtersConfirmed" @click="bookmark">
                     <i class="fa-regular fa-bookmark" aria-hidden="true"></i><span>{{ i18n.bookmark }}</span>
                 </button>
             </div>
@@ -68,16 +68,17 @@
             >
                 <h1
                     class="text-2xl category-title truncate"
-                    v-html="props.module"
+                    v-html="listingTitle"
                 ></h1>
 
                 <!-- Filter button: no active filters -->
                 <button
-                    v-if="!bulkActions.selecting.value && filters === 0"
+                    v-if="filtersEnabled && !bulkActions.selecting.value && filters === 0"
+                    ref="desktopEmptyFiltersTrigger"
                     class="btn2 btn-sm"
-                    :aria-label="i18n.filters"
+                    :aria-label="filtersTriggerLabel"
                     :title="i18n.filters"
-                    @click="openFilters"
+                    :aria-expanded="expanded" @click="openFilters"
                 >
                     <i class="fa-regular fa-filter" aria-hidden="true"></i>
                     <span class="hidden lg:inline" v-html="i18n.filters"></span>
@@ -85,10 +86,10 @@
 
                 <!-- Filter pill: active filters -->
                 <div
-                    v-else-if="!bulkActions.selecting.value && filters > 0"
+                    v-else-if="filtersEnabled && !bulkActions.selecting.value && filters > 0"
                     class="join"
                 >
-                    <button class="btn2 btn-sm join-item" @click="openFilters">
+                    <button ref="desktopActiveFiltersTrigger" class="btn2 btn-sm join-item" :aria-label="filtersTriggerLabel" :aria-expanded="expanded" @click="openFilters">
                         <i class="fa-regular fa-filter" aria-hidden="true"></i>
                         <span
                             class="hidden lg:inline"
@@ -101,7 +102,9 @@
                     </button>
                     <button
                         v-if="bookmarkable"
-                        class="btn2 btn-sm join-item"
+                        class="btn2 btn-sm join-item disabled:opacity-40 disabled:cursor-not-allowed"
+                        :disabled="!filtersConfirmed"
+                        :aria-label="i18n.bookmark"
                         :title="i18n.bookmark"
                         @click="bookmark"
                     >
@@ -112,8 +115,9 @@
                     </button>
                     <button
                         class="btn2 btn-sm join-item"
+                        :aria-label="i18n.clearFilters"
                         :title="i18n.clearFilters"
-                        @click="clearFilters"
+                        @click="clearFiltersFromCollapsed"
                     >
                         <i class="fa-regular fa-times" aria-hidden="true"></i>
                     </button>
@@ -127,9 +131,10 @@
             >
                 <!-- Loading spinner during ordering or per-page change -->
                 <button
-                    class="btn2 btn-disabled"
+                    class="btn2 btn-sm btn-disabled"
                     disabled
                     v-if="
+                        filterPending ||
                         orderingComposable.ordering.value ||
                         perPageComposable.loading.value
                     "
@@ -380,14 +385,46 @@
             </div>
         </MobileSheet>
 
+        <ListingFilters
+            v-if="filterConfig && filtersEnabled"
+            :hidden="bulkActions.selecting.value"
+            v-model:expanded="expanded"
+            :config="filterConfig"
+            :columns="entityApi.columns.value"
+            :values="filterValues"
+            :applied="applied"
+            :active="active"
+            :pending="filterPending"
+            :api-error="entityApi.apiError.value"
+            :bookmarkable="bookmarkable && filters > 0"
+            :confirmed="filtersConfirmed"
+            @update="updateFilters"
+            @flush="flushFilters"
+            @clear="clearFilters"
+            @bookmark="bookmark"
+            @focus-trigger="focusFiltersTrigger"
+        />
+
+        <p class="sr-only" role="status" aria-live="polite" aria-atomic="true">{{ resultAnnouncement }}</p>
+
         <!-- Content area -->
         <div class="flex gap-1 items-start">
             <div
                 v-if="entityApi.apiError.value"
-                class="flex flex-col gap-2 items-center justify-center w-full py-12 text-center text-neutral-content"
+                role="alert"
+                class="flex flex-col gap-3 items-center justify-center w-full py-12 text-center text-neutral-content"
             >
                 <i class="fa-regular fa-triangle-exclamation text-2xl" aria-hidden="true"></i>
-                <p v-html="i18n.loadError || 'Something went wrong loading this list. Please try refreshing the page.'"></p>
+                <p v-html="i18n.loadError || 'Something went wrong loading this list. Please try again.'"></p>
+                <button
+                    type="button"
+                    class="btn2 btn-outline btn-sm"
+                    :disabled="entityApi.retrying.value"
+                    @click="retryLastRequest"
+                >
+                    <i v-if="entityApi.retrying.value" class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                    <span>{{ i18n.retry || 'Retry' }}</span>
+                </button>
             </div>
             <EntityGrid
                 v-else-if="layoutComposable.isGrid()"
@@ -424,11 +461,11 @@
 
         <!-- Pagination -->
         <div
-            v-if="(entityApi.entitiesData.value?.meta.last_page ?? 1) > 1"
+            v-if="!entityApi.apiError.value && (entityApi.entitiesData.value?.meta.last_page ?? 1) > 1"
             class="flex items-center justify-end gap-1 h-12"
         >
             <TailwindPagination
-                v-if="!entityApi.paginating.value"
+                v-if="!entityApi.paginating.value && filtersConfirmed"
                 :data="entityApi.entitiesData.value"
                 :limit="2"
                 :itemClasses="[
@@ -450,7 +487,7 @@
         </div>
         <!-- Empty state -->
         <div
-            v-if="entityApi.entities.value.length === 0 && emptyState && !entityApi.apiError.value"
+            v-if="entityApi.entities.value.length === 0 && !criteriaActive && emptyState && !entityApi.apiError.value"
             class="flex flex-col gap-4 items-center justify-center mx-auto text-center"
         >
             <h2 v-html="emptyState.title"></h2>
@@ -484,7 +521,7 @@
             </div>
         </div>
         <p
-            v-else-if="entityApi.entities.value.length === 0 && !entityApi.apiError.value"
+            v-else-if="layoutComposable.isGrid() && entityApi.entities.value.length === 0 && !entityApi.apiError.value"
             class="help-text italic"
             v-html="i18n.noResults"
         ></p>
@@ -756,6 +793,9 @@ import {
 } from "vue";
 import { TailwindPagination } from "laravel-vue-pagination";
 import tippy from "tippy.js";
+import ListingFilters from "./filters/ListingFilters.vue";
+import { useListingFilters } from "./filters/useListingFilters";
+import { filterParams, filtersFromUrl, isCleanUrl, listingUrl } from "./filters/filterState.js";
 import EntityGrid from "./EntityGrid.vue";
 import EntityTable from "./EntityTable.vue";
 import MobileSheet from "../components/layout/MobileSheet.vue";
@@ -772,6 +812,7 @@ const props = defineProps<{
     api: string;
     module: string;
     mode: string;
+    filterConfig: Record<string, any> | null;
 }>();
 
 // State not in composables
@@ -779,7 +820,8 @@ const permissions = ref<any>(null);
 const entityType = ref<any>({});
 const urls = ref<any>({});
 const templates = ref<any[]>([]);
-const filters = ref(0);
+const serverFilterCount = ref(0);
+const filtersEnabled = ref(true);
 const criteriaActive = ref(false);
 const filterUrls = ref<any>({});
 const bookmarkable = ref(false);
@@ -787,12 +829,25 @@ const features = ref<any>({});
 const i18n = ref<any>({});
 const emptyState = ref<any>(null);
 const loading = ref(true);
+const initialized = ref(false);
 const mobilePanel = ref<string | null>(null);
-const nameFilter = ref("");
+const guestNameFilter = ref("");
+const resultAnnouncement = ref("");
+const initialModuleTitle = props.module;
+const initialDocTitle = typeof document !== "undefined" ? document.title : "";
+const activeBookmark = ref(
+    typeof window !== "undefined" && new URLSearchParams(window.location.search).has("bookmark"),
+);
+const listingTitle = computed(() =>
+    !activeBookmark.value && entityType.value?.plural ? entityType.value.plural : initialModuleTitle,
+);
 const mobilePanelTitle = computed(() => mobilePanel.value === "display" ? i18n.value.listSettings : mobilePanel.value === "templates" ? i18n.value.fromTemplate : i18n.value.actions);
 
 // Template refs
 const listingRef = ref<HTMLElement | null>(null);
+const mobileFiltersTrigger = ref<HTMLElement | null>(null);
+const desktopEmptyFiltersTrigger = ref<HTMLElement | null>(null);
+const desktopActiveFiltersTrigger = ref<HTMLElement | null>(null);
 const displayBtn = ref();
 const displayMenu = ref();
 const templateBtn = ref();
@@ -802,27 +857,182 @@ const actionsMenu = ref();
 const hiddenMenus = ref();
 const printForm = ref();
 
+const syncBookmarkTitle = () => {
+    const hasBookmark = new URLSearchParams(window.location.search).has("bookmark");
+    activeBookmark.value = hasBookmark;
+    if (typeof document === "undefined") return;
+    if (!hasBookmark && entityType.value?.plural && initialDocTitle.startsWith(initialModuleTitle)) {
+        document.title = entityType.value.plural + initialDocTitle.slice(initialModuleTitle.length);
+    } else if (hasBookmark && initialDocTitle) {
+        document.title = initialDocTitle;
+    }
+};
+
+const formatResultAnnouncement = (total: number): string => {
+    const fi18n = props.filterConfig?.i18n;
+    if (total === 0) return fi18n?.resultsEmpty || i18n.value.noResults || "0 results";
+    if (total === 1) return (fi18n?.resultsSingle || ":count result").replace(":count", "1");
+    return (fi18n?.resultsPlural || ":count results").replace(":count", String(total));
+};
+
+const setResultAnnouncement = (total: number) => {
+    const text = formatResultAnnouncement(total);
+    if (resultAnnouncement.value === text) {
+        resultAnnouncement.value = "";
+        nextTick(() => {
+            resultAnnouncement.value = text;
+        });
+        return;
+    }
+    resultAnnouncement.value = text;
+};
+
+const initializeFromResponse = (response: any) => {
+    if (!response || response.error || initialized.value) return;
+    initialized.value = true;
+    filtersEnabled.value = !!props.filterConfig && response.filters?.enabled;
+    restoreFilters(response.filters?.values);
+    guestNameFilter.value = response.filters?.name ?? "";
+    filterUrls.value = response.filters?.urls ?? {};
+    i18n.value = response.i18n;
+    templates.value = response.templates;
+    permissions.value = response.permissions;
+    features.value = response.features ?? {};
+    urls.value = response.urls;
+    entityType.value = response.entityType;
+    emptyState.value = response.emptyState ?? null;
+
+    nestingComposable.setNested(response.nested);
+    columnsComposable.setColumns(
+        response.columns ?? [],
+        response.columnPreferences ?? [],
+    );
+
+    if (response.urls?.preferences) {
+        layoutOptions.preferencesUrl = response.urls.preferences;
+        layoutOptions.csrf = response.csrf;
+        nestingOptions.preferencesUrl = response.urls.preferences;
+        nestingOptions.csrf = response.csrf;
+        columnsOptions.preferencesUrl = response.urls.preferences;
+        columnsOptions.csrf = response.csrf;
+    }
+
+    perPageComposable.setPerPage(response.preferences?.per_page ?? 25);
+    perPageComposable.setSubscriber(
+        response.subscription?.isSubscriber ?? false,
+    );
+    perPageComposable.setOptions(
+        response.perPageOptions ?? [],
+        response.subscriberPerPageOptions ?? [],
+    );
+    if (response.urls?.preferences) {
+        perPageOptions.preferencesUrl = response.urls.preferences;
+        perPageOptions.csrf = response.csrf;
+        perPageOptions.subscribeUrl = response.subscription?.url ?? "";
+    }
+};
+
 // Composables
-const entityApi = useEntityApi({ api: props.api });
+const snapshotHistoryEntry = () => {
+    const current = new URL(window.location.href);
+    const clean = isCleanUrl(current.search);
+    const keepCurrentUrl = clean || hasPendingNavigation();
+    const snapped = keepCurrentUrl ? new URL(current.href) : listingUrl(current, getPreviousFilters());
+    if (!keepCurrentUrl && current.searchParams.has("page")) {
+        snapped.searchParams.set("page", current.searchParams.get("page")!);
+    }
+    if (!snapped.searchParams.has("order")) {
+        const entries = Object.entries(orderingComposable.order.value);
+        if (entries.length === 0) {
+            snapped.searchParams.set("order", "clear");
+        } else {
+            const [prevField, prevDir] = entries[0];
+            snapped.searchParams.set("order", prevField);
+            if (prevDir.toLowerCase() === "desc") {
+                snapped.searchParams.set("desc", "1");
+            }
+        }
+    }
+    if (!snapped.searchParams.has("pp")) {
+        snapped.searchParams.set("pp", String(perPageComposable.perPage.value));
+    }
+    if (snapped.href !== current.href) {
+        window.history.replaceState(window.history.state, "", snapped);
+    }
+};
+
+const entityApi = useEntityApi({
+    api: props.api,
+    beforeNavigate: snapshotHistoryEntry,
+    onRequest(meta) {
+        resultAnnouncement.value = "";
+        if (!meta?.isNavigation) {
+            finishNavigation();
+        }
+    },
+    onResponse(response) {
+        entityApi.parent.value = response.parent;
+        if (response.entityType) {
+            entityType.value = response.entityType;
+        }
+        if (!initialized.value) {
+            initializeFromResponse(response);
+            nextTick(initAllDropdowns);
+        } else if (props.filterConfig) {
+            reconcileFromResponse(response.filters?.values);
+        }
+        syncBookmarkTitle();
+        if (response.preferences?.per_page !== undefined) {
+            perPageComposable.setPerPage(response.preferences.per_page);
+        }
+        if (!loading.value && response.entities?.meta?.total !== undefined) {
+            setResultAnnouncement(response.entities.meta.total);
+        }
+        if (!response.filters) return;
+        criteriaActive.value = response.filters.active;
+        serverFilterCount.value = response.filters.count;
+        bookmarkable.value = response.bookmarkable;
+        orderingComposable.setOrder(response.order);
+    },
+});
+const {
+    expanded, values: filterValues, active, applied, pending: filterPending, confirmed: filterListingConfirmed,
+    update: updateFilters, flush: flushFilters, clear: clearListingFilters,
+    restore: restoreFilters, restorePreview: restoreFilterPreview, reconcileFromResponse,
+    beginNavigation, finishNavigation, hasPendingNavigation, cancel: cancelFilters, getPrevious: getPreviousFilters,
+} = useListingFilters(props.filterConfig, entityApi, { beforeNavigate: snapshotHistoryEntry });
+const filtersConfirmed = computed(() =>
+    props.filterConfig ? filterListingConfirmed.value : (!entityApi.fetching.value && !entityApi.apiError.value),
+);
+const filters = computed(() => props.filterConfig ? active.value.length : serverFilterCount.value);
+const filtersTriggerLabel = computed(() => {
+    const label = i18n.value.filters || props.filterConfig?.i18n?.title || "Filters";
+    return filters.value > 0 ? `${label} (${filters.value})` : label;
+});
+const mobileNameValue = computed(() =>
+    props.filterConfig ? (filterValues.value.name ?? "") : guestNameFilter.value,
+);
 const bulkActions = useBulkActions(entityApi.entities);
 
 // Options objects are kept as references so their properties can be mutated
 // after the API response provides the preferences URL and CSRF token
 const layoutOptions = {
     initialMode: props.mode,
-    api: props.api,
+    currentApiUrl: entityApi.currentApiUrl,
     preferencesUrl: "",
     csrf: "",
     fetchEntities: (url: string) => entityApi.fetchEntities(url),
     addToUrl: entityApi.addToUrl,
+    beforeNavigate: snapshotHistoryEntry,
 };
 
 const nestingOptions = {
-    api: props.api,
+    currentApiUrl: entityApi.currentApiUrl,
     preferencesUrl: "",
     csrf: "",
     fetchEntities: (url: string) => entityApi.fetchEntities(url),
     addToUrl: entityApi.addToUrl,
+    beforeNavigate: snapshotHistoryEntry,
 };
 
 const columnsOptions = {
@@ -831,19 +1041,21 @@ const columnsOptions = {
 };
 
 const perPageOptions = {
-    api: props.api,
+    currentApiUrl: entityApi.currentApiUrl,
     preferencesUrl: "",
     csrf: "",
     fetchEntities: (url: string) => entityApi.fetchEntities(url),
     addToUrl: entityApi.addToUrl,
     subscribeUrl: "",
     isSubscriber: false,
+    beforeNavigate: snapshotHistoryEntry,
 };
 
 const orderingComposable = useOrdering({
-    api: props.api,
+    currentApiUrl: entityApi.currentApiUrl,
     fetchEntities: (url: string) => entityApi.fetchEntities(url),
     addToUrl: entityApi.addToUrl,
+    beforeNavigate: snapshotHistoryEntry,
 });
 
 const layoutComposable = useLayout(layoutOptions);
@@ -871,15 +1083,43 @@ const toggleableColumns = computed(() => {
 // Methods
 const hasPermissions = () => permissions.value;
 
+const focusFiltersTrigger = () => {
+    const visibleTrigger = [
+        mobileFiltersTrigger.value,
+        desktopActiveFiltersTrigger.value,
+        desktopEmptyFiltersTrigger.value,
+    ].find((el) => el && el.getClientRects().length > 0);
+    visibleTrigger?.focus();
+};
+
 const openFilters = () => {
-    (window as any).openDialog("datagrid-filters", filterUrls.value.form);
+    if (!filtersEnabled.value) return;
+    expanded.value = !expanded.value;
+};
+
+const onMobileNameInput = (value: string) => {
+    if (props.filterConfig) {
+        updateFilters({ ...filterValues.value, name: value }, true);
+        return;
+    }
+    guestNameFilter.value = value;
+};
+
+const onMobileNameSearch = (value: string) => {
+    if (props.filterConfig && value === "") {
+        updateFilters({ ...filterValues.value, name: "" }, false);
+    }
 };
 
 const applyNameFilter = () => {
+    if (props.filterConfig) {
+        flushFilters();
+        return;
+    }
     const url = new URL(window.location.href);
     url.searchParams.delete("reset-filter");
     url.searchParams.delete("page");
-    url.searchParams.set("name", nameFilter.value.trim());
+    url.searchParams.set("name", guestNameFilter.value.trim());
     window.location.href = url.toString();
 };
 
@@ -889,12 +1129,32 @@ const startMobileSelecting = () => {
 };
 
 const bookmark = () => {
-    (window as any).openDialog("primary-dialog", urls.value.bookmark);
+    if (!filtersConfirmed.value) return;
+    const url = new URL(urls.value.bookmark, window.location.origin);
+    url.searchParams.set("m", layoutComposable.layout.value);
+    if (props.filterConfig) {
+        url.searchParams.set("filters", filterParams(applied.value).toString());
+    }
+    (window as any).openDialog("primary-dialog", url.toString());
 };
 
-// Full page navigation: filterUrls.clear is a page URL, not a JSON API endpoint
 const clearFilters = () => {
+    if (props.filterConfig) {
+        clearListingFilters();
+        syncBookmarkTitle();
+        return;
+    }
     window.location.href = filterUrls.value.clear;
+};
+
+const clearFiltersFromCollapsed = () => {
+    clearFilters();
+    nextTick(() => focusFiltersTrigger());
+};
+
+const retryLastRequest = () => {
+    resultAnnouncement.value = "";
+    entityApi.retry();
 };
 
 const getEntities = async (page = 1) => {
@@ -910,16 +1170,38 @@ const handleSelectPerPage = (n: number) => {
     perPageComposable.selectPerPage(n);
 };
 
-const handleGridNavigate = (entityId: number, childrenUrl: string) => {
-    // Navigate into children without page reload
-    entityApi.fetchEntities(childrenUrl).then((response: any) => {
-        entityApi.parent.value = response.parent;
-    });
+const navigateGridParent = (parentId: number | null) => {
+    const hadParentFilter = Boolean(
+        props.filterConfig
+        && (filterValues.value.parent_id !== undefined || filterValues.value.parent_id_option !== undefined),
+    );
+    snapshotHistoryEntry();
 
-    // Update browser URL
-    const currentUrl = new URL(window.location.href);
-    currentUrl.searchParams.set("parent_id", String(entityId));
-    window.history.pushState({}, "", currentUrl);
+    const destination = new URL(window.location.href);
+    const hadUrlParentOption = destination.searchParams.has("parent_id_option");
+    if (parentId !== null) {
+        destination.searchParams.set("parent_id", String(parentId));
+    } else {
+        destination.searchParams.delete("parent_id");
+    }
+    destination.searchParams.delete("parent_id_option");
+    destination.searchParams.delete("page");
+    window.history.pushState({}, "", destination);
+
+    if (props.filterConfig && (hadParentFilter || hadUrlParentOption) && !hasPendingNavigation()) {
+        restoreFilters(filtersFromUrl(destination.search));
+    }
+
+    const apiUrl = entityApi.addToUrl(
+        entityApi.currentApiUrl(),
+        "children",
+        "1",
+    );
+    entityApi.fetchEntities(apiUrl);
+};
+
+const handleGridNavigate = (entityId: number, _childrenUrl?: string) => {
+    navigateGridParent(entityId);
 };
 
 const handleStartSelecting = (entityId: number) => {
@@ -935,43 +1217,38 @@ const handleStartSelecting = (entityId: number) => {
 const handleGridBack = () => {
     const parent = entityApi.parent.value;
     if (!parent) return;
-
-    // Update the browser URL immediately (before async fetch) so any
-    // subsequent currentApiUrl() calls in composables don't pick up the old parent_id
-    const currentUrl = new URL(window.location.href);
-    if (parent.parent_id) {
-        currentUrl.searchParams.set("parent_id", String(parent.parent_id));
-    } else {
-        currentUrl.searchParams.delete("parent_id");
-    }
-    window.history.pushState({}, "", currentUrl);
-
-    // Keep nested navigation out of the persisted listing filters while
-    // preserving sort and filter parameters from the browser URL.
-    const apiUrl = entityApi.addToUrl(
-        entityApi.currentApiUrl(),
-        "children",
-        "1",
-    );
-    entityApi.fetchEntities(apiUrl).then((response: any) => {
-        entityApi.parent.value = response.parent;
-    });
+    navigateGridParent(parent.parent_id ? Number(parent.parent_id) : null);
 };
 
 const handlePopState = () => {
+    syncBookmarkTitle();
+    resultAnnouncement.value = "";
     const params = new URLSearchParams(window.location.search);
     layoutComposable.layout.value = params.get("m") ?? props.mode;
+    const clean = isCleanUrl(params);
+    const popRevision = props.filterConfig
+        ? (clean ? (() => {
+            const rev = beginNavigation();
+            restoreFilterPreview(filtersFromUrl(params));
+            return rev;
+        })() : beginNavigation())
+        : 0;
     const url = entityApi.currentApiUrl();
 
-    entityApi.fetchEntities(url).then((response: any) => {
-        if (!response) return;
-        entityApi.parent.value = response.parent ?? null;
+    entityApi.fetchEntities(url, (response: any) => {
+        if (props.filterConfig) {
+            if (!restoreFilters(response.filters?.values, popRevision)) {
+                finishNavigation();
+            }
+        } else {
+            guestNameFilter.value = response.filters?.name ?? "";
+        }
         nestingComposable.setNested(
             params.has("n")
                 ? params.get("n") !== "0"
                 : (response.nested ?? nestingComposable.nested.value),
         );
-    });
+    }, { isNavigation: true });
 };
 
 // Tippy dropdowns
@@ -1030,58 +1307,7 @@ const initAllDropdowns = () => {
 // Lifecycle
 onMounted(() => {
     entityApi.loadInitial().then((response: any) => {
-        if (!response) {
-            loading.value = false;
-            return;
-        }
-        // Import state from API response
-        filters.value = response.filters?.count ?? 0;
-        nameFilter.value = response.filters?.name ?? "";
-        criteriaActive.value = response.filters?.active ?? false;
-        filterUrls.value = response.filters?.urls ?? {};
-        i18n.value = response.i18n;
-        entityApi.parent.value = response.parent;
-        templates.value = response.templates;
-        permissions.value = response.permissions;
-        bookmarkable.value = response.bookmarkable;
-        features.value = response.features ?? {};
-        urls.value = response.urls;
-        entityType.value = response.entityType;
-        emptyState.value = response.emptyState ?? null;
-
-        // Initialize composables with API data
-        nestingComposable.setNested(response.nested);
-        orderingComposable.setOrder(response.order);
-        columnsComposable.setColumns(
-            response.columns ?? [],
-            response.columnPreferences ?? [],
-        );
-
-        // Update composable options with preference URLs from API response
-        if (response.urls?.preferences) {
-            layoutOptions.preferencesUrl = response.urls.preferences;
-            layoutOptions.csrf = response.csrf;
-            nestingOptions.preferencesUrl = response.urls.preferences;
-            nestingOptions.csrf = response.csrf;
-            columnsOptions.preferencesUrl = response.urls.preferences;
-            columnsOptions.csrf = response.csrf;
-        }
-
-        // Wire per-page composable
-        perPageComposable.setPerPage(response.preferences?.per_page ?? 25);
-        perPageComposable.setSubscriber(
-            response.subscription?.isSubscriber ?? false,
-        );
-        perPageComposable.setOptions(
-            response.perPageOptions ?? [],
-            response.subscriberPerPageOptions ?? [],
-        );
-        if (response.urls?.preferences) {
-            perPageOptions.preferencesUrl = response.urls.preferences;
-            perPageOptions.csrf = response.csrf;
-            perPageOptions.subscribeUrl = response.subscription?.url ?? "";
-        }
-
+        initializeFromResponse(response);
         loading.value = false;
     });
     window.addEventListener("keydown", handleKeydown);

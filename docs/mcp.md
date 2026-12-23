@@ -12,6 +12,7 @@ The current beta exposes read-only tools:
 - `get_entity_relations`: list visible outgoing relationships.
 - `list_entity_attributes`: browse visible attributes with pagination and optional name filtering.
 - `list_entity_posts`: browse visible posts with pagination and optional title filtering.
+- `get_entity_post`: retrieve a single visible post on an entity with paginated entry text.
 
 Campaign-specific tools require IDs returned by `list_campaigns`. Results always
 reflect current Kanka campaign and entity permissions. The tools do not provide

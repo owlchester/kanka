@@ -55,4 +55,5 @@ return [
         'title'     => 'Removiendo características premium',
         'warning'   => '¿Estás seguro de que quieres eliminar las características premium de :campaign? Esto te permitirá desbloquear otra campaña y ocultará todo el contenido y las características premium relacionadas con las características hasta que se vuelva a activar el estado premium de la campaña.',
     ],
+    'subtitle'      => 'Administra cuáles de tus campañas tienen desbloqueadas las funciones Premium.',
 ];

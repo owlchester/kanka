@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EntityTypeCode;
 use App\Models\EntityType;
 use App\Models\Organisation;
 use Illuminate\Support\Arr;
@@ -33,7 +34,7 @@ it('keeps nested sibling navigation separate from persisted filters', function (
     $firstGrandchild->entity->update(['parent_id' => $firstChild->entity->id]);
     $secondGrandchild->entity->update(['parent_id' => $secondChild->entity->id]);
 
-    $entityType = EntityType::findOrFail(config('entities.ids.organisation'));
+    $entityType = EntityType::findOrFail(EntityTypeCode::Organisation->id());
     $listingUrl = fn (?int $parentId = null, bool $children = true): string => route(
         'entities.index-api',
         array_filter([
@@ -58,14 +59,19 @@ it('keeps nested sibling navigation separate from persisted filters', function (
     $firstChildren->assertSuccessful();
     expect($entityIds($firstChildren))->toBe([$firstGrandchild->entity->id]);
 
-    // This mirrors the old back request, which persisted the navigation parent
-    // as if it were a user-selected filter.
+    // Bare parent navigation (even without children=1, e.g. Back/refresh) must not
+    // persist navigation parent_id as a user filter or mark filters active.
     $backToRoot = $this->getJson($listingUrl($root->entity->id, false));
-    $backToRoot->assertSuccessful();
+    $backToRoot->assertSuccessful()
+        ->assertJsonPath('filters.active', false)
+        ->assertJsonPath('bookmarkable', false);
     expect($entityIds($backToRoot))
         ->toContain($firstChild->entity->id, $secondChild->entity->id)
         ->and(Arr::get(session()->get($filterSessionKey, []), 'parent_id'))
-        ->toBe((string) $root->entity->id);
+        ->toBeNull();
+
+    // Even if a legacy session still holds parent_id, navigating to children ignores it.
+    session()->put($filterSessionKey, ['parent_id' => (string) $root->entity->id]);
 
     $secondChildren = $this->getJson($listingUrl($secondChild->entity->id));
     $secondChildren->assertSuccessful();
@@ -93,7 +99,7 @@ it('lists accessible nested entities when their parent is not visible', function
     ]);
     $visibleChild->entity->update(['parent_id' => 999999]);
 
-    $entityType = EntityType::findOrFail(config('entities.ids.organisation'));
+    $entityType = EntityType::findOrFail(EntityTypeCode::Organisation->id());
     $response = $this->getJson(route('entities.index-api', [1, $entityType]));
 
     $response->assertSuccessful();

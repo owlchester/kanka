@@ -57,7 +57,7 @@ class EntityMention extends Model
      */
     public function target(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Entity', 'target_id', 'id');
+        return $this->belongsTo(Entity::class, 'target_id', 'id');
     }
 
     /**
@@ -65,7 +65,7 @@ class EntityMention extends Model
      */
     public function entity(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Entity', 'entity_id', 'id');
+        return $this->belongsTo(Entity::class, 'entity_id', 'id');
     }
 
     /**
@@ -75,7 +75,7 @@ class EntityMention extends Model
      */
     public function post(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Post', 'mentionable_id', 'id');
+        return $this->belongsTo(Post::class, 'mentionable_id', 'id');
     }
 
     /**
@@ -85,7 +85,7 @@ class EntityMention extends Model
      */
     public function timelineElement(): BelongsTo
     {
-        return $this->belongsTo('App\Models\TimelineElement', 'mentionable_id', 'id');
+        return $this->belongsTo(TimelineElement::class, 'mentionable_id', 'id');
     }
 
     /**
@@ -95,7 +95,7 @@ class EntityMention extends Model
      */
     public function questElement(): BelongsTo
     {
-        return $this->belongsTo('App\Models\QuestElement', 'mentionable_id', 'id');
+        return $this->belongsTo(QuestElement::class, 'mentionable_id', 'id');
     }
 
     /**
@@ -105,7 +105,7 @@ class EntityMention extends Model
      */
     public function campaign(): BelongsTo
     {
-        return $this->belongsTo('App\Models\Campaign', 'mentionable_id', 'id');
+        return $this->belongsTo(Campaign::class, 'mentionable_id', 'id');
     }
 
     public function getPostIdAttribute(): ?int

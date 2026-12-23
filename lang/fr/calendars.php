@@ -5,6 +5,7 @@ return [
         'add_epoch'         => 'Ajouter une époque',
         'add_era'           => 'Ajouter une ère',
         'add_intercalary'   => 'Ajouter des jours intercalaires',
+        'add_leap_rule'     => 'Règle d’année bissextile',
         'add_month'         => 'Ajouter un mois',
         'add_moon'          => 'Ajouter une lune',
         'add_reminder'      => 'Ajouter un rappel',
@@ -94,6 +95,7 @@ return [
     'helpers'       => [
         'default_layout'    => 'Choix de la mise en page par défaut du calendrier.',
         'format'            => 'Ajouter un format d\'affichage personnalisé pour les entrées du calendrier.',
+        'leap_rules'        => 'Ajoute une ou plusieurs règles d’année bissextile. Les règles se combinent automatiquement, y compris les jours négatifs. Par exemple, le calendrier grégorien ajoute 1 jour au mois 2 tous les 4 ans dès l’année 4, en retire 1 tous les 100 ans dès l’année 100, puis en ajoute 1 tous les 400 ans dès l’année 400.',
         'month_type'        => 'Les mois intercalaires n\'utilisent pas les jours de la semaine, mais ont quand-même une influence sur les lunes et saisons.',
         'moon_offset'       => 'Par défaut, la première pleine lune apparait lors du premier jour de l\'année 0. Modifier ce champ permet de définir quand la première pleine lune apparaitra. Cette valeur peut être négative (jusqu\'à la durée du premier mois) ou positive (jusqu\'à la durée du premier mois).',
         'start_offset'      => 'Un calendrier commence par défaut le premier jour de la première semaine de l\'année 0. Modifier ce champ permet d\'influencer quand le premier jour tombe.',
@@ -182,6 +184,12 @@ return [
             'month'     => 'A la fin de quel mois',
             'name'      => 'Nom de l\'intercalaire',
         ],
+        'leap_rule'     => [
+            'amount'    => 'Ajouter des jours',
+            'interval'  => 'Tous les (ans)',
+            'month'     => 'Mois',
+            'start'     => 'Première année bissextile',
+        ],
         'month'         => [
             'alias' => 'Alias de mois',
             'length'=> 'Nombre de jours',
@@ -245,9 +253,10 @@ return [
         'before'=> 'Aujourd\'hui et avant',
     ],
     'validators'    => [
-        'era_overlap'   => 'Les périodes des ères ne peuvent pas se chevaucher.',
-        'format'        => 'Le format de calendrier est invalid.',
-        'moon_offset'   => 'Le décalage de début de lune ne peut pas être plus grand que la durée du premier mois du calendrier.',
+        'era_overlap'               => 'Les périodes des ères ne peuvent pas se chevaucher.',
+        'format'                    => 'Le format de calendrier est invalid.',
+        'leap_rule_month_length'    => 'Les règles d’année bissextile combinées ne peuvent pas réduire un mois à moins d’un jour.',
+        'moon_offset'               => 'Le décalage de début de lune ne peut pas être plus grand que la durée du premier mois du calendrier.',
     ],
     'warnings'      => [
         'event_length'  => 'Les rappels de plusieurs années ne s\'affichent que durant les deux premières années. En savoir plus dans notre :documentation.',

@@ -1,6 +1,7 @@
 <?php
 
 use App\Datagrids\Bulks\EntityBulk;
+use App\Enums\EntityTypeCode;
 use App\Facades\ImportIdMapper;
 use App\Models\Bookmark;
 use App\Models\Campaign;
@@ -114,7 +115,7 @@ it('skips custom category lookup when saving standard entity types known from co
     });
 
     $entity = new Entity;
-    $entity->type_id = config('entities.ids.character');
+    $entity->type_id = EntityTypeCode::Character->id();
     $entity->campaign_id = $this->campaign->id;
     app(CustomStatusAssignmentService::class)->save($entity, fn () => true);
 

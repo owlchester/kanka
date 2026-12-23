@@ -22,6 +22,10 @@ class LocalisationService
 
     public function hasCampaign(): bool
     {
+        if (isset($this->campaign)) {
+            return true;
+        }
+
         $campaign = $this->request->route('campaign');
 
         return ! empty($campaign) && $campaign instanceof Campaign;

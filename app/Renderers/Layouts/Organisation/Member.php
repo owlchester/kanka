@@ -2,6 +2,7 @@
 
 namespace App\Renderers\Layouts\Organisation;
 
+use App\Enums\EntityTypeCode;
 use App\Facades\Module;
 use App\Models\OrganisationMember;
 use App\Renderers\Layouts\Columns\Standard;
@@ -23,10 +24,7 @@ class Member extends Layout
             ],
             'character' => [
                 'key' => 'character.name',
-                'label' => Module::singular(
-                    config('entities.ids.character'),
-                    __('entities.character'),
-                ),
+                'label' => Module::for(EntityTypeCode::Character)->singular(),
                 'render' => Standard::CHARACTER,
             ],
             'role' => [
@@ -62,10 +60,7 @@ class Member extends Layout
             ],
             'locations' => [
                 'key' => 'locations',
-                'label' => Module::plural(
-                    config('entities.ids.location'),
-                    __('entities.locations'),
-                ),
+                'label' => Module::for(EntityTypeCode::Location)->plural(),
                 'class' => self::ONLY_DESKTOP,
                 'render' => Standard::ENTITY_LOCATIONS,
                 'with' => 'character.entity',

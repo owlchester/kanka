@@ -1,5 +1,5 @@
 <h3 class="text-xl">
-    {!! \App\Facades\Module::plural(config('entities.ids.note'), __('entities.notes')) !!}
+    {!! module('note')->plural() !!}
 </h3>
 <x-box>
     <div class="grid grid-cols-2 gap-5 md:grid-cols-2 xl:grid-cols-5">

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EntityTypeCode;
 use App\Facades\CampaignLocalization;
 use App\Models\Concerns\Acl;
 use App\Models\Concerns\HasCampaign;
@@ -64,7 +65,7 @@ class Race extends MiscModel
      */
     public function characters(): BelongsToMany
     {
-        $query = $this->belongsToMany('App\Models\Character', 'character_race');
+        $query = $this->belongsToMany(Character::class, 'character_race');
         $campaign = CampaignLocalization::getCampaign();
         if (auth()->guest() || ! auth()->user()->can('admin', $campaign)) {
             $query->wherePivot('is_private', false);
@@ -128,7 +129,7 @@ class Race extends MiscModel
      */
     public function entityTypeId(): int
     {
-        return (int) config('entities.ids.race');
+        return (int) EntityTypeCode::Race->id();
     }
 
     /**

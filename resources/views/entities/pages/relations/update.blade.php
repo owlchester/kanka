@@ -1,6 +1,6 @@
 <?php /** @var \App\Models\Relation $relation */?>
 @extends('layouts.' . (request()->ajax() ? 'ajax' : 'app'), [
-    'title' => __('entities/relations.update.title', ['name' => $entity->name]),
+    'title' => __('entities/relations.update.title', ['source' => $entity->name, 'target' => $relation->target->name]),
     'description' => '',
     'breadcrumbs' => [
         Breadcrumb::campaign($campaign)->entity($entity)->list(),
@@ -11,7 +11,7 @@
 ])
 
 @section('content')
-    <x-form :action="['entities.relations.update', $campaign, $entity->id, $relation]" method="PATCH" :direct="$from === 'web' ?? null" class="p-4">
+    <x-form :action="['entities.relations.update', $campaign, $entity->id, $relation]" method="PATCH" :direct="$from === 'web'">
         @include('partials.forms.form', [
             'title' => __('entities/relations.update.title', [
                 'source' => '<a href="' .$entity->url() . '" class="text-link">' . $entity->name . '</a>',

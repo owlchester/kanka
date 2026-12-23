@@ -227,7 +227,7 @@ const initField = (field) => {
  * @param callback
  */
 function hintEntities(keyword, callback) {
-    axios.get(summernoteConfig.dataset.mention + '?q=' + keyword + '&new=1')
+    axios.get(summernoteConfig.dataset.mention + '?q=' + keyword)
         .then(res => callback(res.data))
         .catch(err => {
             if (err.resonse.status === 503) {

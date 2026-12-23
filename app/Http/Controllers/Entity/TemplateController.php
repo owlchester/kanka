@@ -29,7 +29,7 @@ class TemplateController extends Controller
         $this->service->entity($entity)->toggle();
 
         if ($entity->isTemplate()) {
-            session()->flash('success_docs', 'guides/archetypes');
+            session()->flash('success_docs', 'guides/archetypes.html');
         }
 
         return redirect()->back()

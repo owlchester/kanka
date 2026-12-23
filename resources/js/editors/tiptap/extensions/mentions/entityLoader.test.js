@@ -132,3 +132,42 @@ test('ignores responses after the component is destroyed', async () => {
     assert.deepEqual(entities, [])
     assert.equal(mentions(editor)[0].attrs.entity, null)
 })
+
+test('loads and hydrates post mentions via postIds without colliding with entity of same ID', async () => {
+    const post = { id: 123, type: 'post', name: 'Session Notes', url: '/characters/1#post-123' }
+    const postNode = schema.nodes.mention.create({ id: '123', mention: 'post:123', name: 'post:123' })
+    const entityNode = schema.nodes.mention.create({ id: '123', mention: 'character:123', name: 'character:123' })
+    const paragraph = schema.nodes.paragraph.create(null, [postNode, schema.text(' '), entityNode])
+    const entities = [entity]
+    const requests = []
+    const editor = {
+        state: EditorState.create({ schema, doc: schema.nodes.doc.create(null, [paragraph]), plugins: [history()] }),
+        isDestroyed: false,
+        view: {
+            dispatch(tr) {
+                editor.state = editor.state.apply(tr)
+            },
+        },
+    }
+    const loader = createMentionEntityLoader({
+        getEditor: () => editor,
+        getEntities: () => entities,
+        addEntity: item => entities.push(item),
+        fetchEntities: async (entityIds, postIds) => {
+            requests.push({ entityIds, postIds })
+            return [post]
+        },
+    })
+
+    await loader.load()
+    await loader.load()
+
+    assert.deepEqual(requests, [{ entityIds: [], postIds: [123] }])
+    const [hydratedPost, hydratedEntity] = mentions(editor)
+    assert.equal(hydratedPost.attrs.name, 'Session Notes')
+    assert.equal(hydratedPost.attrs.entity, post)
+    assert.equal(hydratedPost.attrs.url, post.url)
+    assert.equal(hydratedPost.attrs.image, null)
+    assert.equal(hydratedEntity.attrs.name, 'Character')
+    assert.equal(hydratedEntity.attrs.entity, entity)
+})
