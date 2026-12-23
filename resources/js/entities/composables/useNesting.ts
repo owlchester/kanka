@@ -6,6 +6,7 @@ interface NestingOptions {
     csrf: string
     fetchEntities: (url: string) => Promise<any>
     addToUrl: (url: string, param: string, value: string) => string
+    beforeNavigate?: () => void
 }
 
 export function useNesting(options: NestingOptions) {
@@ -18,6 +19,7 @@ export function useNesting(options: NestingOptions) {
 
     const selectMode = (value: boolean) => {
         if (nested.value === value) return
+        options.beforeNavigate?.()
         nesting.value = true
         nested.value = value
 

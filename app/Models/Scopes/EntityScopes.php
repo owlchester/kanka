@@ -349,11 +349,15 @@ trait EntityScopes
         // Older saved filters use the child foreign-key names. These are
         // relationship filters, not columns on the child model.
         foreach (['family_id' => 'families', 'race_id' => 'races'] as $legacy => $current) {
-            if (array_key_exists($legacy, $filters)) {
-                $filters[$current] ??= $filters[$legacy];
+            $legacyValue = $filters[$legacy] ?? null;
+            $hasLegacyId = is_array($legacyValue)
+                ? array_filter($legacyValue, fn ($v) => $v !== null && $v !== '') !== []
+                : ($legacyValue !== null && $legacyValue !== '');
+            if ($hasLegacyId) {
+                $filters[$current] ??= $legacyValue;
                 $filters[$current . '_option'] ??= $filters[$legacy . '_option'] ?? null;
-                unset($filters[$legacy], $filters[$legacy . '_option']);
             }
+            unset($filters[$legacy], $filters[$legacy . '_option']);
         }
 
         if ($entityType?->isStandardCode(EntityTypeCode::Quest->value)) {
@@ -451,7 +455,7 @@ trait EntityScopes
                 }
             } elseif (in_array($name, ['connection_target', 'connection_name'])) {
                 // connection_name is handled together with connection_target
-                if ($name === 'connection_target' || ! isset($filters['connection_target'])) {
+                if ($name === 'connection_target' || blank(Arr::get($filters, 'connection_target'))) {
                     $this->applyEntityConnectionsFilter(
                         $query,
                         'entities',

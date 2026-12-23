@@ -8,6 +8,7 @@ interface PerPageOptions {
     addToUrl: (url: string, param: string, value: string) => string
     subscribeUrl: string
     isSubscriber: boolean
+    beforeNavigate?: () => void
 }
 
 export function usePerPage(options: PerPageOptions) {
@@ -42,6 +43,8 @@ export function usePerPage(options: PerPageOptions) {
             return
         }
 
+        const previousPerPage = perPage.value
+        options.beforeNavigate?.()
         perPage.value = value
 
         // Re-fetch from page 1 with the new per_page param
@@ -56,6 +59,11 @@ export function usePerPage(options: PerPageOptions) {
 
         // Sync browser URL
         const currentUrl = new URL(window.location.href)
+        if (!currentUrl.searchParams.has('pp')) {
+            const beforeUrl = new URL(window.location.href)
+            beforeUrl.searchParams.set('pp', String(previousPerPage))
+            window.history.replaceState(window.history.state, '', beforeUrl)
+        }
         currentUrl.searchParams.set('pp', String(value))
         currentUrl.searchParams.delete('page')
         window.history.pushState({}, '', currentUrl)

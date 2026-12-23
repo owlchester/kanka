@@ -399,7 +399,10 @@ const onReplaceSelected = async (e: Event) => {
 const copyFontCss = async () => {
     if (!props.file) return
     const css = `@font-face {\n  font-family: '${props.file.name}';\n  src: url('${props.file.link}') format('woff2');\n  font-display: swap;\n}`
-    await copyToClipboard(css)
-    window.showToast?.(props.trans('copied'))
+    if (await copyToClipboard(css)) {
+        window.showToast?.(props.trans('copied'))
+    } else {
+        window.showToast?.(props.trans('copy_failed') || 'Could not copy to clipboard.', 'error')
+    }
 }
 </script>

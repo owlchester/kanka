@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { activeValues, defaultOperator, filterParams, initialOperator, listingUrl } from './filterState.js'
+import { activeValues, clearUrl, defaultOperator, filterParams, filtersFromUrl, initialOperator, isCleanUrl, listingUrl } from './filterState.js'
 
 const fields = [
     { field: 'name' }, { field: 'has_image' }, { field: 'parent_id' },
@@ -28,13 +28,16 @@ test('presence checks replace IDs and non-default matching modes survive', () =>
         { tags: ['1', '2'], tags_option: 'any', locations: ['3'], locations_option: 'all' })
 })
 
-test('keeps attribute pairs and standalone relation names intact', () => {
+test('keeps attribute pairs and standalone relation names intact while dropping invalid dependent values', () => {
     assert.deepEqual(active({ attribute_name: 'HP', attribute_value: '0' }), { attribute_name: 'HP', attribute_value: '0' })
     assert.deepEqual(active({ attribute_name: '', attribute_value: '7', connection_name: 'friend' }), { connection_name: 'friend' })
+    assert.deepEqual(active({ attribute_name: '!HP', attribute_value: '7' }), { attribute_name: '!HP' })
 })
 
-test('upgrades legacy relationship bookmarks without dropping empty checks', () => {
-    assert.deepEqual(active({ family_id: 4, race_id_option: 'none' }), { families: ['4'], races_option: 'none' })
+test('ignores unsupported legacy option-only family and race filters while matching canonical keys', () => {
+    assert.deepEqual(active({ race_id_option: 'none', family_id_option: 'exclude' }), {})
+    assert.deepEqual(active({ races_option: 'none', families_option: 'exclude' }), { races_option: 'none', families_option: 'exclude' })
+    assert.deepEqual(active({ family_id: 4, race_id_option: 'none' }), { families: ['4'] })
     assert.deepEqual(active({ family_id: ['7', '8'], family_id_option: 'exclude' }),
         { families: ['7', '8'], families_option: 'exclude' })
 })
@@ -46,6 +49,30 @@ test('replaces session filters and resets pagination without dropping bookmark o
         _clean: '1', bookmark: '7', _from: 'bookmark', pp: '50', order: 'name', desc: '1', m: 'grid', n: '0', name: 'A & B + C',
     })
     assert.equal(listingUrl('https://example.test/?has_image=1', {}).search, '?_clean=1')
+})
+
+test('clearUrl strips bookmark and _from while preserving display and sort context', () => {
+    const url = clearUrl('https://example.test/w/1/t/1?_clean=1&_from=bookmark&bookmark=7&tags[]=1&page=2&pp=50&order=clear&m=table&n=0')
+    assert.deepEqual(Object.fromEntries(url.searchParams), {
+        _clean: '1', m: 'table', n: '0', pp: '50', order: 'clear',
+    })
+})
+
+test('filtersFromUrl restores historical filter snapshot synchronously without navigation params', () => {
+    const restored = filtersFromUrl('?_clean=1&tags[]=4&tags[]=9&tag_id=11&name=Rowan&m=grid&pp=50&page=2&order=clear&bookmark=7&_from=bookmark&parent_id=12')
+    assert.deepEqual(restored, { tags: ['4', '9', '11'], name: 'Rowan' })
+
+    const withParentFilter = filtersFromUrl('?_clean=1&parent_id=12&parent_id_option=exclude')
+    assert.deepEqual(withParentFilter, { parent_id: '12', parent_id_option: 'exclude' })
+})
+
+test('isCleanUrl matches server truthiness for _clean parameter', () => {
+    assert.equal(isCleanUrl('?_clean=1'), true)
+    assert.equal(isCleanUrl('?_clean=true'), true)
+    assert.equal(isCleanUrl('?_clean=0'), false)
+    assert.equal(isCleanUrl('?_clean=false'), false)
+    assert.equal(isCleanUrl('?_clean='), false)
+    assert.equal(isCleanUrl('?type=Ranger'), false)
 })
 
 test('distinguishes nested navigation from filtering by a parent', () => {

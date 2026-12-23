@@ -23,8 +23,10 @@ export function filterValues(values) {
         }
     }
     for (const [legacy, key] of [['family_id', 'families'], ['race_id', 'races']]) {
-        if (legacy in result) result[key] ??= [].concat(result[legacy])
-        if (result[legacy + '_option']) result[key + '_option'] ??= result[legacy + '_option']
+        if (legacy in result) {
+            result[key] ??= [].concat(result[legacy])
+            if (result[legacy + '_option']) result[key + '_option'] ??= result[legacy + '_option']
+        }
         delete result[legacy]
         delete result[legacy + '_option']
     }
@@ -48,7 +50,7 @@ export function activeValues(fields, values) {
             delete result[option]
         }
     }
-    if (!result.attribute_name) delete result.attribute_value
+    if (!result.attribute_name || String(result.attribute_name).startsWith('!')) delete result.attribute_value
     return result
 }
 
@@ -75,4 +77,41 @@ export function listingUrl(href, active) {
     filterParams(active).forEach((value, key) => params.append(key, value))
     url.search = params.toString()
     return url
+}
+
+export function isCleanUrl(search) {
+    const params = search instanceof URLSearchParams ? search : new URLSearchParams(search)
+    const value = params.get('_clean')
+    return value !== null && ['1', 'true'].includes(value.trim().toLowerCase())
+}
+
+export function clearUrl(href) {
+    const url = listingUrl(href, {})
+    url.searchParams.delete('_from')
+    url.searchParams.delete('bookmark')
+    return url
+}
+
+const NON_FILTER_PARAMS = new Set(['_clean', 'm', 'n', 'pp', 'order', 'desc', 'search', '_from', 'bookmark', 'page'])
+
+export function filtersFromUrl(search) {
+    const params = search instanceof URLSearchParams ? search : new URLSearchParams(search)
+    const raw = {}
+    const hasParentOption = params.has('parent_id_option')
+    for (const [key, value] of params.entries()) {
+        if (NON_FILTER_PARAMS.has(key)) continue
+        if (key === 'parent_id' && !hasParentOption) continue
+        if (/\[\d*\]$/.test(key)) {
+            const name = key.replace(/\[\d*\]$/, '')
+            raw[name] ??= []
+            raw[name].push(value)
+        } else {
+            raw[key] = value
+        }
+    }
+    if ('tag_id' in raw) {
+        raw.tags = [...(Array.isArray(raw.tags) ? raw.tags : []), String(raw.tag_id)]
+        delete raw.tag_id
+    }
+    return filterValues(raw)
 }

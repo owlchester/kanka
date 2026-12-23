@@ -174,9 +174,12 @@ export default {
                 this.visibility = 'public';
 
                 // Copy the link to clipboard and show toast
-                await copyToClipboard(this.url);
-
-                window.showToast(this.trans.success_copied_public);
+                const copied = await copyToClipboard(this.url);
+                if (copied) {
+                    window.showToast(this.trans.success_copied_public);
+                } else {
+                    window.showToast(this.trans.copy_failed || this.trans.error_generic, 'error');
+                }
                 this.closeModal();
 
             } catch (error) {

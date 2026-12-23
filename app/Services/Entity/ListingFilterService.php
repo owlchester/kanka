@@ -85,10 +85,16 @@ class ListingFilterService
                 'clear' => __('datagrids.filters.clear'),
                 'remove' => __('crud.remove'),
                 'close' => __('crud.actions.close'),
+                'bookmark' => __('filters.actions.bookmark'),
                 'copy' => __('crud.filters.copy_to_clipboard'),
                 'copied' => __('filters.alerts.copy'),
+                'copyFailed' => __('filters.alerts.copy_failed'),
                 'help' => __('helpers.filters.title'),
                 'empty' => __('search.no_results'),
+                'updating' => __('filters.updating'),
+                'resultsSingle' => __('filters.results_single'),
+                'resultsPlural' => __('filters.results_plural'),
+                'resultsEmpty' => __('search.no_results'),
                 'noStatus' => __('No status'),
                 'deleted' => __('Deleted status — edit this filter'),
                 'warning' => __('A selected status was deleted. Edit the filters to restore this list; no entries are shown until the filter is repaired.'),
@@ -102,6 +108,7 @@ class ListingFilterService
             'attributes' => [
                 'field' => 'attribute_name', 'label' => __('entities/attributes.filters.name'),
                 'secondary' => 'attribute_value', 'secondaryLabel' => __('entities/attributes.filters.value'),
+                'requiresPrimary' => true, 'secondaryHint' => __('filters.property_hint'),
             ],
             'connections' => [
                 'field' => 'connection_target', 'label' => __('entities/relations.filters.name'),
@@ -110,6 +117,7 @@ class ListingFilterService
             ],
             'date_range' => [
                 'field' => 'date_start', 'type' => 'date', 'label' => __('filters.date'),
+                'primaryLabel' => __('filters.from'),
                 'secondary' => 'date_end', 'secondaryLabel' => __('filters.to'),
                 'hint' => __('filters.date_hint'),
             ],

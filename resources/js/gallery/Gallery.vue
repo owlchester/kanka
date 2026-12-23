@@ -576,13 +576,19 @@ const onFileReplaced = (updated: GalleryFileItem, newUsed: number) => {
 }
 
 const copyUrl = async (file: GalleryFileItem) => {
-    await copyToClipboard(file.link)
-    window.showToast?.(trans('copied'))
+    if (await copyToClipboard(file.link)) {
+        window.showToast?.(trans('copied'))
+    } else {
+        window.showToast?.(trans('copy_failed') || 'Could not copy to clipboard.', 'error')
+    }
 }
 
 const copyAdminLink = async (file: GalleryFileItem) => {
-    await copyToClipboard(file.admin_url)
-    window.showToast?.(trans('copied'))
+    if (await copyToClipboard(file.admin_url)) {
+        window.showToast?.(trans('copied'))
+    } else {
+        window.showToast?.(trans('copy_failed') || 'Could not copy to clipboard.', 'error')
+    }
 }
 
 const openLightbox = (file: GalleryFileItem) => {

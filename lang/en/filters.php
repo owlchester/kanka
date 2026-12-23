@@ -7,8 +7,15 @@ return [
     'find' => 'Find a filter',
     'relation' => 'Relation name',
     'date' => 'Date',
+    'from' => 'Start date',
     'to' => 'End date',
     'date_hint' => 'Enter one date for an exact match or two for a range.',
+    'property_hint' => 'Enter a property name first to filter by value.',
+    'updating' => 'Updating...',
+    'retry' => 'Retry',
+    'load_error' => 'Something went wrong loading this list. Please try again.',
+    'results_single' => ':count result',
+    'results_plural' => ':count results',
     'groups' => [
         'details' => 'Details',
         'links' => 'Links',
@@ -19,7 +26,8 @@ return [
         'bookmark'  => 'Bookmark this view',
     ],
     'alerts'    => [
-        'copy'  => 'The filters have been copied to your clipboard.',
+        'copy'          => 'The filters have been copied to your clipboard.',
+        'copy_failed'   => 'Could not copy filters to your clipboard.',
     ],
     'bookmark'  => [
         'helper'    => 'Create a new bookmark to this view using the current filters.',

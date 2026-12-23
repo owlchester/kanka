@@ -7,6 +7,7 @@ interface LayoutOptions {
     csrf: string
     fetchEntities: (url: string) => Promise<any>
     addToUrl: (url: string, param: string, value: string) => string
+    beforeNavigate?: () => void
 }
 
 export function useLayout(options: LayoutOptions) {
@@ -16,6 +17,7 @@ export function useLayout(options: LayoutOptions) {
 
     const selectLayout = (grid: boolean) => {
         if (isGrid() === grid) return
+        options.beforeNavigate?.()
         layout.value = grid ? 'grid' : 'table'
 
         const url = options.addToUrl(options.currentApiUrl(), 'm', layout.value)

@@ -14,9 +14,13 @@ const initCopyToClipboard = () => {
     });
 };
 
-function clickToastHandler (e) {
+async function clickToastHandler (e) {
     e.preventDefault();
-    copyToClipboard(this.dataset.clipboard, this);
+    const copied = await copyToClipboard(this.dataset.clipboard, this);
+    if (!copied) {
+        window.showToast?.(this.dataset.copyError || 'Could not copy to clipboard.', 'error');
+        return false;
+    }
 
     let toast = this.dataset.toast;
     if (toast) {

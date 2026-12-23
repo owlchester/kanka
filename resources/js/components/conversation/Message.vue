@@ -425,9 +425,7 @@ async function copy() {
     const text = roll.value && metadata
         ? `${metadata.label ? `${metadata.label}: ` : ''}${metadata.expression} = ${metadata.total}`
         : props.message.message
-    try {
-        await copyToClipboard(text)
-    } catch {
+    if (!(await copyToClipboard(text))) {
         window.showToast(props.trans.copy_failed, 'error')
         return
     }

@@ -12,6 +12,7 @@ const props = defineProps({
     labels: Object,
     value: [Array, String],
     i18n: Object,
+    inputId: String,
 })
 const emit = defineEmits(['change'])
 const input = ref()
@@ -46,6 +47,17 @@ onMounted(() => {
     })
     remote.attach(select)
     select.control_input.setAttribute('aria-label', props.field.label)
+    if (props.inputId) select.control_input.id = props.inputId
+    let dropdownWasOpenOnEscape = false
+    select.wrapper.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') dropdownWasOpenOnEscape = select.isOpen
+    }, true)
+    select.wrapper.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && dropdownWasOpenOnEscape) {
+            dropdownWasOpenOnEscape = false
+            event.stopPropagation()
+        }
+    })
     sync()
     select.on('change', value => {
         const labels = Object.fromEntries(select.items.map(id => [id, select.options[id].text]))
