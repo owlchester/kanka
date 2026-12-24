@@ -153,6 +153,8 @@ return [
                     'exactness',
                 ],
                 'facetSearch' => false,
+                'nonSeparatorTokens' => [':'],
+                'separatorTokens' => [],
             ],
         ),
     ],
