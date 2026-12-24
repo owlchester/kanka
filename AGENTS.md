@@ -25,10 +25,12 @@
 
 ## Conventions
 
-- Use `__()` for user-facing text; translations are maintained separately from English development.
+- Use `__()` for user-facing text; translations are maintained separately from English development. Never hardcode english like __('Close') but always use __('crud.actions.close') instead.
+- Before adding a new translation key, search lang/en/ by English value (e.g. rg -i "'Close'" lang/en/) and check lang/en/crud.php for common UI actions/labels (crud.actions.*, crud.fields.*, etc.).
+- Only add a new key when no semantically matching key exists in crud.php or the feature's own lang file.
 - Prefer existing route, controller, model, factory, and test patterns before introducing new structure.
 - Prefer writing tailwind classes instead of custom css.
-- Re-use existing Kanka UI conventions (bg-base-100 for section backgrounds, no borders between headers/body/footer of elements).
+- Re-use existing Kanka UI conventions (bg-base-100 for section backgrounds, no borders between headers/body/footer of elements, no background on footers, always use the <dialog> element styling for modals).
 - Prefer method changing on PHP services using CampaignAware, UserAware, RequestAware traits and then calling $service->campaign($campaign)->user($user).
 - Prefer simple solutions to problems that are easy to review and don't touch large parts of the application, unless requested.
 - Avoid n+1 queries at all costs.
