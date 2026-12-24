@@ -39,16 +39,14 @@ class IndexCampaignSearchJob implements ShouldQueue
 
         Entity::withoutGlobalScopes([AclScope::class, CampaignScope::class])
             ->where('campaign_id', $campaign->id)
-            /** @phpstan-ignore method.notFound */
-            ->chunkById(500, fn (Collection $entities) => $entities->searchable());
+            ->chunkById(500, fn (Collection $entities) => (new Entity)->queueMakeSearchable($entities));
 
         Post::withoutGlobalScopes([AclScope::class, VisibilityIDScope::class])
             ->whereHas('entity', fn (Builder $q) => $q
                 ->withoutGlobalScopes([AclScope::class, CampaignScope::class])
                 ->where('campaign_id', $campaign->id))
             ->with(['entity' => fn ($q) => $q->withoutGlobalScopes([AclScope::class, CampaignScope::class])])
-            /** @phpstan-ignore method.notFound */
-            ->chunkById(500, fn (Collection $posts) => $posts->searchable());
+            ->chunkById(500, fn (Collection $posts) => (new Post)->queueMakeSearchable($posts));
 
         QuestElement::withoutGlobalScopes([VisibilityIDScope::class])
             ->whereHas('quest', fn (Builder $q) => $q
@@ -58,8 +56,7 @@ class IndexCampaignSearchJob implements ShouldQueue
                 'quest' => fn ($q) => $q->withoutGlobalScopes([AclScope::class, CampaignScope::class]),
                 'quest.entity' => fn ($q) => $q->withoutGlobalScopes([AclScope::class, CampaignScope::class]),
             ])
-            /** @phpstan-ignore method.notFound */
-            ->chunkById(500, fn (Collection $elements) => $elements->searchable());
+            ->chunkById(500, fn (Collection $elements) => (new QuestElement)->queueMakeSearchable($elements));
 
         TimelineElement::withoutGlobalScopes([VisibilityIDScope::class])
             ->whereHas('timeline', fn (Builder $q) => $q
@@ -69,7 +66,6 @@ class IndexCampaignSearchJob implements ShouldQueue
                 'timeline' => fn ($q) => $q->withoutGlobalScopes([AclScope::class, CampaignScope::class]),
                 'timeline.entity' => fn ($q) => $q->withoutGlobalScopes([AclScope::class, CampaignScope::class]),
             ])
-            /** @phpstan-ignore method.notFound */
-            ->chunkById(500, fn (Collection $elements) => $elements->searchable());
+            ->chunkById(500, fn (Collection $elements) => (new TimelineElement)->queueMakeSearchable($elements));
     }
 }
