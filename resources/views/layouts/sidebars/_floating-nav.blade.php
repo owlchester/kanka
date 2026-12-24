@@ -108,7 +108,7 @@
             </button>
         @endif
     @else
-        <a href="{{ route('login') }}" class="px-2.5 h-8 rounded-full text-xs font-medium inline-flex items-center hover:bg-base-200 text-link">
+        <a href="{{ route('login') }}" rel="nofollow" class="px-2.5 h-8 rounded-full text-xs font-medium inline-flex items-center hover:bg-base-200 text-link">
             {{ __('front.menu.login') }}
         </a>
     @endauth

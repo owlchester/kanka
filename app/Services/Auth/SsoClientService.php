@@ -51,7 +51,7 @@ class SsoClientService
     }
 
     /**
-     * @return array{user_id: int, two_factor_verified: bool, is_new_user: bool, authenticated_at: int}|null
+     * @return array{user_id: int, two_factor_verified: bool, is_new_user: bool, remember: bool, authenticated_at: int}|null
      */
     public function exchangeCode(string $code, string $redirectUri): ?array
     {
@@ -84,6 +84,7 @@ class SsoClientService
             'user_id' => (int) $data['user_id'],
             'two_factor_verified' => (bool) ($data['two_factor_verified'] ?? false),
             'is_new_user' => (bool) ($data['is_new_user'] ?? false),
+            'remember' => (bool) ($data['remember'] ?? true),
             'authenticated_at' => (int) ($data['authenticated_at'] ?? 0),
         ];
     }

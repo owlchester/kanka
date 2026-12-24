@@ -185,6 +185,11 @@ class User extends \Illuminate\Foundation\Auth\User implements OAuthenticatable
         return ! empty($this->pledge) && $this->pledge == Pledge::WYVERN;
     }
 
+    public function canUseMcp(): bool
+    {
+        return $this->isWyvern() || $this->isElemental() || $this->hasRole('admin');
+    }
+
     /**
      * API throttling is increased for subscribers
      */

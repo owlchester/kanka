@@ -118,10 +118,4 @@ return [
      * If set to false, no users can register
      */
     'register_enabled' => env('APP_REGISTRATION_ENABLED', true),
-
-    'recaptcha' => [
-        'enabled' => ! empty(env('RECAPTCHA_KEY')),
-        'key' => env('RECAPTCHA_KEY'),
-        'secret' => env('RECAPTCHA_SECRET'),
-    ],
 ];

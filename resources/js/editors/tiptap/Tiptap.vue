@@ -27,11 +27,10 @@
     import { PreserveStyle } from './extensions/PreserveStyle'
     import { PreserveId } from './extensions/PreserveId'
     import { Details, DetailsContent, DetailsSummary } from '@tiptap/extension-details'
-    import { TextStyle } from '@tiptap/extension-text-style'
-    import { Color } from '@tiptap/extension-color'
-    import Highlight from '@tiptap/extension-highlight'
+    import { CustomTextStyle, CustomColor, CustomHighlight } from './extensions/LegacyFont'
     import TextAlign from '@tiptap/extension-text-align'
     import { Spoiler, hydrateSpoilers, serializeSpoilers } from './extensions/Spoiler'
+    import { stripEmptyHeadings } from './cleanHtml'
 
     // Bubble menus & toolbar
     import MentionBubbleMenu from './bubblemenus/MentionBubbleMenu.vue'
@@ -142,9 +141,11 @@
         return pos + 1
     }
 
+    const prepareEditorContent = (value: string): string => hydrateSpoilers(stripEmptyHeadings(value))
+
     const exitSourceMode = (cursorBlockIndex = 0) => {
         // Sync HTML back to editor when exiting source mode
-        editor.value?.commands.setContent(hydrateSpoilers(html.value))
+        editor.value?.commands.setContent(prepareEditorContent(html.value))
         sourceMode.value = false
         // Focus the editor after a short delay to ensure it's mounted, landing
         // back on the block the user was editing in source mode
@@ -262,9 +263,9 @@
         }),
         DetailsSummary,
         DetailsContent,
-        TextStyle,
-        Color,
-        Highlight.configure({
+        CustomTextStyle,
+        CustomColor,
+        CustomHighlight.configure({
             multicolor: true,
         }),
         TextAlign.configure({
@@ -327,7 +328,7 @@
     }
 
     const editor = useEditor({
-        content: hydrateSpoilers(html.value),
+        content: prepareEditorContent(html.value),
         extensions: extensions,
         onFocus: () => {
             isFocused.value = true
@@ -361,6 +362,7 @@
             }
         },
         editorProps: {
+            transformPastedHTML: (pastedHtml) => stripEmptyHeadings(pastedHtml),
             clipboardTextSerializer: (slice) => {
                 let text = ''
                 slice.content.forEach(node => {
@@ -535,7 +537,7 @@
                     // Re-set content to trigger MentionParser with loaded mentions
                     isHydratingMentions = true
                     try {
-                        editor.value?.commands.setContent(hydrateSpoilers(props.content))
+                        editor.value?.commands.setContent(prepareEditorContent(props.content))
                     } finally {
                         isHydratingMentions = false
                     }

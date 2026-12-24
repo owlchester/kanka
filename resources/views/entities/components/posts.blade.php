@@ -80,7 +80,7 @@ $showEmptyState = !request()->ajax()
 
             <i class="fa-solid fa-spinner fa-spin fa-2x" id="story-more-spinner" style="display: none"></i>
             @else
-            <a href="{{ route('login') }}" class="btn2 btn-sm">
+            <a href="{{ route('login') }}" rel="nofollow" class="btn2 btn-sm">
                 {{ __('entities/story.actions.login_for_more') }}
             </a>
 

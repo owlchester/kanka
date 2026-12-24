@@ -13,7 +13,7 @@
     </div>
 
     @if ($isGuest)
-        <a href="{{ route('login') }}" class="link-light">Log in to upvote</a>
+        <a href="{{ route('login') }}" rel="nofollow" class="link-light">Log in to upvote</a>
     @elseif ($isUnsubbed)
         <a href="{{ route('settings.subscription') }}" class="link-light">Subscribe to upvote</a>
     @endif
