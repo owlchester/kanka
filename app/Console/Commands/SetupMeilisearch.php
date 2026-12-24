@@ -51,12 +51,28 @@ class SetupMeilisearch extends Command
         $client->deleteIndex('entities');
 
         foreach (SearchIndex::all() as $index) {
-            $client->deleteIndex($index);
-            $client->index($index)->resetSeparatorTokens();
-            $client->index($index)->updateNonSeparatorTokens([':']);
-            $client->index($index)->updateFilterableAttributes(['campaign_id']);
-            $client->index($index)->updateSearchableAttributes(['name', 'entry']);
-            $client->index($index)->updateFacetSearch(false);
+            $settings = config("scout.meilisearch.index-settings.{$index}");
+
+            if (empty($settings)) {
+                throw new \RuntimeException(
+                    "Missing Meilisearch settings for {$index}"
+                );
+            }
+
+            $task = $client->deleteIndex($index);
+            $client->waitForTask($task['taskUid']);
+
+            $task = $client->index($index)->updateSettings($settings);
+
+            $result = $client->waitForTask($task['taskUid']);
+
+            if ($result['status'] !== 'succeeded') {
+                throw new \RuntimeException(
+                    "Failed to configure index {$index}: " . json_encode($result)
+                );
+            }
+
+            $this->info("Configured index {$index}");
         }
 
         $models = [
