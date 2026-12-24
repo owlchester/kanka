@@ -34,7 +34,9 @@ export async function layoutKinshipGraph(graph, options = {}) {
 
     const direction = options.direction === "LR" ? "LR" : "TB";
     const compact = Boolean(options.compact);
+    const interactive = options.interactive !== false;
     const subtypes = graph.subtypes || {};
+    const strings = graph.strings || {};
 
     const personSize = compact ? NODE_DIMENSIONS.compact : NODE_DIMENSIONS.normal;
     const peopleById = new Map(graph.people.map((p) => [p.id, p]));
@@ -162,6 +164,8 @@ export async function layoutKinshipGraph(graph, options = {}) {
                 person,
                 compact,
                 direction,
+                interactive,
+                strings,
             },
         });
     }
@@ -180,6 +184,8 @@ export async function layoutKinshipGraph(graph, options = {}) {
                 union,
                 subtypes,
                 direction,
+                interactive,
+                strings,
             },
         });
     }
@@ -189,6 +195,7 @@ export async function layoutKinshipGraph(graph, options = {}) {
     for (const union of graph.unions || []) {
         const unionTypeClass = UNION_EDGE_CLASSES[union.type] || "kanka-ft-edge--partner";
         const style = union.colour ? { stroke: union.colour } : undefined;
+        const clickableClass = interactive && union.edit_url ? " kanka-ft-edge--clickable" : "";
         for (const partnerId of union.partners || []) {
             if (!peopleById.has(partnerId)) {
                 continue;
@@ -198,8 +205,11 @@ export async function layoutKinshipGraph(graph, options = {}) {
                 source: partnerId,
                 target: union.id,
                 type: "smoothstep",
-                class: `kanka-ft-edge kanka-ft-edge--union ${unionTypeClass}`,
+                class: `kanka-ft-edge kanka-ft-edge--union ${unionTypeClass}${clickableClass}`,
                 style,
+                data: {
+                    edit_url: union.edit_url || null,
+                },
             });
         }
     }
@@ -215,6 +225,7 @@ export async function layoutKinshipGraph(graph, options = {}) {
         const linkKindClass = LINK_EDGE_CLASSES[link.kind] || "kanka-ft-edge--biological";
         const kindText = link.kind && link.kind !== "biological" ? subtypes[link.kind] || link.kind : "";
         const edgeLabel = link.label || kindText || undefined;
+        const clickableClass = interactive && link.edit_url ? " kanka-ft-edge--clickable" : "";
 
         edges.push({
             id: link.id,
@@ -222,8 +233,11 @@ export async function layoutKinshipGraph(graph, options = {}) {
             target: link.child_id,
             type: "smoothstep",
             label: edgeLabel,
-            class: `kanka-ft-edge kanka-ft-edge--lineage ${linkKindClass}`,
+            class: `kanka-ft-edge kanka-ft-edge--lineage ${linkKindClass}${clickableClass}`,
             style: link.colour ? { stroke: link.colour } : undefined,
+            data: {
+                edit_url: link.edit_url || null,
+            },
         });
     }
 
@@ -231,14 +245,18 @@ export async function layoutKinshipGraph(graph, options = {}) {
         if (!peopleById.has(sibling.source) || !peopleById.has(sibling.target)) {
             continue;
         }
+        const clickableClass = interactive && sibling.edit_url ? " kanka-ft-edge--clickable" : "";
         edges.push({
             id: sibling.id,
             source: sibling.source,
             target: sibling.target,
             type: "smoothstep",
             label: sibling.label || undefined,
-            class: "kanka-ft-edge kanka-ft-edge--sibling",
+            class: `kanka-ft-edge kanka-ft-edge--sibling${clickableClass}`,
             style: sibling.colour ? { stroke: sibling.colour } : undefined,
+            data: {
+                edit_url: sibling.edit_url || null,
+            },
         });
     }
 

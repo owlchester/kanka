@@ -17,12 +17,15 @@ class RelationService
 
     protected int $count;
 
-    public function createRelations(StoreRelation $request): self
+    public function createRelations(StoreRelation $request, ?int $ownerId = null): self
     {
         $this->count = 0;
         $data = $request->only([
             'owner_id', 'attitude', 'relation', 'kinship', 'kinship_subtype', 'colour', 'is_pinned', 'two_way', 'visibility_id',
         ]);
+        if ($ownerId !== null) {
+            $data['owner_id'] = $ownerId;
+        }
         $data['campaign_id'] = $this->campaign->id;
 
         $data['kinship'] = ! empty($data['kinship']) ? $data['kinship'] : null;

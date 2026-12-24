@@ -1,5 +1,5 @@
 @php
-    $selected = old('kinship', $relation?->kinship?->value);
+    $selected = old('kinship', $relation?->kinship?->value ?? $defaultKinship ?? null);
     $subtype = old('kinship_subtype', $relation?->kinship_subtype?->value);
     $label = $relation?->relation === $relation?->kinship?->defaultLabel() ? '' : $relation?->relation;
     $search = route('search.entities-with-relations', $campaign);

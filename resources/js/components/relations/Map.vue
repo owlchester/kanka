@@ -110,11 +110,61 @@ const handleModeEvent = (event: Event) => {
     })
 }
 
+const handleKinshipDialogSubmit = async (event: SubmitEvent) => {
+    if (event.defaultPrevented || currentMode.value !== 'kinship' || !isActive.value) {
+        return
+    }
+    const form = event.target as HTMLFormElement | null
+    if (!form || !form.closest('#primary-dialog')) {
+        return
+    }
+    const fromInput = form.querySelector<HTMLInputElement>('input[name="from"]')
+    if (fromInput?.value !== 'kinship') {
+        return
+    }
+
+    event.preventDefault()
+
+    const submitBtns = Array.from(form.querySelectorAll<HTMLButtonElement>('.btn-primary'))
+    submitBtns.forEach((btn, idx) => {
+        if (idx === 0) btn.classList.add('loading')
+        btn.classList.add('btn-disabled')
+    })
+
+    try {
+        const formData = new FormData(form)
+        await (window as any).axios({
+            url: form.action,
+            method: (form.method || 'POST').toUpperCase(),
+            data: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+        })
+
+        ;(window as any).closeDialog?.('primary-dialog')
+        const tablePane = document.querySelector<HTMLElement>('[data-relations-pane="table"]')
+        if (tablePane) {
+            tablePane.dataset.tableLoaded = '0'
+        }
+        await loadMap()
+    } catch (error: any) {
+        if (error?.response?.status === 422 && error?.response?.data?.errors) {
+            ;(window as any).formErrorHandler?.(error.response, form)
+        } else {
+            console.error(error)
+        }
+    } finally {
+        submitBtns.forEach((btn) => btn.classList.remove('btn-disabled', 'loading'))
+    }
+}
+
 onMounted(() => {
     resizeMap()
     window.addEventListener('resize', resizeMap)
     if (!props.embedded) {
         window.addEventListener('relations:mode', handleModeEvent)
+        document.addEventListener('submit', handleKinshipDialogSubmit)
     }
     if (document.fonts?.ready) {
         document.fonts.ready.then(resizeMap)
@@ -128,6 +178,7 @@ onBeforeUnmount(() => {
     window.removeEventListener('resize', resizeMap)
     if (!props.embedded) {
         window.removeEventListener('relations:mode', handleModeEvent)
+        document.removeEventListener('submit', handleKinshipDialogSubmit)
     }
     if (cy) {
         cy.destroy()
