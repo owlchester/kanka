@@ -57,10 +57,8 @@ class UserObserver
             $user->locale = config('app.locale', 'en');
         }
 
-        $user->settings = array_merge([
-            'editor' => 'tiptap',
-            'entry_form_layout' => 'modern',
-        ], $user->settings ?? []);
+        $user->settings->editor ??= 'tiptap';
+        $user->settings->entryFormLayout ??= 'modern';
     }
 
     /**

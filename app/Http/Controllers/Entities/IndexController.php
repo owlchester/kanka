@@ -16,7 +16,6 @@ use App\Models\EntityType;
 use App\Services\Entity\ColumnDefinitionService;
 use App\Services\FilterService;
 use App\Services\PaginationService;
-use App\Traits\Controllers\HasNested;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
@@ -25,8 +24,6 @@ use Illuminate\Support\Str;
 
 class IndexController extends Controller
 {
-    use HasNested;
-
     protected EntityType $entityType;
 
     protected Campaign $campaign;
@@ -414,7 +411,12 @@ class IndexController extends Controller
 
         // URL override
         if ($this->request->has('n')) {
-            return $this->saveNested($key);
+            $new = (bool) $this->request->get('n');
+            if (auth()->guest()) {
+                Session::put($key, $new);
+            }
+
+            return $new;
         }
 
         // Check preferences table
@@ -442,18 +444,6 @@ class IndexController extends Controller
 
             if (auth()->guest()) {
                 Session::put($key, $new);
-            } else {
-                $settings = auth()->user()->settings;
-                if (auth()->check() && Arr::get($settings, $key) != $new) {
-                    $settings = auth()->user()->settings;
-                    if ($new === 'grid') {
-                        unset($settings[$key]);
-                    } else {
-                        $settings[$key] = 'table';
-                    }
-                    auth()->user()->settings = $settings;
-                    auth()->user()->updateQuietly();
-                }
             }
 
             return $new;
@@ -468,7 +458,7 @@ class IndexController extends Controller
             return Session::get($key, 'grid');
         }
 
-        return Arr::get(auth()->user()->settings, $key, 'grid');
+        return 'grid';
     }
 
     protected function perPageValue(): int

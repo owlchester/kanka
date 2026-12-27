@@ -38,14 +38,14 @@ it('backfills user_billing_info from settings.currency and profile.billing', fun
     expect($bothInfo)->not->toBeNull()
         ->and($bothInfo->currency)->toBe('eur')
         ->and($bothInfo->invoice_details)->toBe("Acme Corp\n123 Main St")
-        ->and($bothUser->fresh()->settings)->toBe(['editor' => 'tiptap'])
+        ->and($bothUser->fresh()->settings->toArray())->toBe(['editor' => 'tiptap'])
         ->and($bothUser->fresh()->profile)->toBe(['bio' => 'Worldbuilder']);
 
     $currencyOnlyInfo = UserBillingInfo::where('user_id', $currencyOnlyUser->id)->first();
     expect($currencyOnlyInfo)->not->toBeNull()
         ->and($currencyOnlyInfo->currency)->toBe('brl')
         ->and($currencyOnlyInfo->invoice_details)->toBeNull()
-        ->and($currencyOnlyUser->fresh()->settings)->toBeNull();
+        ->and($currencyOnlyUser->fresh()->settings->toArray())->toBe([]);
 
     $billingOnlyInfo = UserBillingInfo::where('user_id', $billingOnlyUser->id)->first();
     expect($billingOnlyInfo)->not->toBeNull()
@@ -54,7 +54,7 @@ it('backfills user_billing_info from settings.currency and profile.billing', fun
         ->and($billingOnlyUser->fresh()->profile)->toBeNull();
 
     expect(UserBillingInfo::where('user_id', $plainUser->id)->exists())->toBeFalse()
-        ->and($plainUser->fresh()->settings)->toBe(['date_format' => 'Y-m-d'])
+        ->and($plainUser->fresh()->settings->toArray())->toBe(['date_format' => 'Y-m-d'])
         ->and($plainUser->fresh()->profile)->toBe(['bio' => 'Just a bio']);
 });
 
@@ -85,7 +85,7 @@ it('consolidates public profile fields from settings into profile', function ():
         'link' => 'https://example.com',
         'hide_subscription' => true,
     ])
-        ->and($fresh->settings)->toBe(['editor' => 'tiptap'])
+        ->and($fresh->settings->toArray())->toBe(['editor' => 'tiptap'])
         ->and($fresh->displayName())->toBe('LoreMaster');
 });
 
@@ -118,7 +118,7 @@ it('saves public profile fields into users.profile without polluting users.setti
             'link' => 'https://example.org',
             'hide_subscription' => true,
         ])
-        ->and($fresh->settings)->toBe(['editor' => 'tiptap', 'entry_form_layout' => 'modern']);
+        ->and($fresh->settings->toArray())->toBe(['editor' => 'tiptap', 'entry_form_layout' => 'modern']);
 });
 
 it('saves invoice details and currency into user_billing_info', function (): void {
@@ -134,6 +134,6 @@ it('saves invoice details and currency into user_billing_info', function (): voi
     expect($fresh->currency())->toBe('eur')
         ->and($fresh->hasCurrency())->toBeTrue()
         ->and($fresh->billingInfo?->invoice_details)->toBe("Owlchester\nZurich")
-        ->and($fresh->settings)->toBe(['editor' => 'tiptap', 'entry_form_layout' => 'modern'])
+        ->and($fresh->settings->toArray())->toBe(['editor' => 'tiptap', 'entry_form_layout' => 'modern'])
         ->and($fresh->profile)->toBe(['bio' => 'Hello']);
 });

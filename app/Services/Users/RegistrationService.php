@@ -82,7 +82,7 @@ class RegistrationService
 
         session()->put('user_registered', true);
 
-        if (! empty($user->settings['mail_release'])) {
+        if ($user->settings->mailRelease) {
             MailSettingsChangeJob::dispatch($user, true);
         }
     }
