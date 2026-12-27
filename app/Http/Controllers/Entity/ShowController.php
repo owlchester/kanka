@@ -34,18 +34,7 @@ class ShowController extends Controller
         if ($entity->hasChild()) {
             $entity->child->setRelation('entity', $entity);
             if ($entity->child instanceof Event) {
-                $entity->child->load([
-                    'groups' => fn ($query) => $query
-                        ->whereHas('participants.entity')
-                        ->with([
-                            'participants' => fn ($participants) => $participants->whereHas('entity'),
-                            'participants.entity.image',
-                            'participants.entity.entityType',
-                        ]),
-                    'participants' => fn ($query) => $query->whereNull('group_id')->whereHas('entity'),
-                    'participants.entity.image',
-                    'participants.entity.entityType',
-                ]);
+                $entity->child->loadVisibleParticipants();
             }
         }
 
