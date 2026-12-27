@@ -79,11 +79,18 @@ const initAppearanceSettings = () => {
         }
     };
 
-    const applyTheme = (themeKey) => {
+    const applyTheme = (themeKey, colorScheme = null) => {
         const nextUrl = themeUrls[themeKey];
         if (!nextUrl) {
             return false;
         }
+
+        const syncBodyTheme = () => {
+            document.body.dataset.theme = themeKey;
+            if (colorScheme) {
+                document.body.dataset.colorScheme = colorScheme;
+            }
+        };
 
         const normalizedNext = normalizeUrl(nextUrl);
         const token = ++themeSwapToken;
@@ -105,7 +112,7 @@ const initAppearanceSettings = () => {
 
         if (existingMatch) {
             removeOtherThemeLinks(existingMatch);
-            document.body.dataset.theme = themeKey;
+            syncBodyTheme();
             return true;
         }
 
@@ -120,7 +127,7 @@ const initAppearanceSettings = () => {
                 return;
             }
             removeOtherThemeLinks(nextLink);
-            document.body.dataset.theme = themeKey;
+            syncBodyTheme();
         }, { once: true });
 
         nextLink.addEventListener('error', () => {
@@ -153,7 +160,7 @@ const initAppearanceSettings = () => {
 
         let needsReload = false;
         if (name === 'theme') {
-            needsReload = !applyTheme(rawValue || 'light');
+            needsReload = !applyTheme(rawValue || 'light', target.dataset.colorScheme || null);
         }
 
         try {
@@ -177,7 +184,8 @@ const initAppearanceSettings = () => {
 
             setRadioValue(name, previousValue);
             if (name === 'theme') {
-                applyTheme(previousValue || 'light');
+                const previousRadio = form.querySelector(`input[type="radio"][name="theme"][value="${CSS.escape(previousValue)}"]`);
+                applyTheme(previousValue || 'light', previousRadio?.dataset?.colorScheme || null);
             }
 
             setSectionStatus(section, '');

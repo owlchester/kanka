@@ -2,8 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Enums\UiTheme;
 use App\Models\Theme;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Cache;
 
 class ThemesTableSeeder extends Seeder
 {
@@ -14,7 +16,7 @@ class ThemesTableSeeder extends Seeder
      */
     public function run()
     {
-        $themes = ['default', 'dark', 'midnight'];
+        $themes = UiTheme::dbNames();
         $created = 0;
         foreach ($themes as $theme) {
             $type = Theme::firstOrNew([
@@ -26,6 +28,10 @@ class ThemesTableSeeder extends Seeder
                 ])->save();
                 $created++;
             }
+        }
+
+        if ($created > 0) {
+            Cache::forget(UiTheme::CACHE_KEY);
         }
     }
 }

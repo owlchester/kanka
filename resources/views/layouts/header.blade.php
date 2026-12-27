@@ -97,18 +97,12 @@
                                     Reset
                                 </x-dropdowns.item>
                                 @endif
+                                @foreach (\App\Enums\UiTheme::cases() as $uiTheme)
                                 <x-dropdowns.item
-                                    link="{!! $themeUrl . '_theme=base' !!}">
-                                    Light
+                                    link="{!! $themeUrl . '_theme=' . $uiTheme->queryValue() !!}">
+                                    {{ $uiTheme->label() }}
                                 </x-dropdowns.item>
-                                <x-dropdowns.item
-                                    link="{!! $themeUrl . '_theme=dark' !!}">
-                                    Dark
-                                </x-dropdowns.item>
-                                <x-dropdowns.item
-                                    link="{!! $themeUrl . '_theme=midnight' !!}">
-                                    Midnight
-                                </x-dropdowns.item>
+                                @endforeach
                             </div>
                         </div>
                     @endif

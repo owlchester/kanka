@@ -77,7 +77,10 @@ export default defineConfig({
                 'resources/css/families/tree.css',
                 'resources/css/vendor.css',
                 'resources/css/themes/light.css',
+                'resources/css/themes/parchment.css',
+                'resources/css/themes/slate.css',
                 'resources/css/themes/dark.css',
+                'resources/css/themes/forest.css',
                 'resources/css/themes/midnight.css',
 
                 'resources/css/print/print.css',

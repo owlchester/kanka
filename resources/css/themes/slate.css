@@ -1,0 +1,62 @@
+@layer theme {
+    html {
+        color-scheme: dark;
+        accent-color: hsl(var(--a)/1);
+    }
+    :root {
+        /* Background colour behind the UI elements */
+        --content-wrapper-background: hsl(var(--b2)/1);
+
+        /* Make the legacy editor work with dark mode */
+        --tinymce-filter: invert(90%) !important;
+
+        /* Primary colour, used for buttons and links */
+        --p: 212 85% 66%;
+        --pf: 212 85% 58%;
+        --pc: 220 25% 12%;
+
+        /* Secondary colour */
+        --s: 216 20% 30%;
+        --sf: 216 20% 25%;
+        --sc: 214 20% 88%;
+
+        /* Accent colour */
+        --a: 173 62% 44%;
+        --af: 173 62% 37%;
+        --ac: 220 25% 10%;
+
+        /* Neutral colour */
+        --n: 216 16% 24%;
+        --nf: 216 15% 30%;
+        --nc: 215 16% 74%;
+
+        /* Base background colours */
+        --b1: 216 18% 18%;
+        --b2: 218 19% 15%;
+        --b3: 220 20% 12%;
+        --bc: 214 20% 86%;
+
+        /* Info messages */
+        --in: 212 52% 24%;
+        --inc: 208 82% 88%;
+
+        /* Warning messages */
+        --wa: 38 78% 64%;
+        --wac: 36 40% 14%;
+
+        /* Error messages */
+        --er: 352 44% 25%;
+        --erc: 352 88% 82%;
+
+        /* Success messages */
+        --su: 158 48% 52%;
+        --suc: 162 38% 13%;
+
+        /* Sidebar */
+        --si: var(--b1);
+        --sif: var(--n);
+        --sic: var(--bc);
+
+        --link-text: hsl(var(--p)/1);
+    }
+}

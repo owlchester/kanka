@@ -11,38 +11,13 @@
     $cardClass = 'group relative flex flex-col gap-3 border border-base-300 rounded-xl p-3 cursor-pointer transition-all hover:border-primary/50 has-[:checked]:border-primary has-[:checked]:ring-1 has-[:checked]:ring-primary has-[:checked]:bg-primary/5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary';
     $sampleDate = now();
 
-    $themes = [
-        '' => [
-            'label' => __('profiles.theme.themes.default'),
-            'bg' => '#f6f6f6',
-            'sidebar' => '#ffffff',
-            'card' => '#ffffff',
-            'border' => '#e2e4e9',
-            'primary' => '#185aa5',
-            'accent' => '#dea830',
-            'text' => '#181a2b',
-        ],
-        'dark' => [
-            'label' => __('profiles.theme.themes.dark'),
-            'bg' => '#1e1e2e',
-            'sidebar' => '#181825',
-            'card' => '#181825',
-            'border' => '#313244',
-            'primary' => '#cba6f7',
-            'accent' => '#1fb8a6',
-            'text' => '#cdd6f4',
-        ],
-        'midnight' => [
-            'label' => __('profiles.theme.themes.midnight'),
-            'bg' => '#070a12',
-            'sidebar' => '#0a111a',
-            'card' => '#0a111a',
-            'border' => '#1e293b',
-            'primary' => '#38bdf8',
-            'accent' => '#1fb8a6',
-            'text' => '#c8cad0',
-        ],
-    ];
+    $themes = [];
+    foreach (\App\Enums\UiTheme::cases() as $uiTheme) {
+        $themes[$uiTheme->userValue()] = array_merge(
+            ['label' => $uiTheme->label(), 'colorScheme' => $uiTheme->colorScheme()],
+            $uiTheme->preview(),
+        );
+    }
 
     $dateFormats = [
         '' => [
@@ -154,6 +129,7 @@
                             type="radio"
                             name="theme"
                             value="{{ $value }}"
+                            data-color-scheme="{{ $themeOption['colorScheme'] }}"
                             class="sr-only peer"
                             @checked($currentTheme === $value)
                         />

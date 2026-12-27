@@ -2,20 +2,12 @@
  * @var \App\Models\Campaign $campaign
  * @var \App\Models\Whiteboard $whiteboard
  */
-$themeOverride = request()->get('_theme');
-if (!empty($themeOverride) && in_array($themeOverride, ['dark', 'midnight', 'base'])) {
-    $specificTheme = ($themeOverride === 'base') ? 'light' : $themeOverride;
-} elseif (!empty($campaign) && $campaign->boosted() && !empty($campaign->theme_id)) {
-    $specificTheme = match ($campaign->theme_id) {
-        2 => 'dark',
-        3 => 'midnight',
-        default => 'light',
-    };
-} elseif (auth()->check() && !empty(auth()->user()->theme)) {
-    $specificTheme = auth()->user()->theme;
-} else {
-    $specificTheme = 'light';
-}
+$resolvedTheme = \App\Enums\UiTheme::resolve(
+    campaign: $campaign ?? null,
+    user: auth()->user(),
+    override: request()->get('_theme'),
+);
+$specificTheme = $resolvedTheme->value;
 ?><!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
 <head>
@@ -38,7 +30,7 @@ if (!empty($themeOverride) && in_array($themeOverride, ['dark', 'midnight', 'bas
     @includeWhen(!empty($campaign), 'layouts._theme')
 @yield('styles')
 </head>
-<body id="app" class="whiteboard-page @if (!empty($campaign) && auth()->check() && auth()->user()->can('admin', $campaign)) is-admin @endif @guest is-guest @endif" data-theme="{{ $specificTheme }}">
+<body id="app" class="whiteboard-page @if (!empty($campaign) && auth()->check() && auth()->user()->can('admin', $campaign)) is-admin @endif @guest is-guest @endif" data-theme="{{ $specificTheme }}" data-color-scheme="{{ $resolvedTheme->colorScheme() }}">
 
     @yield('content')
     <x-dialog id="primary-dialog" :loading="true" />

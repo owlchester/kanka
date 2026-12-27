@@ -25,6 +25,11 @@ const editorContainer = ref<HTMLElement | null>(null)
 let editorView: EditorView | null = null
 
 const isDarkMode = () => {
+    const scheme = document.body?.dataset?.colorScheme || document.documentElement.dataset?.colorScheme
+    if (scheme) {
+        return scheme === 'dark'
+    }
+
     return document.documentElement.getAttribute('data-theme')?.includes('dark') ||
            window.matchMedia('(prefers-color-scheme: dark)').matches
 }
