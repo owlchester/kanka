@@ -235,6 +235,12 @@ class KinshipTreeService
             ? Character::whereIn('id', $characterIds)->get(['id', 'title'])->keyBy('id')
             : collect();
 
+        /** @var array<int, bool> $canEditByEntityId */
+        $canEditByEntityId = [];
+        foreach ($entities as $entityId => $entity) {
+            $canEditByEntityId[$entityId] = $this->canEditEntity($entity);
+        }
+
         /** @var array<string, array<string, mixed>> $partnerPairs */
         $partnerPairs = [];
         /** @var array<string, array<string, mixed>> $parentChildPairs */
@@ -255,6 +261,7 @@ class KinshipTreeService
             $subtype = $relation->kinship_subtype?->value;
             $customLabel = $this->customLabelFor($relation);
             $colour = $relation->colour ?: null;
+            $editUrl = $this->editUrlFor($relation, $canEditByEntityId);
 
             if ($kinship === Kinship::Parent || $kinship === Kinship::Child) {
                 $parentId = $kinship === Kinship::Parent ? $relation->target_id : $relation->owner_id;
@@ -266,6 +273,7 @@ class KinshipTreeService
                     'kind' => $subtype,
                     'label' => $customLabel,
                     'colour' => $colour,
+                    'edit_url' => $editUrl,
                 ]);
             } elseif ($kinship === Kinship::Partner) {
                 [$a, $b] = $this->orderedPair($relation->owner_id, $relation->target_id);
@@ -276,6 +284,7 @@ class KinshipTreeService
                     'type' => $subtype,
                     'label' => $customLabel,
                     'colour' => $colour,
+                    'edit_url' => $editUrl,
                 ]);
             } elseif ($kinship === Kinship::Sibling) {
                 [$a, $b] = $this->orderedPair($relation->owner_id, $relation->target_id);
@@ -286,6 +295,7 @@ class KinshipTreeService
                     'kind' => $subtype,
                     'label' => $customLabel,
                     'colour' => $colour,
+                    'edit_url' => $editUrl,
                 ]);
             }
         }
@@ -301,6 +311,8 @@ class KinshipTreeService
                 'type' => $type,
                 'role' => $pair['label'] ?? null,
                 'colour' => $pair['colour'] ?? null,
+                'edit_url' => $pair['edit_url'] ?? null,
+                'create_child_url' => $this->unionChildUrl($pair['a'], $pair['b'], $canEditByEntityId),
             ];
         }
 
@@ -341,6 +353,7 @@ class KinshipTreeService
                         kind: $edgeA['kind'] ?? $edgeB['kind'],
                         label: $edgeA['label'] ?? $edgeB['label'],
                         colour: $edgeA['colour'] ?? $edgeB['colour'],
+                        editUrl: $edgeA['edit_url'] ?? $edgeB['edit_url'] ?? null,
                     );
                     $matchedParents[$a] = true;
                     $matchedParents[$b] = true;
@@ -359,6 +372,8 @@ class KinshipTreeService
                         'type' => 'coparent',
                         'role' => null,
                         'colour' => null,
+                        'edit_url' => null,
+                        'create_child_url' => $this->unionChildUrl($a, $b, $canEditByEntityId),
                     ];
                 }
                 $edgeA = $parentEdges[$a];
@@ -371,6 +386,7 @@ class KinshipTreeService
                     kind: $edgeA['kind'] ?? $edgeB['kind'],
                     label: $edgeA['label'] ?? $edgeB['label'],
                     colour: $edgeA['colour'] ?? $edgeB['colour'],
+                    editUrl: $edgeA['edit_url'] ?? $edgeB['edit_url'] ?? null,
                 );
                 $matchedParents[$a] = true;
                 $matchedParents[$b] = true;
@@ -388,6 +404,7 @@ class KinshipTreeService
                     kind: $edge['kind'],
                     label: $edge['label'],
                     colour: $edge['colour'],
+                    editUrl: $edge['edit_url'] ?? null,
                 );
             }
         }
@@ -408,6 +425,7 @@ class KinshipTreeService
                 'kind' => $pair['kind'] ?? null,
                 'label' => $pair['label'] ?? ($pair['kind'] ? __('entities/relations.kinship_subtypes.' . $pair['kind']) : __('entities/relations.kinships.sibling')),
                 'colour' => $pair['colour'] ?? null,
+                'edit_url' => $pair['edit_url'] ?? null,
             ];
         }
 
@@ -418,11 +436,12 @@ class KinshipTreeService
             return $this->emptyPayload($focusId);
         }
 
-        $people = $entities->values()->map(function (Entity $entity) use ($characters, $focusId) {
+        $people = $entities->values()->map(function (Entity $entity) use ($characters, $focusId, $canEditByEntityId) {
             /** @var ?Character $character */
             $character = (int) $entity->type_id === EntityTypeCode::Character->id()
                 ? $characters->get($entity->entity_id)
                 : null;
+            $canEdit = $canEditByEntityId[$entity->id] ?? false;
 
             return [
                 'id' => "p-{$entity->id}",
@@ -433,6 +452,10 @@ class KinshipTreeService
                 'thumb' => Avatar::for($entity)->size(128)->campaignDefault()->thumbnail() ?: null,
                 'url' => $entity->url(),
                 'map_url' => route('entities.relations.index', [$this->campaign, $entity->id, 'mode' => 'kinship']),
+                'can_edit' => $canEdit,
+                'create_relation_url' => $canEdit
+                    ? route('entities.relations.create', [$this->campaign, $entity->id, 'from' => 'kinship'])
+                    : null,
             ];
         })->all();
 
@@ -503,6 +526,56 @@ class KinshipTreeService
         return $existing;
     }
 
+    protected function canEditEntity(Entity $entity): bool
+    {
+        return $this->user !== null && $this->user->can('update', $entity);
+    }
+
+    /**
+     * @param  array<int, bool>  $canEditByEntityId
+     */
+    protected function editUrlFor(Relation $relation, array $canEditByEntityId): ?string
+    {
+        if (! ($canEditByEntityId[$relation->owner_id] ?? false)) {
+            return null;
+        }
+
+        return route('entities.relations.edit', [
+            'campaign' => $this->campaign,
+            'entity' => $relation->owner_id,
+            'relation' => $relation->id,
+            'from' => 'kinship',
+        ]);
+    }
+
+    /**
+     * @param  array<int, bool>  $canEditByEntityId
+     */
+    protected function unionChildUrl(int $partnerA, int $partnerB, array $canEditByEntityId): ?string
+    {
+        $canEditA = $canEditByEntityId[$partnerA] ?? false;
+        $canEditB = $canEditByEntityId[$partnerB] ?? false;
+
+        if (! $canEditA && ! $canEditB) {
+            return null;
+        }
+
+        $primaryId = $canEditA ? $partnerA : $partnerB;
+        $coOwnerId = ($canEditA && $canEditB) ? $partnerB : null;
+
+        $params = [
+            'campaign' => $this->campaign,
+            'entity' => $primaryId,
+            'kinship' => Kinship::Child->value,
+            'from' => 'kinship',
+        ];
+        if ($coOwnerId !== null) {
+            $params['co_owner_id'] = $coOwnerId;
+        }
+
+        return route('entities.relations.create', $params);
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -514,6 +587,7 @@ class KinshipTreeService
         ?string $kind,
         ?string $label,
         ?string $colour,
+        ?string $editUrl = null,
     ): array {
         return [
             'id' => $id,
@@ -523,6 +597,7 @@ class KinshipTreeService
             'kind' => $kind,
             'label' => $label,
             'colour' => $colour,
+            'edit_url' => $editUrl,
         ];
     }
 }

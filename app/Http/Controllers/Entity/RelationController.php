@@ -126,11 +126,19 @@ class RelationController extends Controller
     {
         $this->authorize('update', $entity);
 
+        $from = request()->get('from', 0);
+        if (! in_array($from, ['web', 'kinship'], true)) {
+            $from = (int) $from;
+        }
+        $coOwnerId = (int) request()->query('co_owner_id', 0);
+        $coOwnerId = $coOwnerId > 0 && $coOwnerId !== $entity->id ? $coOwnerId : null;
         $mode = $this->getModeOption();
 
         return view('entities.pages.relations.create', compact(
             'campaign',
             'entity',
+            'from',
+            'coOwnerId',
             'mode'
         ));
     }
@@ -138,11 +146,28 @@ class RelationController extends Controller
     public function store(StoreRelation $request, Campaign $campaign, Entity $entity)
     {
         $this->authorize('update', $entity);
-        if ($request->ajax()) {
+        if ($request->ajax() && $request->input('from') !== 'kinship') {
             return response()->json(['success' => true]);
         }
 
         $this->relationService->campaign($campaign)->createRelations($request);
+        $count = $this->relationService->getCount();
+
+        $coOwnerId = (int) $request->input('co_owner_id', 0);
+        if ($coOwnerId > 0 && $coOwnerId !== $entity->id) {
+            $coOwner = Entity::where('campaign_id', $campaign->id)->find($coOwnerId);
+            if ($coOwner && auth()->user()?->can('update', $coOwner)) {
+                $this->relationService->campaign($campaign)->createRelations($request, $coOwner->id);
+                $count += $this->relationService->getCount();
+            }
+        }
+
+        if ($request->ajax() && $request->input('from') === 'kinship') {
+            return response()->json([
+                'created' => true,
+                'count' => $count,
+            ]);
+        }
 
         $mode = $this->getModeOption(true);
         $redirect = [$campaign, $entity];
@@ -152,9 +177,9 @@ class RelationController extends Controller
 
         return redirect()
             ->route('entities.relations.index', $redirect)
-            ->with('success', trans_choice('entities/relations.create.success_bulk', $this->relationService->getCount(), [
+            ->with('success', trans_choice('entities/relations.create.success_bulk', $count, [
                 'entity' => $entity->name,
-                'count' => $this->relationService->getCount(),
+                'count' => $count,
             ]));
     }
 
@@ -169,7 +194,7 @@ class RelationController extends Controller
         $this->authorize('update', $entity);
 
         $from = request()->get('from', 0);
-        if ($from !== 'web') {
+        if (! in_array($from, ['web', 'kinship'], true)) {
             $from = (int) $from;
         }
         $mode = $this->getModeOption();
@@ -186,7 +211,7 @@ class RelationController extends Controller
     public function update(StoreRelation $request, Campaign $campaign, Entity $entity, Relation $relation)
     {
         $this->authorize('update', $entity);
-        if ($request->ajax() && $request->input('from') !== 'web') {
+        if ($request->ajax() && ! in_array($request->input('from'), ['web', 'kinship'], true)) {
             return response()->json(['success' => true]);
         }
 
@@ -197,7 +222,7 @@ class RelationController extends Controller
 
         if (request()->has('from')) {
             $from = request()->post('from');
-            if ($from === 'web') {
+            if (in_array($from, ['web', 'kinship'], true)) {
                 return response()
                     ->json([
                         'updated' => true,
@@ -276,7 +301,7 @@ class RelationController extends Controller
         if (request()->has('option')) {
             $redirect['option'] = request()->get('option');
         }
-        if (request()->get('from') === 'web') {
+        if (in_array(request()->get('from'), ['web', 'kinship'], true)) {
             return response()
                 ->json(['deleted' => true, 'id' => $relation->id]);
         }

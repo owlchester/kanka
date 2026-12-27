@@ -71,6 +71,29 @@ class RelationForm extends Component
             'presetStrings' => __('entities/relations.templates'),
         ];
 
-        return view('components.forms.relation-form', compact('owner', 'targets', 'config', 'kinships', 'presets', 'canManagePresets'));
+        $defaultKinship = null;
+        if (! $this->relation) {
+            $requestedKinship = request()->query('kinship');
+            if (is_string($requestedKinship)) {
+                $defaultKinship = Kinship::tryFrom($requestedKinship)?->value;
+            }
+        }
+
+        $defaultTwoWay = ! $this->relation && (
+            request()->has('two_way')
+                ? request()->boolean('two_way')
+                : $defaultKinship !== null
+        );
+
+        return view('components.forms.relation-form', compact(
+            'owner',
+            'targets',
+            'config',
+            'kinships',
+            'presets',
+            'canManagePresets',
+            'defaultKinship',
+            'defaultTwoWay',
+        ));
     }
 }

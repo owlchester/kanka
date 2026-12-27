@@ -11,7 +11,7 @@
 ])
 
 @section('content')
-    <x-form :action="['entities.relations.update', $campaign, $entity->id, $relation]" method="PATCH" :direct="$from === 'web'">
+    <x-form :action="['entities.relations.update', $campaign, $entity->id, $relation]" method="PATCH" :direct="in_array($from, ['web', 'kinship'], true)">
         @include('partials.forms.form', [
             'title' => __('entities/relations.update.title', [
                 'source' => '<a href="' .$entity->url() . '" class="text-link">' . $entity->name . '</a>',
