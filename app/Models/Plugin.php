@@ -119,11 +119,7 @@ class Plugin extends Model
         if (empty($this->user)) {
             return __('crud.users.unknown');
         }
-        if (! empty($this->user->settings['marketplace_name'])) {
-            return e($this->user->settings['marketplace_name']);
-        }
-
-        return e($this->user->name);
+        return e($this->user->displayName());
     }
 
     public function isContentPack(): bool

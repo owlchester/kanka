@@ -23,9 +23,9 @@
                 <div class="grow flex flex-col gap-3">
                     <h1 class="flex items-center gap-2">
                         {!! $user->displayName() !!}
-                        @if(isset($user->settings['pronouns']))
+                        @if(! empty($user->profile['pronouns']))
                             <span class="text-md">
-                            ({{ $user->settings['pronouns']}})
+                            ({{ $user->profile['pronouns'] }})
                         </span>
                         @endif
                     </h1>
@@ -56,8 +56,8 @@
                         </a>
                     @endif
 
-                    @isset($user->settings['link'])
-                        <x-profile.social-link :link="$user->settings['link']" />
+                    @if (! empty($user->profile['link']))
+                        <x-profile.social-link :link="$user->profile['link']" />
                     @endif
 
                     @if (auth()->check() && !Identity::isImpersonating() && auth()->user()->id === $user->id)

@@ -27,19 +27,6 @@ class UserObserver
                 $user->profile = $profile;
             }
         }
-
-        // Purify Billing info
-        if (! empty($user->profile['billing'])) {
-            $profile = $user->profile;
-            try {
-                $profile['billing'] = mb_substr(strip_tags($profile['billing']), 0, 1024);
-                $user->profile = $profile;
-            } catch (Exception $e) {
-                // invalid billing info, like emojis in text
-                $profile['billing'] = '';
-                $user->profile = $profile;
-            }
-        }
     }
 
     public function updated(User $user)

@@ -36,7 +36,7 @@ class HallOfFameService
             return $subscribers;
         }
 
-        $users = User::select(['pledge', 'name', 'settings'])
+        $users = User::select(['pledge', 'name', 'profile'])
             ->leftJoin('user_roles as ur', function ($join) use ($role) {
                 $join->on('ur.user_id', '=', 'users.id')
                     ->where('ur.role_id', $role->id);
@@ -49,7 +49,7 @@ class HallOfFameService
             if (empty($user->pledge) || $user->pledge === Pledge::KOBOLD) {
                 continue;
             }
-            if (Arr::get($user, 'settings.hide_subscription', false)) {
+            if (Arr::get($user, 'profile.hide_subscription', false)) {
                 continue;
             }
             $subscribers[mb_strtolower($user->pledge)][] = $user->name;

@@ -113,13 +113,9 @@ trait UserSetting
         }
         foreach ($data as $key => $value) {
             if (empty($value) && isset($settings[$key])) {
-                unset($settings[$key], $settings[$key]);
+                unset($settings[$key]);
             } elseif (! empty($value)) {
-                if ($key == 'link') {
-                    $settings[$key] = Purify::config(['URI.AllowedSchemes' => ['https']])->clean($value); // Allows https URLs
-                } else {
-                    $settings[$key] = Purify::clean($value);
-                }
+                $settings[$key] = Purify::clean($value);
             }
         }
 
@@ -129,17 +125,74 @@ trait UserSetting
     }
 
     /**
-     * Save user's custom billing info
+     * Save public profile fields into the profile JSON column
      */
-    public function updateBillingInfo($billing): self
+    public function saveProfile(array $data): self
     {
-        $profile = $this->profile;
-        $profile['billing'] = $billing;
-        if ($billing == '') {
-            unset($profile['billing']);
+        $profile = is_array($this->profile) ? $this->profile : [];
+
+        $textFields = ['marketplace_name', 'pronouns', 'link'];
+        foreach ($textFields as $field) {
+            if (! array_key_exists($field, $data)) {
+                continue;
+            }
+
+            $value = $data[$field];
+            if (empty($value)) {
+                unset($profile[$field]);
+            } elseif ($field === 'link') {
+                $profile[$field] = Purify::config(['URI.AllowedSchemes' => ['https']])->clean($value);
+            } else {
+                $profile[$field] = Purify::clean($value);
+            }
         }
 
-        $this->profile = $profile;
+        if (array_key_exists('bio', $data)) {
+            $bio = is_scalar($data['bio']) ? trim((string) $data['bio']) : '';
+            if ($bio === '') {
+                unset($profile['bio']);
+            } else {
+                $profile['bio'] = $bio;
+            }
+        }
+
+        if (array_key_exists('hide_subscription', $data)) {
+            if (! empty($data['hide_subscription'])) {
+                $profile['hide_subscription'] = true;
+            } else {
+                unset($profile['hide_subscription']);
+            }
+        }
+
+        $this->profile = empty($profile) ? null : $profile;
+
+        return $this;
+    }
+
+    /**
+     * Save user's custom billing info
+     */
+    public function updateBillingInfo(?string $billing): self
+    {
+        $this->billingInfo()->updateOrCreate(
+            ['user_id' => $this->id],
+            ['invoice_details' => $billing !== '' ? $billing : null],
+        );
+        $this->unsetRelation('billingInfo');
+
+        return $this;
+    }
+
+    /**
+     * Save user's preferred billing currency
+     */
+    public function updateCurrency(string $currency): self
+    {
+        $this->billingInfo()->updateOrCreate(
+            ['user_id' => $this->id],
+            ['currency' => $currency],
+        );
+        $this->unsetRelation('billingInfo');
 
         return $this;
     }
@@ -162,11 +215,11 @@ trait UserSetting
      */
     public function displayName(): string
     {
-        if (empty($this->settings['marketplace_name'])) {
+        if (empty($this->profile['marketplace_name'])) {
             return (string) $this->name;
         }
 
-        return (string) $this->settings['marketplace_name'];
+        return (string) $this->profile['marketplace_name'];
     }
 
     /**
@@ -177,9 +230,14 @@ trait UserSetting
         return (bool) Arr::get($this->settings, 'advanced_mentions', false);
     }
 
-    public function currency()
+    public function hasCurrency(): bool
     {
-        return Arr::get($this->settings, 'currency', 'usd');
+        return ! empty($this->billingInfo?->currency);
+    }
+
+    public function currency(): string
+    {
+        return $this->billingInfo?->currency ?: 'usd';
     }
 
     public function getPaginationAttribute(): ?int

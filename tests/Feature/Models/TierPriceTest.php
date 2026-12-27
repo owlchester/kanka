@@ -24,7 +24,8 @@ it('uses only the active price for new subscriptions while retaining historical 
         'stripe_id' => 'price_active',
         'pricing_version' => '2027',
     ]);
-    $user = User::factory()->create(['settings' => ['currency' => 'eur']]);
+    $user = User::factory()->create();
+    $user->updateCurrency('eur');
 
     $tier->load('prices');
     $selected = (new SubscriptionService)

@@ -78,9 +78,9 @@
 
         <div class="flex flex-col gap-4">
             <div class="flex gap-2 justify-between">
-                @if (\Illuminate\Support\Arr::exists($user->profile ?? [], 'billing'))
+                @if (! empty($user->billingInfo?->invoice_details))
                     <x-helper>
-                        <p>{!! nl2br($user->profile['billing']) !!}</p>
+                        <p>{!! nl2br(e($user->billingInfo->invoice_details)) !!}</p>
                     </x-helper>
                 @else
                     <x-helper>

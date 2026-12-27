@@ -70,7 +70,7 @@ class PaymentMethodController extends Controller
             UserLogger::user($user)->log(UserAction::currencySwitch);
         }
 
-        $user->saveSettings($request->only('currency'));
+        $user->updateCurrency($request->input('currency'));
         $user->save();
 
         return redirect()
