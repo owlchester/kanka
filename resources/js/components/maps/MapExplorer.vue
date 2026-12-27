@@ -24,11 +24,14 @@
 
     <template v-else>
         <div
+            v-show="!positioningLayer"
             class="fixed top-4 left-4 z-[1200] items-center gap-4"
             :class="anyPanelOpen ? 'hidden md:flex' : 'flex'"
         >
             <button
                 class="legend-toggle btn2 btn-default"
+                :aria-label="data.i18n.legend_title"
+                :aria-expanded="legendOpen"
                 @click="toggleLegend"
             >
                 <i class="fa-regular fa-list" aria-hidden="true" />
@@ -92,7 +95,7 @@
         </div>
 
         <div
-            v-if="canEdit && data.map.tiling_prompt_eligible && !tilingPromptDismissed"
+            v-if="canEdit && !positioningLayer && data.map.tiling_prompt_eligible && !tilingPromptDismissed"
             class="fixed top-4 right-4 z-[1200] max-w-sm bg-base-100 border border-base-300 rounded-xl p-4 flex-col gap-2 shadow-lg"
             :class="anyPanelOpen ? 'hidden md:flex' : 'flex'"
         >
@@ -123,10 +126,10 @@
 
         <div
             v-if="positioningLayer"
-            class="fixed top-4 left-1/2 -translate-x-1/2 z-[1250] bg-base-100 border border-base-300 rounded-2xl shadow-lg px-4 py-2.5 flex flex-wrap items-center gap-3 max-w-[92vw]"
+            class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[1250] bg-base-100 rounded-2xl shadow-lg px-4 py-3 flex flex-wrap items-center gap-3 w-max max-w-[94vw]"
         >
-            <div class="flex flex-col">
-                <span class="text-sm font-semibold">{{ positioningLayer.name }}</span>
+            <div class="flex flex-col min-w-0">
+                <span class="text-sm font-semibold truncate">{{ positioningLayer.name }}</span>
                 <span class="text-xs text-neutral-content">
                     {{ data.i18n.layer.positioning_hint }} · X: {{ Number(positioningLayer.offset_x || 0).toFixed(1) }}, Y: {{ Number(positioningLayer.offset_y || 0).toFixed(1) }}
                 </span>
@@ -144,7 +147,7 @@
                 />
             </label>
 
-            <div class="flex items-center gap-1.5">
+            <div class="flex items-center flex-wrap gap-1.5">
                 <button
                     type="button"
                     class="btn2 btn-default btn-sm"
@@ -174,7 +177,7 @@
         </div>
 
         <LegendPanel
-            :open="legendOpen"
+            :open="legendOpen && !positioningLayer"
             :groups="data.groups"
             :pins="data.pins"
             :layers="data.layers"
@@ -182,7 +185,10 @@
             :i18n="data.i18n"
             :layer-reorder-url="data.map.layer_reorder_url"
             :legend-reorder-url="data.map.legend_reorder_url"
-            :positioning-layer-id="positioningLayer?.id ?? null"
+            :selected-pin-id="selectedPin?.id"
+            :visibility="mapVisibility"
+            @visibility="leafletCanvasRef?.changeVisibility($event)"
+            @preview-overlays="overlayOrder = $event"
             @select="selectPin"
             @close="legendOpen = false"
             @add-group="openGroupModal"
@@ -231,8 +237,9 @@
             :map="data.map"
             :layers="data.layers"
             :groups="data.groups"
-            :base-layer-name="data.i18n.layers_base"
-            :groups-label="data.i18n.groups_label"
+            :show-layer-control="false"
+            :overlay-order="overlayOrder"
+            @visibility-change="mapVisibility = $event"
             :pins="data.pins"
             :center-pin="selectedPin"
             :center-nonce="centerNonce"
@@ -316,6 +323,7 @@
         />
 
         <Toolbar
+            v-if="!positioningLayer"
             :i18n="data.i18n"
             :can-edit="canEdit"
             :active-mode="activeMode"
@@ -370,6 +378,8 @@ const loading = ref(true);
 const error = ref(null);
 const data = ref({ map: {}, layers: [], groups: [], pins: [], visibilities: [], presets: [], i18n: {} });
 const legendOpen = ref(false);
+const mapVisibility = ref({ base: null, groups: new Set(), overlays: new Set() });
+const overlayOrder = ref(null);
 const selectedPin = ref(null);
 const centerNonce = ref(0);
 const activeMode = ref(null);
@@ -480,6 +490,7 @@ async function respondToTilingPrompt(action) {
 }
 
 function selectPin(pin) {
+    if (positioningLayer.value) return;
     enforceExclusivity("detail");
     selectedPin.value = pin;
 }
@@ -692,8 +703,8 @@ function onPresetDeleted(preset) {
     data.value.presets = data.value.presets.filter((p) => p.id !== preset.id);
 }
 
-function openGroupModal() {
-    groupModalRef.value?.open(data.value.default_visibility_id);
+function openGroupModal(parentId = null) {
+    groupModalRef.value?.open(data.value.default_visibility_id, parentId);
 }
 
 function openEditGroupModal(group) {
@@ -757,10 +768,6 @@ function startDirectLayerPositioning(layer) {
     selectedPin.value = null;
     layerPositionError.value = null;
 
-    if (isMobileViewport()) {
-        legendOpen.value = false;
-    }
-
     positioningLayer.value = {
         id: layer.id,
         name: layer.name,
@@ -815,6 +822,7 @@ function resetPositioningLayer() {
 }
 
 function cancelPositioningLayer() {
+    if (savingLayerPosition.value) return;
     const fromModal = positioningLayer.value?.fromModal;
     positioningLayer.value = null;
     layerPositionError.value = null;

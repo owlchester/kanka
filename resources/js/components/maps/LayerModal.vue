@@ -258,6 +258,7 @@ const deleting = ref(false);
 const confirmingDelete = ref(false);
 const error = ref(null);
 const editingLayer = ref(null);
+const openedAtLimit = ref(false);
 const layerLimitReached = ref(false);
 
 const name = ref("");
@@ -277,7 +278,7 @@ const isEdit = computed(() => !!editingLayer.value);
 const isOverlay = computed(() => Number(typeId.value) >= 1);
 
 const showPremiumCta = computed(
-    () => !isEdit.value && !props.boosted && (layerLimitReached.value || props.layers.length >= props.layerLimit),
+    () => !isEdit.value && !props.boosted && (openedAtLimit.value || layerLimitReached.value),
 );
 
 function parseOptionalNumber(val) {
@@ -323,6 +324,7 @@ async function open(defaultVisibilityId) {
     offsetY.value = 0;
     minZoom.value = "";
     maxZoom.value = "";
+    openedAtLimit.value = !props.boosted && props.layers.length >= props.layerLimit;
     resetFlags();
 
     dialogOpen.value = true;
@@ -346,6 +348,7 @@ async function openEdit(layer) {
     offsetY.value = Number(layer.offset_y ?? 0);
     minZoom.value = layer.min_zoom != null ? String(layer.min_zoom) : "";
     maxZoom.value = layer.max_zoom != null ? String(layer.max_zoom) : "";
+    openedAtLimit.value = false;
     resetFlags();
 
     dialogOpen.value = true;
@@ -454,8 +457,8 @@ async function submit() {
             ? await axios.patch(editingLayer.value.update_url, payload)
             : await axios.post(props.layerStoreUrl, payload);
 
-        emit(isEdit.value ? "updated" : "created", res.data);
         closeDialog();
+        emit(isEdit.value ? "updated" : "created", res.data);
     } catch (e) {
         if (!isEdit.value && !props.boosted && e.response?.status === 403) {
             layerLimitReached.value = true;

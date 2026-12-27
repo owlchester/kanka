@@ -55,6 +55,11 @@ export function filterGroupTree(tree, query) {
     const matchesPin = (pin) => (pin.name || '').toLowerCase().includes(q)
 
     function filterGroup(group) {
+        if (group.name?.toLowerCase().includes(q)) {
+            matchedGroupIds.add(group.id)
+            return group
+        }
+
         const pins = group.pins.filter(matchesPin)
         const children = group.children.map(filterGroup).filter(Boolean)
 

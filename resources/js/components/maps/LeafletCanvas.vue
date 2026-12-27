@@ -22,6 +22,7 @@ const props = defineProps({
     baseLayerName: { type: String, default: '' },
     groupsLabel: { type: String, default: '' },
     showLayerControl: { type: Boolean, default: true },
+    overlayOrder: Array,
     pins: { type: Array, default: () => [] },
     centerPin: { type: Object, default: null },
     centerNonce: { type: Number, default: 0 },
@@ -40,7 +41,7 @@ const props = defineProps({
     },
 })
 
-const emit = defineEmits(['pin-click', 'map-click', 'polygon-change', 'polygon-finish', 'circle-change', 'circle-finish', 'path-change', 'path-finish', 'measure-change', 'pin-moved', 'cursor-move', 'draft-move', 'edit-move', 'edit-polygon-change', 'edit-circle-change', 'edit-path-change', 'position-layer-change', 'zoom-change'])
+const emit = defineEmits(['pin-click', 'map-click', 'polygon-change', 'polygon-finish', 'circle-change', 'circle-finish', 'path-change', 'path-finish', 'measure-change', 'pin-moved', 'cursor-move', 'draft-move', 'edit-move', 'edit-polygon-change', 'edit-circle-change', 'edit-path-change', 'position-layer-change', 'zoom-change', 'visibility-change'])
 
 const mapEl = ref(null)
 let leafletMap = null
@@ -274,6 +275,52 @@ let layerControl = null
 const standardLayers = new Map()
 const overlayLayers = new Map()
 const groupLayers = new Map()
+const overlayOverrides = new Map()
+let activeBaseId = null
+
+function reportVisibility() {
+    if (props.showLayerControl) return
+    const visible = layers => new Set([...layers]
+        .filter(([, entry]) => leafletMap.hasLayer(entry.leafletLayer))
+        .map(([id]) => id))
+    emit('visibility-change', {
+        base: activeBaseId,
+        overlays: visible(overlayLayers),
+        groups: visible(groupLayers),
+    })
+}
+
+function selectBase(id) {
+    const previous = standardLayers.get(activeBaseId)?.leafletLayer ?? baseMapLayer
+    activeBaseId = standardLayers.has(id) ? id : null
+    const next = standardLayers.get(activeBaseId)?.leafletLayer ?? baseMapLayer
+    if (previous !== next) leafletMap.removeLayer(previous)
+    if (!leafletMap.hasLayer(next)) next.addTo(leafletMap)
+}
+
+function changeVisibility({ kind, id }) {
+    if (kind === 'base') {
+        selectBase(id)
+    } else {
+        const layers = kind === 'group' ? groupLayers : overlayLayers
+        const entry = layers.get(id)
+        if (!entry) return
+        const show = !leafletMap.hasLayer(entry.leafletLayer)
+        if (show) entry.leafletLayer.addTo(leafletMap)
+        else leafletMap.removeLayer(entry.leafletLayer)
+        if (kind === 'overlay') overlayOverrides.set(id, show)
+    }
+    reportVisibility()
+}
+
+// Preview stacking without reloading images. The base map stays below all overlays.
+function syncOverlayOrder() {
+    if (props.showLayerControl) return
+    const ids = props.overlayOrder ?? [...overlayLayers.keys()]
+    ids.forEach((id, index) => overlayLayers.get(id)?.leafletLayer.setZIndex(index + 2))
+}
+
+watch(() => props.overlayOrder, syncOverlayOrder)
 
 function buildLayers() {
     standardLayers.forEach(({ leafletLayer }) => {
@@ -293,23 +340,23 @@ function buildLayers() {
 
         if (layer.type_id < 1) {
             standardLayers.set(layer.id, { layer, leafletLayer })
-        } else {
-            overlayLayers.set(layer.id, { layer, leafletLayer })
+            return
         }
+        overlayLayers.set(layer.id, { layer, leafletLayer })
 
         if (props.positioningLayer?.id === layer.id) {
             return
         }
 
-        if (hasZoomConstraint(layer)) {
-            if (isLayerVisibleAtZoom(layer, currentZoom)) {
-                leafletLayer.addTo(leafletMap)
-            }
-        } else if (layer.type_id === 2) {
-            leafletLayer.addTo(leafletMap)
-        }
+        const byDefault = hasZoomConstraint(layer) ? isLayerVisibleAtZoom(layer, currentZoom) : layer.type_id === 2
+        if (overlayOverrides.get(layer.id) ?? byDefault) leafletLayer.addTo(leafletMap)
     })
 
+    if (!props.showLayerControl) selectBase(activeBaseId)
+    syncOverlayOrder()
+    for (const id of overlayOverrides.keys()) {
+        if (!overlayLayers.has(id)) overlayOverrides.delete(id)
+    }
     buildLayerControl()
 }
 
@@ -324,6 +371,7 @@ function syncZoomLayers() {
             return
         }
 
+        overlayOverrides.delete(layer.id)
         const shouldShow = isLayerVisibleAtZoom(layer, zoom)
         const isShown = leafletMap.hasLayer(leafletLayer)
 
@@ -333,6 +381,7 @@ function syncZoomLayers() {
             leafletMap.removeLayer(leafletLayer)
         }
     })
+    reportVisibility()
 }
 
 function clearPositioningLayer() {
@@ -461,9 +510,8 @@ function buildPositioningLayer() {
 }
 
 function buildLayerControl() {
-    if (! props.showLayerControl || ! leafletMap || ! baseMapLayer) {
-        return
-    }
+    if (!leafletMap || !baseMapLayer) return
+    if (!props.showLayerControl) return reportVisibility()
 
     if (layerControl) {
         leafletMap.removeControl(layerControl)
@@ -1210,13 +1258,7 @@ watch(() => props.centerNonce, () => {
 
 watch(() => [props.centerPin?.id, props.editingPin?.id], updateSelectedPin)
 
-watch(() => props.pins, () => {
-    if (leafletMap) {
-        buildPins()
-    }
-})
-
-watch(() => props.groups, () => {
+watch([() => props.pins, () => props.groups], () => {
     if (leafletMap) {
         buildPins()
     }
@@ -1438,6 +1480,7 @@ onBeforeUnmount(() => {
 })
 
 defineExpose({
+    changeVisibility,
     // Offsets a lat/lng by a fixed amount of screen pixels at the map's current zoom, rather
     // than a fixed lat/lng delta — the latter would be imperceptible on a real (EPSG3857,
     // degree-scale) map and enormous on a large image (pixel-scale) map. A pixel offset looks

@@ -150,12 +150,13 @@ const parentId = ref(null);
 const afterId = ref(null);
 const isShown = ref(false);
 const visibilityId = ref(null);
+const openedAtLimit = ref(false);
 const groupLimitReached = ref(false);
 
 const isEdit = computed(() => !!editingGroup.value);
 
 const showPremiumCta = computed(() =>
-    !isEdit.value && !props.boosted && (groupLimitReached.value || props.groups.length >= props.groupLimit),
+    !isEdit.value && !props.boosted && (openedAtLimit.value || groupLimitReached.value),
 );
 
 const availableParents = computed(() => {
@@ -180,14 +181,15 @@ function resetFlags() {
     groupLimitReached.value = false;
 }
 
-async function open(defaultVisibilityId) {
+async function open(defaultVisibilityId, parent = null) {
     editingGroup.value = null;
     name.value = "";
     colour.value = "#93c5fd";
-    parentId.value = null;
+    parentId.value = parent;
     afterId.value = null;
     isShown.value = false;
     visibilityId.value = defaultVisibilityId ?? props.visibilities[0]?.id ?? null;
+    openedAtLimit.value = !props.boosted && props.groups.length >= props.groupLimit;
     resetFlags();
 
     dialogOpen.value = true;
@@ -205,6 +207,7 @@ async function openEdit(group) {
     afterId.value = null;
     isShown.value = !!group.is_shown;
     visibilityId.value = group.visibility_id ?? props.visibilities[0]?.id ?? null;
+    openedAtLimit.value = false;
     resetFlags();
 
     dialogOpen.value = true;
@@ -262,8 +265,8 @@ async function submit() {
             ? await axios.patch(editingGroup.value.update_url, payload)
             : await axios.post(props.groupStoreUrl, payload);
 
-        emit(isEdit.value ? "updated" : "created", res.data);
         closeDialog();
+        emit(isEdit.value ? "updated" : "created", res.data);
     } catch (e) {
         if (!isEdit.value && !props.boosted && e.response?.status === 403) {
             groupLimitReached.value = true;
