@@ -25,8 +25,11 @@ class StoreSettingsProfile extends FormRequest
     {
         $rules = [
             'name' => 'required|string|min:2',
-            'pronouns' => 'string|max:45',
-            'link' => 'string|url|max:90',
+            'profile.marketplace_name' => 'nullable|string|max:32',
+            'profile.pronouns' => 'nullable|string|max:45',
+            'profile.bio' => 'nullable|string|max:300',
+            'profile.link' => 'nullable|string|url|max:90',
+            'profile.hide_subscription' => 'nullable|boolean',
             'newsletter' => 'boolean',
             'has_last_login_sharing' => 'boolean',
             'avatar' => 'mimes:jpeg,png,jpg,gif,webp|max:8192',

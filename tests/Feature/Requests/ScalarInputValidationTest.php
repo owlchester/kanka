@@ -104,7 +104,7 @@ function scalarRequestFields(): array
         [StoreAbility::class, 'charges'],
         [StoreAttribute::class, 'name'],
         [StoreAttributeTemplate::class, 'name'],
-        [StoreBillingSettings::class, 'profile.billing'],
+        [StoreBillingSettings::class, 'invoice_details'],
         [StoreBookmark::class, 'name'],
         [StoreBookmark::class, 'icon'],
         [StoreCalendar::class, 'name'],

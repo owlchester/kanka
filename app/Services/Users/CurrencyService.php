@@ -5,7 +5,6 @@ namespace App\Services\Users;
 use App\Models\TierPrice;
 use App\Services\CountryService;
 use App\Traits\UserAware;
-use Illuminate\Support\Arr;
 
 class CurrencyService
 {
@@ -43,7 +42,7 @@ class CurrencyService
             $id = $this->user->subscription('kanka')->stripe_price;
             $price = TierPrice::stripe($id)->first();
             if ($price) {
-                if (! Arr::has($this->user->settings, 'currency') || $this->user->currency() !== $price->currency) {
+                if (! $this->user->hasCurrency() || $this->user->currency() !== $price->currency) {
                     $this->save($price->currency);
                 }
 
@@ -52,7 +51,7 @@ class CurrencyService
         }
 
         // If the user has defined their preferred currency, we use that
-        if (Arr::has($this->user->settings, 'currency')) {
+        if ($this->user->hasCurrency()) {
             return;
         }
 
@@ -81,9 +80,6 @@ class CurrencyService
 
     protected function save(string $currency): void
     {
-        $settings = $this->user->settings;
-        $settings['currency'] = $currency;
-        $this->user->settings = $settings;
-        $this->user->saveQuietly();
+        $this->user->updateCurrency($currency);
     }
 }

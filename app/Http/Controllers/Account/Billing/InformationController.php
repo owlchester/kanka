@@ -26,8 +26,7 @@ class InformationController extends Controller
 
         /** @var User $user */
         $user = $request->user();
-        $user->updateBillingInfo($request->profile['billing'])
-            ->update();
+        $user->updateBillingInfo($request->input('invoice_details'));
 
         return redirect()
             ->route('billing.payment-method')

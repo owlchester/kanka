@@ -142,10 +142,12 @@ it('runs post-registration onboarding hooks when is_new_user is true', function 
     $response->assertRedirect(route('home'));
     $this->assertAuthenticatedAs($user);
 
-    $fresh = $user->fresh();
+    $fresh = $user->fresh('attribution');
     expect(session('user_registered'))->toBeTrue()
-        ->and($fresh?->settings['tracking'] ?? null)->toBe(['utm_source' => 'reddit'])
-        ->and($fresh?->settings['invited'] ?? null)->toBeTrue();
+        ->and($fresh?->attribution?->source)->toBe('reddit')
+        ->and($fresh?->attribution?->invited)->toBeTrue()
+        ->and($fresh?->settings)->not->toHaveKey('tracking')
+        ->and($fresh?->settings)->not->toHaveKey('invited');
 
     Queue::assertPushed(MailSettingsChangeJob::class);
 });

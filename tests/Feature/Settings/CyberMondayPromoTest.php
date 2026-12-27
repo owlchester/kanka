@@ -76,14 +76,16 @@ it('determines coupon eligibility based on current plan and target period', func
     ]);
 
     // Non-subscriber
-    $nonSubscriber = User::factory()->create(['settings' => ['currency' => 'usd']]);
+    $nonSubscriber = User::factory()->create();
+    $nonSubscriber->updateCurrency('usd');
     $service = new SubscriptionService;
 
     expect($service->user($nonSubscriber)->tier($wyvern)->yearly()->canUseCoupon())->toBeTrue()
         ->and($service->user($nonSubscriber)->tier($wyvern)->monthly()->canUseCoupon())->toBeFalse();
 
     // Monthly subscriber
-    $monthlyUser = User::factory()->create(['settings' => ['currency' => 'usd'], 'pledge' => 'Wyvern']);
+    $monthlyUser = User::factory()->create(['pledge' => 'Wyvern']);
+    $monthlyUser->updateCurrency('usd');
     Subscription::forceCreate([
         'user_id' => $monthlyUser->id,
         'type' => 'kanka',
@@ -97,7 +99,8 @@ it('determines coupon eligibility based on current plan and target period', func
         ->and($service->user($monthlyUser)->tier($wyvern)->monthly()->canUseCoupon())->toBeFalse();
 
     // Yearly subscriber
-    $yearlyUser = User::factory()->create(['settings' => ['currency' => 'usd'], 'pledge' => 'Wyvern']);
+    $yearlyUser = User::factory()->create(['pledge' => 'Wyvern']);
+    $yearlyUser->updateCurrency('usd');
     Subscription::forceCreate([
         'user_id' => $yearlyUser->id,
         'type' => 'kanka',
@@ -138,9 +141,9 @@ it('shows the coupon input in the checkout modal for monthly-to-yearly switchers
 
     $user = User::factory()->create([
         'stripe_id' => 'cus_modal_test',
-        'settings' => ['currency' => 'usd'],
         'pledge' => 'Wyvern',
     ]);
+    $user->updateCurrency('usd');
     Subscription::forceCreate([
         'user_id' => $user->id,
         'type' => 'kanka',
@@ -200,9 +203,9 @@ it('passes the coupon to swapAndInvoice for monthly-to-yearly switches and omits
 
     $user = User::factory()->create([
         'stripe_id' => 'cus_swap_test',
-        'settings' => ['currency' => 'usd'],
         'pledge' => 'Wyvern',
     ]);
+    $user->updateCurrency('usd');
     $sub = Subscription::forceCreate([
         'user_id' => $user->id,
         'type' => 'kanka',
@@ -245,7 +248,8 @@ it('rejects coupon validation for existing yearly subscribers without calling St
         'stripe_id' => 'price_wyvern_yearly_check',
     ]);
 
-    $user = User::factory()->create(['settings' => ['currency' => 'usd'], 'pledge' => 'Wyvern']);
+    $user = User::factory()->create(['pledge' => 'Wyvern']);
+    $user->updateCurrency('usd');
     Subscription::forceCreate([
         'user_id' => $user->id,
         'type' => 'kanka',
@@ -269,7 +273,8 @@ it('rejects CYBER26 with a SOON warning before the deal starts', function (strin
     Carbon::setTestNow(Carbon::parse('2026-11-29 23:59:59', 'UTC'));
 
     $wyvern = Tier::factory()->create(['code' => 'wyvern', 'name' => 'Wyvern']);
-    $user = User::factory()->create(['settings' => ['currency' => 'usd']]);
+    $user = User::factory()->create();
+    $user->updateCurrency('usd');
 
     $result = (new CouponService)
         ->user($user)

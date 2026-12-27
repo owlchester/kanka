@@ -31,14 +31,8 @@ class PatreonService
             $this->user->roles()->detach($this->getRole()->id);
         }
 
-        $settings = $this->user->settings;
-        unset($settings['patreon_fullname'], $settings['patreon_name'], $settings['patreon_id'], $settings['patreon_email']);
-
-        if (empty($settings)) {
-            $settings = null;
-        }
         $this->user->pledge = null;
-        $this->user->settings = $settings;
+        $this->user->settings->clearPatreon();
         $this->user->save();
 
         return true;
