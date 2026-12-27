@@ -21,6 +21,10 @@ class TemplateSearchService
 
     public function search(): array
     {
+        if (! $this->entityType->hasEntity()) {
+            return DropdownPaginator::emptyResponse($this->request);
+        }
+
         $term = mb_trim($this->request->get('q') ?? '');
         $excludes = $this->request->has('exclude') ? $this->request->get('exclude') : null;
 
