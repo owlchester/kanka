@@ -201,7 +201,7 @@ trait UserSetting
 
     public function hasCurrency(): bool
     {
-        return ! empty($this->billingInfo?->currency);
+        return ! empty($this->billingInfo->currency);
     }
 
     public function currency(): string
