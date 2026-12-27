@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Facades\Domain;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 
@@ -22,6 +23,10 @@ class UserAuthenticatedService
             }
 
             return redirect()->to($redirectTo);
+        }
+
+        if (Domain::isCustom()) {
+            return redirect()->to('/');
         }
 
         return redirect()->route('home');

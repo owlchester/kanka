@@ -2,13 +2,94 @@
 
 namespace App\Http\Middleware;
 
+use App\Facades\Domain;
 use Closure;
+use Illuminate\Contracts\Session\Session;
 use Illuminate\Http\Request;
+use Illuminate\Session\CacheBasedSessionHandler;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Session\Store;
 
 class ConditionalStartSession extends StartSession
 {
     public const STATELESS_ATTRIBUTE = 'stateless_guest';
+
+    protected ?Session $activeSession = null;
+
+    public function getSession(Request $request)
+    {
+        return tap($this->manager->driver(), function ($session) use ($request) {
+            $session->setName($this->manager->getSessionConfig()['cookie']);
+            $session->setId($request->cookies->get($session->getName()));
+        });
+    }
+
+    /**
+     * Handle the given request within session state.
+     *
+     * @param  Session  $session
+     * @return mixed
+     */
+    protected function handleStatefulRequest(Request $request, $session, Closure $next)
+    {
+        $this->activeSession = $session;
+
+        try {
+            return parent::handleStatefulRequest($request, $session, $next);
+        } finally {
+            $this->activeSession = null;
+        }
+    }
+
+    protected function getSessionLifetimeInSeconds()
+    {
+        if ($this->isRememberedCustomDomainSession($this->activeSession)) {
+            return $this->customDomainRememberLifetimeMinutes() * 60;
+        }
+
+        return parent::getSessionLifetimeInSeconds();
+    }
+
+    protected function saveSession($request)
+    {
+        $session = $this->activeSession;
+        $isRememberedCustomDomain = $this->isRememberedCustomDomainSession($session);
+
+        parent::saveSession($request);
+
+        if (! $isRememberedCustomDomain || $request->isPrecognitive() || ! $session instanceof Store) {
+            return;
+        }
+
+        $handler = $session->getHandler();
+        if (! $handler instanceof CacheBasedSessionHandler) {
+            return;
+        }
+
+        $payload = $handler->read($session->getId());
+        if ($payload !== '') {
+            $handler->getCache()->put(
+                $session->getId(),
+                $payload,
+                $this->customDomainRememberLifetimeMinutes() * 60,
+            );
+        }
+    }
+
+    protected function isRememberedCustomDomainSession(?Session $session): bool
+    {
+        return Domain::isCustom()
+            && $session !== null
+            && $session->get(EnforceCustomDomain::SESSION_REMEMBER_KEY) === true;
+    }
+
+    protected function customDomainRememberLifetimeMinutes(): int
+    {
+        return max(
+            (int) ($this->manager->getSessionConfig()['lifetime'] ?? 120),
+            (int) config('domains.custom.remember_lifetime', 60 * 24 * 30),
+        );
+    }
 
     /**
      * Handle an incoming request.
@@ -61,9 +142,11 @@ class ConditionalStartSession extends StartSession
             return true;
         }
 
-        foreach ($request->cookies->keys() as $cookieName) {
-            if (str_starts_with($cookieName, 'remember_web_')) {
-                return true;
+        if (! Domain::isCustom()) {
+            foreach ($request->cookies->keys() as $cookieName) {
+                if (str_starts_with($cookieName, 'remember_web_')) {
+                    return true;
+                }
             }
         }
 

@@ -109,7 +109,6 @@ class CampaignDomain extends Model
     {
         return $this->status === CampaignDomainStatus::Active
             && $this->campaign !== null
-            && ($this->campaign->premium() || $this->inGracePeriod())
-            && ($this->campaign->isPublic() || $this->campaign->isUnlisted());
+            && ($this->campaign->premium() || $this->inGracePeriod());
     }
 }

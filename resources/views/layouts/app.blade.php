@@ -34,7 +34,7 @@ if (!empty($themeOverride) && in_array($themeOverride, ['dark', 'midnight', 'bas
     <meta property="og:title" content="{!! $seoTitle !!}" />
     <meta property="og:site_name" content="{{ Domain::isCustom() && !empty($campaign) ? $campaign->name : config('app.site_name') }}" />
     <link rel="canonical" href="{{ $cleanCanonical }}" />
-    @if (!empty($campaign) && $campaign->isUnlisted())
+    @if (!empty($campaign) && ($campaign->isUnlisted() || $campaign->isPrivate()))
         <meta name="robots" content="noindex, nofollow" />
     @endif
 

@@ -104,6 +104,7 @@ it('lets eligible elemental subscribers and site admins request a custom domain 
 })->with([
     'elemental public' => [Pledge::ELEMENTAL, CampaignVisibility::public, false],
     'elemental unlisted' => [Pledge::ELEMENTAL, CampaignVisibility::unlisted, false],
+    'elemental private' => [Pledge::ELEMENTAL, CampaignVisibility::private, false],
     'site admin' => [Pledge::KOBOLD, CampaignVisibility::public, true],
 ]);
 
@@ -163,7 +164,6 @@ it('rejects ineligible custom domain requests', function (string $tier, int $boo
     'owlbear tier' => [Pledge::OWLBEAR, 4, CampaignVisibility::public],
     'wyvern tier' => [Pledge::WYVERN, 4, CampaignVisibility::public],
     'non-premium campaign' => [Pledge::ELEMENTAL, 3, CampaignVisibility::public],
-    'private campaign' => [Pledge::ELEMENTAL, 4, CampaignVisibility::private],
 ]);
 
 it('enforces one custom domain per subscriber and one per campaign', function () {

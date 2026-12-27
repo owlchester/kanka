@@ -13,6 +13,7 @@ use App\Models\Campaign;
 use App\Models\Entity;
 use App\Models\EntityListingPreference;
 use App\Models\EntityType;
+use App\Services\Auth\SsoClientService;
 use App\Services\Entity\ColumnDefinitionService;
 use App\Services\FilterService;
 use App\Services\PaginationService;
@@ -297,7 +298,7 @@ class IndexController extends Controller
         ];
 
         $bookmarkable = $this->filterService->activeFiltersCount() > 0 && auth()->check() && auth()->user()->can('create', [Bookmark::class, $campaign]) && ! $request->has('bookmark');
-        $isCustomDomain = Domain::isCustom();
+        $isCustomDomain = Domain::isCustom() && ! app(SsoClientService::class)->isEnabled();
 
         return response()->json([
             'error' => $loadError,

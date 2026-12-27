@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Facades\Domain;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\EnforceCustomDomain;
 use App\Models\User;
 use App\Services\Auth\SsoClientService;
 use App\Services\UserAuthenticatedService;
@@ -66,15 +68,25 @@ class SsoController extends Controller
             abort(403, 'Unable to sign in with this account.');
         }
 
-        if ($payload['is_new_user']) {
+        $isCustomDomain = Domain::isCustom();
+
+        if (! $isCustomDomain && $payload['is_new_user']) {
             $this->registrationService->completeSsoRegistration($user);
             event(new Registered($user));
         }
 
-        Auth::login($user, $payload['remember']);
+        // Never issue global remember_web_* cookies on custom domains.
+        Auth::login($user, $isCustomDomain ? false : $payload['remember']);
         $request->session()->regenerate();
         $request->session()->put('sso_authenticated', true);
         $request->session()->put('sso_2fa_verified', $payload['two_factor_verified']);
+
+        if ($isCustomDomain && ($customDomain = Domain::customDomain()) !== null) {
+            $request->session()->put(EnforceCustomDomain::SESSION_DOMAIN_HOST_KEY, $customDomain->domain);
+            $request->session()->put(EnforceCustomDomain::SESSION_DOMAIN_ID_KEY, $customDomain->id);
+            $request->session()->put(EnforceCustomDomain::SESSION_REMEMBER_KEY, $payload['remember']);
+            $this->sanitizeCustomDomainRedirect($request);
+        }
 
         return $this->userAuthService->authenticated($user);
     }
@@ -92,5 +104,38 @@ class SsoController extends Controller
         }
 
         return redirect()->route('login');
+    }
+
+    protected function sanitizeCustomDomainRedirect(Request $request): void
+    {
+        $redirectTo = $request->session()->get('login_redirect');
+        if (! is_string($redirectTo) || $redirectTo === '') {
+            return;
+        }
+
+        if ($redirectTo === '/') {
+            return;
+        }
+
+        $campaign = Domain::customCampaign();
+        if ($campaign === null) {
+            $request->session()->forget('login_redirect');
+
+            return;
+        }
+
+        $path = (string) parse_url($redirectTo, PHP_URL_PATH);
+        $allowedPrefixes = array_filter([
+            $campaign->slug !== null && $campaign->slug !== '' ? '/w/' . $campaign->slug : null,
+            '/w/' . $campaign->id,
+        ]);
+
+        foreach ($allowedPrefixes as $prefix) {
+            if ($path === $prefix || str_starts_with($path, $prefix . '/')) {
+                return;
+            }
+        }
+
+        $request->session()->forget('login_redirect');
     }
 }

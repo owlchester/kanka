@@ -14,6 +14,14 @@ class HomeController extends Controller
         if (Domain::isCustom()) {
             $campaign = Domain::customCampaign();
             if ($campaign !== null) {
+                if (! Campaign::acl($campaign->id)->exists()) {
+                    if ($request->hasSession()) {
+                        $request->session()->put('login_redirect', $request->getRequestUri());
+                    }
+
+                    return response()->view('errors.private-campaign', [], 200, ['Cache-Control' => 'private, no-store']);
+                }
+
                 $request->route()?->setParameter('campaign', $campaign);
 
                 return app(DashboardController::class)->index($campaign);
