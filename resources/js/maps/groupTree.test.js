@@ -1,6 +1,15 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { buildGroupTree, filterGroupTree, sortGroups, insertGroupIntoList } from './groupTree.js'
+import {
+    applyPinReorder,
+    buildGroupTree,
+    descendantGroupIds,
+    filterGroupTree,
+    flattenLegendOrder,
+    insertGroupIntoList,
+    sortGroups,
+    sortPins,
+} from './groupTree.js'
 
 test('nests child groups under their parent, in root order', () => {
     const groups = [
@@ -146,5 +155,89 @@ test('insertGroupIntoList replaces a group already received through real-time up
     assert.deepEqual(result, [
         { id: 1, name: 'Alpha', position: 1 },
         { id: 2, name: 'Beta', position: 2 },
+    ])
+})
+
+test('sortPins places positioned pins first and falls back to alphabetical order', () => {
+    const pins = [
+        { id: 1, name: 'Zebra', position: null },
+        { id: 2, name: 'Alpha', position: null },
+        { id: 3, name: 'Second', position: 2 },
+        { id: 4, name: 'First', position: 1 },
+    ]
+
+    assert.deepEqual(sortPins(pins).map((p) => p.id), [4, 3, 2, 1])
+})
+
+test('buildGroupTree sorts pins alphabetically when unpositioned', () => {
+    const tree = buildGroupTree(
+        [{ id: 1, name: 'Cities', parent_id: null }],
+        [
+            { id: 10, name: 'Waterdeep', group_id: 1, position: null },
+            { id: 11, name: 'Baldur\'s Gate', group_id: 1, position: null },
+            { id: 12, name: 'Neverwinter', group_id: null, position: null },
+            { id: 13, name: 'Amn', group_id: null, position: null },
+        ],
+    )
+
+    assert.deepEqual(tree.groups[0].pins.map((p) => p.id), [11, 10])
+    assert.deepEqual(tree.uncategorised.map((p) => p.id), [13, 12])
+})
+
+test('descendantGroupIds returns the group itself and all nested descendants', () => {
+    const groups = [
+        { id: 1, parent_id: null },
+        { id: 2, parent_id: 1 },
+        { id: 3, parent_id: 2 },
+        { id: 4, parent_id: null },
+    ]
+
+    assert.deepEqual([...descendantGroupIds(groups, 1)].sort(), [1, 2, 3])
+})
+
+test('flattenLegendOrder produces 1-indexed positions for groups and pins across nesting', () => {
+    const tree = {
+        groups: [
+            {
+                id: 2,
+                pins: [{ id: 10 }, { id: 11 }],
+                children: [
+                    { id: 3, pins: [{ id: 12 }], children: [] },
+                ],
+            },
+            { id: 1, pins: [], children: [] },
+        ],
+        uncategorised: [{ id: 13 }],
+    }
+
+    assert.deepEqual(flattenLegendOrder(tree), {
+        groups: [
+            { id: 2, parent_id: null, position: 1 },
+            { id: 3, parent_id: 2, position: 2 },
+            { id: 1, parent_id: null, position: 3 },
+        ],
+        pins: [
+            { id: 10, group_id: 2, position: 1 },
+            { id: 11, group_id: 2, position: 2 },
+            { id: 12, group_id: 3, position: 1 },
+            { id: 13, group_id: null, position: 1 },
+        ],
+    })
+})
+
+test('applyPinReorder patches group_id and position and drops hidden ids', () => {
+    const existing = [
+        { id: 10, name: 'A', group_id: null, position: null },
+        { id: 11, name: 'B', group_id: 1, position: 1 },
+    ]
+
+    const result = applyPinReorder(
+        existing,
+        [{ id: 10, group_id: 2, position: 1 }],
+        [11],
+    )
+
+    assert.deepEqual(result, [
+        { id: 10, name: 'A', group_id: 2, position: 1 },
     ])
 })

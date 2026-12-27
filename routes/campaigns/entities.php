@@ -22,6 +22,8 @@ use App\Http\Controllers\Entity\EntryController;
 use App\Http\Controllers\Entity\ImageController;
 use App\Http\Controllers\Entity\Maps\ApiController as EntityMapApiController;
 use App\Http\Controllers\Entity\Maps\GroupController as EntityMapGroupController;
+use App\Http\Controllers\Entity\Maps\LayerController as EntityMapLayerController;
+use App\Http\Controllers\Entity\Maps\LegendReorderController as EntityMapLegendReorderController;
 use App\Http\Controllers\Entity\Maps\MarkerController as EntityMapMarkerController;
 use App\Http\Controllers\Entity\Maps\PresetController as EntityMapPresetController;
 use App\Http\Controllers\Entity\Maps\SettingsController as EntityMapSettingsController;
@@ -75,6 +77,13 @@ Route::post('/entities/{entity}/map/presets', [EntityMapPresetController::class,
 Route::patch('/entities/{entity}/map/presets/{preset}', [EntityMapPresetController::class, 'update'])->name('entities.map-presets.update');
 Route::delete('/entities/{entity}/map/presets/{preset}', [EntityMapPresetController::class, 'destroy'])->name('entities.map-presets.destroy');
 Route::post('/entities/{entity}/map/groups', [EntityMapGroupController::class, 'store'])->name('entities.map-groups.store');
+Route::patch('/entities/{entity}/map/groups/{map_group}', [EntityMapGroupController::class, 'update'])->name('entities.map-groups.update');
+Route::delete('/entities/{entity}/map/groups/{map_group}', [EntityMapGroupController::class, 'destroy'])->name('entities.map-groups.destroy');
+Route::patch('/entities/{entity}/map/legend/reorder', [EntityMapLegendReorderController::class, 'update'])->name('entities.map-legend.reorder');
+Route::post('/entities/{entity}/map/layers', [EntityMapLayerController::class, 'store'])->name('entities.map-layers.store');
+Route::patch('/entities/{entity}/map/layers/reorder', [EntityMapLayerController::class, 'reorder'])->name('entities.map-layers.reorder');
+Route::patch('/entities/{entity}/map/layers/{map_layer}', [EntityMapLayerController::class, 'update'])->name('entities.map-layers.update');
+Route::delete('/entities/{entity}/map/layers/{map_layer}', [EntityMapLayerController::class, 'destroy'])->name('entities.map-layers.destroy');
 Route::patch('/entities/{entity}/map/tiling-prompt', [EntityMapTilingPromptController::class, 'update'])->name('entities.map-tiling-prompt.update');
 
 // Abilities

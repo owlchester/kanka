@@ -76,6 +76,17 @@ class MapResource extends JsonResource
                 'f' => 'cta',
                 's' => 'map-groups',
             ]),
+            'layer_store_url' => route('entities.map-layers.store', [$this->campaign->id, $map->entity->id]),
+            'layer_reorder_url' => route('entities.map-layers.reorder', [$this->campaign->id, $map->entity->id]),
+            'layer_limit' => $this->campaign->boosted()
+                ? config('limits.campaigns.maps.layers.premium')
+                : config('limits.campaigns.maps.layers.standard'),
+            'layer_upgrade_url' => route('settings.premium', [
+                'campaign' => $this->campaign->id,
+                'f' => 'cta',
+                's' => 'map-layers',
+            ]),
+            'legend_reorder_url' => route('entities.map-legend.reorder', [$this->campaign->id, $map->entity->id]),
             'search_url' => route('search.entities-with-relations', $this->campaign->id),
             'mentions_url' => route('search.mention', [$this->campaign->id]),
             'gallery_url' => route('gallery.tiptap', [$this->campaign->id]),

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Entity\Maps;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreExploreMapGroup;
+use App\Http\Requests\UpdateExploreMapGroup;
 use App\Http\Resources\Maps\Explore\GroupResource;
 use App\Models\Campaign;
 use App\Models\Entity;
@@ -12,6 +13,7 @@ use App\Models\MapGroup;
 use App\Traits\CampaignAware;
 use App\Traits\GuestAuthTrait;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class GroupController extends Controller
 {
@@ -33,6 +35,54 @@ class GroupController extends Controller
         $group = $this->createAtPosition($map, $request->validated());
 
         return response()->json(new GroupResource($group), 201);
+    }
+
+    public function update(UpdateExploreMapGroup $request, Campaign $campaign, Entity $entity, MapGroup $mapGroup)
+    {
+        $this->campaign($campaign)->authEntityView($entity);
+        $this->guardGroup($entity, $mapGroup);
+        $this->authorize('update', $entity);
+
+        /** @var Map $map */
+        $map = $entity->child;
+        $data = $request->validated();
+
+        if (isset($data['parent_id'])) {
+            $parentId = (int) $data['parent_id'];
+            $descendantIds = $mapGroup->descendantGroupIds();
+
+            if (
+                $parentId === $mapGroup->id
+                || in_array($parentId, $descendantIds, true)
+                || ! $map->groups()->where('id', $parentId)->exists()
+            ) {
+                throw ValidationException::withMessages([
+                    'parent_id' => ['Invalid parent group.'],
+                ]);
+            }
+        }
+
+        $mapGroup->update($data);
+
+        return response()->json(new GroupResource($mapGroup));
+    }
+
+    public function destroy(Campaign $campaign, Entity $entity, MapGroup $mapGroup)
+    {
+        $this->campaign($campaign)->authEntityView($entity);
+        $this->guardGroup($entity, $mapGroup);
+        $this->authorize('update', $entity);
+
+        $mapGroup->delete();
+
+        return response()->json(null, 204);
+    }
+
+    protected function guardGroup(Entity $entity, MapGroup $mapGroup): void
+    {
+        if (! $entity->isMap() || $mapGroup->map_id !== $entity->child->id) {
+            abort(404);
+        }
     }
 
     /**

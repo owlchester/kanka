@@ -43,6 +43,7 @@ class PinResource extends JsonResource
             // span[data-mention].
             'entry_for_edition' => (string) $marker->{$marker->entryFieldName()},
             'group_id' => $marker->group_id,
+            'position' => $marker->position !== null ? (int) $marker->position : null,
             'latitude' => (float) $marker->latitude,
             'longitude' => (float) $marker->longitude,
             'shape' => $marker->shape_id->name ?? 'marker',

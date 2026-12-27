@@ -50,8 +50,8 @@ class ContentsChanged implements ShouldBroadcastNow, ShouldRescue
 
     public function broadcastWith(): array
     {
-        $groups = $this->map->groups();
-        $layers = $this->map->layers();
+        $groups = $this->map->groups()->with('map.entity')->orderBy('position')->orderBy('name');
+        $layers = $this->map->layers()->with(['image', 'map.entity'])->orderBy('position')->orderBy('name');
 
         if ($this->includeRestricted) {
             // The acting user (whoever triggered the save) may not be an

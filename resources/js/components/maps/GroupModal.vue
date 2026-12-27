@@ -11,7 +11,9 @@
             <div class="flex items-center gap-3 min-w-0">
                 <div class="w-10 h-10 rounded-lg flex-none" :style="{ backgroundColor: colour }" />
                 <div class="min-w-0">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-neutral-content">{{ i18n.new_group }}</p>
+                    <p class="text-xs font-semibold uppercase tracking-wide text-neutral-content">
+                        {{ isEdit ? i18n.edit_group : i18n.new_group }}
+                    </p>
                     <h2 class="text-lg font-semibold truncate">{{ name || i18n.untitled_group }}</h2>
                 </div>
             </div>
@@ -51,11 +53,11 @@
                 <label class="text-xs font-semibold uppercase tracking-wide text-neutral-content">{{ i18n.parent_group }}</label>
                 <select class="select select-bordered w-full" :value="parentId ?? ''" @change="onParentChange">
                     <option value="">{{ i18n.top_level }}</option>
-                    <option v-for="group in groups" :key="group.id" :value="group.id">{{ group.name }}</option>
+                    <option v-for="group in availableParents" :key="group.id" :value="group.id">{{ group.name }}</option>
                 </select>
             </div>
 
-            <div v-if="siblings.length" class="flex flex-col gap-1">
+            <div v-if="!isEdit && siblings.length" class="flex flex-col gap-1">
                 <label class="text-xs font-semibold uppercase tracking-wide text-neutral-content">{{ i18n.placement }}</label>
                 <select class="select select-bordered w-full" :value="afterId ?? ''" @change="onAfterChange">
                     <option value="">{{ i18n.placement_first }}</option>
@@ -84,20 +86,33 @@
         </article>
 
         <footer class="p-4 md:px-6">
-            <menu class="flex justify-end gap-3">
-                <button type="button" class="btn2 btn-default" :disabled="saving" @click="closeDialog">
-                    {{ i18n.cancel }}
-                </button>
-                <a
-                    v-if="showPremiumCta"
-                    :href="upgradeUrl"
-                    class="btn2 btn-primary"
+            <menu class="flex justify-between gap-3">
+                <button
+                    v-if="isEdit"
+                    type="button"
+                    class="btn2 btn-error btn-outline"
+                    :disabled="saving || deleting"
+                    @click="handleDelete"
                 >
-                    {{ i18n.unlock_premium }}
-                </a>
-                <button v-else type="button" class="btn2 btn-primary" :disabled="saving" @click="submit">
-                    {{ i18n.create_group }}
+                    {{ confirmingDelete ? i18n.delete_confirm : i18n.delete_group }}
                 </button>
+                <div v-else />
+
+                <div class="flex gap-3">
+                    <button type="button" class="btn2 btn-default" :disabled="saving || deleting" @click="closeDialog">
+                        {{ i18n.cancel }}
+                    </button>
+                    <a
+                        v-if="showPremiumCta"
+                        :href="upgradeUrl"
+                        class="btn2 btn-primary"
+                    >
+                        {{ i18n.unlock_premium }}
+                    </a>
+                    <button v-else type="button" class="btn2 btn-primary" :disabled="saving || deleting" @click="submit">
+                        {{ isEdit ? i18n.save_changes : i18n.create_group }}
+                    </button>
+                </div>
             </menu>
         </footer>
     </dialog>
@@ -105,7 +120,7 @@
 
 <script setup>
 import { computed, nextTick, ref } from "vue";
-import { sortGroups } from "../../maps/groupTree.js";
+import { descendantGroupIds, sortGroups } from "../../maps/groupTree.js";
 import ColourPicker from "./ColourPicker.vue";
 
 const props = defineProps({
@@ -118,13 +133,16 @@ const props = defineProps({
     upgradeUrl: { type: String, default: null },
 });
 
-const emit = defineEmits(["created"]);
+const emit = defineEmits(["created", "updated", "deleted"]);
 
 const dialogRef = ref(null);
 const nameInputRef = ref(null);
 const dialogOpen = ref(false);
 const saving = ref(false);
+const deleting = ref(false);
+const confirmingDelete = ref(false);
 const error = ref(null);
+const editingGroup = ref(null);
 
 const name = ref("");
 const colour = ref("#93c5fd");
@@ -134,28 +152,61 @@ const isShown = ref(false);
 const visibilityId = ref(null);
 const groupLimitReached = ref(false);
 
+const isEdit = computed(() => !!editingGroup.value);
+
 const showPremiumCta = computed(() =>
-    !props.boosted && (groupLimitReached.value || props.groups.length >= props.groupLimit),
+    !isEdit.value && !props.boosted && (groupLimitReached.value || props.groups.length >= props.groupLimit),
 );
+
+const availableParents = computed(() => {
+    if (!editingGroup.value) {
+        return props.groups;
+    }
+
+    const blocked = descendantGroupIds(props.groups, editingGroup.value.id);
+
+    return props.groups.filter((group) => !blocked.has(group.id));
+});
 
 const siblings = computed(() =>
     sortGroups(props.groups.filter((group) => (group.parent_id ?? null) === parentId.value)),
 );
 
-function resetState(defaultVisibilityId) {
+function resetFlags() {
+    error.value = null;
+    saving.value = false;
+    deleting.value = false;
+    confirmingDelete.value = false;
+    groupLimitReached.value = false;
+}
+
+async function open(defaultVisibilityId) {
+    editingGroup.value = null;
     name.value = "";
     colour.value = "#93c5fd";
     parentId.value = null;
     afterId.value = null;
     isShown.value = false;
     visibilityId.value = defaultVisibilityId ?? props.visibilities[0]?.id ?? null;
-    error.value = null;
-    saving.value = false;
-    groupLimitReached.value = false;
+    resetFlags();
+
+    dialogOpen.value = true;
+    dialogRef.value?.showModal();
+
+    await nextTick();
+    nameInputRef.value?.focus();
 }
 
-async function open(defaultVisibilityId) {
-    resetState(defaultVisibilityId);
+async function openEdit(group) {
+    editingGroup.value = group;
+    name.value = group.name || "";
+    colour.value = group.colour || "#93c5fd";
+    parentId.value = group.parent_id ?? null;
+    afterId.value = null;
+    isShown.value = !!group.is_shown;
+    visibilityId.value = group.visibility_id ?? props.visibilities[0]?.id ?? null;
+    resetFlags();
+
     dialogOpen.value = true;
     dialogRef.value?.showModal();
 
@@ -199,16 +250,22 @@ async function submit() {
             name: name.value.trim(),
             colour: colour.value,
             parent_id: parentId.value,
-            after_id: afterId.value,
             is_shown: isShown.value,
             visibility_id: visibilityId.value,
         };
-        const res = await axios.post(props.groupStoreUrl, payload);
 
-        emit("created", res.data);
+        if (!isEdit.value) {
+            payload.after_id = afterId.value;
+        }
+
+        const res = isEdit.value
+            ? await axios.patch(editingGroup.value.update_url, payload)
+            : await axios.post(props.groupStoreUrl, payload);
+
+        emit(isEdit.value ? "updated" : "created", res.data);
         closeDialog();
     } catch (e) {
-        if (!props.boosted && e.response?.status === 403) {
+        if (!isEdit.value && !props.boosted && e.response?.status === 403) {
             groupLimitReached.value = true;
 
             return;
@@ -220,5 +277,28 @@ async function submit() {
     }
 }
 
-defineExpose({ open });
+async function handleDelete() {
+    if (!confirmingDelete.value) {
+        confirmingDelete.value = true;
+        error.value = null;
+
+        return;
+    }
+
+    deleting.value = true;
+    try {
+        const res = await axios.delete(editingGroup.value.destroy_url);
+        if (res.status === 204) {
+            emit("deleted", editingGroup.value);
+            closeDialog();
+        }
+    } catch (e) {
+        confirmingDelete.value = false;
+        error.value = props.i18n.error_delete_group;
+    } finally {
+        deleting.value = false;
+    }
+}
+
+defineExpose({ open, openEdit });
 </script>

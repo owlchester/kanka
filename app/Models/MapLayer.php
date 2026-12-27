@@ -31,7 +31,11 @@ use Illuminate\Support\Facades\Storage;
  * @property int $position
  * @property int $height
  * @property int $width
+ * @property ?float $offset_x
+ * @property ?float $offset_y
  * @property ?int $type_id
+ * @property ?float $min_zoom
+ * @property ?float $max_zoom
  * @property Map $map
  * @property Image $image
  *
@@ -56,6 +60,10 @@ class MapLayer extends Model
         'position',
         'visibility_id',
         'type_id',
+        'offset_x',
+        'offset_y',
+        'min_zoom',
+        'max_zoom',
     ];
 
     protected array $sortable = [
@@ -66,6 +74,10 @@ class MapLayer extends Model
     public $casts = [
         'visibility_id' => Visibility::class,
         'type_id' => 'integer',
+        'offset_x' => 'float',
+        'offset_y' => 'float',
+        'min_zoom' => 'float',
+        'max_zoom' => 'float',
     ];
 
     protected array $sanitizable = [
@@ -187,8 +199,13 @@ class MapLayer extends Model
         $dimensions = $this->dimensions();
         $height = floor($dimensions['height'] / 1);
         $width = floor($dimensions['width'] / 1);
+        $isOverlay = (int) $this->type_id >= 1;
+        $offsetY = $isOverlay ? (float) ($this->offset_y ?? 0) : 0;
+        $offsetX = $isOverlay ? (float) ($this->offset_x ?? 0) : 0;
+        $north = $offsetY + $height;
+        $east = $offsetX + $width;
 
-        return "[[0, 0], [{$height}, {$width}]]";
+        return "[[{$offsetY}, {$offsetX}], [{$north}, {$east}]]";
     }
 
     /**
@@ -235,8 +252,12 @@ class MapLayer extends Model
             'position',
             'height',
             'width',
+            'offset_x',
+            'offset_y',
             'visibility_id',
             'type_id',
+            'min_zoom',
+            'max_zoom',
         ];
     }
 }
