@@ -142,10 +142,12 @@ it('runs post-registration onboarding hooks when is_new_user is true', function 
     $response->assertRedirect(route('home'));
     $this->assertAuthenticatedAs($user);
 
-    $fresh = $user->fresh();
+    $fresh = $user->fresh('attribution');
     expect(session('user_registered'))->toBeTrue()
-        ->and($fresh?->settings['tracking'] ?? null)->toBe(['utm_source' => 'reddit'])
-        ->and($fresh?->settings['invited'] ?? null)->toBeTrue();
+        ->and($fresh?->attribution?->source)->toBe('reddit')
+        ->and($fresh?->attribution?->invited)->toBeTrue()
+        ->and($fresh?->settings)->not->toHaveKey('tracking')
+        ->and($fresh?->settings)->not->toHaveKey('invited');
 
     Queue::assertPushed(MailSettingsChangeJob::class);
 });
@@ -169,7 +171,6 @@ it('returns 404 for removed login-as routes', function (): void {
     $this->get('/login-as-user/' . $user->id)->assertNotFound();
 });
 
-<<<<<<< Updated upstream
 it('creates starter kit campaign and starts onboarding when is_new_user is true without invite_token', function (): void {
     Queue::fake();
 
@@ -202,7 +203,8 @@ it('creates starter kit campaign and starts onboarding when is_new_user is true 
     $this->assertAuthenticatedAs($user);
     expect(session('user_registered'))->toBeTrue()
         ->and(session()->has('first_login'))->toBeFalse();
-=======
+});
+
 it('respects remember flag from sso exchange', function (): void {
     $user = User::factory()->create();
 
@@ -235,5 +237,4 @@ it('respects remember flag from sso exchange', function (): void {
     $this->withSession(['sso_state' => 'state-no-remember'])
         ->get('/auth/callback?code=code-2&state=state-no-remember')
         ->assertCookieMissing($recallerName);
->>>>>>> Stashed changes
 });

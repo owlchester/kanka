@@ -45,9 +45,9 @@
 - **Referred by:** [{{ $user->referrer->name }}](https://admin.kanka.io/users/{{ $user->referrer->id }})
 @endif
 
-@if (!empty($user->settings['tracking']))
+@if ($user->attribution?->hasTracking())
 - **Ad campaign:**  
-  {{ is_array($user->settings['tracking']) ? collect($user->settings['tracking'])->implode(' ') : $user->settings['tracking'] }}
+  {{ $user->attribution->summary() }}
 @endif
 
 </x-mail::message>
