@@ -43,7 +43,6 @@ use Laravel\Passport\HasApiTokens;
  * @property bool|int $has_last_login_sharing
  * @property ?string $pledge
  * @property ?string $timezone
- * @property ?string $currency
  * @property ?User $referred_by
  * @property ?Carbon $banned_until
  * @property ?Carbon $created_at
