@@ -36,6 +36,7 @@ return [
     'add'               => 'Add',
     'alerts'            => [
         'copy_attribute'    => 'The property\'s mention was copied to your clipboard.',
+        'copy_failed'       => 'Could not copy to the clipboard.',
         'copy_invite'       => 'The invite link was copied to your clipboard.',
         'copy_mention'      => 'The entry\'s advanced mention was copied to your clipboard.',
     ],

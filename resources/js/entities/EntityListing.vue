@@ -1,24 +1,18 @@
 <template>
-    <div v-if="loading" class="flex flex-col gap-4 w-full">
-        <div class="flex gap-2 justify-between items-center">
-            <h1
-                class="grow text-2xl category-title truncate"
-                v-html="listingTitle"
-            ></h1>
-            <div class="flex gap-2 items-center">
-                <button class="btn2 btn-disabled" disabled="disabled">
-                    <i
-                        class="fa-solid fa-spinner fa-spin"
-                        aria-label="Loading"
-                    ></i>
-                </button>
+    <div v-if="loading" class="flex flex-col gap-4 w-full" role="status">
+        <h1 class="text-2xl category-title truncate" v-html="listingTitle"></h1>
+        <span class="sr-only">{{ loadingLabel }}</span>
+        <div v-if="layoutComposable.isGrid()" class="flex flex-wrap gap-3 lg:gap-5" aria-hidden="true">
+            <div v-for="n in 4" :key="n" class="w-[47%] xs:w-[25%] sm:w-48 aspect-square rounded-xl bg-base-100 overflow-hidden">
+                <div class="h-3/4 bg-base-content/5"></div>
+                <div class="w-3/5 h-3 mx-auto mt-4 rounded bg-base-content/10"></div>
             </div>
         </div>
-        <div class="flex gap-2 items-start">
-            <div
-                class="rounded shadow-xs w-[47%] xs:w-[25%] sm:w-48 aspect-square flex items-center justify-center text-xl text-neutral-content"
-            >
-                <i class="fa-solid fa-spinner fa-spin" aria-label="Loading"></i>
+        <div v-else class="bg-base-100 rounded-2xl px-4 divide-y divide-base-content/10" aria-hidden="true">
+            <div v-for="n in 5" :key="n" class="flex items-center gap-4 py-3">
+                <div class="rounded-full size-8 bg-base-content/10"></div>
+                <div class="h-3 rounded bg-base-content/10" :class="n % 2 ? 'w-1/3' : 'w-1/4'"></div>
+                <div class="hidden md:block h-3 w-1/5 ml-auto mr-12 rounded bg-base-content/5"></div>
             </div>
         </div>
     </div>
@@ -102,7 +96,7 @@
                     </button>
                     <button
                         v-if="bookmarkable"
-                        class="btn2 btn-sm join-item disabled:opacity-40 disabled:cursor-not-allowed"
+                        class="btn2 btn-sm btn-square join-item disabled:opacity-40 disabled:cursor-not-allowed"
                         :disabled="!filtersConfirmed"
                         :aria-label="i18n.bookmark"
                         :title="i18n.bookmark"
@@ -114,7 +108,7 @@
                         ></i>
                     </button>
                     <button
-                        class="btn2 btn-sm join-item"
+                        class="btn2 btn-sm btn-square join-item"
                         :aria-label="i18n.clearFilters"
                         :title="i18n.clearFilters"
                         @click="clearFiltersFromCollapsed"
@@ -156,7 +150,7 @@
                 >
                     <button
                         @click="nestingComposable.selectMode(true)"
-                        class="flex items-center justify-center rounded-lg px-2 py-2 text-sm transition-all"
+                        class="flex items-center justify-center rounded-lg size-8 text-sm transition-colors duration-150"
                         :class="
                             nestingComposable.nested.value
                                 ? 'bg-base-100 text-base-content shadow-xs'
@@ -171,7 +165,7 @@
                     </button>
                     <button
                         @click="nestingComposable.selectMode(false)"
-                        class="flex items-center justify-center rounded-lg px-2 py-2 text-sm transition-all"
+                        class="flex items-center justify-center rounded-lg size-8 text-sm transition-colors duration-150"
                         :class="
                             !nestingComposable.nested.value
                                 ? 'bg-base-100 text-base-content shadow-xs'
@@ -196,7 +190,7 @@
                 >
                     <button
                         @click="layoutComposable.selectLayout(true)"
-                        class="flex items-center justify-center rounded-lg px-2 py-2 text-sm transition-all"
+                        class="flex items-center justify-center rounded-lg size-8 text-sm transition-colors duration-150"
                         :class="
                             layoutComposable.isGrid()
                                 ? 'bg-base-100 text-base-content shadow-xs'
@@ -208,7 +202,7 @@
                     </button>
                     <button
                         @click="layoutComposable.selectLayout(false)"
-                        class="flex items-center justify-center rounded-lg px-2 py-2 text-sm transition-all"
+                        class="flex items-center justify-center rounded-lg size-8 text-sm transition-colors duration-150"
                         :class="
                             !layoutComposable.isGrid()
                                 ? 'bg-base-100 text-base-content shadow-xs'
@@ -265,9 +259,9 @@
                         <button
                             ref="templateBtn"
                             type="button"
-                            class="btn2 btn-primary btn-sm join-item"
+                            class="btn2 btn-primary btn-sm btn-square join-item"
                             aria-expanded="false"
-                            aria-label="Create from template"
+                            :aria-label="i18n.fromTemplate"
                             aria-haspopup="menu"
                         >
                             <i
@@ -426,6 +420,18 @@
                     <span>{{ i18n.retry || 'Retry' }}</span>
                 </button>
             </div>
+            <div v-else-if="criteriaActive && !entityApi.entities.value.length && filtersConfirmed"
+                 class="flex flex-col items-center gap-2 w-full bg-base-100 rounded-xl px-4 py-10 text-center">
+                <p class="font-medium">{{ filters ? i18n.filteredEmpty : i18n.noResults }}</p>
+                <p class="text-sm text-neutral-content">{{ i18n.filterHint }}</p>
+                <button v-if="filtersEnabled && filters" type="button"
+                        class="btn2 btn-sm btn-outline mt-2" @click="clearFiltersFromCollapsed">
+                    {{ i18n.clearFilters }}
+                </button>
+                <a v-else-if="filterUrls.clear" :href="filterUrls.clear" class="btn2 btn-sm btn-outline mt-2">
+                    {{ i18n.clearFilters }}
+                </a>
+            </div>
             <EntityGrid
                 v-else-if="layoutComposable.isGrid()"
                 :entities="entityApi.entities.value"
@@ -451,6 +457,7 @@
                 :features="features"
                 :ads="entityApi.ads.value"
                 :is-ordering="orderingComposable.isOrdering"
+                :is-ordering-ascending="orderingComposable.isOrderingAscending"
                 :order-by-icon="orderingComposable.orderByIcon"
                 :on-toggle-child="bulkActions.toggleChildId"
                 @order-by="handleOrderBy"
@@ -521,7 +528,7 @@
             </div>
         </div>
         <p
-            v-else-if="layoutComposable.isGrid() && entityApi.entities.value.length === 0 && !entityApi.apiError.value"
+            v-else-if="layoutComposable.isGrid() && !criteriaActive && entityApi.entities.value.length === 0 && !entityApi.apiError.value"
             class="help-text italic"
             v-html="i18n.noResults"
         ></p>
@@ -648,7 +655,7 @@
                         <div
                             v-for="col in toggleableColumns"
                             :key="col.key"
-                            class="px-2 py-1.5 hover:bg-base-200 rounded-lg flex items-center justify-between gap-2 text-xs cursor-pointer text-base-content"
+                            class="px-2 py-1.5 hover:bg-base-200 rounded-lg flex items-center justify-between gap-2 text-sm cursor-pointer text-base-content"
                             :class="
                                 columnsComposable.isColumnVisible(col.key)
                                     ? 'text-primary'
@@ -668,7 +675,7 @@
                     </div>
                     <button
                         @click="columnsComposable.resetToDefaults()"
-                        class="mt-1.5 px-2 py-1.5 hover:bg-base-200 rounded-lg flex items-center gap-2 text-xs text-base-content w-full"
+                        class="mt-1.5 px-2 py-1.5 hover:bg-base-200 rounded-lg flex items-center gap-2 text-sm text-base-content w-full"
                     >
                         <i
                             class="fa-regular fa-rotate-left"
@@ -679,13 +686,13 @@
                 </div>
             </div>
 
-            <!-- Template/archetype menu (unchanged) -->
+            <!-- Template/archetype menu -->
             <div ref="templateMenu" class="flex flex-col gap-1">
                 <a
                     v-for="template in templates"
                     :href="template.url"
                     :key="template.id"
-                    class="px-2 py-2 hover:bg-base-200 rounded-xl flex items-center gap-1.5 text-xs transition-all duration-150 text-base-content"
+                    class="px-3 py-2 hover:bg-base-200 focus-visible:bg-base-200 rounded-lg flex items-center gap-2 text-sm transition-colors duration-150 text-base-content"
                 >
                     <i
                         class="fa-regular fa-star text-neutral-content w-5"
@@ -696,7 +703,7 @@
                 <hr class="m-0" v-if="templates.length > 0" />
                 <a
                     href="https://docs.kanka.io/en/latest/guides/archetypes.html"
-                    class="px-2 py-2 hover:bg-base-200 rounded-xl flex items-center gap-1.5 transition-all duration-150 text-base-content text-xs"
+                    class="px-3 py-2 hover:bg-base-200 focus-visible:bg-base-200 rounded-lg flex items-center gap-2 text-sm transition-colors duration-150 text-base-content"
                 >
                     <i
                         class="fa-regular fa-external-link text-neutral-content w-5"
@@ -706,7 +713,7 @@
                 </a>
             </div>
 
-            <!-- Bulk actions menu (unchanged) -->
+            <!-- Bulk actions menu -->
             <div
                 ref="actionsMenu"
                 v-if="permissions"
@@ -717,7 +724,7 @@
                     @click="
                         bulkActions.bulkDialog(urls.permissions, actionsBtn)
                     "
-                    class="flex items-center gap-2 px-2 py-2 md:py-1 cursor-pointer text-nowrap hover:text-primary"
+                    class="flex items-center gap-2 px-3 py-2 text-sm transition-colors duration-150 cursor-pointer text-nowrap hover:text-primary"
                 >
                     <i class="fa-regular fa-lock" aria-hidden="true"></i>
                     <span v-html="i18n.bulkPermissions"></span>
@@ -725,7 +732,7 @@
                 <button
                     v-if="permissions?.admin"
                     @click="bulkActions.bulkDialog(urls.transform, actionsBtn)"
-                    class="flex items-center gap-2 px-2 py-2 md:py-1 cursor-pointer text-nowrap hover:text-primary"
+                    class="flex items-center gap-2 px-3 py-2 text-sm transition-colors duration-150 cursor-pointer text-nowrap hover:text-primary"
                 >
                     <i
                         class="fa-regular fa-exchange-alt"
@@ -735,7 +742,7 @@
                 </button>
                 <button
                     @click="bulkActions.bulkDialog(urls.copy, actionsBtn)"
-                    class="flex items-center gap-2 px-2 py-2 md:py-1 cursor-pointer text-nowrap hover:text-primary"
+                    class="flex items-center gap-2 px-3 py-2 text-sm transition-colors duration-150 cursor-pointer text-nowrap hover:text-primary"
                 >
                     <i class="fa-regular fa-clone" aria-hidden="true"></i>
                     <span v-html="i18n.bulkCopy"></span>
@@ -743,7 +750,7 @@
                 <button
                     v-if="permissions?.admin"
                     @click="bulkActions.bulkDialog(urls.template, actionsBtn)"
-                    class="flex items-center gap-2 px-2 py-2 md:py-1 cursor-pointer text-nowrap hover:text-primary"
+                    class="flex items-center gap-2 px-3 py-2 text-sm transition-colors duration-150 cursor-pointer text-nowrap hover:text-primary"
                 >
                     <i class="fa-regular fa-table" aria-hidden="true"></i>
                     <span v-html="i18n.bulkTemplate"></span>
@@ -751,7 +758,7 @@
                 <button
                     v-if="permissions?.admin"
                     @click="bulkActions.bulkPrint(printForm, actionsBtn)"
-                    class="flex items-center gap-2 px-2 py-2 md:py-1 cursor-pointer text-nowrap hover:text-primary"
+                    class="flex items-center gap-2 px-3 py-2 text-sm transition-colors duration-150 cursor-pointer text-nowrap hover:text-primary"
                 >
                     <i class="fa-regular fa-print" aria-hidden="true"></i>
                     <span v-html="i18n.bulkPrint"></span>
@@ -759,7 +766,7 @@
                 <button
                     v-if="permissions?.delete"
                     @click="bulkActions.bulkDialog(urls.delete, actionsBtn)"
-                    class="flex items-center gap-2 px-2 py-2 md:py-1 cursor-pointer text-error-content hover:bg-error rounded"
+                    class="flex items-center gap-2 px-3 py-2 text-sm transition-colors duration-150 cursor-pointer text-error-content hover:bg-error focus-visible:bg-error rounded-lg"
                 >
                     <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
                     <span v-html="i18n.bulkDelete"></span>
@@ -812,6 +819,7 @@ const props = defineProps<{
     api: string;
     module: string;
     mode: string;
+    loadingLabel: string;
     filterConfig: Record<string, any> | null;
 }>();
 

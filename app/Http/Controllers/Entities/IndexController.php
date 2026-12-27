@@ -292,6 +292,8 @@ class IndexController extends Controller
             'filters' => __('datagrids.actions.filters'),
             'bookmark' => __('filters.actions.bookmark'),
             'noResults' => __('search.no_results'),
+            'filteredEmpty' => __('datagrids.filters.empty'),
+            'filterHint' => __('campaigns/recovery.no_results'),
             'templates' => __('entries/archetypes.helpers.how'),
             'actions' => __('crud.actions.actions'),
             'display' => __('datagrids.display.title'),

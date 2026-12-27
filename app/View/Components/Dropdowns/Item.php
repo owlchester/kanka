@@ -4,7 +4,6 @@ namespace App\View\Components\Dropdowns;
 
 use Closure;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Str;
 use Illuminate\View\Component;
 
 class Item extends Component
@@ -26,14 +25,6 @@ class Item extends Component
         public bool $active = false,
     ) {
         $this->dataProperties = $data;
-
-        if ($this->shortcut !== null) {
-            $userAgent = request()->header('User-Agent', '');
-            if (Str::contains($userAgent, 'Macintosh') || Str::contains($userAgent, 'Mac OS')) {
-                $this->shortcut = str_ireplace('ctrl', '⌘', $this->shortcut);
-            }
-        }
-        $this->shortcut = Str::replace('Shift', '<i class="fa-regular fa-up" aria-hidden="true"></i>', $this->shortcut);
     }
 
     /**

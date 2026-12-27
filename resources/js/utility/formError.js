@@ -7,6 +7,8 @@ window.formErrorHandler = function(err, form) {
     });
     form.querySelectorAll('[data-form-error]').forEach(error => error.remove());
 
+    form.querySelector('#entity-form-generic-error')?.classList.add('hidden');
+
     // Re-enable the submit button
     const submitBtn = form.querySelector('.btn-primary');
     if (submitBtn) {
@@ -17,7 +19,7 @@ window.formErrorHandler = function(err, form) {
     // If we have a 503 error status, let's assume it's from cloudflare and help the user
     // properly save their data.
     if (err.status === 503) {
-        window.showToast(err.data.message, 'error');
+        window.showToast(err.data?.message, 'error');
         return;
     }
 
@@ -28,41 +30,36 @@ window.formErrorHandler = function(err, form) {
     }
 
     // No errors? Probably a backend error
-    if (!err.data.errors) {
-        window.showToast('Backend error', 'error');
+    if (!err.data?.errors) {
+        window.showToast(err.data?.message, 'error');
         return;
     }
-    // Loop through the errors to add the class and error message
     const errors = err.data.errors;
-    let logs = [];
-
-    const errorKeys = Object.keys(errors);
-    let foundAllErrors = true;
-    errorKeys.forEach(function (i) {
-        const errorSelector = errorField(form, i);
-        if (errorSelector) {
-            errorSelector.classList.add('input-error');
-            const errorElement = document.createElement('div');
-            errorElement.classList.add('text-error-content');
-            errorElement.setAttribute('data-form-error', '');
-            errorElement.textContent = errors[i][0];
-            errorSelector.parentNode.append(errorElement);
-        } else {
-            foundAllErrors = false;
-            logs.push(errors[i][0]);
+    const unmatched = [];
+    for (const [name, messages] of Object.entries(errors)) {
+        const field = errorField(form, name);
+        if (!field || field.type === 'hidden') {
+            unmatched.push(messages[0]);
+            continue;
         }
+        field.classList.add('input-error');
+        const error = document.createElement('div');
+        error.classList.add('text-error-content', 'text-sm');
+        error.setAttribute('data-form-error', '');
+        error.setAttribute('role', 'alert');
+        error.textContent = messages[0];
+        field.parentNode.append(error);
+    }
 
-        window.showToast(errors[i][0], 'error');
-    });
-
-    // If not all error fields could be found, show a generic error message on top of the form.
-    const genericError = form.querySelector('#entity-form-generic-error .error-logs');
-    if (!foundAllErrors && genericError) {
-        genericError.innerHTML = '';
-        logs.forEach(function (i) {
-            genericError.append(i);
-        });
-        form.querySelector('#entity-form-generic-error')?.classList.remove('hidden');
+    if (unmatched.length) {
+        const generic = form.querySelector('#entity-form-generic-error');
+        if (generic) {
+            generic.querySelector('.error-logs').textContent = unmatched.join(' ');
+            generic.classList.remove('hidden');
+            generic.scrollIntoView({ block: 'center' });
+        } else {
+            window.showToast(unmatched.join(' '), 'error');
+        }
     }
 
     jumpToError(form, errors);
@@ -73,8 +70,9 @@ const errorField = (form, name) => form.querySelector('[name="' + name + '"]')
 
 const jumpToError = (form, errors) => {
     // Find the first error and if it has an associated field
-    const firstErrorName = Object.keys(errors)[0];
-    const firstErrorField = errorField(form, firstErrorName);
+    const firstErrorField = Object.keys(errors)
+        .map(name => errorField(form, name))
+        .find(field => field && field.type !== 'hidden');
     // It's a generic error unrelated to a field? End it here
     if (!firstErrorField) {
         return;
@@ -91,6 +89,11 @@ const jumpToError = (form, errors) => {
         tab.classList.add('active');
     }
 
+    const inspector = firstErrorField.closest('.entry-workspace-inspector');
+    if (inspector) {
+        inspector.dispatchEvent(new Event('reveal-validation-error'));
+    }
+
     let details = firstErrorField.closest('details');
     while (details) {
         details.open = true;
@@ -101,6 +104,7 @@ const jumpToError = (form, errors) => {
 };
 
 const focusOnField = (field) => {
-    field.focus();
-    field.scrollIntoView({ behavior: 'smooth' });
+    const control = field.tomselect?.control_input ?? field;
+    control.focus({ preventScroll: true });
+    control.scrollIntoView({ block: 'center', behavior: 'smooth' });
 };

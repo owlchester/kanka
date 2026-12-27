@@ -117,10 +117,6 @@
             display: block;
         }
 
-        &.table-striped tbody > tr.entity-list-row {
-            background-color: transparent;
-        }
-
         .entity-list-row {
             display: flex;
             align-items: center;
@@ -201,10 +197,6 @@
                 height: 1.25rem;
             }
         }
-
-        &.table-striped tbody > tr.entity-list-row-selected {
-            background: hsl(var(--p) / .08);
-        }
     }
     .content-header {
         padding-top: 5px;
@@ -228,12 +220,15 @@
         font-size: 16px;
     }
 
-    select,
-    .dialog header button[aria-label="Close dialog"] {
+    select {
         min-height: 2.75rem;
     }
 
     .btn2.btn-sm {
         min-height: 2.75rem;
+    }
+
+    .btn2.btn-sm:is(.btn-square, .btn-circle) {
+        width: 2.75rem;
     }
 }
