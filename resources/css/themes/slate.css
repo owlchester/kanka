@@ -6,6 +6,7 @@
     :root {
         /* Background colour behind the UI elements */
         --content-wrapper-background: hsl(var(--b2)/1);
+        --boosted: 338 78% 60%;
 
         /* Make the legacy editor work with dark mode */
         --tinymce-filter: invert(90%) !important;
@@ -41,22 +42,20 @@
         --inc: 208 82% 88%;
 
         /* Warning messages */
-        --wa: 38 78% 64%;
-        --wac: 36 40% 14%;
+        --wa: 36 48% 22%;
+        --wac: 40 90% 80%;
 
         /* Error messages */
         --er: 352 44% 25%;
         --erc: 352 88% 82%;
 
         /* Success messages */
-        --su: 158 48% 52%;
-        --suc: 162 38% 13%;
+        --su: 158 40% 20%;
+        --suc: 158 68% 80%;
 
         /* Sidebar */
         --si: var(--b1);
         --sif: var(--n);
         --sic: var(--bc);
-
-        --link-text: hsl(var(--p)/1);
     }
 }
