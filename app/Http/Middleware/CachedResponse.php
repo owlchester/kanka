@@ -19,7 +19,7 @@ class CachedResponse
         $response = $next($request);
 
         $cacheControl = strtolower((string) $response->headers->get('Cache-Control', ''));
-        $isPrivateOrNoStore = str_contains($cacheControl, 'no-store') || str_contains($cacheControl, 'private');
+        $isNoStore = str_contains($cacheControl, 'no-store');
 
         if (
             $request->isMethod('GET')
@@ -27,7 +27,7 @@ class CachedResponse
             && auth()->guest()
             && ! $request->cookies->has('kanka_locale')
             && ! $request->has('lang')
-            && ! $isPrivateOrNoStore
+            && ! $isNoStore
             && ! (Domain::isCustom() && Domain::customCampaign()?->isPrivate())
             && $response->getStatusCode() === 200
             && $response->headers->getCookies() === []

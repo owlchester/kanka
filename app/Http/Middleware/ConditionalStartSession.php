@@ -16,6 +16,8 @@ class ConditionalStartSession extends StartSession
 
     protected ?Session $activeSession = null;
 
+    protected ?Request $activeRequest = null;
+
     public function getSession(Request $request)
     {
         return tap($this->manager->driver(), function ($session) use ($request) {
@@ -33,18 +35,24 @@ class ConditionalStartSession extends StartSession
     protected function handleStatefulRequest(Request $request, $session, Closure $next)
     {
         $this->activeSession = $session;
+        $this->activeRequest = $request;
 
         try {
             return parent::handleStatefulRequest($request, $session, $next);
         } finally {
             $this->activeSession = null;
+            $this->activeRequest = null;
         }
     }
 
     protected function getSessionLifetimeInSeconds()
     {
-        if ($this->isRememberedCustomDomainSession($this->activeSession)) {
-            return $this->customDomainRememberLifetimeMinutes() * 60;
+        if (Domain::isCustom()) {
+            if ($this->isRememberedCustomDomainSession($this->activeSession)) {
+                return $this->customDomainRememberLifetimeMinutes() * 60;
+            }
+
+            return $this->baseSessionLifetimeMinutes() * 60;
         }
 
         return parent::getSessionLifetimeInSeconds();
@@ -53,11 +61,12 @@ class ConditionalStartSession extends StartSession
     protected function saveSession($request)
     {
         $session = $this->activeSession;
+        $isCustomDomain = Domain::isCustom();
         $isRememberedCustomDomain = $this->isRememberedCustomDomainSession($session);
 
         parent::saveSession($request);
 
-        if (! $isRememberedCustomDomain || $request->isPrecognitive() || ! $session instanceof Store) {
+        if (! $isCustomDomain || $request->isPrecognitive() || ! $session instanceof Store) {
             return;
         }
 
@@ -66,12 +75,16 @@ class ConditionalStartSession extends StartSession
             return;
         }
 
+        $ttlMinutes = $isRememberedCustomDomain
+            ? $this->customDomainRememberLifetimeMinutes()
+            : $this->baseSessionLifetimeMinutes();
+
         $payload = $handler->read($session->getId());
         if ($payload !== '') {
             $handler->getCache()->put(
                 $session->getId(),
                 $payload,
-                $this->customDomainRememberLifetimeMinutes() * 60,
+                $ttlMinutes * 60,
             );
         }
     }
@@ -83,10 +96,19 @@ class ConditionalStartSession extends StartSession
             && $session->get(EnforceCustomDomain::SESSION_REMEMBER_KEY) === true;
     }
 
+    protected function baseSessionLifetimeMinutes(): int
+    {
+        if ($this->activeRequest !== null && $this->activeRequest->attributes->has(ResolveCustomDomain::BASE_SESSION_LIFETIME_ATTRIBUTE)) {
+            return (int) $this->activeRequest->attributes->get(ResolveCustomDomain::BASE_SESSION_LIFETIME_ATTRIBUTE);
+        }
+
+        return (int) ($this->manager->getSessionConfig()['lifetime'] ?? 120);
+    }
+
     protected function customDomainRememberLifetimeMinutes(): int
     {
         return max(
-            (int) ($this->manager->getSessionConfig()['lifetime'] ?? 120),
+            $this->baseSessionLifetimeMinutes(),
             (int) config('domains.custom.remember_lifetime', 60 * 24 * 30),
         );
     }

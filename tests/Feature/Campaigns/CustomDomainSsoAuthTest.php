@@ -10,6 +10,10 @@ use App\Models\CampaignDomain;
 use App\Models\Entity;
 use App\Models\EntityType;
 use App\Models\User;
+use App\Models\UserDevice;
+use App\Services\Auth\DeviceService;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\URL;
 
@@ -396,6 +400,19 @@ it('supports full read/write, filters, and navigation without poisoning UserCach
     $cachedOther = collect(UserCache::user($user)->campaigns())->firstWhere('id', $otherCampaign->id);
     expect($cachedOther['route'] ?? null)->toBe('https://app.kanka.io/w/' . $otherCampaign->slug);
 
+    // Authenticated member can POST editor-layout prompt and tutorial dismissal on the custom domain.
+    $this->actingAs($user)
+        ->withSession($sessionBinding)
+        ->postJson('http://write.test/settings/appearance/entry-form-layout')
+        ->assertSuccessful();
+
+    expect($user->fresh()->entry_form_layout)->toBe('modern');
+
+    $this->actingAs($user)
+        ->withSession($sessionBinding)
+        ->postJson('http://write.test/settings/tutorials/v4_entry_form_layout/dismiss')
+        ->assertSuccessful();
+
     // Non-campaign routes remain 404 even when authenticated on the custom domain.
     $this->actingAs($user)->withSession($sessionBinding)->get('http://write.test/settings/profile')->assertNotFound();
     $this->actingAs($user)->withSession($sessionBinding)->get('http://write.test/register')->assertNotFound();
@@ -472,4 +489,178 @@ it('serves private campaigns behind a login gate for guests/non-members and gran
         ])
         ->get('http://private.test/w/' . $campaign->slug . '/entities/' . $entity->id)
         ->assertSuccessful();
+});
+
+it('records the rotated session id on UserDevice so revoking the device ends the live custom-domain session', function (): void {
+    $sessionDir = storage_path('framework/testing/cd-sessions-' . uniqid());
+    File::ensureDirectoryExists($sessionDir);
+
+    config([
+        'session.driver' => 'file',
+        'session.files' => $sessionDir,
+        'trusted_device.cookie_domain' => '.kanka.io',
+    ]);
+    app('session')->forgetDrivers();
+
+    try {
+        $this->asUser()->withCampaign([
+            'name' => 'Revocable World',
+            'slug' => 'revocable-world',
+            'boost_count' => 4,
+            'visibility_id' => CampaignVisibility::private,
+        ]);
+        auth()->shouldUse('web');
+
+        $user = User::first();
+        $campaign = Campaign::first();
+        CampaignDomain::factory()->active()->create([
+            'campaign_id' => $campaign->id,
+            'user_id' => $user->id,
+            'domain' => 'revoke.test',
+        ]);
+
+        // Step 1: start SSO login so a real file session exists with sso_state.
+        $loginResponse = $this->get('http://revoke.test/login');
+        $loginResponse->assertRedirect();
+        parse_str((string) parse_url((string) $loginResponse->headers->get('Location'), PHP_URL_QUERY), $query);
+        $state = (string) ($query['state'] ?? '');
+
+        $initialCookie = collect($loginResponse->headers->getCookies())
+            ->first(fn ($c) => $c->getName() === ResolveCustomDomain::COOKIE_NAME);
+        expect($initialCookie)->not->toBeNull();
+
+        Http::fake([
+            'http://auth.kanka.test:8093/api/sso/exchange' => Http::response([
+                'user_id' => $user->id,
+                'two_factor_verified' => true,
+                'is_new_user' => false,
+                'remember' => true,
+                'authenticated_at' => now()->timestamp,
+            ], 200),
+        ]);
+
+        // Step 2: complete SSO callback; session ID is rotated and synced to UserDevice.
+        $callbackResponse = $this->withUnencryptedCookie($initialCookie->getName(), (string) $initialCookie->getValue())
+            ->get('http://revoke.test/auth/callback?code=ok&state=' . $state);
+        $callbackResponse->assertRedirect('http://revoke.test');
+
+        $liveCookie = collect($callbackResponse->headers->getCookies())
+            ->first(fn ($c) => $c->getName() === ResolveCustomDomain::COOKIE_NAME);
+        $trustedDeviceCookie = collect($callbackResponse->headers->getCookies())
+            ->first(fn ($c) => $c->getName() === DeviceService::COOKIE_NAME);
+
+        expect($liveCookie)->not->toBeNull()
+            ->and($trustedDeviceCookie)->toBeNull();
+
+        $device = UserDevice::query()->where('user_id', $user->id)->latest('id')->first();
+        expect($device)->not->toBeNull()
+            ->and(File::exists($sessionDir . '/' . $device->session_id))->toBeTrue();
+
+        // Step 3: verify the live cookie accesses the private campaign.
+        app('auth')->forgetGuards();
+        $this->withUnencryptedCookie($liveCookie->getName(), (string) $liveCookie->getValue())
+            ->get('http://revoke.test/')
+            ->assertSuccessful()
+            ->assertSee('Revocable World', false);
+
+        // Step 4: revoking the device from main app destroys the live custom-domain session immediately.
+        app(DeviceService::class)->revoke($device);
+        expect(File::exists($sessionDir . '/' . $device->session_id))->toBeFalse();
+
+        app('auth')->forgetGuards();
+        $this->withUnencryptedCookie($liveCookie->getName(), (string) $liveCookie->getValue())
+            ->get('http://revoke.test/')
+            ->assertSuccessful()
+            ->assertViewIs('errors.private-campaign')
+            ->assertDontSee('Revocable World', false);
+    } finally {
+        File::deleteDirectory($sessionDir);
+    }
+});
+
+it('keeps remembered file sessions alive past standard lifetime and expires non-remembered ones', function (): void {
+    $sessionDir = storage_path('framework/testing/cd-file-ttl-' . uniqid());
+    File::ensureDirectoryExists($sessionDir);
+
+    config([
+        'session.driver' => 'file',
+        'session.files' => $sessionDir,
+        'session.lifetime' => 120,
+        'domains.custom.remember_lifetime' => 60 * 24 * 30,
+    ]);
+    app('session')->forgetDrivers();
+
+    try {
+        $this->asUser()->withCampaign([
+            'name' => 'Persistent World',
+            'slug' => 'persistent-world',
+            'boost_count' => 4,
+            'visibility_id' => CampaignVisibility::private,
+        ]);
+        auth()->shouldUse('web');
+
+        $user = User::first();
+        $campaign = Campaign::first();
+        CampaignDomain::factory()->active()->create([
+            'campaign_id' => $campaign->id,
+            'user_id' => $user->id,
+            'domain' => 'persist.test',
+        ]);
+
+        Http::fake([
+            'http://auth.kanka.test:8093/api/sso/exchange' => Http::sequence()
+                ->push([
+                    'user_id' => $user->id,
+                    'two_factor_verified' => true,
+                    'is_new_user' => false,
+                    'remember' => true,
+                    'authenticated_at' => now()->timestamp,
+                ], 200)
+                ->push([
+                    'user_id' => $user->id,
+                    'two_factor_verified' => true,
+                    'is_new_user' => false,
+                    'remember' => false,
+                    'authenticated_at' => now()->timestamp,
+                ], 200),
+        ]);
+
+        // Helper closure to perform a full file-backed SSO login and return the live session cookie.
+        $loginViaSso = function () {
+            app('auth')->forgetGuards();
+            $loginResp = $this->get('http://persist.test/login');
+            parse_str((string) parse_url((string) $loginResp->headers->get('Location'), PHP_URL_QUERY), $q);
+            $initCookie = collect($loginResp->headers->getCookies())
+                ->first(fn ($c) => $c->getName() === ResolveCustomDomain::COOKIE_NAME);
+
+            $cbResp = $this->withUnencryptedCookie($initCookie->getName(), (string) $initCookie->getValue())
+                ->get('http://persist.test/auth/callback?code=c&state=' . $q['state']);
+            $cbResp->assertRedirect('http://persist.test');
+
+            return collect($cbResp->headers->getCookies())
+                ->first(fn ($c) => $c->getName() === ResolveCustomDomain::COOKIE_NAME);
+        };
+
+        $rememberedCookie = $loginViaSso();
+        $ephemeralCookie = $loginViaSso();
+
+        // Travel 3 hours forward (> 120 min standard lifetime, < 30 day remember lifetime).
+        Carbon::setTestNow(now()->addHours(3));
+
+        app('auth')->forgetGuards();
+        $this->withUnencryptedCookie($rememberedCookie->getName(), (string) $rememberedCookie->getValue())
+            ->get('http://persist.test/')
+            ->assertSuccessful()
+            ->assertSee('Persistent World', false);
+
+        app('auth')->forgetGuards();
+        $this->withUnencryptedCookie($ephemeralCookie->getName(), (string) $ephemeralCookie->getValue())
+            ->get('http://persist.test/')
+            ->assertSuccessful()
+            ->assertViewIs('errors.private-campaign')
+            ->assertDontSee('Persistent World', false);
+    } finally {
+        Carbon::setTestNow();
+        File::deleteDirectory($sessionDir);
+    }
 });

@@ -18,6 +18,8 @@ class EnforceCustomDomain
 
     public const SESSION_REMEMBER_KEY = '_custom_domain_remember';
 
+    public const SESSION_EXPIRES_AT_KEY = '_custom_domain_expires_at';
+
     public function __construct(protected SsoClientService $ssoClient) {}
 
     /**
@@ -58,12 +60,32 @@ class EnforceCustomDomain
 
             if (($boundHost !== null && ! $bindingMatches) || (Auth::guard('web')->check() && ! $bindingMatches)) {
                 $this->invalidateUnboundSession($request);
-            } elseif (
-                Auth::guard('web')->check()
-                && Identity::isImpersonating()
-                && (int) Identity::getCampaignId() !== Domain::customCampaign()?->id
-            ) {
-                Identity::back();
+            } elseif ($request->hasSession() && Auth::guard('web')->check()) {
+                $expiresAt = $request->session()->get(self::SESSION_EXPIRES_AT_KEY);
+                if (is_numeric($expiresAt) && (int) $expiresAt <= now()->getTimestamp()) {
+                    $this->invalidateUnboundSession($request);
+                } else {
+                    $baseLifetime = (int) $request->attributes->get(
+                        ResolveCustomDomain::BASE_SESSION_LIFETIME_ATTRIBUTE,
+                        config('session.lifetime', 120),
+                    );
+                    $rememberLifetime = max(
+                        $baseLifetime,
+                        (int) config('domains.custom.remember_lifetime', 60 * 24 * 30),
+                    );
+                    $isRemembered = $request->session()->get(self::SESSION_REMEMBER_KEY) === true;
+                    $request->session()->put(
+                        self::SESSION_EXPIRES_AT_KEY,
+                        now()->addMinutes($isRemembered ? $rememberLifetime : $baseLifetime)->getTimestamp(),
+                    );
+
+                    if (
+                        Identity::isImpersonating()
+                        && (int) Identity::getCampaignId() !== Domain::customCampaign()?->id
+                    ) {
+                        Identity::back();
+                    }
+                }
             }
         }
 
