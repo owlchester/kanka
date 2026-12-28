@@ -25,7 +25,7 @@
         title="{{ __('campaigns/roles.overview.title') }}"
         icon="{{ $unlimited ? 'fa-solid fa-infinity text-success-content' : 'fa-solid fa-warning text-error-content' }}"
         subtitle="{{  __('campaigns/roles.overview.' . ($unlimited ? 'unlimited' : 'limited'), ['total' => $campaign->roleLimit(), 'amount' => $roles->total()]) }}"
-        background="{{ $unlimited ? 'bg-green-200' : 'bg-error' }}"
+        background="{{ $unlimited ? 'bg-success' : 'bg-error' }}"
         :campaign="$campaign"
         premium
     ></x-infoBox>

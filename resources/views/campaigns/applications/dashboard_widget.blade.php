@@ -22,7 +22,7 @@
     <x-box class="flex flex-col gap-6 mt-4">
         @if ($hasJoinWidget)
             <div class="flex items-center gap-4">
-                <div class="rounded bg-green-200 w-12 h-12 flex items-center justify-center flex-none">
+                <div class="rounded bg-success w-12 h-12 flex items-center justify-center flex-none">
                     <x-icon class="fa-solid fa-check text-success-content" />
                 </div>
                 <div class="flex flex-col gap-1">

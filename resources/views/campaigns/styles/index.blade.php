@@ -62,7 +62,7 @@ use App\Facades\Datagrid ?>
                 :title="__('campaigns/styles.theme.override')"
                 :icon="$hasThemeOrFont ? 'fa-solid fa-check text-success-content' : 'fa-solid fa-user text-neutral-content'"
                 :subtitle="$themeSubtitle"
-                background="{{ $hasThemeOrFont ? 'bg-green-200' : 'bg-neutral' }}"
+                background="{{ $hasThemeOrFont ? 'bg-success' : 'bg-neutral' }}"
                 :campaign="$campaign"
                 :url="$campaign->boosted() ? route('campaign-theme', $campaign) : null"
                 :urlTooltip="__('campaigns/styles.theme.title')"
@@ -74,7 +74,7 @@ use App\Facades\Datagrid ?>
                     :title="__('campaigns/styles.overview.title')"
                     :icon="$limitReached ? 'fa-solid fa-warning text-error-content' : 'fa-solid fa-palette text-success-content'"
                     :subtitle="__('campaigns/styles.overview.limited', ['amount' => $styles->total(), 'total' => $styleLimit])"
-                    :background="$limitReached ? 'bg-error' : 'bg-green-200'"
+                    :background="$limitReached ? 'bg-error' : 'bg-success'"
                     :campaign="$campaign"
                 ></x-infoBox>
             @endif

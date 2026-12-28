@@ -52,6 +52,11 @@ const fontSizePresets = {
 };
 
 const applyFontSizePreset = (preset) => {
+    delete theme['font-body-size'];
+    delete theme['font-content-size'];
+    document.documentElement.style.removeProperty('--font-body-size');
+    document.documentElement.style.removeProperty('--font-content-size');
+
     if (!fontSizePresets[preset]) {
         delete theme['font-root-size'];
         document.documentElement.style.removeProperty('--font-root-size');
@@ -133,6 +138,9 @@ const loadPreviousConfig = () => {
     }
     let json = JSON.parse(val);
     Object.entries(json).forEach(([variable, value]) => {
+        if (variable === 'font-body-size' || variable === 'font-content-size') {
+            return;
+        }
         theme[variable] = value;
     });
 };

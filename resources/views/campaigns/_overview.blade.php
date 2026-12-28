@@ -14,7 +14,7 @@
                 }
             @endphp
         @endif
-        <div class="rounded {{ $campaign->boosted() ? 'bg-green-200' : 'bg-error' }} w-12 h-12 flex items-center justify-center text-xl flex-none">
+        <div class="rounded {{ $campaign->boosted() ? 'bg-success' : 'bg-error' }} w-12 h-12 flex items-center justify-center text-xl flex-none">
             <x-icon class="fa-regular {{ $campaign->boosted() ? 'fa-gem text-success-content' : 'fa-times text-error-content' }}" />
         </div>
         <div class="flex flex-col gap-1 grow">
@@ -59,7 +59,7 @@
         title="{{ __('crud.fields.visibility') }}"
         icon="{{ $campaign->isUnlisted() ? 'fa-regular fa-user-secret text-neutral-content' : ($campaign->isPublic() ? 'fa-regular fa-check text-success-content' : 'fa-regular fa-lock text-neutral-content') }}"
         subtitle="{{ $campaign->isUnlisted() ? __('campaigns/visibilities.titles.unlisted') : ($campaign->isPublic() ? __('campaigns/visibilities.titles.public') : __('campaigns/visibilities.titles.private')) }}"
-        background="{{ $campaign->isPublic() ? 'bg-green-200' : 'bg-neutral' }}"
+        background="{{ $campaign->isPublic() ? 'bg-success' : 'bg-neutral' }}"
         subtitleColour="{{ $campaign->isPublic() ? 'text-success-content' : 'text-neutral-content' }}"
         :campaign="$campaign"
         :url="auth()->check() && auth()->user()->can('update', $campaign) ? route('campaign-visibility', [$campaign, 'from' => 'overview']) : null"
