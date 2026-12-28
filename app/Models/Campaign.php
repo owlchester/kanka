@@ -7,6 +7,7 @@ use App\Enums\CampaignFlags;
 use App\Enums\CampaignVisibility;
 use App\Enums\Descendants;
 use App\Enums\Permission;
+use App\Enums\UiFont;
 use App\Enums\Visibility;
 use App\Facades\CampaignCache;
 use App\Facades\Mentions;
@@ -292,6 +293,11 @@ class Campaign extends Model
     public function defaultToConnectionMode(): int
     {
         return (int) Arr::get($this->ui_settings, 'connections_mode', 0);
+    }
+
+    public function uiFont(): UiFont
+    {
+        return UiFont::resolve(campaign: $this);
     }
 
     public function getHideMembersAttribute()

@@ -7,6 +7,10 @@
             <x-forms.select name="theme_id" :options="$themes" :selected="$campaign->theme_id ?? null" />
         </x-forms.field>
 
+        <x-forms.field field="font" :label="__('campaigns.fields.font')" :helper="__('campaigns.helpers.font')">
+            <x-forms.select name="font" :options="$fonts" :selected="$campaign->ui_settings['font'] ?? ''" />
+        </x-forms.field>
+
         <x-dialog.footer>
             <button class="btn2 btn-primary">{{ __('crud.actions.apply') }}</button>
         </x-dialog.footer>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Campaign;
 
+use App\Enums\UiFont;
 use App\Facades\Datagrid;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\Campaigns\Boosted;
@@ -164,16 +165,26 @@ class StyleController extends Controller
         foreach (Theme::all() as $theme) {
             $themes[$theme->id] = $theme->__toString();
         }
+        $fonts = UiFont::options();
 
-        return view('campaigns.styles.theme', compact('campaign', 'themes'));
+        return view('campaigns.styles.theme', compact('campaign', 'themes', 'fonts'));
     }
 
     public function themeSave(StoreCampaignTheme $request, Campaign $campaign)
     {
         $this->authorize('update', $campaign);
 
+        $uiSettings = $campaign->ui_settings ?? [];
+        $font = $request->input('font');
+        if (is_string($font) && $font !== '') {
+            $uiSettings['font'] = $font;
+        } else {
+            unset($uiSettings['font']);
+        }
+
         $campaign->update([
             'theme_id' => $request->get('theme_id'),
+            'ui_settings' => $uiSettings,
         ]);
 
         return redirect()

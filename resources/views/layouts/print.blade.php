@@ -9,6 +9,10 @@ $resolvedTheme = \App\Enums\UiTheme::resolve(
     override: request()->get('_theme', 'base'),
 );
 $specificTheme = $resolvedTheme->value;
+$resolvedFont = \App\Enums\UiFont::resolve(
+    campaign: $campaign ?? null,
+    override: request()->get('_font'),
+);
 ?><!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
 <head>
@@ -34,7 +38,7 @@ $specificTheme = $resolvedTheme->value;
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto&display=swap">
 </head>
 
-<body class="{{ $entity->bodyClasses() }}  @if(isset($bodyClass)){{ $bodyClass }}@endif" data-theme="{{ $specificTheme }}" data-color-scheme="{{ $resolvedTheme->colorScheme() }}">
+<body class="{{ $entity->bodyClasses() }}  @if(isset($bodyClass)){{ $bodyClass }}@endif" data-theme="{{ $specificTheme }}" data-color-scheme="{{ $resolvedTheme->colorScheme() }}" data-font="{{ $resolvedFont->value }}">
     <div id="app" class="wrapper">
 
         <div class="content-wrapper" @if(isset($contentId)) id="{{ $contentId }}" @endif>

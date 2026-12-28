@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\UiFont;
 use App\Facades\Domain;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreCampaign extends FormRequest
 {
@@ -34,6 +36,7 @@ class StoreCampaign extends FormRequest
             'entity_personality_visibility' => 'nullable',
             'css' => 'nullable|string',
             'theme_id' => 'nullable|exists:themes,id',
+            'ui_settings.font' => ['nullable', 'string', Rule::in(UiFont::nonDefaultValues())],
         ];
 
         if ((Domain::isApi()) && ! request()->isMethod('POST')) {

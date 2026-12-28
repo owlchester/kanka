@@ -8,6 +8,10 @@ $resolvedTheme = \App\Enums\UiTheme::resolve(
     override: request()->get('_theme'),
 );
 $specificTheme = $resolvedTheme->value;
+$resolvedFont = \App\Enums\UiFont::resolve(
+    campaign: $campaign ?? null,
+    override: request()->get('_font'),
+);
 ?><!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
 <head>
@@ -30,7 +34,7 @@ $specificTheme = $resolvedTheme->value;
     @includeWhen(!empty($campaign), 'layouts._theme')
 @yield('styles')
 </head>
-<body id="app" class="whiteboard-page @if (!empty($campaign) && auth()->check() && auth()->user()->can('admin', $campaign)) is-admin @endif @guest is-guest @endif" data-theme="{{ $specificTheme }}" data-color-scheme="{{ $resolvedTheme->colorScheme() }}">
+<body id="app" class="whiteboard-page @if (!empty($campaign) && auth()->check() && auth()->user()->can('admin', $campaign)) is-admin @endif @guest is-guest @endif" data-theme="{{ $specificTheme }}" data-color-scheme="{{ $resolvedTheme->colorScheme() }}" data-font="{{ $resolvedFont->value }}">
 
     @yield('content')
     <x-dialog id="primary-dialog" :loading="true" />

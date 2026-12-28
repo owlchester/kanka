@@ -1,5 +1,55 @@
-body, a, h1, h2, h3, h4, h5, h6 {
-    font-family: 'Roboto Variable', 'Source Sans Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+@layer theme {
+    :root {
+        --font-ui: 'Roboto Variable', 'Source Sans Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        --font-heading: var(--font-ui);
+        --font-nav: var(--font-ui);
+        --font-body: var(--font-ui);
+        --font-heading-weight: 300;
+        --font-heading-tracking: -0.5px;
+        --font-nav-tracking: inherit;
+        --font-body-tracking: 0.5px;
+        --font-content-size: inherit;
+        --font-content-line-height: inherit;
+        --font-content-tracking: inherit;
+    }
+}
+
+body {
+    font-family: var(--font-ui);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.main-sidebar .campaign-name,
+.main-sidebar .sidebar-menu .sidebar-v2-section > a,
+.main-sidebar .sidebar-menu .sidebar-v2-section > div,
+.main-sidebar .sidebar-menu li > div.uppercase,
+.entity-sidebar .sidebar-section-title,
+.command-center-dialog .uppercase,
+.navigation-drawer .uppercase,
+.entry-workspace .entry-workspace-name input[name="name"],
+.table:is(.mobile-entity-list, [data-render="datagrid2"]) thead th {
+    font-family: var(--font-heading);
+}
+
+.main-sidebar .sidebar-menu li > a,
+[data-sidebar-action="search"],
+[data-sidebar-action="profile"],
+.breadcrumb,
+.entity-submenu,
+.nav-tabs > li > a,
+.command-center-dialog .cmd-input,
+.command-center-dialog .cmd-item-name,
+.command-center-dialog .command-mode-toggle,
+.navigation-drawer,
+.entity-grid-card,
+.table:is(.mobile-entity-list, [data-render="datagrid2"]) tbody td a.text-link {
+    font-family: var(--font-nav);
+    letter-spacing: var(--font-nav-tracking);
 }
 html {
     font-size: 16px;
@@ -9,20 +59,20 @@ body {
     font-weight: normal;
     font-size: 14px;
 
-    letter-spacing: 0.5px;
+    letter-spacing: var(--font-body-tracking);
 }
 
 @layer base {
     h1 {
-        font-weight: 300;
+        font-weight: var(--font-heading-weight);
         font-size: 2rem;
-        letter-spacing: -0.5px;
+        letter-spacing: var(--font-heading-tracking);
     }
 
     h2 {
-        font-weight: 300;
+        font-weight: var(--font-heading-weight);
         font-size: 1.8rem;
-        letter-spacing: -0.5px;
+        letter-spacing: var(--font-heading-tracking);
     }
 
     h3 {
@@ -48,6 +98,13 @@ a:hover, a:active, a:focus {
     outline: none;
     text-decoration: none;
 }
+.entity-content, .note-editing-area, .tiptap.ProseMirror {
+    font-family: var(--font-body);
+    font-size: var(--font-content-size);
+    line-height: var(--font-content-line-height);
+    letter-spacing: var(--font-content-tracking);
+}
+
 .entity-content, .note-editing-area {
     p {
         margin-bottom: 0.75rem;

@@ -2,9 +2,11 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\UiFont;
 use App\Facades\Limit;
 use App\Rules\Vanity;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateCampaign extends FormRequest
 {
@@ -39,6 +41,7 @@ class UpdateCampaign extends FormRequest
             'is_public' => 'nullable',
             'css' => 'nullable|string',
             'theme_id' => 'nullable|exists:themes,id',
+            'ui_settings.font' => ['nullable', 'string', Rule::in(UiFont::nonDefaultValues())],
             'genres' => 'array',
             'genres.*' => 'distinct|exists:genres,id',
         ];

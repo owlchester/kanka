@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\UiFont;
 use App\Traits\ApiRequest;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreCampaignTheme extends FormRequest
 {
@@ -28,6 +30,7 @@ class StoreCampaignTheme extends FormRequest
     {
         return $this->clean([
             'theme_id' => 'nullable|exists:themes,id',
+            'font' => ['nullable', 'string', Rule::in(UiFont::nonDefaultValues())],
         ]);
     }
 }

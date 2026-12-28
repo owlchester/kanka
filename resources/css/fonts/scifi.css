@@ -1,0 +1,11 @@
+@import '@fontsource-variable/exo-2';
+
+@layer theme {
+    :root {
+        --font-heading: 'Exo 2 Variable', var(--font-ui);
+        --font-nav: 'Exo 2 Variable', var(--font-ui);
+        --font-heading-weight: 500;
+        --font-heading-tracking: 0.02em;
+        --font-nav-tracking: 0.01em;
+    }
+}

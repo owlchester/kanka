@@ -1,0 +1,11 @@
+@import '@fontsource-variable/jetbrains-mono';
+
+@layer theme {
+    :root {
+        --font-heading: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        --font-nav: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        --font-heading-weight: 500;
+        --font-heading-tracking: -0.02em;
+        --font-nav-tracking: -0.01em;
+    }
+}

@@ -366,10 +366,35 @@
   resolved "https://registry.yarnpkg.com/@floating-ui/utils/-/utils-0.2.10.tgz#a2a1e3812d14525f725d011a73eceb41fef5bc1c"
   integrity sha512-aGTxbpbg8/b5JfU1HXSrbH3wXZuLPJcNEcZQFMxLs3oSzgtVu6nFPkbbGGUvBcUjKV2YyB9Wxxabo+HEH9tcRQ==
 
+"@fontsource-variable/cormorant-garamond@^6.0.1":
+  version "6.0.1"
+  resolved "https://registry.yarnpkg.com/@fontsource-variable/cormorant-garamond/-/cormorant-garamond-6.0.1.tgz#692d64dd40ff52e1729deeee8fb164db73c55cb6"
+  integrity sha512-yvuIaMSSOnKa4eK95zhgMBVs1Br3YqSKpD/zbIFDCOlp4IYH/9wmEFeYu7taj/ihi5Q4Q4CGlMmtUFQvV80VXA==
+
+"@fontsource-variable/exo-2@^6.0.1":
+  version "6.0.1"
+  resolved "https://registry.yarnpkg.com/@fontsource-variable/exo-2/-/exo-2-6.0.1.tgz#3a25ffe33f43fa5716e7f082863f99cbdd45d72a"
+  integrity sha512-NbxZ6jmtgaSBa8guBEpo/ZBDpAOORmyr2yiVz01RVpwliguVtL+Pv2WK8sIZUYzmbWxQ2MhHgRZRBGMRYJTeIw==
+
+"@fontsource-variable/jetbrains-mono@^6.0.1":
+  version "6.0.1"
+  resolved "https://registry.yarnpkg.com/@fontsource-variable/jetbrains-mono/-/jetbrains-mono-6.0.1.tgz#2388732808639cfe07f4b53878a12d69d052d10e"
+  integrity sha512-pEUszzkFWBr/FrxImOcZTdfCiTFD1iZZzgQUfz78UpTJdCBpvJvixxseHjzBzlwPRW31JtKlJ8xT7jCurnUqOg==
+
+"@fontsource-variable/lora@^6.0.1":
+  version "6.0.1"
+  resolved "https://registry.yarnpkg.com/@fontsource-variable/lora/-/lora-6.0.1.tgz#b7e50b1ef23a414cc02f4707bad3628d4b5b5e89"
+  integrity sha512-1fPtwynkNqGzY6aM5zlGQxA+akDED07+AdyQw49XWrSuk9Zt13AcLop6Y1PovZaygMz8p69xfboiveoglqFsvQ==
+
 "@fontsource-variable/roboto@^5.2.9":
   version "5.2.9"
   resolved "https://registry.yarnpkg.com/@fontsource-variable/roboto/-/roboto-5.2.9.tgz#60e54f1d617586c29b235984235595dd2cc3d08e"
   integrity sha512-uH58g1An9Z4Efiviu0YuN8lvYf22TXidCx2++ZPpEegviaPaYQUwNbQZyr5lO2ae3pM07AolUabngLrlYtuzfA==
+
+"@fontsource-variable/source-serif-4@^6.0.2":
+  version "6.0.2"
+  resolved "https://registry.yarnpkg.com/@fontsource-variable/source-serif-4/-/source-serif-4-6.0.2.tgz#f28d26afaf1003e9f3d53674365a26be9b19b406"
+  integrity sha512-5sg7AUyv+h+nOM1vFmr1v/lq0Ud/8oAImPRlL1qVR3TclKjmrzzVEszwJE5h8dxaBdupsZ21+2ZoQLvtdOvbnA==
 
 "@jridgewell/gen-mapping@^0.3.5":
   version "0.3.13"
