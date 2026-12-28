@@ -16,7 +16,7 @@ return [
     'form'          => [
         'domain_helper'     => 'Enter a subdomain or domain without https:// or paths (for example: wiki.example.com).',
         'domain_label'      => 'Domain name',
-        'read_only_notice'  => 'Custom domains are read-only for visitors. Editing and member logins remain on the main Kanka app.',
+        'read_only_notice'  => 'Members can sign in via Kanka Auth to view and edit this campaign on your custom domain. Account settings and other campaigns remain on the main Kanka app.',
         'submit'            => 'Request custom domain',
         'title'             => 'Request custom domain',
         'update_submit'     => 'Update custom domain',
@@ -30,7 +30,7 @@ return [
         'pending_activation'    => 'The :app team has activated your custom domain. You\'ll be notified as soon as it\'s live.',
         'title'                 => 'Custom domain inactive',
     ],
-    'lead'          => 'Serve your public or unlisted campaign on your own domain in read-only mode.',
+    'lead'          => 'Serve your campaign on your own domain with full member login and editing support.',
     'remove'        => [
         'description'   => 'Removing this custom domain disconnects it from this campaign and frees your subscriber slot for another campaign.',
         'submit'        => 'Remove custom domain',

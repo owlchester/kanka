@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Facades\Domain;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -17,12 +18,17 @@ class CachedResponse
     {
         $response = $next($request);
 
+        $cacheControl = strtolower((string) $response->headers->get('Cache-Control', ''));
+        $isNoStore = str_contains($cacheControl, 'no-store');
+
         if (
             $request->isMethod('GET')
             && $request->attributes->get(ConditionalStartSession::STATELESS_ATTRIBUTE) === true
             && auth()->guest()
             && ! $request->cookies->has('kanka_locale')
             && ! $request->has('lang')
+            && ! $isNoStore
+            && ! (Domain::isCustom() && Domain::customCampaign()?->isPrivate())
             && $response->getStatusCode() === 200
             && $response->headers->getCookies() === []
         ) {

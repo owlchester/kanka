@@ -13,6 +13,7 @@ use App\Models\Campaign;
 use App\Models\Entity;
 use App\Models\EntityListingPreference;
 use App\Models\EntityType;
+use App\Services\Auth\SsoClientService;
 use App\Services\Entity\ColumnDefinitionService;
 use App\Services\Entity\ListingFilterService;
 use App\Services\FilterService;
@@ -104,13 +105,15 @@ class IndexController extends Controller
             }
         }
 
+        $isCustomDomain = Domain::isCustom() && ! app(SsoClientService::class)->isEnabled();
+
         return view('entities.index.index')
             ->with('campaign', $campaign)
             ->with('entityType', $entityType)
             ->with('mode', $mode)
             ->with('parent', $parent)
             ->with('filterService', $this->filterService)
-            ->with('filterConfig', auth()->check() && ! Domain::isCustom()
+            ->with('filterConfig', auth()->check() && ! $isCustomDomain
                 ? $listingFilters->campaign($campaign)->entityType($entityType)->configuration($this->filterService->activeFilters())
                 : null)
             ->with('nestable', $nested)
@@ -252,7 +255,7 @@ class IndexController extends Controller
         }
 
         $bookmarkable = $this->filterService->activeFiltersCount() > 0 && auth()->check() && auth()->user()->can('create', [Bookmark::class, $campaign]) && ! $request->has('bookmark');
-        $isCustomDomain = Domain::isCustom();
+        $isCustomDomain = Domain::isCustom() && ! app(SsoClientService::class)->isEnabled();
         $filtersPayload = [
             'enabled' => ! $isCustomDomain,
             'values' => auth()->check() && ! $isCustomDomain
