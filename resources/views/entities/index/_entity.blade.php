@@ -10,7 +10,7 @@
 @endphp
 @if ($stacked > 0)
     <div class="stack inline-grid items-center align-items-end w-[47%] xs:w-[25%] sm:w-48 " data-stack="{{ $stacked }}">
-        <div class="entity overflow-hidden rounded shadow-sm hover:shadow-md aspect-square w-full flex flex-col bg-box" title="{{ $model->name }}" @foreach ($dataAttributes as $att) data-{{ $att }}="true" @endforeach data-entity="{{ $model->id }}" data-entity-type="{{ $model->entityType->code }}" @if (!empty($model->type)) data-type="{{ \Illuminate\Support\Str::slug($model->type) }}" @endif>
+        <div class="entity entity-grid-card aspect-square w-full flex flex-col bg-box" title="{{ $model->name }}" @foreach ($dataAttributes as $att) data-{{ $att }}="true" @endforeach data-entity="{{ $model->id }}" data-entity-type="{{ $model->entityType->code }}" @if (!empty($model->type)) data-type="{{ \Illuminate\Support\Str::slug($model->type) }}" @endif>
             <a href="{{ route('entities.index', [$campaign, $entityType, 'parent_id' => $model->id]) }}"
                class="avatar grow relative overflow-hidden text-center {{ $thumb ? 'block cover-background' : 'flex items-center justify-center bg-base-200 text-base-content/40' }}"
                @if ($thumb) style="background-image: url('{{ $thumb }}')" @endif>
@@ -30,14 +30,14 @@
             </a>
         </div>
         @for ($s = 0; $s < $stacked; $s++)
-            <div class="entity entity-stack bg-base-300 w-full overflow-hidden rounded aspect-square flex flex-col shadow-sm" title="{{ __('datagrids.tooltips.nested') }}" data-stack="{{ $s }}">
+            <div class="entity entity-stack bg-base-300 w-full overflow-hidden rounded-xl aspect-square flex flex-col shadow-sm" title="{{ __('datagrids.tooltips.nested') }}" data-stack="{{ $s }}">
                 <div class="block grow"></div>
                 <div class="block h-12 p-4 bg-box"></div>
             </div>
         @endfor
     </div>
 @else
-    <div class="entity overflow-hidden rounded shadow-sm hover:shadow-md w-[47%] xs:w-[25%] sm:w-48 aspect-square flex flex-col bg-box @if (isset($isParent)) shadow-lg stacking-parent font-bold @endif" title="{{ $model->name }}" @foreach ($dataAttributes as $att) data-{{ $att }}="true" @endforeach data-entity="{{ $model->id }}" data-entity-type="{{ $model->entityType->code }}" @if (!empty($model->type)) data-type="{{ \Illuminate\Support\Str::slug($model->type) }}" @endif>
+    <div class="entity entity-grid-card w-[47%] xs:w-[25%] sm:w-48 aspect-square flex flex-col bg-box @if (isset($isParent)) shadow-lg stacking-parent font-bold @endif" title="{{ $model->name }}" @foreach ($dataAttributes as $att) data-{{ $att }}="true" @endforeach data-entity="{{ $model->id }}" data-entity-type="{{ $model->entityType->code }}" @if (!empty($model->type)) data-type="{{ \Illuminate\Support\Str::slug($model->type) }}" @endif>
         <a href="{{ $model->url() }}"
            class="avatar grow relative {{ $thumb ? 'block cover-background' : 'flex items-center justify-center bg-base-200 text-base-content/40' }}"
            @if ($thumb) style="background-image: url('{{ $thumb }}')" @endif>

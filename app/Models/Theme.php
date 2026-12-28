@@ -15,6 +15,10 @@ class Theme extends Model
 {
     use SoftDeletes;
 
+    protected $fillable = [
+        'name',
+    ];
+
     /**
      * @return HasMany<Campaign, $this>
      */

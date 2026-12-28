@@ -5,20 +5,12 @@
  */
 $seoTitle = isset($seoTitle) ? $seoTitle : (isset($title) ? $title : null);
 $showSidebar = (!empty($sidebar) && $sidebar === 'settings') || !empty($campaign);
-$themeOverride = request()->get('_theme');
-if (!empty($themeOverride) && in_array($themeOverride, ['dark', 'midnight', 'base'])) {
-    $specificTheme = ($themeOverride === 'base') ? 'light' : $themeOverride;
-} elseif (!empty($campaign) && $campaign->boosted() && !empty($campaign->theme_id)) {
-    $specificTheme = match ($campaign->theme_id) {
-        2 => 'dark',
-        3 => 'midnight',
-        default => 'light',
-    };
-} elseif (auth()->check() && !empty(auth()->user()->theme)) {
-    $specificTheme = auth()->user()->theme;
-} else {
-    $specificTheme = 'light';
-}
+$resolvedTheme = \App\Enums\UiTheme::resolve(
+    campaign: $campaign ?? null,
+    user: auth()->user(),
+    override: request()->get('_theme'),
+);
+$specificTheme = $resolvedTheme->value;
 ?><!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" class="scroll-pt-16 overflow-auto">
 <head>
@@ -39,7 +31,7 @@ if (!empty($themeOverride) && in_array($themeOverride, ['dark', 'midnight', 'bas
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto&display=swap">
 </head>
 {{-- Hide the sidebar if the there is no current campaign --}}
-<body class="@if(isset($entity)){{ $entity->bodyClasses() }}@endif @if(isset($bodyClass)){{ $bodyClass }}@endif @if (!empty($campaign) && auth()->check() && auth()->user()->can('admin', $campaign)) is-admin @endif @guest is-guest @endif @if(!app()->isProduction()) env-{{ app()->environment() }} @endif " data-theme="{{ $specificTheme }}" @if (!empty($campaign)) data-user-member="{{ auth()->check() && auth()->user()->can('member', $campaign) ? 1 : 0 }}" @endif>
+<body class="@if(isset($entity)){{ $entity->bodyClasses() }}@endif @if(isset($bodyClass)){{ $bodyClass }}@endif @if (!empty($campaign) && auth()->check() && auth()->user()->can('admin', $campaign)) is-admin @endif @guest is-guest @endif @if(!app()->isProduction()) env-{{ app()->environment() }} @endif " data-theme="{{ $specificTheme }}" data-color-scheme="{{ $resolvedTheme->colorScheme() }}" @if (!empty($campaign)) data-user-member="{{ auth()->check() && auth()->user()->can('member', $campaign) ? 1 : 0 }}" @endif>
 
     <div id="app" class="wrapper ">
         <div class="content-wrapper">

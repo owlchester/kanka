@@ -183,10 +183,13 @@
     margin: 0;
 }
 .ts-wrapper.multi .ts-control .item .remove {
-    --tw-text-opacity: 1;
-    color: hsl(var(--nc)/var(--tw-text-opacity));
+    color: currentColor;
+    opacity: 0.7;
     border-left: none;
     padding-left: 0.3rem;
+    &:hover {
+        opacity: 1;
+    }
 }
 .ts-wrapper.single .ts-control .item {
     background: none;

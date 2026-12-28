@@ -6,10 +6,6 @@ import { copyToClipboard } from "./utility/copyToClipboard.js";
 const initCopyToClipboard = () => {
     const elements = document.querySelectorAll('[data-clipboard]');
     elements.forEach((el) => {
-        /*if (el.dataset.loaded == 1) {
-            return;
-        }
-        el.dataset.loaded = 1;*/
         el.addEventListener('click', clickToastHandler, false);
     });
 };
@@ -17,17 +13,12 @@ const initCopyToClipboard = () => {
 async function clickToastHandler (e) {
     e.preventDefault();
     const copied = await copyToClipboard(this.dataset.clipboard, this);
+    const labels = document.querySelector('.toast-container')?.dataset;
     if (!copied) {
-        window.showToast?.(this.dataset.copyError || 'Could not copy to clipboard.', 'error');
-        return false;
+        window.showToast?.(this.dataset.copyError || labels?.copyError, 'error');
+        return;
     }
-
-    let toast = this.dataset.toast;
-    if (toast) {
-        window.showToast(toast);
-        return false;
-    }
-    return false;
+    window.showToast?.(this.dataset.toast || labels?.copied);
 }
 
 initCopyToClipboard();

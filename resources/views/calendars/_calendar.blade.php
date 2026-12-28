@@ -102,7 +102,7 @@ $weekNumber = 1;
 
 <x-box :padding="false">
 @php $intercalary = $renderer->isIntercalaryMonth() @endphp
-<table class="calendar table table-striped table-fixed">
+<table class="calendar table table-fixed">
     <thead>
     <tr>
         @foreach ($model->weekdays ?? [] as $weekday)

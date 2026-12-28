@@ -39,7 +39,7 @@ class HistoryController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
-        $billing = $user->billingInfo?->invoice_details ?? '';
+        $billing = $user->billingInfo->invoice_details ?? '';
 
         return $user->downloadInvoice($invoice, [
             'vendor' => 'Owlchester SNC',

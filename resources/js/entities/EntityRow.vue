@@ -14,12 +14,12 @@
 
         <!-- Expand/collapse arrow (nested mode only) -->
         <td v-if="showExpandColumn" class="entity-row-expand w-8 text-center">
-            <button v-if="entity.children > 0 && depth < maxDepth" @click="toggleExpand" class="text-link hover:text-primary">
+            <button v-if="entity.children > 0 && depth < maxDepth" @click="toggleExpand" class="list-icon-action text-link" :aria-expanded="expanded" :aria-label="entity.children_label + ' — ' + entity.name">
                 <i v-if="loadingChildren" class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                 <i v-else-if="expanded" class="fa-regular fa-angle-down" aria-hidden="true"></i>
                 <i v-else class="fa-regular fa-angle-right" aria-hidden="true"></i>
             </button>
-            <a v-else-if="entity.children > 0" :href="entity.urls.children" class="text-link text-xs">
+            <a v-else-if="entity.children > 0" :href="entity.urls.children" class="list-icon-action text-link text-xs" :aria-label="entity.children_label + ' — ' + entity.name">
                 <i class="fa-regular fa-arrow-right" aria-hidden="true"></i>
             </a>
         </td>
@@ -39,7 +39,7 @@
 
             <!-- Name -->
             <template v-else-if="col.type === 'name'">
-                <a :href="entity.urls.show" class="entity-row-name text-link truncate"
+                <a :href="entity.urls.show" class="entity-row-name text-link truncate font-medium"
                    data-toggle="tooltip-ajax" :data-id="entity.id" :data-url="entity.urls.tooltip">
                     <span v-if="depth > 0" class="text-neutral-content mr-1" v-html="indentPrefix"></span>
                     <span v-html="entity.name"></span>
@@ -131,24 +131,24 @@
         <!-- Row actions -->
         <td class="entity-row-actions w-10 text-center">
             <div class="dropdown">
-                <button class="cursor-pointer rounded-full w-8 h-8 max-md:size-11 aspect-square hover:bg-base-200 flex items-center justify-center"
+                <button class="list-icon-action"
                         :aria-label="i18n.actions + ' — ' + entity.name"
                         :ref="el => actionsBtnRef = el"
                         data-tree="escape">
                     <i class="fa-regular fa-ellipsis-v" data-tree="escape" aria-hidden="true"></i>
                 </button>
                 <div ref="actionsMenuRef" class="flex flex-col gap-1" >
-                    <a :href="entity.urls.relations" class="flex items-center gap-2 px-2 py-1.5 hover:bg-base-200 rounded-xl text-xs text-base-content">
+                    <a :href="entity.urls.relations" class="flex items-center gap-2 px-3 py-2 hover:bg-base-200 focus-visible:bg-base-200 rounded-lg text-sm text-base-content transition-colors duration-150">
                         <i class="fa-regular fa-circle-nodes w-5 text-center text-neutral-content" aria-hidden="true"></i>
                         <span v-html="i18n.relations"></span>
                     </a>
-                    <a v-if="features?.inventories" :href="entity.urls.inventory" class="flex items-center gap-2 px-2 py-1.5 hover:bg-base-200 rounded-xl text-xs text-base-content">
+                    <a v-if="features?.inventories" :href="entity.urls.inventory" class="flex items-center gap-2 px-3 py-2 hover:bg-base-200 focus-visible:bg-base-200 rounded-lg text-sm text-base-content transition-colors duration-150">
                         <i class="fa-regular fa-gem w-5 text-center text-neutral-content" aria-hidden="true"></i>
                         <span v-html="i18n.inventory"></span>
                     </a>
                     <template v-if="entity.can_edit">
                         <hr class="m-0" />
-                        <a :href="entity.urls.edit" class="flex items-center gap-2 px-2 py-1.5 hover:bg-base-200 rounded-xl text-xs text-base-content">
+                        <a :href="entity.urls.edit" class="flex items-center gap-2 px-3 py-2 hover:bg-base-200 focus-visible:bg-base-200 rounded-lg text-sm text-base-content transition-colors duration-150">
                             <i class="fa-regular fa-pencil w-5 text-center text-neutral-content" aria-hidden="true"></i>
                             <span v-html="i18n.edit"></span>
                         </a>

@@ -37,8 +37,9 @@ window.initTags = function () {
             load: pagination.load,
             render: {
                 option: function (data, escape) {
-                    if (data.colour) {
-                        const style = data.colour_style || ('background-color: ' + escape(data.colour) + '; color: #fff;');
+                    const colourStyle = data.colour_style || data.colourStyle;
+                    if (colourStyle || data.colour) {
+                        const style = colourStyle || ('background-color: ' + escape(data.colour) + '; color: #fff;');
                         return '<div class="flex gap-2 items-center text-left">'
                             + '<span class="rounded-full flex-none w-6 h-6" style="' + style + '"></span>'
                             + '<span class="grow">' + escape(data.text) + '</span>'
@@ -54,8 +55,9 @@ window.initTags = function () {
                     } else {
                         div.innerHTML = escape(data.text);
                     }
-                    if (data.colour_style) {
-                        div.setAttribute('style', data.colour_style);
+                    const colourStyle = data.colour_style || data.colourStyle;
+                    if (colourStyle) {
+                        div.setAttribute('style', colourStyle);
                     } else if (data.colour) {
                         div.style.backgroundColor = data.colour;
                         div.style.color = '#fff';

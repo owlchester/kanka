@@ -9,7 +9,7 @@ dialog {
     inset: 0;
     z-index: 1050;
     border: 0;
-    transition: opacity .5s ease-in-out, visibility .5s;
+    transition: opacity 180ms ease, visibility 180ms;
 
     > form {
         display: flex;
@@ -43,9 +43,15 @@ dialog:not([open]) {
     visibility: hidden;
 }
 
+@starting-style {
+    dialog[open] {
+        opacity: 0;
+    }
+}
+
 dialog::backdrop {
     backdrop-filter: blur(5px);
-    transition: backdrop-filter .3s ease;
+    transition: backdrop-filter 180ms ease;
 }
 
 html:has(dialog[open]) {
