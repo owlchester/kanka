@@ -50,7 +50,7 @@ use App\Facades\Datagrid ?>
             $activeFont = $campaign->uiFont();
             $hasThemeOrFont = !empty($theme) || $activeFont !== \App\Enums\UiFont::Default;
             $themeSubtitleParts = array_filter([
-                !empty($theme) ? $theme->__toString() : null,
+                !empty($theme) ? $theme->label() : null,
                 $activeFont !== \App\Enums\UiFont::Default ? $activeFont->label() : null,
             ]);
             $themeSubtitle = !empty($themeSubtitleParts)

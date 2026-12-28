@@ -1,14 +1,14 @@
-:root {
-    --sidebar-width: 15rem; /* 240px */
-    --sidebar-inset: 1rem;
-    --sidebar-gap: 0.75rem;
-    --sidebar-radius: 0.75rem;
+@layer theme {
+    :root {
+        --sidebar-width: 15rem; /* 240px */
+        --sidebar-inset: 1rem;
+        --sidebar-gap: 0.75rem;
+        --sidebar-radius: 0.75rem;
+    }
 }
 .main-sidebar {
     width: var(--sidebar-width);
-    --tw-bg-opacity: 1;
-    --tw-text-opacity: 1;
-    color: var(--sidebar-text, hsl(var(--sic)/var(--tw-text-opacity)));
+    color: var(--sidebar-text, hsl(var(--sic) / 1));
 
     .sidebar-campaign {
         border-radius: var(--sidebar-radius);
@@ -21,8 +21,8 @@
     }
 
     > .sidebar {
-        background-color: var(--sidebar-background, hsl(var(--si)/var(--tw-bg-opacity, 1)));
-        color: var(--sidebar-text, hsl(var(--sic)/var(--tw-text-opacity, 1)));
+        background-color: var(--sidebar-background, hsl(var(--si) / 1));
+        color: var(--sidebar-text, hsl(var(--sic) / 1));
         border-radius: var(--sidebar-radius);
         min-height: 0;
         overflow-y: auto;
@@ -34,11 +34,11 @@
     }
 
     .sidebar-menu {
-        color: var(--sidebar-text, hsl(var(--sic)/var(--tw-text-opacity, 1)));
+        color: var(--sidebar-text, hsl(var(--sic) / 1));
 
         li {
             a, span {
-                color: var(--sidebar-text, hsl(var(--sic)/var(--tw-text-opacity, 1)));
+                color: var(--sidebar-text, hsl(var(--sic) / 1));
             }
 
             a {
@@ -48,8 +48,8 @@
                 }
 
                 &:hover {
-                    background: hsl(var(--sif)/0.6);
-                    color: var(--sidebar-text, hsl(var(--sic)/var(--tw-text-opacity, 1)));
+                    background: hsl(var(--sif) / 0.6);
+                    color: var(--sidebar-text, hsl(var(--sic) / 1));
 
                     i {
                         opacity: 1;
@@ -86,7 +86,7 @@
 }
 
 .bg-sidebar {
-    background: var(--sidebar-background, hsl(var(--si)/var(--tw-bg-opacity, 1)));
+    background: var(--sidebar-background, hsl(var(--si) / 1));
 }
 
 .desktop-floating-nav {
@@ -109,7 +109,7 @@
         left: 0;
         height: calc(100dvh - 3rem);
         margin-left: calc(0px - var(--sidebar-width));
-        background-color: var(--sidebar-background, hsl(var(--si)/var(--tw-bg-opacity, 1)));
+        background-color: var(--sidebar-background, hsl(var(--si) / 1));
         gap: 0;
 
         .sidebar-campaign,

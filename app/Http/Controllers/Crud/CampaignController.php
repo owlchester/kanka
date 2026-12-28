@@ -83,7 +83,7 @@ class CampaignController extends Controller
         if (isset($data['ui_settings']) && is_array($data['ui_settings'])) {
             $uiSettings = array_replace($campaign->ui_settings ?? [], $data['ui_settings']);
             foreach ($data['ui_settings'] as $key => $value) {
-                if ($value === '0' || ($key === 'font' && ($value === null || $value === ''))) {
+                if ($value === '0' || (in_array($key, ['font', 'theme'], true) && ($value === null || $value === ''))) {
                     unset($uiSettings[$key]);
                 }
             }

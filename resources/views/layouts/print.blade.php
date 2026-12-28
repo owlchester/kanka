@@ -35,7 +35,6 @@ $resolvedFont = \App\Enums\UiFont::resolve(
     @vite([
     'resources/css/print/print.css',
     ])
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto&display=swap">
 </head>
 
 <body class="{{ $entity->bodyClasses() }}  @if(isset($bodyClass)){{ $bodyClass }}@endif" data-theme="{{ $specificTheme }}" data-color-scheme="{{ $resolvedTheme->colorScheme() }}" data-font="{{ $resolvedFont->value }}">

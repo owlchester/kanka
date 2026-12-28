@@ -1,18 +1,3 @@
-
-.text-red {
-    color:#dd4b39 !important
-}
-.text-yellow {
-    color:#f39c12 !important
-}
-.text-black {
-    color:#111 !important
-}
-.text-white {
-    color:#fff !important
-}
-
-
 @theme {
     --text-2xs: 0.625rem;
 
@@ -43,25 +28,14 @@
 }
 
 .text-sidebar-content {
-    --tw-text-opacity: 1;
-    color:hsl(var(--sic)/var(--tw-text-opacity));
-}
-.\!text-sidebar-content {
-    /* Can be removed when we remove `main-sidebar a` from app.scss */
-    --tw-text-opacity: 1;
-    color:hsl(var(--sic)/var(--tw-text-opacity)) !important;
+    color: hsl(var(--sic) / 1);
 }
 
 .help-block {
-    --tw-text-opacity: 1;
-    color:hsl(var(--nc)/var(--tw-text-opacity))
+    color: hsl(var(--nc) / 1);
 }
-
 
 /** background colours **/
 .gradient-to-base-100 {
-    background: linear-gradient(transparent 0px, var(--dashboard-preview-gradient, hsl(var(--b1)/1)));
+    background: linear-gradient(transparent 0px, var(--dashboard-preview-gradient, hsl(var(--b1) / 1)));
 }
-
-
-

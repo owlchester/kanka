@@ -9,7 +9,7 @@
         --boosted: 338 78% 60%;
 
         /* Make the legacy editor work with dark mode */
-        --tinymce-filter: invert(90%) !important;
+        --tinymce-filter: invert(90%);
 
         --pf: 198 93% 53%;
         --sf: 234 89% 67%;

@@ -3,9 +3,7 @@
 namespace App\Enums;
 
 use App\Models\Campaign;
-use App\Models\Theme;
 use App\Models\User;
-use Illuminate\Support\Facades\Cache;
 
 enum UiTheme: string
 {
@@ -117,6 +115,30 @@ enum UiTheme: string
     /**
      * @return list<string>
      */
+    public static function values(): array
+    {
+        return array_map(
+            static fn (self $theme): string => $theme->value,
+            self::cases(),
+        );
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function campaignOptions(): array
+    {
+        $options = ['' => __('campaigns.themes.none')];
+        foreach (self::cases() as $theme) {
+            $options[$theme->value] = $theme->label();
+        }
+
+        return $options;
+    }
+
+    /**
+     * @return list<string>
+     */
     public static function nonDefaultValues(): array
     {
         $values = [];
@@ -161,13 +183,11 @@ enum UiTheme: string
             }
         }
 
-        if ($campaign !== null && $campaign->boosted() && ! empty($campaign->theme_id)) {
-            $loadedTheme = $campaign->relationLoaded('theme') ? $campaign->getRelation('theme') : null;
-            $themeName = $loadedTheme instanceof Theme
-                ? $loadedTheme->name
-                : self::nameForId((int) $campaign->theme_id);
-
-            return self::fromInput($themeName) ?? self::Light;
+        if ($campaign !== null && $campaign->boosted()) {
+            $campaignTheme = $campaign->ui_settings['theme'] ?? null;
+            if (is_string($campaignTheme) && $campaignTheme !== '') {
+                return self::fromInput($campaignTheme) ?? self::Light;
+            }
         }
 
         if ($user !== null && ! empty($user->theme)) {
@@ -175,28 +195,5 @@ enum UiTheme: string
         }
 
         return self::Light;
-    }
-
-    protected static function nameForId(int $themeId): ?string
-    {
-        /** @var array<int, string> $map */
-        $map = Cache::remember(
-            self::CACHE_KEY,
-            now()->addDay(),
-            static fn (): array => Theme::query()->pluck('name', 'id')->all(),
-        );
-
-        if (isset($map[$themeId])) {
-            return $map[$themeId];
-        }
-
-        $name = Theme::query()->whereKey($themeId)->value('name');
-        if (is_string($name)) {
-            Cache::forget(self::CACHE_KEY);
-
-            return $name;
-        }
-
-        return null;
     }
 }

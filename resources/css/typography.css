@@ -6,21 +6,21 @@
         --font-heading-weight: 300;
         --font-heading-tracking: -0.5px;
         --font-body-tracking: 0.5px;
-        --font-body-size: 14px;
+        --font-root-size: 16px;
         --font-content-size: inherit;
         --font-content-line-height: inherit;
     }
 }
 
 html {
-    font-size: 16px;
+    font-size: var(--font-root-size);
 }
 
 body {
     font-family: var(--font-body);
     font-style: normal;
     font-weight: normal;
-    font-size: var(--font-body-size);
+    font-size: 0.875rem;
     letter-spacing: var(--font-body-tracking);
 }
 
@@ -89,8 +89,7 @@ a:hover, a:active, a:focus {
     hr {
         margin-top: 1.1rem;
         margin-bottom: 1.1rem;
-        border-color: hsl(var(--bc)/var(--tw-bg-opacity));
-        --tw-bg-opacity: .1;
+        border-color: hsl(var(--bc) / 0.1);
     }
 
     h1 {

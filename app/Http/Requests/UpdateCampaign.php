@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\UiFont;
+use App\Enums\UiTheme;
 use App\Facades\Limit;
 use App\Rules\Vanity;
 use Illuminate\Foundation\Http\FormRequest;
@@ -40,7 +41,7 @@ class UpdateCampaign extends FormRequest
             'entity_personality_visibility' => 'nullable',
             'is_public' => 'nullable',
             'css' => 'nullable|string',
-            'theme_id' => 'nullable|exists:themes,id',
+            'ui_settings.theme' => ['nullable', 'string', Rule::in(UiTheme::values())],
             'ui_settings.font' => ['nullable', 'string', Rule::in(UiFont::nonDefaultValues())],
             'genres' => 'array',
             'genres.*' => 'distinct|exists:genres,id',

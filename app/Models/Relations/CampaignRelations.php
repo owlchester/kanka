@@ -52,7 +52,6 @@ use App\Models\Race;
 use App\Models\Relation;
 use App\Models\Spotlight;
 use App\Models\Tag;
-use App\Models\Theme;
 use App\Models\Timeline;
 use App\Models\User;
 use App\Models\Webhook;
@@ -355,14 +354,6 @@ trait CampaignRelations
     public function entities(): HasMany
     {
         return $this->hasMany(Entity::class, 'campaign_id', 'id');
-    }
-
-    /**
-     * @return BelongsTo<Theme, $this>
-     */
-    public function theme(): BelongsTo
-    {
-        return $this->belongsTo(Theme::class);
     }
 
     /**

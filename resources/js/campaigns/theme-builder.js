@@ -5,9 +5,93 @@ import Coloris from "@melloware/coloris";
 const fieldTheme = document.getElementById('field-theme');
 let theme = {};
 
+const radiusPresets = {
+    sharp: {
+        'rounded-btn': '0.125rem',
+        'rounded-badge': '0.125rem',
+        'tab-radius': '0.125rem',
+        'sidebar-radius': '0.25rem',
+    },
+    rounded: {
+        'rounded-btn': '1rem',
+        'rounded-badge': '0.5rem',
+        'tab-radius': '0.5rem',
+        'sidebar-radius': '1.25rem',
+    },
+};
+
+const applyRadiusPreset = (preset) => {
+    const keys = ['rounded-btn', 'rounded-badge', 'tab-radius', 'sidebar-radius'];
+    if (!radiusPresets[preset]) {
+        keys.forEach((key) => {
+            delete theme[key];
+            document.documentElement.style.removeProperty('--' + key);
+        });
+        fieldTheme.value = JSON.stringify(theme);
+        return;
+    }
+
+    Object.entries(radiusPresets[preset]).forEach(([key, value]) => {
+        change(key, value);
+    });
+};
+
+const detectRadiusPreset = () => {
+    if (theme['rounded-btn'] === radiusPresets.sharp['rounded-btn']) {
+        return 'sharp';
+    }
+    if (theme['rounded-btn'] === radiusPresets.rounded['rounded-btn']) {
+        return 'rounded';
+    }
+    return 'default';
+};
+
+const fontSizePresets = {
+    '16px': '18px',
+    '18px': '20px',
+};
+
+const applyFontSizePreset = (preset) => {
+    if (!fontSizePresets[preset]) {
+        delete theme['font-root-size'];
+        document.documentElement.style.removeProperty('--font-root-size');
+        fieldTheme.value = JSON.stringify(theme);
+        return;
+    }
+
+    change('font-root-size', fontSizePresets[preset]);
+};
+
+const detectFontSizePreset = () => {
+    if (theme['font-root-size'] === '18px') {
+        return '16px';
+    }
+    if (theme['font-root-size'] === '20px') {
+        return '18px';
+    }
+    return 'default';
+};
 
 const init = () => {
     loadPreviousConfig();
+
+    const radiusPicker = document.querySelector('[data-radius-picker]');
+    if (radiusPicker) {
+        radiusPicker.value = detectRadiusPreset();
+        radiusPicker.addEventListener('change', (e) => {
+            applyRadiusPreset(e.target.value);
+        });
+    }
+
+    const fontSizePicker = document.querySelector('[data-font-size-picker]');
+    if (fontSizePicker) {
+        fontSizePicker.value = detectFontSizePreset();
+        fontSizePicker.addEventListener('change', (e) => {
+            applyFontSizePreset(e.target.value);
+        });
+    }
+
+    const form = document.getElementById('theme-builder');
 
     Coloris({
         el: '.picker',
@@ -25,7 +109,6 @@ const init = () => {
         colourPicked(event);
     });
 
-    const form = document.getElementById('theme-builder');
     form.onsubmit = (e) => {
         const btn = document.getElementById('form-submit-main');
         btn.classList.add('loading');

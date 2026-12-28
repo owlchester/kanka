@@ -599,7 +599,7 @@
     "isDynamicEntry": true
   },
   "resources/css/app.css": {
-    "file": "assets/app-f1b5Xp3v.css",
+    "file": "assets/app-_nxopYrm.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -662,7 +662,7 @@
     ]
   },
   "resources/css/fonts/typewriter.css": {
-    "file": "assets/typewriter--6-7qmPk.css",
+    "file": "assets/typewriter-DcQ37cs8.css",
     "src": "resources/css/fonts/typewriter.css",
     "isEntry": true,
     "name": "typewriter",
@@ -716,7 +716,7 @@
     ]
   },
   "resources/css/themes/dark.css": {
-    "file": "assets/dark-DOJxUV5W.css",
+    "file": "assets/dark-C1m2lnCk.css",
     "src": "resources/css/themes/dark.css",
     "isEntry": true,
     "name": "dark",
@@ -725,7 +725,7 @@
     ]
   },
   "resources/css/themes/forest.css": {
-    "file": "assets/forest-oVG1sMBP.css",
+    "file": "assets/forest-CJ4oUDbQ.css",
     "src": "resources/css/themes/forest.css",
     "isEntry": true,
     "name": "forest",
@@ -743,7 +743,7 @@
     ]
   },
   "resources/css/themes/midnight.css": {
-    "file": "assets/midnight-B6ensDnD.css",
+    "file": "assets/midnight-CQOiIB5c.css",
     "src": "resources/css/themes/midnight.css",
     "isEntry": true,
     "name": "midnight",
@@ -761,7 +761,7 @@
     ]
   },
   "resources/css/themes/slate.css": {
-    "file": "assets/slate-BkEf9pac.css",
+    "file": "assets/slate-CPw3PcrH.css",
     "src": "resources/css/themes/slate.css",
     "isEntry": true,
     "name": "slate",
@@ -805,7 +805,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-DY7YxtEl.js",
+    "file": "assets/app-By5qgLZu.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -894,7 +894,7 @@
     ]
   },
   "resources/js/campaigns/theme-builder.js": {
-    "file": "assets/theme-builder-CIThvKsG.js",
+    "file": "assets/theme-builder-DoaB-cNp.js",
     "name": "theme-builder",
     "src": "resources/js/campaigns/theme-builder.js",
     "isEntry": true,
@@ -1117,7 +1117,7 @@
     ]
   },
   "resources/js/entities/reader.js": {
-    "file": "assets/reader-CmkoaNl0.js",
+    "file": "assets/reader-CrZHmIr2.js",
     "name": "reader",
     "src": "resources/js/entities/reader.js",
     "isDynamicEntry": true,
