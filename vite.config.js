@@ -60,6 +60,7 @@ export default defineConfig({
                 'resources/js/maps/explore.js',
                 'resources/js/maps/preview.js',
                 'resources/js/attributes-manager.js',
+                'resources/js/inventory/inventory.js',
                 'resources/js/campaigns/theme-builder.js',
                 'resources/js/campaigns/style-editor.js',
                 'resources/js/campaigns/import.js',
@@ -76,7 +77,10 @@ export default defineConfig({
                 'resources/css/families/tree.css',
                 'resources/css/vendor.css',
                 'resources/css/themes/light.css',
+                'resources/css/themes/parchment.css',
+                'resources/css/themes/slate.css',
                 'resources/css/themes/dark.css',
+                'resources/css/themes/forest.css',
                 'resources/css/themes/midnight.css',
 
                 'resources/css/print/print.css',

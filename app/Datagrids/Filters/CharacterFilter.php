@@ -4,6 +4,8 @@ namespace App\Datagrids\Filters;
 
 class CharacterFilter extends DatagridFilter
 {
+    public const array COMMON = ['type', 'locations', 'tags', 'organisations'];
+
     /**
      * Filters available for characters
      */

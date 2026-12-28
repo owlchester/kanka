@@ -46,7 +46,8 @@ it('shows the grandfathered price before the current standard price', function (
         'cost' => 59.99,
         'stripe_id' => 'price_new_owlbear_yearly',
     ]);
-    $user = User::factory()->create(['settings' => ['currency' => 'usd'], 'pledge' => 'Owlbear']);
+    $user = User::factory()->create(['pledge' => 'Owlbear']);
+    $user->updateCurrency('usd');
     Subscription::forceCreate([
         'user_id' => $user->id,
         'type' => 'kanka',
@@ -132,7 +133,8 @@ it('hides the recap and free tier for non-subscribers and shows conversion secti
         'stripe_id' => 'price_wyvern_yearly',
     ]);
 
-    $user = User::factory()->create(['settings' => ['currency' => 'usd']]);
+    $user = User::factory()->create();
+    $user->updateCurrency('usd');
 
     $this->actingAs($user)
         ->get(route('settings.subscription'))
@@ -167,7 +169,8 @@ it('adds period classes to disabled current-plan buttons on Wyvern and Elemental
         'stripe_id' => 'price_wyvern_y',
     ]);
 
-    $user = User::factory()->create(['settings' => ['currency' => 'usd'], 'pledge' => 'Wyvern']);
+    $user = User::factory()->create(['pledge' => 'Wyvern']);
+    $user->updateCurrency('usd');
     Subscription::forceCreate([
         'user_id' => $user->id,
         'type' => 'kanka',

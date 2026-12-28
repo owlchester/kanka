@@ -1,6 +1,9 @@
 <?php
 
+use App\Enums\UiTheme;
 use App\Facades\UserCache;
+use App\Models\Campaign;
+use App\Models\Theme;
 
 it('renders radio selectors instead of dropdowns on the appearance page', function () {
     $this->asUser();
@@ -11,6 +14,9 @@ it('renders radio selectors instead of dropdowns on the appearance page', functi
         ->assertDontSee('<select', false)
         ->assertSee('data-appearance-settings', false)
         ->assertSee('name="theme"', false)
+        ->assertSee('value="parchment"', false)
+        ->assertSee('value="slate"', false)
+        ->assertSee('value="forest"', false)
         ->assertSee('name="entry_form_layout"', false)
         ->assertSee('name="editor"', false)
         ->assertSee('name="date_format"', false)
@@ -61,6 +67,9 @@ it('auto-saves individual appearance settings via json without clobbering others
         expect($fresh->alwaysAdvancedMentions())->toBeTrue();
     }
 })->with([
+    'theme parchment' => ['theme', 'parchment', fn ($user) => expect($user->theme)->toBe('parchment'), 'parchment'],
+    'theme slate' => ['theme', 'slate', fn ($user) => expect($user->theme)->toBe('slate'), 'slate'],
+    'theme forest' => ['theme', 'forest', fn ($user) => expect($user->theme)->toBe('forest'), 'forest'],
     'theme midnight' => ['theme', 'midnight', fn ($user) => expect($user->theme)->toBe('midnight'), 'midnight'],
     'date format' => ['date_format', 'd.m.Y', fn ($user) => expect($user->date_format)->toBe('d.m.Y'), 'dark'],
     'campaign order' => ['campaign_switcher_order_by', 'r_alphabetical', fn ($user) => expect($user->campaignSwitcherOrderBy)->toBe('r_alphabetical'), 'dark'],
@@ -116,4 +125,25 @@ it('clears the user cache when campaign switcher order changes', function () {
     $this->patchJson(route('settings.appearance.update'), [
         'campaign_switcher_order_by' => 'alphabetical',
     ])->assertOk();
+});
+
+it('resolves ui themes and color schemes from override, boosted campaign, and user preferences', function () {
+    $this->asUser()->withCampaign();
+    $user = auth()->user();
+    $campaign = Campaign::first();
+
+    $user->theme = 'slate';
+    expect(UiTheme::resolve(campaign: $campaign, user: $user))->toBe(UiTheme::Slate);
+    expect(UiTheme::resolve(campaign: $campaign, user: $user)->colorScheme())->toBe('dark');
+
+    $parchment = Theme::query()->firstOrCreate(['name' => 'parchment']);
+    $campaign->boost_count = 1;
+    $campaign->theme_id = $parchment->id;
+    $campaign->save();
+
+    expect(UiTheme::resolve(campaign: $campaign, user: $user))->toBe(UiTheme::Parchment);
+    expect(UiTheme::resolve(campaign: $campaign, user: $user)->colorScheme())->toBe('light');
+
+    expect(UiTheme::resolve(campaign: $campaign, user: $user, override: 'forest'))->toBe(UiTheme::Forest);
+    expect(UiTheme::resolve(campaign: $campaign, user: $user, override: 'base'))->toBe(UiTheme::Light);
 });

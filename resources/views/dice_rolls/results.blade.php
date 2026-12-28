@@ -27,7 +27,7 @@
         <div class="flex gap-1 items-start">
             <x-box :padding="false" >
                 <div class="table-responsive">
-                    <table class="table table-striped table-entities">
+                    <table class="table table-entities">
                         <thead>
                             <tr>
                                 <th >{{ __('entities.dice_roll') }}</th>

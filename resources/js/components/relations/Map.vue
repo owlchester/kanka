@@ -1,41 +1,51 @@
 <template>
-    <div class="flex flex-col gap-2">
-        <div class="flex flex-wrap gap-1.5">
-            <button
-                v-for="(label, value) in labels"
-                :key="value"
-                type="button"
-                @click="selectOption(value)"
-                class="px-3 py-1.5 rounded-full text-sm border transition-all cursor-pointer"
-                :class="currentOption === value
-                    ? 'bg-primary text-primary-content border-primary font-semibold'
-                    : 'bg-base-200 border-base-300 text-base-content hover:border-primary'"
-            >{{ label }}</button>
+    <div
+        ref="box"
+        class="isolate relative rounded-lg p-4 shadow-xs bg-box w-full transition-all duration-150 box-entity-relations box-entity-relations-explorer"
+        :class="embedded ? 'h-80' : 'min-h-80'"
+    >
+        <div
+            v-if="currentMode === 'map'"
+            class="absolute top-3 right-3 z-20"
+        >
+            <select
+                :value="currentOption"
+                class="bg-base-100/90 backdrop-blur border border-base-300 rounded-lg text-xs px-2.5 py-1.5 shadow-xs cursor-pointer"
+                @change="selectOption(($event.target as HTMLSelectElement).value)"
+            >
+                <option
+                    v-for="(label, value) in labels"
+                    :key="value"
+                    :value="value"
+                >{{ label }}</option>
+            </select>
         </div>
 
-        <div
-            ref="box"
-            class="isolate relative rounded-lg p-4 shadow-xs bg-box w-full transition-all duration-150 box-entity-relations box-entity-relations-explorer"
-            :class="embedded ? 'h-80' : 'min-h-80'"
-        >
-            <div v-show="loading" class="absolute inset-0 flex items-center justify-center text-xg bg-box z-10">
-                <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
-            </div>
-            <div v-show="empty" class="absolute inset-0 flex items-center justify-center text-base-content z-10">
-                <span>{{ emptyLabel }}</span>
-            </div>
-            <div
-                ref="container"
-                class="cy text-base-content bg-box h-full w-full"
-                :class="embedded ? 'cy-post' : 'cy-map'"
-            ></div>
+        <div v-show="loading" class="absolute inset-0 flex items-center justify-center text-xg bg-box z-10">
+            <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
         </div>
+        <div v-show="empty && !loading" class="absolute inset-0 flex items-center justify-center text-base-content z-10">
+            <span>{{ emptyLabel }}</span>
+        </div>
+        <div
+            v-show="currentMode === 'map'"
+            ref="container"
+            class="cy text-base-content bg-box h-full w-full"
+            :class="embedded ? 'cy-post' : 'cy-map'"
+        ></div>
+        <KinshipTree
+            v-if="currentMode === 'kinship' && kinshipData && !empty"
+            :graph="kinshipData"
+            :embedded="embedded"
+        />
     </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { defineAsyncComponent, nextTick, ref, onMounted, onBeforeUnmount } from 'vue'
 import { renderIconDataUrl } from '../../utility/iconCanvas'
+
+const KinshipTree = defineAsyncComponent(() => import('./KinshipTree.vue'))
 
 const props = defineProps<{
     url: string
@@ -44,13 +54,18 @@ const props = defineProps<{
     pageUrl: string
     embedded: boolean
     emptyLabel: string
+    mode?: string
+    active?: boolean
 }>()
 
 const DEFAULT_COLOUR = '#777777'
 
+const currentMode = ref<'map' | 'kinship'>(props.mode === 'kinship' ? 'kinship' : 'map')
+const isActive = ref(props.active !== false)
 const currentOption = ref(props.option ?? '')
-const loading = ref(true)
+const loading = ref(isActive.value)
 const empty = ref(false)
+const kinshipData = ref<any>(null)
 const container = ref<HTMLElement | null>(null)
 const box = ref<HTMLElement | null>(null)
 
@@ -58,27 +73,73 @@ let cy: any = null
 let requestId = 0
 let entity: any = null
 let relation: any = null
+let loadedGraphOption: string | null = null
+let loadedKinship = false
+
+const handleModeEvent = (event: Event) => {
+    const mode = (event as CustomEvent).detail
+    if (mode === 'table') {
+        isActive.value = false
+        return
+    }
+    if (mode !== 'map' && mode !== 'kinship') {
+        return
+    }
+
+    isActive.value = true
+    currentMode.value = mode
+    nextTick(() => {
+        resizeMap()
+        if (mode === 'kinship') {
+            if (loadedKinship) {
+                empty.value = !Array.isArray(kinshipData.value?.people) || kinshipData.value.people.length === 0
+                loading.value = false
+            } else {
+                loadMap()
+            }
+        } else {
+            if (cy && loadedGraphOption === currentOption.value) {
+                cy.resize()
+                cy.fit()
+                empty.value = cy.elements(':visible').length === 0
+                loading.value = false
+            } else {
+                loadMap()
+            }
+        }
+    })
+}
 
 onMounted(() => {
     resizeMap()
     window.addEventListener('resize', resizeMap)
+    if (!props.embedded) {
+        window.addEventListener('relations:mode', handleModeEvent)
+    }
     if (document.fonts?.ready) {
         document.fonts.ready.then(resizeMap)
     }
-    initCytoscape()
+    if (isActive.value) {
+        loadMap()
+    }
 })
 
 onBeforeUnmount(() => {
     window.removeEventListener('resize', resizeMap)
+    if (!props.embedded) {
+        window.removeEventListener('relations:mode', handleModeEvent)
+    }
     if (cy) {
         cy.destroy()
         cy = null
     }
 })
 
-const mapUrl = (option: string) => {
+const mapUrl = (mode: 'map' | 'kinship', option: string) => {
     const url = new URL(props.url, window.location.origin)
-    if (option) {
+    if (mode === 'kinship') {
+        url.searchParams.set('option', 'kinship')
+    } else if (option) {
         url.searchParams.set('option', option)
     } else {
         url.searchParams.delete('option')
@@ -95,6 +156,7 @@ const selectOption = (value: string) => {
 
     if (props.pageUrl) {
         const url = new URL(props.pageUrl, window.location.origin)
+        url.searchParams.set('mode', 'map')
         if (value) {
             url.searchParams.set('option', value)
         } else {
@@ -200,18 +262,18 @@ const initCytoscape = async () => {
 
         window.openDialog('primary-dialog', editUrl)
     })
-
-    await loadMap()
 }
 
 const loadMap = async () => {
     const id = ++requestId
+    const mode = currentMode.value
+    const option = currentOption.value
     loading.value = true
     empty.value = false
 
     let data
     try {
-        const response = await fetch(mapUrl(currentOption.value))
+        const response = await fetch(mapUrl(mode, option))
         data = await response.json()
     } catch (error) {
         if (id === requestId) {
@@ -227,7 +289,27 @@ const loadMap = async () => {
         return
     }
 
+    if (data?.mode === 'kinship') {
+        kinshipData.value = data
+        loadedKinship = true
+        empty.value = !Array.isArray(data.people) || data.people.length === 0
+        loading.value = false
+
+        return
+    }
+
+    if (!cy) {
+        await initCytoscape()
+        if (id !== requestId) {
+            return
+        }
+    } else {
+        await nextTick()
+        cy.resize()
+    }
+
     await renderRelations(data)
+    loadedGraphOption = option
 
     if (id === requestId) {
         empty.value = cy.elements(':visible').length === 0

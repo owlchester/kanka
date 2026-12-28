@@ -3,20 +3,12 @@
  * @var \App\Models\Campaign $campaign
  * @var \App\Models\Entity $entity
  */
-$themeOverride = request()->get('_theme', 'base');
-if (!empty($themeOverride) && in_array($themeOverride, ['dark', 'midnight', 'base'])) {
-    $specificTheme = ($themeOverride === 'base') ? 'light' : $themeOverride;
-} elseif (!empty($campaign) && $campaign->boosted() && !empty($campaign->theme_id)) {
-    $specificTheme = match ($campaign->theme_id) {
-        2 => 'dark',
-        3 => 'midnight',
-        default => 'light',
-    };
-} elseif (auth()->check() && !empty(auth()->user()->theme)) {
-    $specificTheme = auth()->user()->theme;
-} else {
-    $specificTheme = 'light';
-}
+$resolvedTheme = \App\Enums\UiTheme::resolve(
+    campaign: $campaign ?? null,
+    user: auth()->user(),
+    override: request()->get('_theme', 'base'),
+);
+$specificTheme = $resolvedTheme->value;
 ?><!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
 <head>
@@ -42,7 +34,7 @@ if (!empty($themeOverride) && in_array($themeOverride, ['dark', 'midnight', 'bas
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto&display=swap">
 </head>
 
-<body class="{{ $entity->bodyClasses() }}  @if(isset($bodyClass)){{ $bodyClass }}@endif" data-theme="{{ $specificTheme }}">
+<body class="{{ $entity->bodyClasses() }}  @if(isset($bodyClass)){{ $bodyClass }}@endif" data-theme="{{ $specificTheme }}" data-color-scheme="{{ $resolvedTheme->colorScheme() }}">
     <div id="app" class="wrapper">
 
         <div class="content-wrapper" @if(isset($contentId)) id="{{ $contentId }}" @endif>

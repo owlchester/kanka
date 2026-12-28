@@ -1,6 +1,6 @@
 @extends('layouts.front', [
     'title' => 'Kanka MCP',
-    'metaDescription' => 'Connect Claude, ChatGPT, or other AI assistants to your Kanka worlds with full-text lore search and safe draft tools.',
+    'metaDescription' => 'Connect Claude, ChatGPT, or other AI assistants to your Kanka worlds with full-text lore search and permission-aware editing tools.',
     'skipPerf' => true,
 ])
 
@@ -9,7 +9,7 @@
         <div class="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-16 lg:py-20">
             <span class="font-semibold uppercase tracking-wider text-light">Model Context Protocol</span>
             <h1>Kanka MCP</h1>
-            <p class="max-w-3xl text-lg text-light">Connect Claude, ChatGPT, or other compatible AI assistants directly to your Kanka worlds. Search full-text lore, explore relationships, and draft new entries or session notes with your Kanka permissions intact.</p>
+            <p class="max-w-3xl text-lg text-light">Connect Claude, ChatGPT, or other compatible AI assistants directly to your Kanka worlds. Search full-text lore, explore relationships, and create or update entries, articles, and properties with your Kanka permissions intact.</p>
             <div class="flex flex-wrap items-center gap-4">
                 <a href="#connect" class="btn-round">Connect an assistant</a>
                 <span class="text-sm text-light">Included with <a href="{{ route('settings.subscription') }}" class="underline font-semibold">Wyvern and Elemental</a> plans.</span>
@@ -25,13 +25,13 @@
                 <ul class="list-disc space-y-2 pl-5">
                     <li>Run full-text search across entity descriptions, articles, and properties, or look up entries by name.</li>
                     <li>Read full entry dossiers, character details, linked locations, tags, races, families, and relationships.</li>
-                    <li>Draft new entries, add articles/session notes, and link entities with relations.</li>
+                    <li>Create, update, and delete entries, articles/session notes, and properties, and link entities with relations.</li>
                 </ul>
             </article>
             <article class="flex flex-col gap-4 rounded-lg border border-base-300 p-6">
-                <h2>Permission-aware &amp; safe by design</h2>
-                <p>Your assistant can only read and create what your Kanka account has permission to access. Private and hidden entries stay protected by Kanka permissions.</p>
-                <p>Write tools are strictly additive — they cannot delete or overwrite your existing lore, and new drafts created by campaign admins default to private/admin-only until you review and publish them.</p>
+                <h2>Permission-aware by design</h2>
+                <p>Your assistant can only read, create, update, or delete what your Kanka account has permission to access. Private and hidden entries stay protected by Kanka permissions.</p>
+                <p>New entries, articles, and relations created by campaign admins default to private/admin-only until you review and publish them, and destructive delete actions are marked for client confirmation.</p>
             </article>
         </section>
 

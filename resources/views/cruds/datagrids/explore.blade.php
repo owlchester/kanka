@@ -5,7 +5,7 @@
 <div class="flex gap-1 items-start">
     <div class="entities-grid flex flex-wrap gap-3 lg:gap-5 w-full">
         @if (!empty($parent))
-            <a href="{{ route($route, array_merge($parent->parent ? [$campaign, 'parent_id' => $parent->parent->id] : [$campaign], isset($entityType) && $entityType->isCustom() ? ['entityType' => $entityType] : [])) }}" class="entity w-[47%] xs:w-[25%] sm:w-48 overflow-hidden rounded flex flex-col shadow-sm hover:shadow-md sm">
+            <a href="{{ route($route, array_merge($parent->parent ? [$campaign, 'parent_id' => $parent->parent->id] : [$campaign], isset($entityType) && $entityType->isCustom() ? ['entityType' => $entityType] : [])) }}" class="entity w-[47%] xs:w-[25%] sm:w-48 entity-grid-card flex flex-col">
                 <div class="w-46 flex items-center justify-center grow  text-6xl">
                     <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
                 </div>

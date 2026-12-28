@@ -25,6 +25,8 @@ use App\Models\Role;
 use App\Models\SubscriptionCancellation;
 use App\Models\User;
 use App\Models\UserApp;
+use App\Models\UserAttribution;
+use App\Models\UserBillingInfo;
 use App\Models\UserDevice;
 use App\Models\UserFlag;
 use App\Models\UserLog;
@@ -57,6 +59,8 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  * @property Collection|UserFlag[] $flags
  * @property Collection|Tutorial[] $tutorials
  * @property Collection|UserDevice[] $devices
+ * @property ?UserAttribution $attribution
+ * @property ?UserBillingInfo $billingInfo
  * @property Collection|EntityClaim[] $entityClaims
  * @property ?CampaignDomain $customDomain
  */
@@ -317,6 +321,22 @@ trait UserRelations
     public function devices(): HasMany
     {
         return $this->hasMany(UserDevice::class);
+    }
+
+    /**
+     * @return HasOne<UserAttribution, $this>
+     */
+    public function attribution(): HasOne
+    {
+        return $this->hasOne(UserAttribution::class);
+    }
+
+    /**
+     * @return HasOne<UserBillingInfo, $this>
+     */
+    public function billingInfo(): HasOne
+    {
+        return $this->hasOne(UserBillingInfo::class);
     }
 
     /**

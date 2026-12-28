@@ -1,13 +1,14 @@
 import { ref, type Ref } from 'vue'
 
 interface PerPageOptions {
-    api: string
+    currentApiUrl: () => string
     preferencesUrl: string
     csrf: string
     fetchEntities: (url: string) => Promise<any>
     addToUrl: (url: string, param: string, value: string) => string
     subscribeUrl: string
     isSubscriber: boolean
+    beforeNavigate?: () => void
 }
 
 export function usePerPage(options: PerPageOptions) {
@@ -34,17 +35,6 @@ export function usePerPage(options: PerPageOptions) {
         return subscriberPerPageOptions.value.includes(value)
     }
 
-    // Mirrors the currentApiUrl() pattern used in useNesting and useLayout:
-    // start from options.api, layer in all current browser params so filters/order etc. are preserved.
-    const currentApiUrl = (): string => {
-        const apiUrl = new URL(options.api, window.location.origin)
-        const browserParams = new URLSearchParams(window.location.search)
-        browserParams.forEach((value, key) => {
-            apiUrl.searchParams.set(key, value)
-        })
-        return apiUrl.toString()
-    }
-
     const selectPerPage = (value: number) => {
         if (!perPageOptions.value.includes(value)) return
 
@@ -53,11 +43,13 @@ export function usePerPage(options: PerPageOptions) {
             return
         }
 
+        const previousPerPage = perPage.value
+        options.beforeNavigate?.()
         perPage.value = value
 
         // Re-fetch from page 1 with the new per_page param
         const fetchUrl = options.addToUrl(
-            options.addToUrl(currentApiUrl(), 'pp', String(value)),
+            options.addToUrl(options.currentApiUrl(), 'pp', String(value)),
             'page', '1'
         )
         loading.value = true
@@ -67,6 +59,11 @@ export function usePerPage(options: PerPageOptions) {
 
         // Sync browser URL
         const currentUrl = new URL(window.location.href)
+        if (!currentUrl.searchParams.has('pp')) {
+            const beforeUrl = new URL(window.location.href)
+            beforeUrl.searchParams.set('pp', String(previousPerPage))
+            window.history.replaceState(window.history.state, '', beforeUrl)
+        }
         currentUrl.searchParams.set('pp', String(value))
         currentUrl.searchParams.delete('page')
         window.history.pushState({}, '', currentUrl)

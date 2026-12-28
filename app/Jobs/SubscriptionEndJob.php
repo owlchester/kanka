@@ -61,9 +61,7 @@ class SubscriptionEndJob implements ShouldQueue
 
         // Cleanup the user
         $user->pledge = null;
-        $settings = $user->settings;
-        unset($settings['grandfathered_boost']);
-        $user->settings = $settings;
+        $user->settings->grandfatheredBoost = false;
         $user->saveQuietly();
 
         // Cleanup the campaign boosts

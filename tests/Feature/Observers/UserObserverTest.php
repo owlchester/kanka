@@ -14,11 +14,11 @@ it('preserves explicitly provided settings when creating users', function () {
         'settings' => [
             'editor' => 'legacy',
             'entry_form_layout' => 'legacy',
-            'custom_setting' => true,
+            'date_format' => 'd.m.Y',
         ],
     ]);
 
     expect($user->editor)->toBe('legacy')
         ->and($user->entry_form_layout)->toBe('legacy')
-        ->and($user->settings['custom_setting'])->toBeTrue();
+        ->and($user->settings->dateFormat)->toBe('d.m.Y');
 });

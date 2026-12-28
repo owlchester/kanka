@@ -59,6 +59,22 @@ class DropdownPaginator
     }
 
     /**
+     * Format an empty dropdown response, preserving legacy vs. paginated payloads.
+     *
+     * @return array<int|string, mixed>
+     */
+    public static function emptyResponse(Request $request, int $perPage = self::DEFAULT_PER_PAGE): array
+    {
+        $page = self::requestedPage($request);
+
+        if ($page === null) {
+            return [];
+        }
+
+        return self::formatResponse([], $page, $perPage, 0);
+    }
+
+    /**
      * Format a paginated dropdown response payload.
      *
      * @param  array<int, array<string, mixed>>  $items

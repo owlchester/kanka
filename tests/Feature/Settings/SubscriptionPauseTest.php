@@ -34,9 +34,9 @@ function createMonthlySubscriber(int $daysActive = 45, string $currency = 'usd',
     ]);
 
     $user = User::factory()->create([
-        'settings' => ['currency' => $currency],
         'pledge' => Pledge::OWLBEAR,
     ]);
+    $user->updateCurrency($currency);
     $user->roles()->attach($role->id);
 
     $subscription = Subscription::forceCreate([

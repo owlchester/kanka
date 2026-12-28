@@ -24,17 +24,6 @@
         border-bottom: 1px solid var(--workspace-divider);
     }
 
-    .entry-workspace-navigation .nav-tabs {
-        min-width: 0;
-    }
-
-    .nav-tabs > li > a {
-        padding: .85rem .75rem;
-        white-space: nowrap;
-        background: transparent;
-        border-bottom: 2px solid transparent;
-    }
-
     .entry-workspace-inspector-toggle {
         display: none;
         align-items: center;
@@ -52,11 +41,6 @@
         &[aria-expanded="true"] {
             color: hsl(var(--bc));
         }
-    }
-
-    .nav-tabs > li.active > a {
-        border-bottom-color: hsl(var(--p));
-        color: hsl(var(--bc));
     }
 
     .tab-content > .tab-pane:not(#form-entry) {

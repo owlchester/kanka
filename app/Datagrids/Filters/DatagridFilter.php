@@ -6,6 +6,7 @@ use App\Enums\EntityTypeCode;
 use App\Facades\Module;
 use App\Models\Character;
 use App\Models\Entity;
+use App\Models\EntityType;
 use App\Models\Family;
 use App\Models\Journal;
 use App\Models\Location;
@@ -27,6 +28,19 @@ abstract class DatagridFilter
 {
     use CampaignAware;
     use EntityTypeAware;
+
+    public const array COMMON = ['name', 'type', 'parent_id', 'tags'];
+
+    public static function forType(EntityType $type): self
+    {
+        $class = match (true) {
+            $type->isCustom() => CustomEntityFilter::class,
+            in_array($type->code, ['ability', 'calendar', 'note', 'timeline'], true) => StandardTreeFilter::class,
+            default => __NAMESPACE__ . '\\' . class_basename($type->getClass()) . 'Filter',
+        };
+
+        return app($class)->entityType($type);
+    }
 
     /** @var array Filters to be rendered */
     protected array $filters = [];

@@ -4,6 +4,8 @@ namespace App\Datagrids\Filters;
 
 class DiceRollFilter extends DatagridFilter
 {
+    public const array COMMON = ['name', 'tags', 'character_id'];
+
     /**
      * Filters available for dice rolls
      */

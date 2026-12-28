@@ -6,6 +6,8 @@ use App\Enums\EntityTypeCode;
 
 class TagFilter extends DatagridFilter
 {
+    public const array COMMON = ['name', 'type', 'parent_id', 'is_auto_applied'];
+
     /**
      * Filters available for tags
      */

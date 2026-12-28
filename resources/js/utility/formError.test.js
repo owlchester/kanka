@@ -5,7 +5,7 @@ import { createContext, runInContext } from 'node:vm'
 
 const source = readFileSync(new URL('./formError.js', import.meta.url), 'utf8')
 
-function setup({ active = false, link = true, pane = true } = {}) {
+function setup({ active = false, link = true, pane = true, collapsed = false } = {}) {
     const paneClasses = new Set()
     const tabClasses = new Set()
     let focused = false
@@ -30,8 +30,14 @@ function setup({ active = false, link = true, pane = true } = {}) {
         closest: () => tabs,
     }
     const field = {
-        closest: () => pane ? firstPane : null,
-        focus: () => { focused = true },
+        closest: selector => {
+            if (selector === '.tab-pane') return pane ? firstPane : null
+            if (selector === '.entry-workspace-inspector' && collapsed) {
+                return { dispatchEvent: event => { if (event.type === 'reveal-validation-error') collapsed = false } }
+            }
+            return null
+        },
+        focus: () => { focused = !collapsed },
         scrollIntoView: () => { scrolled = true },
     }
     const form = {
@@ -39,6 +45,7 @@ function setup({ active = false, link = true, pane = true } = {}) {
     }
     const context = createContext({
         window: {},
+        Event,
         document: {
             querySelector: () => { throw new Error('Lookup escaped the submitted form') },
         },
@@ -63,6 +70,12 @@ test('validation activates the calendar error tab even without an active tab', (
     assert.equal(state.focused(), true)
 })
 
+test('validation reveals a collapsed inspector before focusing its field', () => {
+    const state = setup({ collapsed: true })
+    state.jump()
+    assert.equal(state.focused(), true)
+})
+
 test('validation tolerates a missing tab link', () => {
     const state = setup({ active: true, link: false })
     assert.doesNotThrow(state.jump)
@@ -74,4 +87,13 @@ test('validation tolerates fields outside tab panes', () => {
     const state = setup({ pane: false })
     assert.doesNotThrow(state.jump)
     assert.equal(state.focused(), true)
+})
+
+test('picker errors resolve to the multi-select for the field or an individual item', () => {
+    const field = {}
+    const form = { querySelector: selector => selector === '[name="targets[]"]' ? field : null }
+    const context = createContext({ window: {}, form })
+    runInContext(source, context)
+    assert.equal(runInContext("errorField(form, 'targets')", context), field)
+    assert.equal(runInContext("errorField(form, 'targets.1')", context), field)
 })

@@ -17,6 +17,7 @@ import './entities';
 import './post';
 import './calendar';
 import './forms/calendar-date';
+import { initRelationForms } from './forms/relation';
 import './keep-alive';
 import './quick-creator';
 import './datagrids';
@@ -46,6 +47,7 @@ if (document.getElementById('sidebar-v2-editor')) {
 import './header';
 import './gallery/selection';
 import './forms/entity-name';
+import './forms/colour-picker';
 import './forms/category-statuses';
 import './utility/tippy';
 import './maintenance';
@@ -61,6 +63,8 @@ import.meta.glob([
 window.onEvent(function() {
     // Also re-bind select2 elements on modal show
     window.initForeignSelect();
+    manageTabs();
+    initRelationForms();
     window.initTags();
     window.initDialogs();
     window.initTooltips();
@@ -90,11 +94,28 @@ function initAdblocker() {
  * Move this to crud or forms
  */
 const manageTabs = () => {
-    const tabs = document.querySelectorAll('.nav-tabs li a');
-    tabs?.forEach(function (tab) {
-        tab.addEventListener('click', function (e) {
+    document.querySelectorAll('.nav-tabs:not([data-tabs-ready])').forEach(list => {
+        list.dataset.tabsReady = '1';
+        const updateEdges = () => {
+            const first = list.firstElementChild;
+            const last = list.lastElementChild;
+            if (!first || !last) return;
+            const bounds = list.getBoundingClientRect();
+            const start = first.getBoundingClientRect();
+            const end = last.getBoundingClientRect();
+            list.classList.toggle('more-left', Math.min(start.left, end.left) < bounds.left - 1);
+            list.classList.toggle('more-right', Math.max(start.right, end.right) > bounds.right + 1);
+        };
+        const observer = new ResizeObserver(updateEdges);
+        observer.observe(list);
+        list.addEventListener('scroll', updateEdges, { passive: true });
+        list.addEventListener('click', function (e) {
+            const tab = e.target.closest('a[href^="#"]');
+            const parent = tab?.closest('.nav-tabs-custom');
+            if (!parent) return;
             e.preventDefault();
-            const parent = tab.closest('.nav-tabs-custom');
+            const target = parent.querySelector(tab.getAttribute('href'));
+            if (!target) return;
 
             // 1. Deactivate current active elements within this container
             parent.querySelector('.nav-tabs li.active')?.classList.remove('active');
@@ -102,8 +123,7 @@ const manageTabs = () => {
 
             // 2. Activate new elements
             tab.parentElement.classList.add('active');
-            const target = document.querySelector(tab.getAttribute('href'));
-            target?.classList.add('active');
+            target.classList.add('active');
         });
     });
 }
@@ -231,6 +251,7 @@ const initPermBtn = () => {
 
 
 window.initForeignSelect();
+initRelationForms();
 window.initDialogs();
 
 manageTabs();

@@ -3,5 +3,5 @@
         <p>{{ __('settings.billing.placeholder') }}</p>
     </x-helper>
 
-    <textarea name="profile[billing]" placeholder="" class="w-full rounded border p-2 mb-2" rows="5" maxlength="1024">{!! old('profile[billing]', \Illuminate\Support\Arr::get($user->profile, 'billing')) !!}</textarea>
+    <textarea name="invoice_details" placeholder="" class="w-full rounded border p-2 mb-2" rows="5" maxlength="1024">{{ old('invoice_details', $user->billingInfo?->invoice_details) }}</textarea>
 </x-grid>

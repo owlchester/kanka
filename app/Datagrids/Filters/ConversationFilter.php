@@ -4,6 +4,8 @@ namespace App\Datagrids\Filters;
 
 class ConversationFilter extends DatagridFilter
 {
+    public const array COMMON = ['name', 'tags', 'type', 'is_closed'];
+
     /**
      * Filters available for conversations
      */

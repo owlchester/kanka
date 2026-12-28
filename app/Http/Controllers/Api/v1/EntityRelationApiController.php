@@ -68,7 +68,7 @@ class EntityRelationApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('update', $entity);
-        $relation->update($request->all());
+        $this->relationService->updateRelation($relation, $request->validated(), $request->boolean('unmirror'));
 
         return new Resource($relation);
     }

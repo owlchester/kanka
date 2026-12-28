@@ -14,7 +14,7 @@ class PresetTypeTableSeeder extends Seeder
      */
     public function run()
     {
-        $types = ['marker'];
+        $types = ['marker', 'relation'];
         $created = 0;
         foreach ($types as $name) {
             $type = PresetType::firstOrNew([

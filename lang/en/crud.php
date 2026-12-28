@@ -36,6 +36,7 @@ return [
     'add'               => 'Add',
     'alerts'            => [
         'copy_attribute'    => 'The property\'s mention was copied to your clipboard.',
+        'copy_failed'       => 'Could not copy to the clipboard.',
         'copy_invite'       => 'The invite link was copied to your clipboard.',
         'copy_mention'      => 'The entry\'s advanced mention was copied to your clipboard.',
     ],
@@ -245,7 +246,11 @@ return [
     'keyboard-shortcut' => 'Keyboard shortcut :code',
     'navigation'        => [
         'cancel'            => 'cancel',
+        'close_dialog'      => 'Close dialog',
+        'details'           => 'Details',
         'entity'            => 'Entry navigation',
+        'jump'              => 'Jump to section',
+        'on_page'           => 'On this page - jump to section',
         'or_cancel'         => 'or :cancel',
         'skip_to_content'   => 'Skip navigation',
     ],

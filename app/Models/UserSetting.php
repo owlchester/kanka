@@ -10,120 +10,130 @@ use Stevebauman\Purify\Facades\Purify;
  *
  * @property bool|int $mail_release
  * @property string $patreon_email
- * @property string $newEntityWorkflow
- * @property string $campaignSwitcherOrderBy
- * @property string $marketplaceName
+ * @property ?string $newEntityWorkflow
+ * @property ?string $campaignSwitcherOrderBy
  * @property bool $advancedMentions
- * @property bool $defaultNested
  */
 trait UserSetting
 {
-    public function getPatreonEmailAttribute()
+    public function getPatreonEmailAttribute(): string
     {
-        return Arr::get($this->settings, 'patreon_email', '');
+        return $this->settings->patreonEmail ?? '';
     }
 
-    public function getEditorAttribute()
+    public function getEditorAttribute(): ?string
     {
-        return Arr::get($this->settings, 'editor');
+        return $this->settings->editor;
     }
 
     public function getEntryFormLayoutAttribute(): string
     {
-        return Arr::get($this->settings, 'entry_form_layout') === 'modern' ? 'modern' : 'legacy';
+        return $this->settings->entryFormLayout === 'modern' ? 'modern' : 'legacy';
     }
 
     /**
      * @param  string|null  $value
      */
-    public function setNewEntityWorkflowAttribute($value)
+    public function setNewEntityWorkflowAttribute($value): void
     {
-        $this->setSettingsOption('new_entity_workflow', $value);
+        $this->settings->newEntityWorkflow = $value ?: null;
     }
 
-    public function getNewEntityWorkflowAttribute()
+    public function getNewEntityWorkflowAttribute(): ?string
     {
-        return Arr::get($this->settings, 'new_entity_workflow');
-    }
-
-    public function getEntityExploreAttribute()
-    {
-        return Arr::get($this->settings, 'entity_explore');
+        return $this->settings->newEntityWorkflow;
     }
 
     /**
      * @param  string|null  $value
      */
-    public function setCampaignSwitcherOrderByAttribute($value)
+    public function setCampaignSwitcherOrderByAttribute($value): void
     {
-        $this->setSettingsOption('campaign_switcher_order_by', $value);
+        $this->settings->campaignSwitcherOrderBy = $value ?: null;
     }
 
-    public function getCampaignSwitcherOrderByAttribute()
+    public function getCampaignSwitcherOrderByAttribute(): ?string
     {
-        return Arr::get($this->settings, 'campaign_switcher_order_by');
+        return $this->settings->campaignSwitcherOrderBy;
     }
 
     /**
-     * @param  string|null  $value
+     * @param  bool|int|string|null  $value
      */
-    public function setAdvancedMentionsAttribute($value)
+    public function setAdvancedMentionsAttribute($value): void
     {
-        $this->setSettingsOption('advanced_mentions', $value);
+        $this->settings->advancedMentions = ! empty($value);
     }
 
-    public function getAdvancedMentionsAttribute()
+    public function getAdvancedMentionsAttribute(): bool
     {
-        return Arr::get($this->settings, 'advanced_mentions', false);
+        return $this->settings->advancedMentions;
     }
 
     /**
-     * @param  string|null  $value
+     * @param  bool|int|string|null  $value
      */
-    public function setMailReleaseAttribute($value)
+    public function setMailReleaseAttribute($value): void
     {
-        $this->setSettingsOption('mail_release', $value);
+        $this->settings->mailRelease = ! empty($value);
     }
 
-    public function getMailReleaseAttribute()
+    public function getMailReleaseAttribute(): bool
     {
-        return Arr::get($this->settings, 'mail_release', false);
-    }
-
-    /**
-     * @param  string|null  $key
-     * @param  string|null  $value
-     */
-    protected function setSettingsOption($key, $value)
-    {
-        $settings = $this->settings;
-        $settings[$key] = $value;
-        $this->settings = $settings;
+        return $this->settings->mailRelease;
     }
 
     /**
-     * Save the user settings into the array mutator
+     * Save the user settings into the typed UserSettings cast
      */
     public function saveSettings(array $data): self
     {
-        $settings = $this->settings;
-        // Flatten if provided
-        if (isset($data['settings']) && is_array($data['settings'])) {
-            $data = $data['settings'];
-        }
-        foreach ($data as $key => $value) {
-            if (empty($value) && isset($settings[$key])) {
-                unset($settings[$key], $settings[$key]);
-            } elseif (! empty($value)) {
-                if ($key == 'link') {
-                    $settings[$key] = Purify::config(['URI.AllowedSchemes' => ['https']])->clean($value); // Allows https URLs
-                } else {
-                    $settings[$key] = Purify::clean($value);
-                }
+        $this->settings->fill($data);
+
+        return $this;
+    }
+
+    /**
+     * Save public profile fields into the profile JSON column
+     */
+    public function saveProfile(array $data): self
+    {
+        $profile = is_array($this->profile) ? $this->profile : [];
+
+        $textFields = ['marketplace_name', 'pronouns', 'link'];
+        foreach ($textFields as $field) {
+            if (! array_key_exists($field, $data)) {
+                continue;
+            }
+
+            $value = $data[$field];
+            if (empty($value)) {
+                unset($profile[$field]);
+            } elseif ($field === 'link') {
+                $profile[$field] = Purify::config(['URI.AllowedSchemes' => ['https']])->clean($value);
+            } else {
+                $profile[$field] = Purify::clean($value);
             }
         }
 
-        $this->settings = $settings;
+        if (array_key_exists('bio', $data)) {
+            $bio = is_scalar($data['bio']) ? trim((string) $data['bio']) : '';
+            if ($bio === '') {
+                unset($profile['bio']);
+            } else {
+                $profile['bio'] = $bio;
+            }
+        }
+
+        if (array_key_exists('hide_subscription', $data)) {
+            if (! empty($data['hide_subscription'])) {
+                $profile['hide_subscription'] = true;
+            } else {
+                unset($profile['hide_subscription']);
+            }
+        }
+
+        $this->profile = empty($profile) ? null : $profile;
 
         return $this;
     }
@@ -131,15 +141,27 @@ trait UserSetting
     /**
      * Save user's custom billing info
      */
-    public function updateBillingInfo($billing): self
+    public function updateBillingInfo(?string $billing): self
     {
-        $profile = $this->profile;
-        $profile['billing'] = $billing;
-        if ($billing == '') {
-            unset($profile['billing']);
-        }
+        $this->billingInfo()->updateOrCreate(
+            ['user_id' => $this->id],
+            ['invoice_details' => $billing !== '' ? $billing : null],
+        );
+        $this->unsetRelation('billingInfo');
 
-        $this->profile = $profile;
+        return $this;
+    }
+
+    /**
+     * Save user's preferred billing currency
+     */
+    public function updateCurrency(string $currency): self
+    {
+        $this->billingInfo()->updateOrCreate(
+            ['user_id' => $this->id],
+            ['currency' => $currency],
+        );
+        $this->unsetRelation('billingInfo');
 
         return $this;
     }
@@ -162,11 +184,11 @@ trait UserSetting
      */
     public function displayName(): string
     {
-        if (empty($this->settings['marketplace_name'])) {
+        if (empty($this->profile['marketplace_name'])) {
             return (string) $this->name;
         }
 
-        return (string) $this->settings['marketplace_name'];
+        return (string) $this->profile['marketplace_name'];
     }
 
     /**
@@ -174,22 +196,27 @@ trait UserSetting
      */
     public function alwaysAdvancedMentions(): bool
     {
-        return (bool) Arr::get($this->settings, 'advanced_mentions', false);
+        return $this->settings->advancedMentions;
     }
 
-    public function currency()
+    public function hasCurrency(): bool
     {
-        return Arr::get($this->settings, 'currency', 'usd');
+        return ! empty($this->billingInfo->currency);
     }
 
-    public function getPaginationAttribute(): ?int
+    public function currency(): string
     {
-        return (int) Arr::get($this->settings, 'pagination');
+        return $this->billingInfo?->currency ?: 'usd';
+    }
+
+    public function getPaginationAttribute(): int
+    {
+        return $this->settings->pagination ?? 0;
     }
 
     public function getDateformatAttribute(): ?string
     {
-        return Arr::get($this->settings, 'date_format');
+        return $this->settings->dateFormat;
     }
 
     /**
@@ -197,7 +224,7 @@ trait UserSetting
      */
     public function hasNewsletter(): bool
     {
-        return ! empty($this->mail_release);
+        return $this->settings->mailRelease;
     }
 
     /**
@@ -209,6 +236,6 @@ trait UserSetting
             return true;
         }
 
-        return Arr::get($this->settings, 'grandfathered_boost') === 1;
+        return $this->settings->grandfatheredBoost;
     }
 }

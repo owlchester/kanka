@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Campaign;
 use App\Models\Conversation;
 use App\Models\Entity;
+use App\Models\Event;
 use App\Services\Conversation\TranscriptService;
 use App\Services\Entity\ExportService;
 use App\Services\Entity\MarkdownExportService;
@@ -75,6 +76,10 @@ class ExportController extends Controller
                 'style' => request()->enum('style', ConversationStyle::class) ?? $entity->child->style(),
                 'messages' => $transcript->campaign($campaign)->messages($entity->child, auth()->user()),
             ])->header('Cache-Control', 'private, no-store');
+        }
+
+        if ($entity->child instanceof Event) {
+            $entity->child->loadVisibleParticipants();
         }
 
         return view('entities.pages.print.print')

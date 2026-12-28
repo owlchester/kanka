@@ -7,6 +7,8 @@ use App\Models\Entity;
 
 class QuestFilter extends DatagridFilter
 {
+    public const array COMMON = ['status_id', 'tags', 'locations', 'instigator_id'];
+
     /**
      * Filters available for quests
      */

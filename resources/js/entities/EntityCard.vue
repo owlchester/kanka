@@ -2,8 +2,8 @@
     <div v-if="stacked" class="stack inline-grid items-center align-items-end w-[47%] xs:w-[25%] sm:w-48"
          @pointerdown="lpStart" @pointerup="lpCancel" @pointermove="lpMove" @pointercancel="lpCancel"
          @contextmenu="handleContextMenu">
-        <div class="entity overflow-hidden rounded shadow-xs hover:shadow-md aspect-square w-full flex flex-col bg-box" v-bind="dataAttributes">
-            <a :href="entity.urls.show" :title="entity.name"
+        <div class="entity entity-grid-card aspect-square w-full flex flex-col bg-box" v-bind="dataAttributes">
+            <a :href="entity.urls.children" :title="entity.name" :aria-label="entity.name + ' — ' + entity.children_label"
                class="avatar grow relative overflow-hidden text-center text-link"
                :class="entity.images.thumb ? 'block cover-background' : 'flex items-center justify-center bg-base-200 text-base-content/40'"
                :style="entityImage" @click.prevent="handleImageClick">
@@ -17,11 +17,7 @@
                     <i v-if="entity.selected" class="fa-regular fa-check" aria-label="selected" />
                 </div>
                 <!-- Avatar bubbles for children -->
-                <div v-if="entity.children_preview?.length" class="absolute bottom-2 right-2 flex flex-row-reverse">
-                    <div v-if="entity.children > 3"
-                         class="w-7 h-7 rounded-full bg-primary border-1 border-box flex items-center justify-center text-primary-content font-bold ml-[-8px] z-4">
-                        +{{ entity.children - 3 }}
-                    </div>
+                <div v-if="entity.children_preview?.length" class="absolute top-2 right-2 flex flex-row-reverse" aria-hidden="true">
                     <div v-for="(child, idx) in entity.children_preview.slice(0, 3)" :key="child.id"
                          class="w-7 h-7 rounded-full border-1 border-box flex items-center justify-center ml-[-8px] cover-background"
                          :style="childStyle(child, idx)"
@@ -30,6 +26,10 @@
                         <span v-if="!child.image">{{ initials(child.name) }}</span>
                     </div>
                 </div>
+                <span v-if="!selecting" class="absolute bottom-2 right-2 inline-flex items-center gap-1.5 rounded-lg bg-base-100/95 px-2 py-1 text-xs font-medium text-base-content shadow-xs">
+                    {{ entity.children_label }}
+                    <i class="fa-regular fa-arrow-right" aria-hidden="true"></i>
+                </span>
             </a>
             <div v-if="hasExploreOrDraw" class="flex items-center gap-1.5 h-12 px-4">
                 <a :href="entity.urls.show" class="grow truncate text-link"
@@ -55,7 +55,7 @@
             </div>
         </div>
         <div v-for="s in Math.min(entity.children, 2)" :key="s"
-             class="entity entity-stack bg-base-300 w-full overflow-hidden rounded aspect-square flex flex-col shadow-xs">
+             class="entity entity-stack bg-base-300 w-full overflow-hidden rounded-xl aspect-square flex flex-col shadow-xs">
             <div class="block grow"></div>
             <div class="block h-12 p-4 bg-box"></div>
         </div>
@@ -154,7 +154,7 @@ const entityImage = computed(() => (
 ))
 
 const entityClass = computed(() => {
-    return 'entity overflow-hidden rounded shadow-xs hover:shadow-md w-[47%] xs:w-[25%] sm:w-48 aspect-square flex flex-col bg-box'
+    return 'entity entity-grid-card w-[47%] xs:w-[25%] sm:w-48 aspect-square flex flex-col bg-box'
 })
 
 const selectorClass = computed(() => {

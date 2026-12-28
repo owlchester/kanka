@@ -12,20 +12,19 @@ Now rebuild the assets
 
 > sail yarn build
 
-Next, sync the build folder to s3
+Next, sync the build folder to s3.
 
-> aws s3 sync public/build/ s3://kanka-user-assets/build/ --include "*" --acl public-read --delete
-
+> aws s3 sync public/build/ s3://$R2_BUCKET/build/ --include "*" --acl public-read --delete --profile kanka-r2-app --endpoint-url "$R2_ENDPOINT"
 
 If doing an update, first do sync without --delete.
  
 For the api docs to work, the same needs to be done for the `public/vendor/binarytorch` folder.
 
-> aws s3 sync public/vendor/binarytorch/ s3://kanka-user-assets/vendor/binarytorch/ --include "*" --acl public-read --delete
+> aws s3 sync public/vendor/binarytorch/ s3://$R2_BUCKET/vendor/binarytorch/ --include "*" --acl public-read --delete --profile kanka-r2-app --endpoint-url "$R2_ENDPOINT"
 
 For summernote etc, the same needs to be done for the `public/js/` folder.
 
-> aws s3 sync public/vendor/summernote/ s3://kanka-user-assets/vendor/summernote/ --include "*" --acl public-read --delete
+> aws s3 sync public/vendor/summernote/ "s3://$R2_BUCKET/vendor/summernote/" --include "*" --acl public-read --delete  --profile kanka-r2-app --endpoint-url "$R2_ENDPOINT""
 
 ## Images
 

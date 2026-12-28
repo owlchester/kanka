@@ -83,6 +83,48 @@
     }
 }
 
+.table:is(.mobile-entity-list, [data-render="datagrid2"]) {
+    thead th, tbody td {
+        --tw-border-opacity: .08;
+    }
+
+    thead th {
+        font-size: .875rem;
+        font-weight: 500;
+        color: hsl(var(--nc));
+    }
+
+    thead th[aria-sort] {
+        color: hsl(var(--p));
+        font-weight: 600;
+    }
+
+    tbody > tr:not(.warning, .adrow) {
+        transition: background-color 150ms ease;
+
+        &:hover, &:focus-within {
+            background-color: hsl(var(--bc) / .05);
+        }
+
+        &.entity-list-row-selected, &:has(input[name="model[]"]:checked) {
+            background-color: hsl(var(--p) / .1);
+            box-shadow: inset 3px 0 hsl(var(--p));
+        }
+    }
+
+    input[type="checkbox"]:indeterminate {
+        background: hsl(var(--p));
+
+        &::after {
+            content: "";
+            position: absolute;
+            inset: 45% 22%;
+            background: hsl(var(--pc));
+            border-radius: 1px;
+        }
+    }
+}
+
 .table tr.warning :is(td, th) {
     background-color: hsl(var(--a)/1);
     color: hsl(var(--ac)/1);

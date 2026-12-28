@@ -272,6 +272,8 @@ class NameLookupService
             $parsedName = str_replace(['&#039;', '&amp;'], ['\'', '&'], $model->name);
             $searchResults[] = [
                 'id' => $model->id,
+                'name' => $parsedName,
+                'is_character' => $model->isCharacter(),
                 'text' => $parsedName . ' (' . $model->entityType->name() . ')',
             ];
             $foundEntityIds[] = $model->id;

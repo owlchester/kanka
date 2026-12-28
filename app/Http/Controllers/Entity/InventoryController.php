@@ -27,6 +27,10 @@ class InventoryController extends Controller
         'is_equipped',
         'copy_item_entry',
         'image_uuid',
+        'price',
+        'weight',
+        'charges',
+        'sort_order',
     ];
 
     public function index(Campaign $campaign, Entity $entity)
@@ -41,12 +45,9 @@ class InventoryController extends Controller
             );
         }
 
-        $inventory = $entity->orderedInventory();
-
         return view('entities.pages.inventory.index', compact(
             'campaign',
             'entity',
-            'inventory',
         ));
     }
 

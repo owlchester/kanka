@@ -174,7 +174,7 @@ const addEntity = async (entity) => {
     };
     elements.value.push(element);
 
-    if (ready.value && cy.value) {
+    if (ready.value && cy.value && !parsing.value) {
         cy.value.add(element);
     }
 }
@@ -463,42 +463,23 @@ const handleDialogFormSubmit = async (event: SubmitEvent) => {
             },
         })
 
-        if (response.data.created) {
-            handleRelationCreate(response.data)
-        } else {
-            handleRelationUpdate(response.data)
-        }
+        window.closeDialog?.('primary-dialog')
 
-        if (window.closeDialog) {
-            window.closeDialog('primary-dialog')
+        // The response describes one edge. Mirroring can add, split or merge edges.
+        if (formData.getAll('targets[]').length > 1 || formData.getAll('two_way').includes('1') || formData.has('unmirror')) {
+            await reloadData()
+        } else if (response.data.created) {
+            await handleRelationCreate(response.data)
+        } else {
+            await handleRelationUpdate(response.data)
         }
     } catch (error) {
         if (error.response && error.response.status === 422 && error.response.data?.errors) {
-            showDialogErrors(form, error.response.data.errors)
+            window.formErrorHandler(error.response, form)
         } else {
             console.error(error)
         }
     }
-}
-
-const showDialogErrors = (form: HTMLFormElement, errors: Record<string, string[]>) => {
-    const article = form.closest('article')
-    if (!article) return
-
-    // Remove any previous error alert
-    article.querySelector('.alert.alert-error.js-web-errors')?.remove()
-
-    const messages = Object.values(errors).flat()
-    const alert = document.createElement('div')
-    alert.className = 'alert alert-error border-0 rounded-lg p-4 flex shadow-xs gap-2 items-center js-web-errors'
-    const list = document.createElement('ul')
-    messages.forEach((msg) => {
-        const li = document.createElement('li')
-        li.textContent = msg
-        list.appendChild(li)
-    })
-    alert.appendChild(list)
-    article.prepend(alert)
 }
 
 const handleRelationUpdate = async (data) => {
@@ -515,9 +496,9 @@ const handleRelationUpdate = async (data) => {
 
     if (data.deleted) {
         edge.remove();
+        return;
     }
 
-    // Reuse your existing logic for width
     const width = getWidthFromAttitude(data.attitude ?? 0)
 
     // Cytoscape edges are immutable (source/target), so if the target changes, we need to re-create the edge
@@ -599,7 +580,6 @@ const reloadData = async () => {
         }
     });
     runLayout();
-    addListeners();
     await finishDrawing();
 }
 

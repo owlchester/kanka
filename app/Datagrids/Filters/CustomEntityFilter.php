@@ -4,6 +4,8 @@ namespace App\Datagrids\Filters;
 
 class CustomEntityFilter extends DatagridFilter
 {
+    public const array COMMON = ['locations', 'tags', 'type', 'status_id'];
+
     /**
      * Filters available for races
      */

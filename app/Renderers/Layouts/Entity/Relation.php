@@ -48,6 +48,10 @@ class Relation extends Layout
                             '</a>';
                     }
 
+                    if ($relation->hasKinship()) {
+                        $text .= view('entities.pages.relations.kinship', compact('relation'))->render();
+                    }
+
                     return $icon . $text;
                 },
             ],
