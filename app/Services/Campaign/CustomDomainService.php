@@ -28,7 +28,6 @@ class CustomDomainService
      * @return array{
      *     tier: bool,
      *     premium: bool,
-     *     visibility: bool,
      *     single_campaign: bool,
      *     campaign_available: bool
      * }
@@ -38,7 +37,6 @@ class CustomDomainService
         return [
             'tier' => $this->userHasEligibleTier(),
             'premium' => $this->campaign->premium(),
-            'visibility' => $this->campaign->isPublic() || $this->campaign->isUnlisted(),
             'single_campaign' => ! CampaignDomain::where('user_id', $this->user->id)
                 ->where('campaign_id', '!=', $this->campaign->id)
                 ->exists(),

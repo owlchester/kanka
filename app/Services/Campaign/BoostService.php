@@ -175,13 +175,10 @@ class BoostService
             throw new TranslatableException('As a Patreon supporter, your account cannot switch to the new premium campaigns system. Please switch to supporting Kanka directly through the app to migrate to premium campaigns.');
         }
 
-        $settings = $this->user->settings;
-
-        if (! isset($settings['grandfathered_boost'])) {
+        if (! $this->user->settings->grandfatheredBoost) {
             throw new TranslatableException('Your account has already switched to the premium campaign system.');
         }
-        unset($settings['grandfathered_boost']);
-        $this->user->settings = $settings;
+        $this->user->settings->grandfatheredBoost = false;
         $this->user->saveQuietly();
 
         // Unboost everything
@@ -194,9 +191,7 @@ class BoostService
 
     public function back(): void
     {
-        $settings = $this->user->settings;
-        $settings['grandfathered_boost'] = 1;
-        $this->user->settings = $settings;
+        $this->user->settings->grandfatheredBoost = true;
         $this->user->saveQuietly();
 
         foreach ($this->user->boosts()->with(['campaign', 'user'])->get() as $boost) {

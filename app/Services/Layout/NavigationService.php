@@ -110,25 +110,32 @@ class NavigationService
             return $data;
         }
 
+        $customCampaignId = Domain::isCustom() ? Domain::customCampaign()?->id : null;
         $member = 0;
         foreach (UserCache::campaigns() as $campaign) {
+            $route = ($customCampaignId !== null && ($campaign['id'] ?? null) === $customCampaignId)
+                ? url('/')
+                : $campaign['route'];
             $data['member'][] = [
                 'id' => $campaign['id'] ?? null,
                 'name' => $campaign['name'],
                 'is_boosted' => $campaign['boosted'],
                 'image' => $campaign['image'] ? Img::for($campaign['image'])->crop(100, 96)->url() : null,
-                'url' => $campaign['route'],
+                'url' => $route,
             ];
             $member++;
         }
 
         foreach (UserCache::follows() as $campaign) {
+            $route = ($customCampaignId !== null && ($campaign['id'] ?? null) === $customCampaignId)
+                ? url('/')
+                : $campaign['route'];
             $data['following'][] = [
                 'id' => $campaign['id'] ?? null,
                 'name' => $campaign['name'],
                 'is_boosted' => $campaign['boosted'],
                 'image' => $campaign['image'] ? Img::for($campaign['image'])->crop(100, 96)->url() : null,
-                'url' => $campaign['route'],
+                'url' => $route,
             ];
         }
 

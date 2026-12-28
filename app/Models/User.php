@@ -12,6 +12,7 @@ use App\Models\Relations\UserRelations;
 use App\Models\Scopes\UserScope;
 use App\Observers\UserObserver;
 use App\Services\Caches\ReleaseCacheService;
+use App\ValueObjects\UserSettings;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -43,11 +44,10 @@ use Laravel\Passport\HasApiTokens;
  * @property bool|int $has_last_login_sharing
  * @property ?string $pledge
  * @property ?string $timezone
- * @property ?string $currency
  * @property ?User $referred_by
  * @property ?Carbon $banned_until
  * @property ?Carbon $created_at
- * @property Collection|array $settings
+ * @property UserSettings $settings
  * @property Collection|array $profile
  * @property Campaign $campaign
  * @property ?string $stripe_id
@@ -112,7 +112,7 @@ class User extends \Illuminate\Foundation\Auth\User implements OAuthenticatable
      * @var array<string, string>
      */
     protected $casts = [
-        'settings' => 'array',
+        'settings' => UserSettings::class,
         'profile' => 'array',
         'last_login_at' => 'date',
         'banned_until' => 'date',

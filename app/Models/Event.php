@@ -98,6 +98,22 @@ class Event extends MiscModel
         return $this->hasMany(EventParticipant::class)->orderBy('position')->orderByDesc('id');
     }
 
+    public function loadVisibleParticipants(): self
+    {
+        return $this->load([
+            'groups' => fn ($query) => $query
+                ->whereHas('participants.entity')
+                ->with([
+                    'participants' => fn ($participants) => $participants->whereHas('entity'),
+                    'participants.entity.image',
+                    'participants.entity.entityType',
+                ]),
+            'participants' => fn ($query) => $query->whereNull('group_id')->whereHas('entity'),
+            'participants.entity.image',
+            'participants.entity.entityType',
+        ]);
+    }
+
     /** Detach event-local data when the event is moved to another campaign. */
     public function detach(): void
     {

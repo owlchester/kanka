@@ -13,11 +13,11 @@ use App\Models\Campaign;
 use App\Models\Entity;
 use App\Models\EntityListingPreference;
 use App\Models\EntityType;
+use App\Services\Auth\SsoClientService;
 use App\Services\Entity\ColumnDefinitionService;
 use App\Services\Entity\ListingFilterService;
 use App\Services\FilterService;
 use App\Services\PaginationService;
-use App\Traits\Controllers\HasNested;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
@@ -26,8 +26,6 @@ use Illuminate\Support\Str;
 
 class IndexController extends Controller
 {
-    use HasNested;
-
     protected EntityType $entityType;
 
     protected Campaign $campaign;
@@ -107,13 +105,15 @@ class IndexController extends Controller
             }
         }
 
+        $isCustomDomain = Domain::isCustom() && ! app(SsoClientService::class)->isEnabled();
+
         return view('entities.index.index')
             ->with('campaign', $campaign)
             ->with('entityType', $entityType)
             ->with('mode', $mode)
             ->with('parent', $parent)
             ->with('filterService', $this->filterService)
-            ->with('filterConfig', auth()->check() && ! Domain::isCustom()
+            ->with('filterConfig', auth()->check() && ! $isCustomDomain
                 ? $listingFilters->campaign($campaign)->entityType($entityType)->configuration($this->filterService->activeFilters())
                 : null)
             ->with('nestable', $nested)
@@ -255,7 +255,7 @@ class IndexController extends Controller
         }
 
         $bookmarkable = $this->filterService->activeFiltersCount() > 0 && auth()->check() && auth()->user()->can('create', [Bookmark::class, $campaign]) && ! $request->has('bookmark');
-        $isCustomDomain = Domain::isCustom();
+        $isCustomDomain = Domain::isCustom() && ! app(SsoClientService::class)->isEnabled();
         $filtersPayload = [
             'enabled' => ! $isCustomDomain,
             'values' => auth()->check() && ! $isCustomDomain
@@ -295,6 +295,8 @@ class IndexController extends Controller
             'filters' => __('datagrids.actions.filters'),
             'bookmark' => __('filters.actions.bookmark'),
             'noResults' => __('search.no_results'),
+            'filteredEmpty' => __('datagrids.filters.empty'),
+            'filterHint' => __('campaigns/recovery.no_results'),
             'templates' => __('entries/archetypes.helpers.how'),
             'actions' => __('crud.actions.actions'),
             'display' => __('datagrids.display.title'),
@@ -438,7 +440,12 @@ class IndexController extends Controller
 
         // URL override
         if ($this->request->has('n')) {
-            return $this->saveNested($key);
+            $new = (bool) $this->request->get('n');
+            if (auth()->guest()) {
+                Session::put($key, $new);
+            }
+
+            return $new;
         }
 
         // Check preferences table
@@ -466,18 +473,6 @@ class IndexController extends Controller
 
             if (auth()->guest()) {
                 Session::put($key, $new);
-            } else {
-                $settings = auth()->user()->settings;
-                if (auth()->check() && Arr::get($settings, $key) != $new) {
-                    $settings = auth()->user()->settings;
-                    if ($new === 'grid') {
-                        unset($settings[$key]);
-                    } else {
-                        $settings[$key] = 'table';
-                    }
-                    auth()->user()->settings = $settings;
-                    auth()->user()->updateQuietly();
-                }
             }
 
             return $new;
@@ -492,7 +487,7 @@ class IndexController extends Controller
             return Session::get($key, 'grid');
         }
 
-        return Arr::get(auth()->user()->settings, $key, 'grid');
+        return 'grid';
     }
 
     protected function perPageValue(): int

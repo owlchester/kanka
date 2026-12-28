@@ -12,8 +12,9 @@ beforeEach(function () {
     $this->withoutMiddleware(ReplicationSwitcher::class);
 });
 
-it('renders self-host-safe header and compact footer on custom domains', function () {
+it('renders self-host-safe header and compact footer on custom domains when sso is disabled', function () {
     config([
+        'auth.driver' => 'local',
         'app.url' => 'https://worldbuilder.example.org',
         'app.name' => 'MyRPGHost',
     ]);
@@ -192,7 +193,6 @@ it('renders a neutral 404 inactive page without leaking campaign details', funct
     'pending domain' => [[], ['status' => CampaignDomainStatus::Pending]],
     'suspended domain' => [[], ['status' => CampaignDomainStatus::Suspended]],
     'non-premium campaign' => [['boost_count' => 3], []],
-    'private campaign' => [['visibility_id' => CampaignVisibility::private], []],
 ]);
 
 it('restricts default thumbnails to campaign members and hides it from non-member sidebars', function () {
@@ -234,7 +234,9 @@ it('restricts default thumbnails to campaign members and hides it from non-membe
         ->assertSuccessful();
 });
 
-it('hides entity listing filters and the 100 per-page option on custom domains', function () {
+it('hides entity listing filters and the 100 per-page option on custom domains when sso is disabled', function () {
+    config(['auth.driver' => 'local']);
+
     $this->asUser()->withCampaign([
         'slug' => 'grid-world',
         'boost_count' => 4,

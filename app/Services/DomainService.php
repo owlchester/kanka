@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Facades\CampaignCache;
 use App\Models\Campaign;
 use App\Models\CampaignDomain;
+use App\Services\Auth\SsoClientService;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Cache;
@@ -143,13 +144,34 @@ class DomainService
     {
         $uri = ltrim($route->uri(), '/');
 
-        return $uri === 'w/{campaign}'
+        if (
+            $uri === 'w/{campaign}'
             || str_starts_with($uri, 'w/{campaign}/')
             || $uri === '_ccapi/country'
             || $uri === 'livewire/livewire.js'
             || $uri === 'livewire/livewire.min.js.map'
             || $uri === 'livewire/update'
-            || str_starts_with($uri, 'livewire/update/');
+            || str_starts_with($uri, 'livewire/update/')
+        ) {
+            return true;
+        }
+
+        if (! app(SsoClientService::class)->isEnabled()) {
+            return false;
+        }
+
+        return $uri === 'login'
+            || $uri === 'logout'
+            || $uri === 'auth/callback'
+            || $uri === 'livewire/upload-file'
+            || str_starts_with($uri, 'livewire/preview-file/')
+            || $uri === 'broadcasting/auth'
+            || $uri === 'search/systems'
+            || $uri === 'settings/layout/navigation'
+            || $uri === 'settings/notifications/refresh'
+            || $uri === 'settings/notifications/read/{id}'
+            || $uri === 'settings/appearance/entry-form-layout'
+            || $uri === 'settings/tutorials/{code}/dismiss';
     }
 
     public function isAllowedCustomDomainInboundRoute(?Route $route): bool

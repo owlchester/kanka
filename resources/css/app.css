@@ -14,6 +14,7 @@
 @import "./themes/base.css";
 @import "./typography.css";
 @import "./alerts.css";
+@import "./toast.css";
 @import "./buttons.css";
 @import "./badge.css";
 @import "./calendar.css";
@@ -242,10 +243,12 @@ button.loading {
     display: flow-root;
 }
 
-.table-entities {
-    td {
-        vertical-align: middle !important;
-    }
+.table-entities td {
+    vertical-align: middle !important;
+}
+
+.list-icon-action {
+    @apply inline-flex size-8 max-md:size-11 shrink-0 items-center justify-center rounded-lg cursor-pointer transition-colors duration-150 hover:bg-base-200 focus-visible:bg-base-200;
 }
 
 .input-error {

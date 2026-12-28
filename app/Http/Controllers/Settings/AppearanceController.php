@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Settings;
 
+use App\Enums\UiTheme;
 use App\Facades\UserCache;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreSettingsLayout;
@@ -32,11 +33,11 @@ class AppearanceController extends Controller
         }
 
         $themeUrls = [];
-        foreach (['light', 'dark', 'midnight'] as $theme) {
+        foreach (UiTheme::cases() as $theme) {
             try {
-                $themeUrls[$theme] = Vite::asset("resources/css/themes/{$theme}.css");
+                $themeUrls[$theme->value] = Vite::asset($theme->cssPath());
             } catch (\Throwable) {
-                $themeUrls[$theme] = null;
+                $themeUrls[$theme->value] = null;
             }
         }
 

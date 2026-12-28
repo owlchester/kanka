@@ -2,7 +2,7 @@
  * @var \App\Models\Inventory $item */?>
 
 <div class="table-responsive">
-<table class="table table-striped table-entity-inventory mb-0">
+<table class="table table-entity-inventory mb-0">
     <thead>
     <tr>
         <th colspan="2">{{ __('entities.item') }}</th>

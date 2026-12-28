@@ -102,7 +102,7 @@ class Handler extends ExceptionHandler
                 if ($campaign && ! $campaign->isPublic()) {
                     return response()->view('errors.private-campaign', [
                         'campaign' => $campaign,
-                    ], 200);
+                    ], 200, ['Cache-Control' => 'private, no-store']);
                 }
             }
         } elseif ($exception instanceof SymHttpException && $exception->getStatusCode() == 503) {

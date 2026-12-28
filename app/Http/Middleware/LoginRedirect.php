@@ -11,7 +11,12 @@ class LoginRedirect
     public function handle(Request $request, Closure $next): Response
     {
         $returnTo = $request->query('return_to');
-        if (is_string($returnTo) && str_starts_with($returnTo, '/w/') && ! str_contains($returnTo, '\\') && $request->hasValidSignature()) {
+        if (
+            is_string($returnTo)
+            && ($returnTo === '/' || str_starts_with($returnTo, '/w/'))
+            && ! str_contains($returnTo, '\\')
+            && $request->hasValidSignature()
+        ) {
             session(['login_redirect' => $returnTo]);
         }
 

@@ -8,6 +8,7 @@ use App\Services\Calendars\AdvancerService;
 use App\Traits\HasJobLog;
 use Illuminate\Console\Command;
 use InvalidArgumentException;
+use OverflowException;
 use RuntimeException;
 use Throwable;
 
@@ -55,7 +56,7 @@ class CalendarAdvancer extends Command
                     // Consoles don't have observers at the moment because Jay makes terrible life choices
                     CalendarsClearElapsed::dispatch($calendar);
                     $this->count++;
-                } catch (InvalidArgumentException $e) {
+                } catch (InvalidArgumentException|OverflowException $e) {
                     $this->recordError($calendar, $e);
                 } catch (Throwable $e) {
                     $error = $this->recordError($calendar, $e);

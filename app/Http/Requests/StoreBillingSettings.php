@@ -24,7 +24,7 @@ class StoreBillingSettings extends FormRequest
     public function rules()
     {
         $rules = [
-            'profile.billing' => 'nullable|string|max:1024',
+            'invoice_details' => 'nullable|string|max:1024',
         ];
 
         return $rules;

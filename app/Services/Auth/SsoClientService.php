@@ -2,14 +2,26 @@
 
 namespace App\Services\Auth;
 
+use App\Facades\Domain;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
 class SsoClientService
 {
+    public const CUSTOM_DOMAIN_CLIENT = 'custom_domain';
+
     public function isEnabled(): bool
     {
         return config('auth.driver') === 'sso';
+    }
+
+    public function clientKey(): string
+    {
+        if (Domain::isCustom()) {
+            return self::CUSTOM_DOMAIN_CLIENT;
+        }
+
+        return (string) config('auth.sso.client', 'kanka');
     }
 
     public function buildLoginUrl(string $callbackUrl, string $state): string
@@ -40,7 +52,7 @@ class SsoClientService
         }
 
         $params = [
-            'client' => (string) config('auth.sso.client', 'kanka'),
+            'client' => $this->clientKey(),
         ];
 
         if ($returnTo !== null && $returnTo !== '') {
@@ -67,7 +79,7 @@ class SsoClientService
             ->timeout(5)
             ->post($internalUrl . '/api/sso/exchange', [
                 'code' => $code,
-                'client' => (string) config('auth.sso.client', 'kanka'),
+                'client' => $this->clientKey(),
                 'redirect_uri' => $redirectUri,
             ]);
 
@@ -97,7 +109,7 @@ class SsoClientService
         }
 
         $query = http_build_query([
-            'client' => (string) config('auth.sso.client', 'kanka'),
+            'client' => $this->clientKey(),
             'return_to' => $callbackUrl,
             'state' => $state,
         ]);

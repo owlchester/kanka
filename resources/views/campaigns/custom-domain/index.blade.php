@@ -52,12 +52,6 @@
                         </x-alert>
                     @endif
 
-                    @if ($campaign->isPrivate())
-                        <x-alert type="warning">
-                            {{ __('campaigns/custom-domain.status.private_warning') }}
-                        </x-alert>
-                    @endif
-
                     @if ($customDomain->user_id !== auth()->id())
                         <p class="text-sm text-base-content">
                             {{ __('campaigns/custom-domain.status.owned_by_other', ['user' => $customDomain->user->name ?? __('crud.history.unknown')]) }}
@@ -77,10 +71,6 @@
                 <li class="flex items-center gap-2">
                     <x-icon class="{{ $eligibility['premium'] ? 'fa-regular fa-check text-success-content' : 'fa-regular fa-xmark text-error-content' }}" />
                     <span>{{ __('campaigns/custom-domain.requirements.premium') }}</span>
-                </li>
-                <li class="flex items-center gap-2">
-                    <x-icon class="{{ $eligibility['visibility'] ? 'fa-regular fa-check text-success-content' : 'fa-regular fa-xmark text-error-content' }}" />
-                    <span>{{ __('campaigns/custom-domain.requirements.visibility') }}</span>
                 </li>
                 <li class="flex items-center gap-2">
                     <x-icon class="{{ $eligibility['single_campaign'] ? 'fa-regular fa-check text-success-content' : 'fa-regular fa-xmark text-error-content' }}" />

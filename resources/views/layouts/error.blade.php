@@ -2,10 +2,13 @@
 <html lang="{{ app()->getLocale() }}">
 <head>
 @php AdCache::adless() @endphp
-@include('layouts.tracking.tracking')
+@includeWhen(!Domain::isCustom(), 'layouts.tracking.tracking')
 
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    @if (Domain::isCustom() || !empty($noindex))
+        <meta name="robots" content="noindex, nofollow" />
+    @endif
     <meta name="description" content="{{ __('front.meta.description', ['kanka' => config('app.name')]) }}">
     <meta name="author" content="{{ config('app.name') }}">
 
@@ -16,7 +19,7 @@
 
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta content='width=device-width, initial-scale=1, maximum-scale=5' name='viewport'>
-    @include('layouts.links.icons')
+    @include('layouts.links.icons', ['campaign' => null])
     @includeWhen(config('fontawesome.pro_url') || !config('fontawesome.kit'), 'layouts.styles.fontawesome')
 
     @if (config('app.asset_url'))
@@ -32,7 +35,7 @@
 <noscript id="deferred-styles">
 </noscript>
 
-@include('layouts.front.nav', ['minimal' => $error === 503])
+@includeWhen(!Domain::isCustom(), 'layouts.front.nav', ['minimal' => $error === 503])
 <section class="bg-purple text-white gap-16" id="error-{{ $error }}">
     <div class="px-6 py-20 lg:max-w-7xl mx-auto text-center flex flex-col gap-8">
         @hasSection('content')
@@ -68,20 +71,20 @@
         <p class="text-md">{{ __('errors.back-to-campaigns') }}</p>
         <div class="flex flex-wrap justify-center items-center gap-10 max-w-3xl mx-auto">
 
-        @foreach (auth()->user()->campaigns as $campaign)
-            <a href="{{ route('dashboard', $campaign) }}" class="btn-round rounded flex gap-2 items-center">
+        @foreach (auth()->user()->campaigns as $userCampaign)
+            <a href="{{ Domain::isCustom() ? Domain::appBaseUrl() . '/w/' . $userCampaign->getRouteKey() : route('dashboard', $userCampaign) }}" class="btn-round rounded flex gap-2 items-center">
                 <x-icon class="fa-regular fa-arrow-right" />
-                {!! $campaign->name !!}
+                {!! $userCampaign->name !!}
             </a>
         @endforeach
         </div>
     @endif
 </section>
 
-@includeWhen(Route::has('home'), 'front.footer')
+@includeWhen(Route::has('home') && !Domain::isCustom(), 'front.footer')
 @vite('resources/js/front.js')
 @includeWhen(!config('fontawesome.pro_url') && config('fontawesome.kit'), 'layouts.scripts.fontawesome')
 
-@includeWhen(config('tracking.consent'), 'partials.cookieconsent')
+@includeWhen(config('tracking.consent') && !Domain::isCustom(), 'partials.cookieconsent')
 </body>
 </html>

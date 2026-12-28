@@ -79,7 +79,6 @@ it('returns 404 for non-servable custom domains', function (array $campaignOverr
     'pending domain' => [[], ['status' => CampaignDomainStatus::Pending]],
     'suspended domain' => [[], ['status' => CampaignDomainStatus::Suspended]],
     'non-premium campaign' => [['boost_count' => 3], []],
-    'private campaign' => [['visibility_id' => CampaignVisibility::private], []],
 ]);
 
 it('blocks access to other campaigns on a custom domain', function () {
@@ -134,7 +133,9 @@ it('returns 404 for non-campaign routes on a custom domain', function (string $p
     'api campaigns' => ['/api/1.0/campaigns'],
 ]);
 
-it('enforces read-only methods while allowing livewire updates on custom domains', function () {
+it('enforces read-only methods while allowing livewire updates on custom domains when sso is disabled', function () {
+    config(['auth.driver' => 'local']);
+
     $this->asUser()->withCampaign([
         'slug' => 'my-world',
         'boost_count' => 4,
@@ -162,7 +163,9 @@ it('enforces read-only methods while allowing livewire updates on custom domains
     expect($livewireResponse->status())->not->toBeIn([403, 404]);
 });
 
-it('forces guest-only access on custom domains even when a user is logged in and restores normal requests afterwards', function () {
+it('forces guest-only access on custom domains when sso is disabled and restores normal requests afterwards', function () {
+    config(['auth.driver' => 'local']);
+
     $this->asUser()->withCampaign([
         'slug' => 'my-world',
         'boost_count' => 4,

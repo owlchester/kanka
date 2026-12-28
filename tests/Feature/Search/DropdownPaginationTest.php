@@ -160,3 +160,27 @@ it('paginates search.templates when page is requested', function () {
 
     expect($page2['results'])->toHaveCount(2);
 });
+
+it('returns empty results for non-entity types on search-list and search.templates', function (string $routeName) {
+    $this->asUser()->withCampaign();
+    $campaign = Campaign::findOrFail(1);
+
+    $this->getJson(route($routeName, [$campaign, EntityTypeCode::Bookmark->id()]))
+        ->assertOk()
+        ->assertExactJson([]);
+
+    $this->getJson(route($routeName, [$campaign, EntityTypeCode::Bookmark->id(), 'page' => 1]))
+        ->assertOk()
+        ->assertExactJson([
+            'results' => [],
+            'pagination' => [
+                'page' => 1,
+                'per_page' => 15,
+                'total' => 0,
+                'more' => false,
+            ],
+        ]);
+})->with([
+    'search-list' => 'search-list',
+    'search.templates' => 'search.templates',
+]);

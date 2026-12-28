@@ -34,9 +34,10 @@ function createNudgeSubscriber(int $daysActive = 75, bool $newsletter = true, st
     ]);
 
     $user = User::factory()->create([
-        'settings' => ['currency' => 'usd', 'mail_release' => $newsletter],
+        'settings' => ['mail_release' => $newsletter],
         'pledge' => Pledge::OWLBEAR,
     ]);
+    $user->updateCurrency('usd');
     $user->roles()->attach($role->id);
 
     $subscription = Subscription::forceCreate([

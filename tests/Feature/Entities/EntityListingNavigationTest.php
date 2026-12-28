@@ -50,13 +50,19 @@ it('keeps nested sibling navigation separate from persisted filters', function (
     );
     $filterSessionKey = 'filterService-filter-' . $entityType->id . '-1';
 
+    $this->getJson($listingUrl(null, false))
+        ->assertSuccessful()
+        ->assertJsonPath('entities.data.0.children_label', '2 children');
+
     $rootChildren = $this->getJson($listingUrl($root->entity->id));
-    $rootChildren->assertSuccessful();
+    $rootChildren->assertSuccessful()
+        ->assertJsonPath('entities.data.0.children_label', '1 child');
     expect($entityIds($rootChildren))
         ->toContain($firstChild->entity->id, $secondChild->entity->id);
 
     $firstChildren = $this->getJson($listingUrl($firstChild->entity->id));
-    $firstChildren->assertSuccessful();
+    $firstChildren->assertSuccessful()
+        ->assertJsonPath('entities.data.0.children_label', null);
     expect($entityIds($firstChildren))->toBe([$firstGrandchild->entity->id]);
 
     // Bare parent navigation (even without children=1, e.g. Back/refresh) must not

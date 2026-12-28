@@ -24,6 +24,18 @@
 
 }
 
+.shortcut-key {
+    @apply hidden md:inline-flex items-center justify-center rounded bg-base-200 px-1.5 py-0.5 text-xs font-mono leading-none text-base-content/70 whitespace-nowrap transition-colors duration-150;
+}
+
+:is(.group, .btn2):is(:hover, :focus-visible) .shortcut-key {
+    background-color: hsl(var(--b3));
+}
+
+form:not([data-shortcut]) .save-shortcut {
+    display: none;
+}
+
 .btn2 {
     display: inline-flex;
     flex-shrink: 0;
@@ -36,7 +48,7 @@
     text-align: center;
     min-height: 2.25rem;
     transition-property: color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;
-    transition-duration: .2s;
+    transition-duration: 150ms;
     transition-timing-function: cubic-bezier(.4,0,.2,1);
     border-radius: var(--rounded-btn,.25rem);
     padding: 0.5rem 1rem;
@@ -598,9 +610,8 @@
     font-size:.75rem
 }
 .btn2.btn-sm {
-    padding: 0.375rem .75rem;
-    min-height: 2rem;
-    height: 2rem;
+    padding: .375rem .75rem;
+    min-height: 2.25rem;
     line-height: 1.25rem;
     font-size: .75rem;
     font-weight: 400;
@@ -623,8 +634,8 @@
     padding:0
 }
 .btn2.btn-square:where(.btn-sm) {
-    height:2rem;
-    width:2rem;
+    height:2.25rem;
+    width:2.25rem;
     padding:0
 }
 .btn2.btn-square:where(.btn-md) {
@@ -644,8 +655,8 @@
     padding:0
 }
 .btn2.btn-circle:where(.btn-sm) {
-    height:2rem;
-    width:2rem;
+    height:2.25rem;
+    width:2.25rem;
     border-radius:9999px;
     padding:0
 }

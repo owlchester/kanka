@@ -46,7 +46,8 @@ it('keeps USD as the implicit default outside supported regions', function () {
 });
 
 it('preserves a saved currency preference', function () {
-    $user = User::factory()->create(['settings' => ['currency' => 'usd']]);
+    $user = User::factory()->create();
+    $user->updateCurrency('usd');
     $countryService = Mockery::mock(CountryService::class);
     $countryService->shouldNotReceive('getCountry');
 
@@ -63,7 +64,8 @@ it('syncs a subscribed user currency with their active subscription even if anot
         'stripe_id' => 'price_sub_usd_yearly',
     ]);
 
-    $user = User::factory()->create(['settings' => ['currency' => 'eur']]);
+    $user = User::factory()->create();
+    $user->updateCurrency('eur');
     Subscription::forceCreate([
         'user_id' => $user->id,
         'type' => 'kanka',
@@ -89,7 +91,8 @@ it('preserves a subscribed user currency when it already matches their active su
         'stripe_id' => 'price_sub_usd_yearly_match',
     ]);
 
-    $user = User::factory()->create(['settings' => ['currency' => 'usd']]);
+    $user = User::factory()->create();
+    $user->updateCurrency('usd');
     Subscription::forceCreate([
         'user_id' => $user->id,
         'type' => 'kanka',

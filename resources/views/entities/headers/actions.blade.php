@@ -12,16 +12,17 @@ $delete = false;
 
 @if (!isset($edit) || $edit !== false)
 @can('update', $entity)
-    <a href="{{ $entity->url('edit') }}" class="btn2 btn-sm" data-tooltip data-title="<div class='flex gap-3 items-center'><span>{{ __('entities/actions.tooltips.edit') }}</span><span class='inline-block rounded border-base-300 border px-1'>E</span></div>" data-html="true" data-shortcut="e">
+    <a href="{{ $entity->url('edit') }}" class="btn2 btn-sm" data-tooltip data-title="{{ __('entities/actions.tooltips.edit') }}" data-shortcut="e">
         <x-icon class="pencil" />
         {{ __('crud.edit') }}
+        <x-shortcut keys="E" />
     </a>
 @endcan
 @endif
 
 
 <div class="dropdown entity-actions-dropdown flex items-center">
-    <button type="button" data-dropdown aria-expanded="false" aria-haspopup="menu" class="btn2 btn-sm entity-actions-button">
+    <button type="button" data-dropdown aria-expanded="false" aria-haspopup="menu" class="btn2 btn-sm btn-square entity-actions-button">
         <span class="sr-only">{{ __('Open action menu') }}</span>
         <x-icon class="fa-regular fa-ellipsis-h" />
     </button>

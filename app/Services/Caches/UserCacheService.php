@@ -3,6 +3,7 @@
 namespace App\Services\Caches;
 
 use App\Facades\CampaignLocalization;
+use App\Facades\Domain;
 use App\Models\Campaign;
 use App\Models\CampaignRole;
 use App\Models\User;
@@ -137,10 +138,14 @@ class UserCacheService extends BaseCache
      */
     protected function formatCampaign(Campaign $campaign): array
     {
+        $route = Domain::isCustom()
+            ? Domain::appBaseUrl() . '/w/' . $campaign->getRouteKey()
+            : route('dashboard', $campaign);
+
         return [
             'id' => $campaign->id,
             'name' => $campaign->name,
-            'route' => route('dashboard', $campaign),
+            'route' => $route,
             'image' => $campaign->image,
             'boosted' => $campaign->boosted(),
         ];

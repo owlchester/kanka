@@ -12,39 +12,34 @@ $sizeOptions = [
 ?>
 
 <div class="nav-tabs-custom">
-    <ul class="nav-tabs bg-base-300 p-1! rounded" role="tablist">
+    <ul class="nav-tabs" role="tablist">
         <li role="presentation" @if($activeTab == 1) class="active" @endif>
-            <a href="#marker-pin" data-nohash="true" data-toggle="tooltip" class="text-center" data-title="{{ __('maps/markers.tabs.marker') }}">
+            <a href="#marker-pin" data-nohash="true" data-toggle="tooltip" class="flex-col gap-1 text-center" data-title="{{ __('maps/markers.tabs.marker') }}">
                 <x-icon class="fa-regular fa-2x fa-map-pin" />
-                <br />
                 {{ __('maps/markers.tabs.marker') }}
             </a>
         </li>
         <li role="presentation" @if($activeTab == 2) class="active" @endif>
-            <a href="#marker-label" data-nohash="true"  data-toggle="tooltip" class="text-center" data-title="{{ __('maps/markers.tabs.label') }}">
+            <a href="#marker-label" data-nohash="true"  data-toggle="tooltip" class="flex-col gap-1 text-center" data-title="{{ __('maps/markers.tabs.label') }}">
                 <x-icon class="fa-regular fa-2x fa-font" />
-                <br />
                 {{ __('maps/markers.tabs.label') }}
             </a>
         </li>
         <li role="presentation" @if($activeTab == 3) class="active" @endif>
-            <a href="#marker-circle" data-nohash="true"  data-toggle="tooltip" class="text-center" data-title="{{ __('maps/markers.tabs.circle') }}">
+            <a href="#marker-circle" data-nohash="true"  data-toggle="tooltip" class="flex-col gap-1 text-center" data-title="{{ __('maps/markers.tabs.circle') }}">
                 <x-icon class="fa-regular fa-2x fa-circle" />
-                <br />
                 {{ __('maps/markers.tabs.circle') }}
             </a>
         </li>
         <li role="presentation" @if($activeTab == 5) class="active" @endif>
-            <a href="#marker-poly" data-nohash="true"  data-toggle="tooltip" class="text-center" data-title="{{ __('maps/markers.tabs.area') }}">
+            <a href="#marker-poly" data-nohash="true"  data-toggle="tooltip" class="flex-col gap-1 text-center" data-title="{{ __('maps/markers.tabs.area') }}">
                 <x-icon class="fa-regular fa-2x fa-draw-polygon" />
-                <br />
                 {{ __('maps/markers.tabs.area') }}
             </a>
         </li>
         <li role="presentation">
-            <a href="#presets" data-nohash="true" class="text-center" data-presets="{{ route('preset_types.presets.index', [$campaign, 'preset_type' => \App\Models\PresetType::MARKER, 'from' => $from ?? null]) }}">
+            <a href="#presets" data-nohash="true" class="flex-col gap-1 text-center" data-presets="{{ route('preset_types.presets.index', [$campaign, 'preset_type' => \App\Models\PresetType::MARKER, 'from' => $from ?? null]) }}">
                 <x-icon class="fa-regular fa-2x fa-wand-magic-sparkles" />
-                <br />
                 {{ __('maps/markers.tabs.preset') }}
             </a>
         </li>
