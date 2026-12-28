@@ -4,13 +4,11 @@
 @layer theme {
     :root {
         --font-heading: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
-        --font-nav: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
         --font-body: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
         --font-heading-weight: 500;
         --font-heading-tracking: -0.01em;
-        --font-nav-tracking: 0;
+        --font-body-tracking: 0;
         --font-content-size: 0.9375rem;
         --font-content-line-height: 1.65;
-        --font-content-tracking: 0;
     }
 }

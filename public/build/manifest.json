@@ -266,53 +266,105 @@
     "file": "assets/cormorant-garamond-vietnamese-wght-normal-C-_LVBiv.woff2",
     "src": "node_modules/@fontsource-variable/cormorant-garamond/files/cormorant-garamond-vietnamese-wght-normal.woff2"
   },
+  "node_modules/@fontsource-variable/exo-2/files/exo-2-cyrillic-ext-wght-italic.woff2": {
+    "file": "assets/exo-2-cyrillic-ext-wght-italic-IFSfUVoo.woff2",
+    "src": "node_modules/@fontsource-variable/exo-2/files/exo-2-cyrillic-ext-wght-italic.woff2"
+  },
   "node_modules/@fontsource-variable/exo-2/files/exo-2-cyrillic-ext-wght-normal.woff2": {
     "file": "assets/exo-2-cyrillic-ext-wght-normal-CSALMsga.woff2",
     "src": "node_modules/@fontsource-variable/exo-2/files/exo-2-cyrillic-ext-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/exo-2/files/exo-2-cyrillic-wght-italic.woff2": {
+    "file": "assets/exo-2-cyrillic-wght-italic-B8yzmiAT.woff2",
+    "src": "node_modules/@fontsource-variable/exo-2/files/exo-2-cyrillic-wght-italic.woff2"
   },
   "node_modules/@fontsource-variable/exo-2/files/exo-2-cyrillic-wght-normal.woff2": {
     "file": "assets/exo-2-cyrillic-wght-normal-NSmQvD7c.woff2",
     "src": "node_modules/@fontsource-variable/exo-2/files/exo-2-cyrillic-wght-normal.woff2"
   },
+  "node_modules/@fontsource-variable/exo-2/files/exo-2-extra-wght-italic.woff2": {
+    "file": "assets/exo-2-extra-wght-italic-CdWIt34Z.woff2",
+    "src": "node_modules/@fontsource-variable/exo-2/files/exo-2-extra-wght-italic.woff2"
+  },
   "node_modules/@fontsource-variable/exo-2/files/exo-2-extra-wght-normal.woff2": {
     "file": "assets/exo-2-extra-wght-normal-C-i_uerN.woff2",
     "src": "node_modules/@fontsource-variable/exo-2/files/exo-2-extra-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/exo-2/files/exo-2-latin-ext-wght-italic.woff2": {
+    "file": "assets/exo-2-latin-ext-wght-italic-BDZOfTYJ.woff2",
+    "src": "node_modules/@fontsource-variable/exo-2/files/exo-2-latin-ext-wght-italic.woff2"
   },
   "node_modules/@fontsource-variable/exo-2/files/exo-2-latin-ext-wght-normal.woff2": {
     "file": "assets/exo-2-latin-ext-wght-normal-DrAMwSaa.woff2",
     "src": "node_modules/@fontsource-variable/exo-2/files/exo-2-latin-ext-wght-normal.woff2"
   },
+  "node_modules/@fontsource-variable/exo-2/files/exo-2-latin-wght-italic.woff2": {
+    "file": "assets/exo-2-latin-wght-italic-nnx9Zg2-.woff2",
+    "src": "node_modules/@fontsource-variable/exo-2/files/exo-2-latin-wght-italic.woff2"
+  },
   "node_modules/@fontsource-variable/exo-2/files/exo-2-latin-wght-normal.woff2": {
     "file": "assets/exo-2-latin-wght-normal-BoodCye0.woff2",
     "src": "node_modules/@fontsource-variable/exo-2/files/exo-2-latin-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/exo-2/files/exo-2-vietnamese-wght-italic.woff2": {
+    "file": "assets/exo-2-vietnamese-wght-italic-BFKTeQ7o.woff2",
+    "src": "node_modules/@fontsource-variable/exo-2/files/exo-2-vietnamese-wght-italic.woff2"
   },
   "node_modules/@fontsource-variable/exo-2/files/exo-2-vietnamese-wght-normal.woff2": {
     "file": "assets/exo-2-vietnamese-wght-normal-DUc6Pjk_.woff2",
     "src": "node_modules/@fontsource-variable/exo-2/files/exo-2-vietnamese-wght-normal.woff2"
   },
+  "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-cyrillic-ext-wght-italic.woff2": {
+    "file": "assets/jetbrains-mono-cyrillic-ext-wght-italic-DYM9V__F.woff2",
+    "src": "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-cyrillic-ext-wght-italic.woff2"
+  },
   "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-cyrillic-ext-wght-normal.woff2": {
     "file": "assets/jetbrains-mono-cyrillic-ext-wght-normal-Cdc6_-mv.woff2",
     "src": "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-cyrillic-ext-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-cyrillic-wght-italic.woff2": {
+    "file": "assets/jetbrains-mono-cyrillic-wght-italic-DCMG9amQ.woff2",
+    "src": "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-cyrillic-wght-italic.woff2"
   },
   "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-cyrillic-wght-normal.woff2": {
     "file": "assets/jetbrains-mono-cyrillic-wght-normal-Df6WiC2I.woff2",
     "src": "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-cyrillic-wght-normal.woff2"
   },
+  "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-extra-wght-italic.woff2": {
+    "file": "assets/jetbrains-mono-extra-wght-italic-DIn_mJc4.woff2",
+    "src": "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-extra-wght-italic.woff2"
+  },
   "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-extra-wght-normal.woff2": {
     "file": "assets/jetbrains-mono-extra-wght-normal-CAhcqxiL.woff2",
     "src": "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-extra-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-greek-wght-italic.woff2": {
+    "file": "assets/jetbrains-mono-greek-wght-italic-QVgmrJFR.woff2",
+    "src": "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-greek-wght-italic.woff2"
   },
   "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-greek-wght-normal.woff2": {
     "file": "assets/jetbrains-mono-greek-wght-normal-vIhUJrmK.woff2",
     "src": "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-greek-wght-normal.woff2"
   },
+  "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-ext-wght-italic.woff2": {
+    "file": "assets/jetbrains-mono-latin-ext-wght-italic-BNE9G-cd.woff2",
+    "src": "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-ext-wght-italic.woff2"
+  },
   "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-ext-wght-normal.woff2": {
     "file": "assets/jetbrains-mono-latin-ext-wght-normal-DK5n2EdY.woff2",
     "src": "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-ext-wght-normal.woff2"
   },
+  "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-italic.woff2": {
+    "file": "assets/jetbrains-mono-latin-wght-italic-CppbwG8c.woff2",
+    "src": "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-italic.woff2"
+  },
   "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2": {
     "file": "assets/jetbrains-mono-latin-wght-normal-xHmpkLLx.woff2",
     "src": "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2"
+  },
+  "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-vietnamese-wght-italic.woff2": {
+    "file": "assets/jetbrains-mono-vietnamese-wght-italic-C061vdp8.woff2",
+    "src": "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-vietnamese-wght-italic.woff2"
   },
   "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-vietnamese-wght-normal.woff2": {
     "file": "assets/jetbrains-mono-vietnamese-wght-normal-n-4Owao8.woff2",
@@ -547,7 +599,7 @@
     "isDynamicEntry": true
   },
   "resources/css/app.css": {
-    "file": "assets/app-CuseKAPi.css",
+    "file": "assets/app-f1b5Xp3v.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -583,7 +635,7 @@
     ]
   },
   "resources/css/fonts/chronicle.css": {
-    "file": "assets/chronicle-BIE6iu-R.css",
+    "file": "assets/chronicle-DK3hNzm1.css",
     "src": "resources/css/fonts/chronicle.css",
     "isEntry": true,
     "name": "chronicle",
@@ -592,7 +644,7 @@
     ]
   },
   "resources/css/fonts/fantasy.css": {
-    "file": "assets/fantasy-B_JNvteb.css",
+    "file": "assets/fantasy-ByzhllCh.css",
     "src": "resources/css/fonts/fantasy.css",
     "isEntry": true,
     "name": "fantasy",
@@ -601,7 +653,7 @@
     ]
   },
   "resources/css/fonts/scifi.css": {
-    "file": "assets/scifi-DE9zArs_.css",
+    "file": "assets/scifi-CU7TMV9o.css",
     "src": "resources/css/fonts/scifi.css",
     "isEntry": true,
     "name": "scifi",
@@ -610,7 +662,7 @@
     ]
   },
   "resources/css/fonts/typewriter.css": {
-    "file": "assets/typewriter-CoEN4lxW.css",
+    "file": "assets/typewriter--6-7qmPk.css",
     "src": "resources/css/fonts/typewriter.css",
     "isEntry": true,
     "name": "typewriter",
