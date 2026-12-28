@@ -1,81 +1,70 @@
 @import "./colour.css";
 
 body {
-    --tw-background-opacity: 1;
-    background-color: var(--body-background, var(--content-wrapper-background, hsl(var(--b1)/var(--tw-background-opacity))));
-    --tw-text-opacity: 1;
-    color: var(--body-text, hsl(var(--bc)/var(--tw-text-opacity)));
+    background-color: var(--body-background, var(--content-wrapper-background, hsl(var(--b1) / 1)));
+    color: var(--body-text, hsl(var(--bc) / 1));
 }
 
-:root {
-    /* Border radius for buttons */
-    --rounded-btn: .678rem;
-    /* Border radius for badges (tags) */
-    --rounded-badge: .25rem;
-    /* Animation duration when a button is focused */
-    --animation-btn: 0;
-    /* Scale effect on buttons when focused */
-    --btn-focus-scale: 1;
+@layer theme {
+    :root {
+        /* Border radius for buttons */
+        --rounded-btn: .678rem;
+        /* Border radius for badges (tags) */
+        --rounded-badge: .25rem;
+        /* Animation duration when a button is focused */
+        --animation-btn: 0;
+        /* Scale effect on buttons when focused */
+        --btn-focus-scale: 1;
 
-    /* Button text transform */
-    --btn-text-case: inherit;
+        /* Button text transform */
+        --btn-text-case: inherit;
 
-    /* Border radius for tabs */
-    --tab-radius: .25rem;
+        /* Border radius for tabs */
+        --tab-radius: .25rem;
 
-    /* Border thickness for tabs */
-    --tab-border: 0px;
-
+        /* Border thickness for tabs */
+        --tab-border: 0px;
+    }
 }
 
 hr {
-    border-color: hsl(var(--bc)/var(--tw-border-opacity));
-    --tw-border-opacity: 0.1;
+    border-color: hsl(var(--bc) / 0.1);
 }
 .entity-content a, .text-link {
-    --tw-text-opacity: 1;
-    color: var(--link-text, hsl(var(--p)/var(--tw-text-opacity)));
+    color: var(--link-text, hsl(var(--p) / 1));
 
     &:hover {
-        --tw-text-opacity: 1;
-        color: var(--link-text, hsl(var(--pf)/var(--tw-text-opacity)));
+        color: var(--link-text, hsl(var(--pf) / 1));
     }
 
     &:focus {
-        --tw-text-opacity: 1;
-        color: var(--link-focus, hsl(var(--pf)/var(--tw-text-opacity)));
+        color: var(--link-focus, hsl(var(--pf) / 1));
     }
 }
 .entity-content a {
     @apply underline underline-offset-[3px] hover:decoration-current;
 }
 a.neutral-link {
-    --tw-text-opacity: 1;
-    color: hsl(var(--nc)/var(--tw-text-opacity));
+    color: hsl(var(--nc) / 1);
     &:hover, &:focus {
-        --tw-text-opacity: 1;
-        color: hsl(var(--nc)/var(--tw-text-opacity));
+        color: hsl(var(--nc) / 1);
     }
 }
 
 h1, h2, h3, h4, h5, h6, h1 > small, .panel-title {
-    --tw-text-opacity: 1;
-    color: var(--header-text, hsl(var(--bc)/var(--tw-text-opacity)));
+    color: var(--header-text, hsl(var(--bc) / 1));
 }
 
 .bg-wrapper {
-    background-color: var(--content-wrapper-background, hsl(var(--b1)/var(--tw-background-opacity)));
-    --tw-background-opacity: 1;
+    background-color: var(--content-wrapper-background, hsl(var(--b1) / 1));
 }
 
 
 input, textarea, .ts-wrapper, select, .form-control {
     border-width: 1px;
-    border-color: hsl(var(--bc)/var(--tw-border-opacity));
-    --tw-border-opacity: 0.1;
-    --tw-bg-opacity: 1;
-    background-color: hsl(var(--b1)/var(--tw-bg-opacity));
-    border-radius: var(--rounded-btn,.5rem);
+    border-color: hsl(var(--bc) / 0.1);
+    background-color: hsl(var(--b1) / 1);
+    border-radius: var(--rounded-btn, .5rem);
     line-height: normal;
     box-shadow: none;
     color: inherit;
@@ -84,8 +73,7 @@ input, textarea, select {
     padding: 0.6rem 0.8rem;
 }
 input::placeholder, textarea::placeholder, select::placeholder, .form-control::placeholder {
-    --tw-text-opacity: .4;
-    color: hsl(var(--bc)/var(--tw-text-opacity));
+    color: hsl(var(--bc) / 0.4);
 }
 input[type="text"], input[type="date"], input[type="number"], input[type="file"], select {
     min-height: 2.1rem;
@@ -94,30 +82,24 @@ input:focus, select:focus, .textarea:focus, .form-control:focus {
     outline-style: solid;
     outline-width: 2px;
     outline-offset: 2px;
-    outline-color: hsl(var(--p)/0.3);
+    outline-color: hsl(var(--p) / 0.3);
     box-shadow: none;
     border-color: transparent;
 }
 .form-control[disabled], .form-control[readonly], fieldset[disabled] .form-control {
-    --tw-border-opacity: 1;
-    border-color: hsl(var(--b2)/var(--tw-border-opacity));
-    --tw-bg-opacity: 1;
-    background-color: hsl(var(--b2)/var(--tw-bg-opacity));
-    --tw-text-opacity: .2;
+    border-color: hsl(var(--b2) / 1);
+    background-color: hsl(var(--b2) / 1);
 }
 input[type="checkbox"] {
     -webkit-appearance: none;
-    --tw-accent-opacity: 1;
-    accent-color: hsl(var(--p)/var(--tw-accent-opacity));
+    accent-color: hsl(var(--p) / 1);
     position: relative;
     margin: 0;
     padding: 0.8rem;
 }
 input[type="checkbox"]:checked {
-    --tw-bg-opacity: 1;
-    background-color: hsl(var(--p)/var(--tw-bg-opacity));
-    --tw-text-opacity: 1;
-    color: hsl(var(--pc)/var(--tw-text-opacity));
+    background-color: hsl(var(--p) / 1);
+    color: hsl(var(--pc) / 1);
 }
 input[type="checkbox"]:checked:after {
     content: var(--checkbox-content, '\2714');

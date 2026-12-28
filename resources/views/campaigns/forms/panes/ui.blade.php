@@ -1,9 +1,7 @@
 @php
 /** @var \App\Models\Campaign $model */
-$themes = [null => __('campaigns.themes.none')];
-foreach (\App\Models\Theme::all() as $theme):
-    $themes[$theme->id] = $theme->__toString();
-endforeach;
+$themes = \App\Enums\UiTheme::campaignOptions();
+$fonts = \App\Enums\UiFont::options();
 
 $role = isset($model) ? $model->adminRole() : null;
 $boostedFormFields = [
@@ -40,7 +38,23 @@ if (!isset($model) || !$model->boosted()) {
                     }
                 }
                 @endphp
-                <x-forms.select name="theme_id" :options="$themes" :selected="$campaign->theme_id ?? null" :optionAttributes="$dizzy" />
+                <x-forms.select name="ui_settings[theme]" :options="$themes" :selected="$campaign->ui_settings['theme'] ?? ''" :optionAttributes="$dizzy" />
+            </x-forms.field>
+
+            <x-forms.field
+                field="font"
+                :label="__('campaigns.fields.font')"
+                :helper="__('campaigns.helpers.font')"
+                >
+                @php $fontDizzy = [];
+                if (!isset($campaign) || !$campaign->boosted()) {
+                    foreach ($fonts as $i => $n) {
+                        if (empty($i)) continue;
+                        $fontDizzy[$i] = ['disabled' => true];
+                    }
+                }
+                @endphp
+                <x-forms.select name="ui_settings[font]" :options="$fonts" :selected="$campaign->ui_settings['font'] ?? ''" :optionAttributes="$fontDizzy" />
             </x-forms.field>
 
             <x-forms.field

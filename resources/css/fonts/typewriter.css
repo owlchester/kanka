@@ -1,0 +1,13 @@
+@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource-variable/jetbrains-mono/wght-italic.css';
+
+@layer theme {
+    :root {
+        --font-heading: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        --font-body: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        --font-heading-weight: 500;
+        --font-heading-tracking: -0.02em;
+        --font-body-tracking: -0.02em;
+        --font-root-size: 15px;
+    }
+}

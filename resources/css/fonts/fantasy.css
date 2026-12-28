@@ -1,0 +1,15 @@
+@import '@fontsource-variable/cormorant-garamond';
+@import '@fontsource-variable/lora';
+@import '@fontsource-variable/lora/wght-italic.css';
+
+@layer theme {
+    :root {
+        --font-heading: 'Cormorant Garamond Variable', Georgia, 'Times New Roman', serif;
+        --font-body: 'Lora Variable', Georgia, 'Times New Roman', serif;
+        --font-heading-weight: 600;
+        --font-heading-tracking: 0.01em;
+        --font-body-tracking: 0;
+        --font-content-size: 0.9375rem;
+        --font-content-line-height: 1.65;
+    }
+}

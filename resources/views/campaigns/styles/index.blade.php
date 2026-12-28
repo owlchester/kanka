@@ -46,12 +46,23 @@ use App\Facades\Datagrid ?>
             </x-premium-cta-alert>
         @endif
 
+        @php
+            $activeFont = $campaign->uiFont();
+            $hasThemeOrFont = !empty($theme) || $activeFont !== \App\Enums\UiFont::Default;
+            $themeSubtitleParts = array_filter([
+                !empty($theme) ? $theme->label() : null,
+                $activeFont !== \App\Enums\UiFont::Default ? $activeFont->label() : null,
+            ]);
+            $themeSubtitle = !empty($themeSubtitleParts)
+                ? implode(' · ', $themeSubtitleParts)
+                : __('campaigns/styles.theme.none');
+        @endphp
         <x-grid :type="$campaign->boosted() ? '1/2' : '1/1'">
             <x-infoBox
                 :title="__('campaigns/styles.theme.override')"
-                :icon="!empty($theme) ? 'fa-solid fa-check text-success-content' : 'fa-solid fa-user text-neutral-content'"
-                :subtitle="!empty($theme) ? $theme->__toString() : __('campaigns/styles.theme.none')"
-                background="{{ !empty($theme) ? 'bg-green-200' : 'bg-neutral' }}"
+                :icon="$hasThemeOrFont ? 'fa-solid fa-check text-success-content' : 'fa-solid fa-user text-neutral-content'"
+                :subtitle="$themeSubtitle"
+                background="{{ $hasThemeOrFont ? 'bg-success' : 'bg-neutral' }}"
                 :campaign="$campaign"
                 :url="$campaign->boosted() ? route('campaign-theme', $campaign) : null"
                 :urlTooltip="__('campaigns/styles.theme.title')"
@@ -63,7 +74,7 @@ use App\Facades\Datagrid ?>
                     :title="__('campaigns/styles.overview.title')"
                     :icon="$limitReached ? 'fa-solid fa-warning text-error-content' : 'fa-solid fa-palette text-success-content'"
                     :subtitle="__('campaigns/styles.overview.limited', ['amount' => $styles->total(), 'total' => $styleLimit])"
-                    :background="$limitReached ? 'bg-error' : 'bg-green-200'"
+                    :background="$limitReached ? 'bg-error' : 'bg-success'"
                     :campaign="$campaign"
                 ></x-infoBox>
             @endif

@@ -19,7 +19,7 @@
         --pink: 316 72% 86%;
 
         /* For the legacy editor, make it compatible with dark mode */
-        --tinymce-filter: invert(90%) !important;
+        --tinymce-filter: invert(90%);
         --body-background: hsl(var(--base)/1);
         --boosted: 338 78% 60%;
         --sf: 316 70% 43%;

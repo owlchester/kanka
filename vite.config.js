@@ -82,6 +82,10 @@ export default defineConfig({
                 'resources/css/themes/dark.css',
                 'resources/css/themes/forest.css',
                 'resources/css/themes/midnight.css',
+                'resources/css/fonts/fantasy.css',
+                'resources/css/fonts/chronicle.css',
+                'resources/css/fonts/scifi.css',
+                'resources/css/fonts/typewriter.css',
 
                 'resources/css/print/print.css',
             ],

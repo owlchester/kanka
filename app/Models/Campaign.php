@@ -7,6 +7,8 @@ use App\Enums\CampaignFlags;
 use App\Enums\CampaignVisibility;
 use App\Enums\Descendants;
 use App\Enums\Permission;
+use App\Enums\UiFont;
+use App\Enums\UiTheme;
 use App\Enums\Visibility;
 use App\Facades\CampaignCache;
 use App\Facades\Mentions;
@@ -85,7 +87,6 @@ class Campaign extends Model
         'entity_visibility',
         'entity_personality_visibility',
         'header_image',
-        'theme_id',
         'css',
         'ui_settings',
         'settings',
@@ -292,6 +293,22 @@ class Campaign extends Model
     public function defaultToConnectionMode(): int
     {
         return (int) Arr::get($this->ui_settings, 'connections_mode', 0);
+    }
+
+    public function uiFont(): UiFont
+    {
+        return UiFont::resolve(campaign: $this);
+    }
+
+    public function uiTheme(): ?UiTheme
+    {
+        if (! $this->boosted()) {
+            return null;
+        }
+
+        $theme = $this->ui_settings['theme'] ?? null;
+
+        return is_string($theme) && $theme !== '' ? UiTheme::fromInput($theme) : null;
     }
 
     public function getHideMembersAttribute()

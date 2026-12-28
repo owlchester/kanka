@@ -3,7 +3,6 @@
 use App\Enums\UiTheme;
 use App\Facades\UserCache;
 use App\Models\Campaign;
-use App\Models\Theme;
 
 it('renders radio selectors instead of dropdowns on the appearance page', function () {
     $this->asUser();
@@ -136,9 +135,8 @@ it('resolves ui themes and color schemes from override, boosted campaign, and us
     expect(UiTheme::resolve(campaign: $campaign, user: $user))->toBe(UiTheme::Slate);
     expect(UiTheme::resolve(campaign: $campaign, user: $user)->colorScheme())->toBe('dark');
 
-    $parchment = Theme::query()->firstOrCreate(['name' => 'parchment']);
     $campaign->boost_count = 1;
-    $campaign->theme_id = $parchment->id;
+    $campaign->ui_settings = ['theme' => 'parchment'];
     $campaign->save();
 
     expect(UiTheme::resolve(campaign: $campaign, user: $user))->toBe(UiTheme::Parchment);

@@ -3,7 +3,7 @@
 @endphp
 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
     <x-box class="flex items-center gap-5 rounded-xl">
-        <div class="rounded {{ !$campaign->isPrivate() ? 'bg-green-200' : 'bg-error' }} w-12 h-12 flex items-center justify-center flex-none">
+        <div class="rounded {{ !$campaign->isPrivate() ? 'bg-success' : 'bg-error' }} w-12 h-12 flex items-center justify-center flex-none">
             <x-icon class="fa-solid {{ !$campaign->isPrivate() ? 'fa-check text-success-content' : 'fa-times text-error-content' }}" />
         </div>
         <div class="flex flex-col gap-0 grow">
@@ -20,7 +20,7 @@
     </x-box>
 
     <x-box class="flex items-center gap-5 rounded-xl">
-        <div class="rounded {{ $campaign->isOpen() ? 'bg-green-200' : 'bg-error' }} w-12 h-12 flex items-center justify-center flex-none">
+        <div class="rounded {{ $campaign->isOpen() ? 'bg-success' : 'bg-error' }} w-12 h-12 flex items-center justify-center flex-none">
             <x-icon class="fa-solid {{ $campaign->isOpen() ? 'fa-check text-success-content' : 'fa-times text-error-content' }}" />
         </div>
         <div class="flex flex-col gap-0 grow">
@@ -38,7 +38,7 @@
 
     <x-box class="flex items-center gap-5 rounded-xl">
         @can('canOpen', $campaign)
-            <div class="rounded bg-green-200 w-12 h-12 flex items-center justify-center flex-none">
+            <div class="rounded bg-success w-12 h-12 flex items-center justify-center flex-none">
                 <x-icon class="fa-solid fa-check text-success-content" />
             </div>
         @else
@@ -63,7 +63,7 @@
     @if ($campaign->isOpen())
         @php $hasJoinWidget = $campaign->widgets()->where('widget', \App\Enums\Widget::Join)->exists(); @endphp
         <x-box class="flex items-center gap-5 rounded-xl">
-            <div class="rounded {{ $hasJoinWidget ? 'bg-green-200' : 'bg-error' }} w-12 h-12 flex items-center justify-center flex-none">
+            <div class="rounded {{ $hasJoinWidget ? 'bg-success' : 'bg-error' }} w-12 h-12 flex items-center justify-center flex-none">
                 <x-icon class="fa-solid {{ $hasJoinWidget ? 'fa-check text-success-content' : 'fa-times text-error-content' }}" />
             </div>
             <div class="flex flex-col gap-0 grow">
