@@ -65,6 +65,7 @@ class IndexController extends Controller
         $this->entityType = $entityType;
         $this->campaign = $campaign;
         $this->request = $request;
+        $this->loadPreference();
 
         $this->filterService->request($request)->entityType($entityType)->campaign($campaign)->build(
             $this->columnDefinitionService->sortableFields($entityType, $campaign)
@@ -149,15 +150,7 @@ class IndexController extends Controller
         $entityCountRelations = $this->columnDefinitionService->entityCountRelations($entityType, $campaign);
 
         // User preferences (query once, reuse in isNested/layoutMode)
-        $this->preference = null;
-        if (auth()->check()) {
-            $this->preference = EntityListingPreference::query()->where([
-                'user_id' => auth()->id(),
-                'campaign_id' => $campaign->id,
-                'type_id' => $entityType->id,
-            ])->first();
-        }
-        $preference = $this->preference;
+        $preference = $this->loadPreference();
         $columnPreferences = $preference->visible_columns
             ?? $this->columnDefinitionService->defaultVisibleColumns($entityType, $campaign);
 
@@ -369,6 +362,21 @@ class IndexController extends Controller
                 'public' => __('lists.actions.public'),
             ],
         ]);
+    }
+
+    protected function loadPreference(): ?EntityListingPreference
+    {
+        $this->preference = null;
+
+        if (auth()->check()) {
+            $this->preference = EntityListingPreference::query()->where([
+                'user_id' => auth()->id(),
+                'campaign_id' => $this->campaign->id,
+                'type_id' => $this->entityType->id,
+            ])->first();
+        }
+
+        return $this->preference;
     }
 
     protected function isParentNavigation(): bool
