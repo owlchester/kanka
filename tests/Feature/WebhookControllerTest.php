@@ -184,3 +184,18 @@ it('suppresses emails on renewal when Stripe reports unchanged subscription item
 
     Queue::assertNotPushed(WelcomeSubscriptionEmailJob::class);
 });
+
+it('skips finishing subscription updates for non-active statuses', function (string $status): void {
+    $tierPrice = makeTierPrice('price_non_active_' . $status);
+    $user = User::factory()->create(['stripe_id' => 'cus_non_active_' . $status, 'pledge' => Pledge::OWLBEAR]);
+
+    $service = $this->mock(SubscriptionService::class);
+    $service->shouldNotReceive('user');
+
+    app()->instance('App\Services\SubscriptionService', $service);
+
+    $controller = app(WebhookController::class);
+    $controller->handleCustomerSubscriptionUpdated(
+        buildPayload($tierPrice->stripe_id, $user->stripe_id, status: $status)
+    );
+})->with(['past_due', 'unpaid', 'incomplete', 'canceled', 'paused']);

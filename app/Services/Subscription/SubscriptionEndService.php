@@ -8,6 +8,8 @@ use Carbon\Carbon;
 
 class SubscriptionEndService
 {
+    public const int PAST_DUE_GRACE_DAYS = 30;
+
     protected int $count = 0;
 
     protected array $logs = [];
@@ -39,7 +41,10 @@ class SubscriptionEndService
             ->whereDoesntHave('subscriptions', function ($query) {
                 $query->where('stripe_status', 'active')
                     ->orWhere('stripe_status', 'trialing')
-                    ->orWhere('stripe_status', 'past_due')
+                    ->orWhere(function ($query) {
+                        $query->where('stripe_status', 'past_due')
+                            ->where('updated_at', '>=', Carbon::now()->subDays(self::PAST_DUE_GRACE_DAYS));
+                    })
                     ->orWhereDate('ends_at', '>=', Carbon::today()->toDateString());
             })
             ->get();

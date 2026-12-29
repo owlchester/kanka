@@ -74,7 +74,7 @@ class WebhookController extends CashierController
 
         Log::debug('Customer Sub Updated Status ' . $status);
 
-        if ($status === 'past_due' || $this->isCancelling($payload)) {
+        if ($status !== 'active' || $this->isCancelling($payload)) {
             return $response;
         }
 
@@ -95,7 +95,7 @@ class WebhookController extends CashierController
 
         // PayPal / 3DS: subscription transitions from incomplete to active
         $previousStatus = Arr::get($payload, 'data.previous_attributes.status', null);
-        $isNewActivation = $previousStatus === 'incomplete' && $status === 'active';
+        $isNewActivation = $previousStatus === 'incomplete';
 
         // plan.id is deprecated; fall back to items for newer subscriptions
         $planId = Arr::get($data, 'plan.id') ?? Arr::get($data, 'items.data.0.price.id');
