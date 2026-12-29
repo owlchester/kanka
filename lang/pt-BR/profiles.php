@@ -91,8 +91,11 @@ return [
         'themes'    => [
             'dark'      => 'Escuro',
             'default'   => 'Padrão',
+            'forest'    => 'Floresta',
             'future'    => 'Futurista',
             'midnight'  => 'Azul Meia-Noite',
+            'parchment' => 'Pergaminho',
+            'slate'     => 'Ardósia',
         ],
     ],
     'title'                         => 'Atualizar seu perfil',

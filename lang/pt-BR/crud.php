@@ -36,6 +36,7 @@ return [
     'add'               => 'Adicionar',
     'alerts'            => [
         'copy_attribute'    => 'A menção da entidade foi copiada para a sua área de transferência.',
+        'copy_failed'       => 'Não foi possível copiar para a área de transferência.',
         'copy_invite'       => 'O link de convite da campanha foi copiado para a sua área de transferência.',
         'copy_mention'      => 'A menção avançada da entidade foi copiada para sua área de transferência.',
     ],
