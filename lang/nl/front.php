@@ -18,7 +18,6 @@ return [
         'patreon'   => [
             'api_calls'         => 'Verhoogde API calls (90 per minuut)',
             'boosts'            => 'Campaign Boosters',
-            'default_image'     => 'Custom standaard afbeeldingen voor entiteiten',
             'discord'           => 'Privé Discord kanaal',
             'free'              => 'Gratis',
             'hall_of_fame'      => 'Naam in de :link',

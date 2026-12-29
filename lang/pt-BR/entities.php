@@ -27,12 +27,12 @@ return [
         ],
         'back'                      => 'Voltar à seleção',
         'bulk_names'                => 'Adicione um nome por linha',
-        'duplicate'                 => 'Atenção! Já existem outras entidades deste tipo com um nome semelhante.',
+        'duplicate'                 => 'Atenção! Já existem outras entidades nesta categoria com um nome semelhante.',
         'helper_v2'                 => 'Crie rapidamente a base de uma nova entidade sem interromper seu fluxo atual.',
         'helpers'                   => [
             'archetype' => 'Selecione um arquétipo do qual as novas entidades serão cópias.',
         ],
-        'missing_v2'                => 'Apenas os módulos habilitados e que você tem permissão para criar estão disponíveis nesta interface. :learn-more.',
+        'missing_v2'                => 'Somente as categorias ativadas e nas quais você possui permissão de criação estão disponíveis nesta interface. :learn-more.',
         'modes'                     => [
             'archetypes'    => 'Seleção de arquétipo',
             'bulk'          => 'Adição em massa',
@@ -43,7 +43,7 @@ return [
             'remove'    => 'Remover',
         ],
         'success_multiple'          => '{1} Nova entidade :link criada.|[2,*] Novas entidades :link criadas.',
-        'success_multiple_posts'    => '{1} Novo post :link criado.|[2,*] Novos posts: link criados.',
+        'success_multiple_posts'    => '{1} Novo artigo :link criado.|[2,*] Novos artigos :link criados.',
         'title'                     => 'Nova Entidade',
         'titles'                    => [
             'everything'    => 'Tudo',

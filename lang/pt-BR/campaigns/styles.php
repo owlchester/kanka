@@ -7,6 +7,7 @@ return [
         'disable'   => 'Desativar',
         'enable'    => 'Ativar',
         'new'       => 'Novo estilo',
+        'new_first' => 'Crie seu primeiro estilo',
     ],
     'bulks'         => [
         'delete'    => '{1} Removido :count estilo.|[2,*] Removidos :count estilos.',
@@ -17,12 +18,19 @@ return [
         'success'   => 'Novo estilo criado.',
         'title'     => 'Nova estilo',
     ],
+    'cta'           => [
+        'helper'    => 'Ative os recursos premium para escrever CSS personalizado e estilizar esta campanha do seu jeito.',
+        'lead'      => 'Ative os recursos premium para escrever CSS personalizado e transformar completamente o visual desta campanha.',
+        'title'     => 'O CSS personalizado é um recurso premium.',
+    ],
     'delete'        => [
         'success'   => 'Estilo :name removido.',
     ],
     'errors'        => [
-        'max_content'   => 'A regra CSS não pode ter mais de :amount caracteres.',
-        'max_reached'   => 'Número máximo de estilos (:max) alcançado.',
+        'max_content'           => 'A regra CSS não pode ter mais de :amount caracteres.',
+        'max_reached'           => 'Número máximo de estilos (:max) alcançado.',
+        'subscription_limit'    => 'O número máximo de estilos (:max) foi atingido. A pessoa que ativou os recursos premium pode migrar para o plano Wyvern ou Elemental e permitir até :upgrade estilos por campanha premium.',
+        'subscription_upgrade'  => 'O número máximo de estilos (:max) foi atingido. Migre para o plano Wyvern ou Elemental e tenha até :upgrade estilos por campanha premium.',
     ],
     'fields'        => [
         'content'       => 'Regra CSS',
@@ -33,10 +41,16 @@ return [
         'order'         => 'Ordem',
     ],
     'helpers'       => [
+        'empty'         => 'Nenhum estilo personalizado',
         'here'          => 'no nosso blog',
         'is_enabled'    => 'Habilite este tema em todas as páginas.',
         'main'          => 'Você pode criar um estilo CSS personalizado para sua campanha impulsionada. Esses estilos são carregados após quaisquer temas do mercado que estiverem habilitados para a campanha. Você pode aprender mais sobre como estilizar sua campanha :here.',
         'tutorial'      => 'Controle o estilo visual da campanha. Escolha cores, preferências de layout e outras opções de apresentação. Essas alterações afetam apenas esta campanha e podem ser atualizadas a qualquer momento.',
+        'what'          => 'Use o Criador de Temas para personalizar o visual de forma guiada ou escreva seu próprio CSS do zero.',
+    ],
+    'overview'      => [
+        'limited'   => ':amount de :total estilos criados.',
+        'title'     => 'Estilos disponíveis',
     ],
     'pitch'         => 'Crie um estilo CSS personalizado para personalizar totalmente a aparência da campanha.',
     'placeholders'  => [

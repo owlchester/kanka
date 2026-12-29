@@ -6,5 +6,6 @@ return [
     ],
     'success'   => [
         'set'   => ':name definido como um arquétipo.',
+        'unset' => ':name não está mais definido como arquétipo.',
     ],
 ];

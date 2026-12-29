@@ -7,7 +7,7 @@ return [
             'title'     => 'O básico',
         ],
         'chat'      => [
-            'text_1'    => 'Adoramos ouvir nossos usuários. Somos mais ativos no :discord, onde você encontrará muitos de nossos usuários dedicados, uma equipe de integração, bem como os fundadores do Kanka, que podem responder a quaisquer perguntas que você possa ter. Você também pode nos enviar um e-mail para: e-mail.',
+            'text_1'    => 'Adoramos ouvir nossos usuários. Somos mais ativos no :discord, onde você encontrará muitos usuários dedicados, a equipe de integração e os fundadores do Kanka, que podem responder às suas perguntas. Você também pode enviar um e-mail para :email.',
             'title'     => 'Quer conversar?',
         ],
         'intro'     => [
@@ -27,7 +27,7 @@ return [
     'section_4'         => 'Nosso :youtube tem vídeos cobrindo os conceitos mais básicos do Kanka. Nem todos os tópicos estão explicados ainda, mas adicionamos novos vídeos regularmente.',
     'section_4_v2'      => 'Nossa :knowledge-base cobre as perguntas mais básicas que você possa ter, e para uma ajuda mais completa, você pode acessar nossa :documentation!',
     'section_6'         => 'Entre em contato',
-    'section_7'         => 'Se você não achou uma resposta para a sua pergunta, ou quer simplesmente falar conosco, você pode nos achar no :facebook, ou você pode nos enviar um email através do :email. Nos somos um time pequeno de dois amigos, mas tentamos sempre responder todos os emails que recebemos, então por favor, não hesite em nos contatar.',
+    'section_7'         => 'Se você não encontrou uma resposta para suas perguntas ou simplesmente quer entrar em contato, envie um e-mail para :email. Somos uma pequena equipe, mas fazemos questão de responder a todos os e-mails que recebemos, então não hesite!',
     'section_8'         => 'Uma última coisa',
     'section_9_v2'      => 'Certificamo-nos de que todos os recursos básicos do Kanka são gratuitos e sempre o manteremos assim. No entanto, se você deseja nos apoiar neste projeto, você pode se tornar um assinante e obter acesso a recursos adicionais, bem como nossa eterna gratidão. Saiba mais na página :pricing.',
     'social_account'    => 'Se você estiver tendo problemas para fazer login em sua conta, um pequeno lembrete de que você está usando um login :provider. Você pode alterar isso nas configurações da sua conta.',

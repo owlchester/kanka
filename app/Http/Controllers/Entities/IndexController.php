@@ -13,7 +13,9 @@ use App\Models\Campaign;
 use App\Models\Entity;
 use App\Models\EntityListingPreference;
 use App\Models\EntityType;
+use App\Services\Auth\SsoClientService;
 use App\Services\Entity\ColumnDefinitionService;
+use App\Services\Entity\ListingFilterService;
 use App\Services\FilterService;
 use App\Services\PaginationService;
 use Illuminate\Http\Request;
@@ -40,7 +42,7 @@ class IndexController extends Controller
         $this->middleware([CachedResponse::class]);
     }
 
-    public function index(Request $request, Campaign $campaign, EntityType $entityType)
+    public function index(Request $request, Campaign $campaign, EntityType $entityType, ListingFilterService $listingFilters)
     {
         if (! $entityType->isEnabled()) {
             return redirect()->route('dashboard', $campaign)->with(
@@ -67,7 +69,11 @@ class IndexController extends Controller
         $this->request = $request;
         $this->loadPreference();
 
-        $this->filterService->request($request)->entityType($entityType)->campaign($campaign)->build(
+        $this->filterService->request($request)->entityType($entityType)->campaign($campaign);
+        if ($this->isParentNavigation()) {
+            $this->filterService->ignoring(['parent_id', 'parent_id_option']);
+        }
+        $this->filterService->build(
             $this->columnDefinitionService->sortableFields($entityType, $campaign)
         );
 
@@ -100,12 +106,17 @@ class IndexController extends Controller
             }
         }
 
+        $isCustomDomain = Domain::isCustom() && ! app(SsoClientService::class)->isEnabled();
+
         return view('entities.index.index')
             ->with('campaign', $campaign)
             ->with('entityType', $entityType)
             ->with('mode', $mode)
             ->with('parent', $parent)
             ->with('filterService', $this->filterService)
+            ->with('filterConfig', auth()->check() && ! $isCustomDomain
+                ? $listingFilters->campaign($campaign)->entityType($entityType)->configuration($this->filterService->activeFilters())
+                : null)
             ->with('nestable', $nested)
             ->with('templates', new Collection)
             ->with('apiParams', $apiParams)
@@ -138,9 +149,9 @@ class IndexController extends Controller
         $this->campaign = $campaign;
         $this->request = $request;
 
-        $filterService = $this->filterService->request($request)->entityType($entityType)->campaign($campaign);
-        if ($request->boolean('children')) {
-            $filterService->ignoring(['parent_id']);
+        $filterService = $this->filterService->request($request)->entityType($entityType)->campaign($campaign)->deferSessionWrite();
+        if ($this->isParentNavigation()) {
+            $filterService->ignoring(['parent_id', 'parent_id_option']);
         }
         $filterService->build($this->columnDefinitionService->sortableFields($entityType, $campaign));
 
@@ -204,11 +215,9 @@ class IndexController extends Controller
 
         $loadError = false;
         $models = null;
-        $unfilteredCount = 0;
 
         try {
             if ($this->filterService->hasFilters()) {
-                $unfilteredCount = $base->count();
                 $base = $base->filter($this->filterService->filters(), $entityType);
             } else {
                 $base = $base->whereNull('entities.archived_at');
@@ -219,17 +228,49 @@ class IndexController extends Controller
             $models->each(function (Entity $entity) use ($entityType): void {
                 $entity->children->each(fn (Entity $child) => $child->setRelation('entityType', $entityType));
             });
+
+            $hasClientHeader = $request->headers->has('X-Listing-Client');
+            $hasSeqHeader = $request->headers->has('X-Listing-Seq');
+            if ($hasClientHeader || $hasSeqHeader) {
+                $rawClient = $request->header('X-Listing-Client');
+                $rawSeq = $request->header('X-Listing-Seq');
+                $validClient = is_string($rawClient) && preg_match('/^[A-Za-z0-9_-]{1,64}$/', $rawClient) === 1;
+                $validSeq = is_string($rawSeq) && preg_match('/^[1-9][0-9]{0,11}$/', $rawSeq) === 1;
+                if ($validClient && $validSeq) {
+                    $filterService->persistSession($rawClient, (int) $rawSeq);
+                }
+            } else {
+                $filterService->persistSession();
+            }
         } catch (\Throwable $e) {
             report($e);
             $loadError = true;
         }
 
-        // Children requests only need the entity list — skip the heavy metadata
+        $bookmarkable = $this->filterService->activeFiltersCount() > 0 && auth()->check() && auth()->user()->can('create', [Bookmark::class, $campaign]) && ! $request->has('bookmark');
+        $isCustomDomain = Domain::isCustom() && ! app(SsoClientService::class)->isEnabled();
+        $filtersPayload = [
+            'enabled' => ! $isCustomDomain,
+            'values' => auth()->check() && ! $isCustomDomain
+                ? Arr::except($this->filterService->activeFilters(), $this->isParentNavigation() ? ['parent_id', 'parent_id_option'] : [])
+                : [],
+            'count' => $this->filterService->activeFiltersCount(),
+            'name' => $this->filterService->single('name'),
+            'active' => $hasListingCriteria,
+            'urls' => [
+                'clear' => route('entities.index', [$campaign, $entityType, 'reset-filter' => true]),
+            ],
+        ];
+
+        // Children requests only need the entity list and effective filter state — skip the heavy metadata
         if ($request->boolean('children')) {
             return response()->json([
                 'error' => $loadError,
                 'parent' => $parent ? new ExploreResource($parent) : null,
                 'entities' => $models ? ExploreResource::collection($models)->response()->getData(true) : null,
+                'bookmarkable' => $bookmarkable,
+                'filters' => $filtersPayload,
+                'order' => $this->filterService->order(),
             ]);
         }
 
@@ -247,6 +288,8 @@ class IndexController extends Controller
             'filters' => __('datagrids.actions.filters'),
             'bookmark' => __('filters.actions.bookmark'),
             'noResults' => __('search.no_results'),
+            'filteredEmpty' => __('datagrids.filters.empty'),
+            'filterHint' => __('campaigns/recovery.no_results'),
             'templates' => __('entries/archetypes.helpers.how'),
             'actions' => __('crud.actions.actions'),
             'display' => __('datagrids.display.title'),
@@ -284,10 +327,9 @@ class IndexController extends Controller
             'listSettings' => __('datagrids.display.title'),
             'fromTemplate' => __('entities.creator.modes.archetypes'),
             'advertisement' => __('misc.ads.label'),
+            'retry' => __('filters.retry'),
+            'loadError' => __('filters.load_error'),
         ];
-
-        $bookmarkable = $this->filterService->activeFiltersCount() > 0 && auth()->check() && auth()->user()->can('create', [Bookmark::class, $campaign]) && ! $request->has('bookmark');
-        $isCustomDomain = Domain::isCustom();
 
         return response()->json([
             'error' => $loadError,
@@ -321,20 +363,7 @@ class IndexController extends Controller
                 'preferencesReset' => $isCustomDomain ? null : route('entities.listing-preferences.destroy', [$campaign, $entityType]),
             ],
             'csrf' => csrf_token(),
-            'filters' => [
-                'enabled' => ! $isCustomDomain,
-                'count' => $this->filterService->activeFiltersCount(),
-                'name' => $this->filterService->single('name'),
-                'active' => $hasListingCriteria,
-                'unfilteredCount' => $unfilteredCount,
-                'urls' => [
-                    'form' => route('filters.form', array_merge(
-                        [$campaign, $entityType, 'm' => $layout],
-                        $request->get('_from') === 'bookmark' ? ['_from' => 'bookmark', 'bookmark' => $request->get('bookmark')] : [],
-                    )),
-                    'clear' => route('entities.index', [$campaign, $entityType, 'reset-filter' => true]),
-                ],
-            ],
+            'filters' => $filtersPayload,
             'order' => $this->filterService->order(),
             'columns' => $columns,
             'columnPreferences' => $columnPreferences,
@@ -342,11 +371,11 @@ class IndexController extends Controller
                 'enabled' => $this->showAds($campaign),
                 'frequency' => 10,
             ],
-            'preferences' => $preference ? [
-                'layout' => $preference->layout,
-                'nested' => $preference->nested,
+            'preferences' => [
+                'layout' => $preference?->layout,
+                'nested' => $preference?->nested,
                 'per_page' => $perPage,
-            ] : null,
+            ],
             'subscription' => [
                 'isSubscriber' => auth()->check() && auth()->user()->isSubscriber(),
                 'url' => route('datagrids.subscription'),

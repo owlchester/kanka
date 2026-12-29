@@ -28,6 +28,10 @@ return [
         'tiptap'    => 'Expérimental 2026',
     ],
     'entry-forms'       => [
+        'helpers'   => [
+            'legacy'    => 'Formulaire classique à onglets avec champs empilés.',
+            'modern'    => 'Espace centré sur l\'écriture avec une barre latérale compacte.',
+        ],
         'legacy'    => 'Classique',
         'modern'    => 'Moderne',
     ],
@@ -61,6 +65,7 @@ return [
     'mentions'          => [
         'advanced'  => 'Afficher les mentions avancées :code',
         'default'   => 'Nom de l\'entrée',
+        'preview'   => 'Rencontré :mention à la taverne',
     ],
     'success'           => 'Options d\'affichage enregistrées.',
     'values'            => [

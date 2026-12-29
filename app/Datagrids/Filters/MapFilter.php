@@ -6,6 +6,8 @@ use App\Enums\EntityTypeCode;
 
 class MapFilter extends DatagridFilter
 {
+    public const array COMMON = ['name', 'tags', 'location_id', 'type'];
+
     /**
      * Filters available for maps
      */

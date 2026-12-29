@@ -11,6 +11,8 @@ return [
         'add_group'                 => 'Adicionar grupo',
         'create_group'              => 'Criar grupo',
         'error_group_name_required' => 'Digite um nome para este grupo.',
+        'error_save_group'          => 'Não foi possível salvar este grupo.',
+        'limit_reached'             => '{1} Você atingiu o limite de :count grupo neste mapa.|[2,*] Você atingiu o limite de :count grupos neste mapa.',
         'name_placeholder'          => 'Nomeie este grupo...',
         'new_group'                 => 'Novo grupo',
         'parent_group'              => 'Grupo pai',

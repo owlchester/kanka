@@ -25,7 +25,7 @@ return [
         'title'     => 'Bem-vindo ao seu teste gratuito!',
     ],
     'tease'     => [
-        'helper'    => 'Quer desbloquear mais uploads de arquivos e mais vagas em campanhas premium? Visite a página de assinatura para ver o que mais te espera.',
+        'helper'    => 'Quer desbloquear uploads de arquivos maiores e mais vagas para campanhas premium? Visite a página :subscription para ver o que mais espera por você.',
         'title'     => 'Mas você quer mais',
     ],
     'title'     => 'Uma Nova Missão Aguarda, Aventureiro!',

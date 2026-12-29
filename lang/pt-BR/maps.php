@@ -21,7 +21,7 @@ return [
             'missing'   => 'Por favor adicione uma imagem ao mapa para poder explorá-lo',
         ],
         'tiling'    => [
-            'error'     => 'Ocorreu um erro ao gerar os tiles do mapa. Entre em contato com a equipe no Discord para obter suporte.',
+            'error'     => 'Ocorreu um erro ao dividir o mapa. Entre em contato com a equipe no :discord para obter suporte.',
             'running'   => [
                 'edit'      => 'O mapa não pode ser editado enquanto está sendo dividido em tiles.',
                 'explore'   => 'O mapa não pode ser exibido enquanto está sendo dividido em blocos.',
@@ -57,7 +57,7 @@ return [
         'initial_zoom'          => 'O nível de zoom inicial com o qual um mapa é carregado. O valor padrão é :default, enquanto o maior valor permitido é :max e o menor valor permitido é :min.',
         'is_real'               => 'Selecione esta opção se quiser usar um mapa do mundo real em vez da imagem carregada. Esta opção desativa as camadas.',
         'max_zoom'              => 'O máximo que um mapa pode ser ampliado o zoom. O valor padrão é :default, enquanto o maior valor permitido é :max.',
-        'min_zoom'              => 'O máximo que um mapa pode ser diminuído o zoom. O valor padrão é :default, enquanto o menor valor permitido é :max.',
+        'min_zoom'              => 'O limite máximo de afastamento do zoom do mapa. O valor padrão é :default e o menor valor permitido é :min.',
         'missing_image'         => 'Você precisa salvar o mapa com uma imagem antes de poder adicionar camadas e marcadores.',
         'tiled_zoom'            => 'Agrupe automaticamente os marcadores quando estiverem próximos uns dos outros.',
     ],

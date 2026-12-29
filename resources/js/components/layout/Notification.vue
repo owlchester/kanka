@@ -57,7 +57,7 @@ const is_loading = ref(false);
 const iconClass = (notification) => {
     let icon = 'fa-regular fa-' + notification.icon;
     if (notification.colour === 'red') {
-        icon += ' text-red';
+        icon += ' text-red-500';
     }
     return icon;
 };

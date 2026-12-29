@@ -1,20 +1,23 @@
 <template>
     <div class="w-full overflow-x-auto">
-        <table class="table table-striped table-entities mobile-entity-list mb-0 w-full bg-base-100 rounded-2xl"
+        <table class="table table-entities mobile-entity-list mb-0 w-full bg-base-100 rounded-2xl"
                :role="nested ? 'treegrid' : 'grid'">
             <thead class="hidden md:table-header-group">
                 <tr>
                     <th class="w-8" :class="selecting ? '' : 'hidden sm:table-cell'">
-                        <input v-if="selecting" type="checkbox" :checked="allSelected" @change="$emit('toggleAll')" />
+                        <input v-if="selecting" type="checkbox" :aria-label="i18n.selectAll"
+                               :indeterminate="!allSelected && entities.some(entity => entity.selected)"
+                               :checked="allSelected" @change="$emit('toggleAll')" />
                     </th>
                     <th v-if="nested && entityType?.is_nested" class="w-8"></th>
                     <th v-for="col in visibleColumns" :key="col.key"
-                        :class="headerClass(col)">
+                        :class="headerClass(col)"
+                        :aria-sort="sortDirection(col)">
                         <button v-if="col.sortable" @click="$emit('orderBy', col.key, col.sortKey)"
-                                class="text-link flex items-center gap-1">
+                                class="flex items-center gap-1 hover:text-primary focus-visible:text-primary transition-colors duration-150">
                             <span v-html="col.label"></span>
-                            <i v-if="isOrdering(col.sortKey || col.key)" :class="orderByIcon(col.sortKey || col.key)"></i>
-                            <i v-else class="fa-regular fa-sort text-neutral-content" aria-hidden="true"></i>
+                            <i aria-hidden="true" v-if="isOrdering(col.sortKey || col.key)" :class="orderByIcon(col.sortKey || col.key)"></i>
+                            <i v-else class="fa-regular fa-sort opacity-50" aria-hidden="true"></i>
                         </button>
                         <span v-else v-html="col.label"></span>
                     </th>
@@ -65,6 +68,7 @@ const props = defineProps<{
     features: any
     ads: { enabled: boolean; frequency: number }
     isOrdering: (field: string) => boolean
+    isOrderingAscending: (field: string) => boolean
     orderByIcon: (field: string) => string
     onToggleChild?: (id: number) => void
 }>()
@@ -81,6 +85,12 @@ const totalColumns = computed(() => {
     if (props.nested && props.entityType?.is_nested) count++
     return count
 })
+
+const sortDirection = (col: any) => {
+    const key = col.sortKey || col.key
+    if (!col.sortable || !props.isOrdering(key)) return undefined
+    return props.isOrderingAscending(key) ? 'ascending' : 'descending'
+}
 
 const headerClass = (col: any): string => {
     if (col.type === 'avatar') return 'w-10'

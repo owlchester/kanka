@@ -4,7 +4,11 @@ return [
     'congratulations'   => 'Parabéns!',
     'connections'       => '{0} Nenhuma conexão criada|{1} Uma conexão criada|[2,*] :amount de conexões criadas',
     'created'           => '{0} Nenhum :plural criado|{1} Um :singular criado|[2,*] :amount :plural criado',
-    'dead'              => '{0} Nenhum mistério de assassinato|{1} Um mistério de assassinato|[2,*] :quantidade de mistérios de assassinato',
+    'cta'               => [
+        'lead'  => 'Acompanhe marcos, envolva seus jogadores e celebre o progresso da construção de seu mundo com as conquistas da campanha.',
+        'title' => 'Celebre os marcos da sua campanha.',
+    ],
+    'dead'              => '{0} Nenhum mistério de assassinato|{1} Um mistério de assassinato|[2,*] :amount mistérios de assassinato',
     'goal'              => 'Objetivo :number',
     'goal_reached'      => 'A campanha desbloqueou a seguinte conquista:',
     'level'             => 'nível :number',

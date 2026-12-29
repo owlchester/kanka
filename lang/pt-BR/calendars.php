@@ -3,7 +3,9 @@
 return [
     'actions'       => [
         'add_epoch'         => 'Época',
+        'add_era'           => 'Era',
         'add_intercalary'   => 'Adicionar dias intercalares',
+        'add_leap_rule'     => 'Regra de ano bissexto',
         'add_month'         => 'Mês',
         'add_moon'          => 'Lua',
         'add_reminder'      => 'Adicionar um lembrete',
@@ -42,7 +44,7 @@ return [
         'helpers'   => [
             'other_calendar'    => 'Você está editando um lembrete que foi adicionado em :calendar. Modificar este lembrete irá alterá-lo em ambos os locais.',
         ],
-        'success'   => 'Lembrete \':event\' adicionado ao calendário.',
+        'success'   => 'Lembrete \':event\' adicionado a :calendar.',
     ],
     'events'        => [
         'bulks'     => [
@@ -65,6 +67,7 @@ return [
         'date'              => 'Data Atual',
         'day'               => 'Dia',
         'default_layout'    => 'Layout padrão',
+        'era'               => 'Era',
         'format'            => 'Formato',
         'is_incrementing'   => 'Avançando data',
         'is_recurring'      => 'Recorrente',
@@ -74,7 +77,7 @@ return [
         'leap_year_offset'  => 'Cada',
         'leap_year_start'   => 'Ano Bissexto',
         'length'            => 'Duração do Evento',
-        'length_days'       => ':count day|: contar dias',
+        'length_days'       => ':count dia|:count dias',
         'month'             => 'Mês',
         'months'            => 'Meses',
         'moons'             => 'Luas',
@@ -93,6 +96,7 @@ return [
     'helpers'       => [
         'default_layout'    => 'Selecione qual layout o calendário deve usar por padrão quando visualizado.',
         'format'            => 'Adicione formatação de data personalizada para entidades do calendário.',
+        'leap_rules'        => 'Adicione uma ou mais regras de anos bissextos. Várias regras são combinadas automaticamente (inclusive dias negativos). Por exemplo, o calendário gregoriano usa +1 dia no mês 2 a cada 4 anos a partir do ano 4, -1 a cada 100 anos a partir do ano 100 e +1 a cada 400 anos a partir do ano 400.',
         'month_type'        => 'Os meses intercalares não usam os dias da semana, mas ainda influenciam as luas e as estações.',
         'moon_offset'       => 'Por padrão, a primeira lua cheia aparece no primeiro dia do ano 0. A alteração do deslocamento mudará quando a primeira lua cheia for exibida. Este valor pode ser negativo (até a duração do primeiro mês) ou positivo (até a duração do primeiro mês).',
         'start_offset'      => 'Por padrão, o calendário começa no primeiro dia da semana do ano 0. A alteração deste campo influencia onde o primeiro dia do calendário é colocado.',
@@ -147,6 +151,7 @@ return [
                 'unnamed_moon'          => 'Lua :number',
                 'waning_crescent'       => 'Minguante',
                 'waning_crescent_name'  => ':moon minguante',
+                'waning_gibbous'        => 'Gibosa minguante',
                 'waning_gibbous_name'   => ':moon gibosa minguante',
                 'waxing_crescent'       => 'Lua crescente',
                 'waxing_crescent_name'  => ':moon lua crescente',
@@ -162,6 +167,7 @@ return [
         ],
     ],
     'panels'        => [
+        'eras'          => 'Eras',
         'intercalary'   => 'Dias Intercalares',
         'leap_year'     => 'Ano Bissexto',
         'months'        => 'Meses',
@@ -169,10 +175,22 @@ return [
         'years'         => 'Anos Nomeados',
     ],
     'parameters'    => [
+        'era'           => [
+            'end_year'      => 'Ano final',
+            'name'          => 'Nome da era',
+            'start_year'    => 'Ano inicial',
+            'suffix'        => 'Sufixo do ano',
+        ],
         'intercalary'   => [
             'length'    => 'Duração em dias',
             'month'     => 'No final de qual mês',
             'name'      => 'Nome da intercalação',
+        ],
+        'leap_rule'     => [
+            'amount'    => 'Adicionar Dias',
+            'interval'  => 'A cada (anos)',
+            'month'     => 'Mês',
+            'start'     => 'Primeiro ano bissexto',
         ],
         'month'         => [
             'alias' => 'Apelido ​​do Mês',
@@ -237,8 +255,10 @@ return [
         'before'=> 'Hoje & antes',
     ],
     'validators'    => [
-        'format'        => 'O formato da data é inválido.',
-        'moon_offset'   => 'O deslocamento da primeira lua cheia não pode ser maior que a duração do primeiro mês do calendário.',
+        'era_overlap'               => 'Os intervalos de anos das eras não podem se sobrepor.',
+        'format'                    => 'O formato da data é inválido.',
+        'leap_rule_month_length'    => 'As regras de anos bissextos combinadas não podem reduzir um mês a menos de um dia.',
+        'moon_offset'               => 'O deslocamento da primeira lua cheia não pode ser maior que a duração do primeiro mês do calendário.',
     ],
     'warnings'      => [
         'event_length'  => 'Os lembretes que abrangem vários anos só são visíveis nos primeiros dois anos. Saiba mais em nossa :documentation.',

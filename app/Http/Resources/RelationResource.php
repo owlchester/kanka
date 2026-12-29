@@ -26,6 +26,8 @@ class RelationResource extends JsonResource
             'owner_id' => $model->owner_id,
             'target_id' => $model->target_id,
             'relation' => $model->relation,
+            'kinship' => $model->kinship?->value,
+            'kinship_subtype' => $model->kinship_subtype?->value,
             'attitude' => $model->attitude,
             'colour' => $model->colour,
             // 'is_private' => (bool) $this->is_private,

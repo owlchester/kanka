@@ -45,9 +45,15 @@
             <div class="flex justify-end items-center gap-2">
                 @guest
                     @if (Domain::isCustom())
-                        <a href="{{ Domain::currentAppUrl($campaign ?? null) }}" class="text-link text-sm">
-                            {{ __('campaigns/custom-domain.ui.open_in_app', ['app' => config('app.name')]) }}
-                        </a>
+                        @if (app(\App\Services\Auth\SsoClientService::class)->isEnabled())
+                            <a href="{{ \Illuminate\Support\Facades\URL::signedRoute('login', ['return_to' => request()->getRequestUri()]) }}" rel="nofollow" class="text-link">
+                                {{ __('front.menu.login') }}
+                            </a>
+                        @else
+                            <a href="{{ Domain::currentAppUrl($campaign ?? null) }}" class="text-link text-sm">
+                                {{ __('campaigns/custom-domain.ui.open_in_app', ['app' => config('app.name')]) }}
+                            </a>
+                        @endif
                     @else
                         <a href="{{ route('login') }}" rel="nofollow" class="text-link">
                             {{ __('front.menu.login') }}
@@ -97,18 +103,12 @@
                                     Reset
                                 </x-dropdowns.item>
                                 @endif
+                                @foreach (\App\Enums\UiTheme::cases() as $uiTheme)
                                 <x-dropdowns.item
-                                    link="{!! $themeUrl . '_theme=base' !!}">
-                                    Light
+                                    link="{!! $themeUrl . '_theme=' . $uiTheme->queryValue() !!}">
+                                    {{ $uiTheme->label() }}
                                 </x-dropdowns.item>
-                                <x-dropdowns.item
-                                    link="{!! $themeUrl . '_theme=dark' !!}">
-                                    Dark
-                                </x-dropdowns.item>
-                                <x-dropdowns.item
-                                    link="{!! $themeUrl . '_theme=midnight' !!}">
-                                    Midnight
-                                </x-dropdowns.item>
+                                @endforeach
                             </div>
                         </div>
                     @endif
@@ -168,8 +168,13 @@
             back-label="{{ __('crud.actions.back') }}"
             close-label="{{ __('crud.actions.close') }}"
             @if (Domain::isCustom())
-                login-label="{{ __('campaigns/custom-domain.ui.open_in_app', ['app' => config('app.name')]) }}"
-                login-url="{{ Domain::currentAppUrl($campaign) }}"
+                @if (app(\App\Services\Auth\SsoClientService::class)->isEnabled())
+                    login-label="{{ __('front.menu.login') }}"
+                    login-url="{{ \Illuminate\Support\Facades\URL::signedRoute('login', ['return_to' => request()->getRequestUri()]) }}"
+                @else
+                    login-label="{{ __('campaigns/custom-domain.ui.open_in_app', ['app' => config('app.name')]) }}"
+                    login-url="{{ Domain::currentAppUrl($campaign) }}"
+                @endif
             @else
                 login-label="{{ __('front.menu.login') }}"
                 login-url="{{ \Illuminate\Support\Facades\URL::signedRoute('login', ['return_to' => request()->getRequestUri()]) }}"

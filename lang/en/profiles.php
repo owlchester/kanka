@@ -88,8 +88,11 @@ return [
         'themes'    => [
             'dark'      => 'Dark',
             'default'   => 'Light',
+            'forest'    => 'Forest',
             'future'    => 'Future',
             'midnight'  => 'Midnight Blue',
+            'parchment' => 'Parchment',
+            'slate'     => 'Slate',
         ],
     ],
     'title'         => 'Update your profile',

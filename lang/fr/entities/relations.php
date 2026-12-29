@@ -1,11 +1,11 @@
 <?php
 
 return [
-    'actions'           => [
+    'actions'                   => [
         'mode-map'      => 'Outil de visualisation des relations',
         'mode-table'    => 'Table des relations et relation',
     ],
-    'bulk'              => [
+    'bulk'                      => [
         'delete'    => '{1} :count relation supprimée.|[2,*] :count relations supprimées.',
         'fields'    => [
             'delete_mirrored'   => 'Supprimer la relation liée',
@@ -22,28 +22,29 @@ return [
             'editing_partial'   => '{1} :count/:total relation modifiée.|[2,*] :count/:total relations modifiées.',
         ],
     ],
-    'call-to-action'    => 'Explorer visuellement les relations d\'une entrée et la manière dont elle est connectée au reste de la campagne.',
-    'connections'       => [
+    'call-to-action'            => 'Explorer visuellement les relations d\'une entrée et la manière dont elle est connectée au reste de la campagne.',
+    'call-to-action-kinship'    => 'Explorer parents, enfants, partenaires et fratrie dans un arbre de parenté interactif construit automatiquement à partir de tes relations.',
+    'connections'               => [
         'map_point'         => 'Point de carte',
         'mention'           => 'Mention',
         'quest_element'     => 'Élément de quête',
         'timeline_element'  => 'Élément de timeline',
     ],
-    'create'            => [
+    'create'                    => [
         'helper'        => 'Créer un lien entre :name et une ou plusieurs entrées.',
         'new_title'     => 'Nouvelle relation',
         'success_bulk'  => '{1} Ajout de :count relation à :entity.|[2,*] Ajout de :count relations à :entity.',
     ],
-    'delete_mirrored'   => [
+    'delete_mirrored'           => [
         'helper'    => 'Cette relation est dupliquée sur l\'entrée cible. Sélectionner cette option pour aussi supprimer la relation symétrique.',
         'option'    => 'Supprimer la relation miroir',
     ],
-    'destroy'           => [
+    'destroy'                   => [
         'mirrored'  => 'Ceci supprimera aussi la relation liée et est permanent.',
         'success'   => 'Relation :target supprimée pour :entity.',
     ],
-    'empty'             => 'Rien à voir ici',
-    'fields'            => [
+    'empty'                     => 'Rien à voir ici',
+    'fields'                    => [
         'attitude'          => 'Attitude',
         'is_pinned'         => 'Épinglé',
         'link'              => 'Lien réciproque',
@@ -55,52 +56,130 @@ return [
         'two_way'           => 'Créer une relation miroir',
         'unmirror'          => 'Délier cette relation de la relation miroir.',
     ],
-    'filters'           => [
+    'filters'                   => [
         'connection'    => 'Relation de la relation',
         'name'          => 'Cible de la relation',
     ],
-    'helper'            => 'Définir des relations entre entrées avec leurs description, attitude et visibilité. Les relations peuvent aussi être épinglées sur le menu de l\'entrée.',
-    'helpers'           => [
+    'form'                      => [
+        'custom'            => 'Personnalisé',
+        'family'            => 'Lien de parenté',
+        'hint'              => 'Utiliser la valeur par défaut ou ajouter un libellé comme «Père, Mentor».',
+        'invalid_subtype'   => 'Choisir un sous-type valide pour :kinship ou laisser non spécifié.',
+        'keep'              => 'Les deux relations seront conservées. Les modifications ne seront plus synchronisées.',
+        'label'             => 'Libellé sur cette page',
+        'options'           => 'Attitude, visibilité, couleur et épinglage',
+        'owner'             => 'Afficher la relation sur',
+        'subtype'           => 'Sous-type (facultatif)',
+        'target'            => 'Relier à',
+        'targets'           => 'Relier à une ou plusieurs entrées',
+        'unspecified'       => 'Non spécifié',
+    ],
+    'helper'                    => 'Définir des relations entre entrées avec leurs description, attitude et visibilité. Les relations peuvent aussi être épinglées sur le menu de l\'entrée.',
+    'helpers'                   => [
         'description'       => 'Détailler la nature du lien entre les deux entrées.',
         'link'              => 'Créer une relation correspondante sur les cibles.',
         'mirror_relation'   => 'Comment la cible voit cette entrée (laisser vide pour copier ci-dessus).',
         'no_relations'      => 'Cette entrée n\'a actuellement aucune relation vers d\'autres entrées de la campagne.',
     ],
-    'hints'             => [
+    'hints'                     => [
         'attitude'  => 'Ce champ optionnel peut être utilisé pour définir l\'ordre ascendant dans lequel s\'affichent les relations.',
         'two_way'   => 'Sélectionne pour créer une copie de la relation sur la cible.',
     ],
-    'index'             => [
+    'index'                     => [
         'title' => 'Relations',
     ],
-    'linked'            => [
+    'kinship_subtypes'          => [
+        'adopted'   => 'Adopté',
+        'affair'    => 'Liaison',
+        'bastard'   => 'Illégitime',
+        'betrothed' => 'Fiancé',
+        'biological'=> 'Biologique',
+        'divorced'  => 'Divorcé',
+        'foster'    => 'D\'accueil',
+        'full'      => 'Germain',
+        'half'      => 'Demi',
+        'married'   => 'Marié',
+        'partner'   => 'Partenaire',
+        'step'      => 'Par alliance',
+        'widowed'   => 'Veuf/Veuve',
+    ],
+    'kinships'                  => [
+        'child'     => 'Enfant',
+        'parent'    => 'Parent',
+        'partner'   => 'Partenaire',
+        'sibling'   => 'Frère/Sœur',
+    ],
+    'linked'                    => [
         'break'             => 'Rompre le lien',
         'helper'            => 'Cette relation est synchronisée avec :link',
         'label'             => 'Relation liée',
         'unmirror-helper'   => 'Convertir en relation indépendante ne supprimera rien.',
     ],
-    'options'           => [
+    'modes'                     => [
+        'kinship'   => 'Parenté',
+        'table'     => 'Tableau',
+        'web'       => 'Réseau',
+    ],
+    'options'                   => [
         'mentions'          => 'Défaut + liés + mentions',
         'only_relations'    => 'Seule les relations directes',
         'related'           => 'Défaut + liés',
         'relations'         => 'Défaut',
         'show'              => 'Afficher',
     ],
-    'panels'            => [
+    'panels'                    => [
         'related'   => 'Éléments liés',
     ],
-    'placeholders'      => [
+    'placeholders'              => [
         'attitude'  => 'de -100 à 100, 100 étant très positif.',
         'role'      => 'Rival, Meilleur ami, Frère/Sœur',
     ],
-    'show'              => [
+    'preview'                   => [
+        'automatic'         => 'Utiliser le libellé automatique',
+        'empty'             => 'Choisir une entrée pour voir comment la relation s\'affichera.',
+        'hidden'            => 'La relation liée n\'est pas disponible.',
+        'inverse_multiple'  => 'Libellé sur leurs pages',
+        'label'             => '[libellé]',
+        'mirror'            => 'Afficher aussi sur la page de :owner',
+        'multiple'          => 'Afficher aussi sur chacune de leurs pages',
+        'other_label'       => 'Libellé sur l\'autre page',
+        'other_page'        => 'Afficher aussi sur l\'autre page',
+        'override'          => 'Utiliser un autre libellé',
+        'owner'             => 'cette entrée',
+        'page'              => 'Sur la page de :owner',
+        'primary'           => 'Libellé sur la page de :owner',
+        'sentence'          => ':target est :label de :owner.',
+        'sync'              => 'La parenté et le sous-type se mettent à jour sur les deux pages. Le libellé, l\'attitude, la couleur, l\'épinglage et la visibilité changent uniquement sur cette page.',
+        'target'            => 'L\'autre entrée',
+        'unlink'            => 'Rompre le lien pour modifier l\'une ou l\'autre entrée.',
+    ],
+    'show'                      => [
         'title' => 'Relations de :name',
     ],
-    'types'             => [
+    'templates'                 => [
+        'cancel'            => 'Annuler',
+        'create'            => 'Créer un modèle',
+        'delete'            => 'Supprimer',
+        'delete_confirm'    => 'Confirmer la suppression?',
+        'delete_error'      => 'Impossible de supprimer le modèle.',
+        'done'              => 'Terminé',
+        'manage'            => 'Gérer',
+        'name_placeholder'  => 'Nom du modèle (p. ex. Rival, Mentor)',
+        'name_required'     => 'Saisir un nom de modèle.',
+        'save'              => 'Enregistrer le modèle',
+        'save_current'      => 'Enregistrer l\'actuel',
+        'save_error'        => 'Impossible d\'enregistrer le modèle.',
+        'title'             => 'Modèles',
+    ],
+    'tree'                      => [
+        'direction_lr'  => 'De gauche à droite',
+        'direction_tb'  => 'De haut en bas',
+    ],
+    'types'                     => [
         'family_member'         => 'Membre de famille',
         'organisation_member'   => 'Membre d\'organisation',
     ],
-    'update'            => [
+    'update'                    => [
         'success'   => 'Relation :target modifiée pour :entity.',
         'title'     => 'Modifier la relation de :name',
     ],

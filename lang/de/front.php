@@ -26,7 +26,6 @@ return [
         'patreon'   => [
             'api_calls'         => 'Erhöhte API-Aufrufe (90)',
             'boosts'            => 'Kampagnen Booster',
-            'default_image'     => 'Schöne Standardbilder für Objekte',
             'discord'           => 'Privater Discord-Kanal',
             'free'              => 'Kostenlos',
             'hall_of_fame'      => 'Name in :link',

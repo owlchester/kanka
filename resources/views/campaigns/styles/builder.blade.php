@@ -84,6 +84,24 @@
                     </div>
                 </div>
 
+                <div class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <x-forms.field field="font_size" :label="__('campaigns/builder.font_size.label')">
+                        <select id="font_size" class="w-full" data-font-size-picker>
+                            <option value="default">{{ __('campaigns/builder.font_size.default') }}</option>
+                            <option value="16px">{{ __('campaigns/builder.font_size.medium') }}</option>
+                            <option value="18px">{{ __('campaigns/builder.font_size.large') }}</option>
+                        </select>
+                    </x-forms.field>
+
+                    <x-forms.field field="radius" :label="__('campaigns/builder.radius.label')">
+                        <select id="radius" class="w-full" data-radius-picker>
+                            <option value="default">{{ __('campaigns/builder.radius.default') }}</option>
+                            <option value="sharp">{{ __('campaigns/builder.radius.sharp') }}</option>
+                            <option value="rounded">{{ __('campaigns/builder.radius.rounded') }}</option>
+                        </select>
+                    </x-forms.field>
+                </div>
+
                 <div class="mt-5 flex gap-2 md:gap-5">
                     <div class="grow">
                         @if (request()->ajax())

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'description'       => [
+        'label' => 'Descrição',
+    ],
     'entry'             => [
         'label' => 'Entidade',
     ],

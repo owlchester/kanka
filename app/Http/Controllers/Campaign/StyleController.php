@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Campaign;
 
+use App\Enums\UiFont;
+use App\Enums\UiTheme;
 use App\Facades\Datagrid;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\Campaigns\Boosted;
@@ -10,7 +12,7 @@ use App\Http\Requests\StoreCampaignStyle;
 use App\Http\Requests\StoreCampaignTheme;
 use App\Models\Campaign;
 use App\Models\CampaignStyle;
-use App\Models\Theme;
+use App\Renderers\Layouts\Campaign\Theme;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
@@ -45,14 +47,14 @@ class StyleController extends Controller
         $styles = $campaign->styles()
             ->sort(request()->only(['o', 'k']))
             ->paginate(config('limits.pagination'));
-        Datagrid::layout(\App\Renderers\Layouts\Campaign\Theme::class)->permissions(false);
+        Datagrid::layout(Theme::class)->permissions(false);
 
         // Ajax Datagrid
         if (request()->ajax()) {
             return Datagrid::ajaxResponse($styles, $campaign);
         }
 
-        $theme = $campaign->theme;
+        $theme = $campaign->uiTheme();
         $reorderStyles = $campaign->styles()->select(['id', 'name', 'is_enabled'])->defaultOrder()->get();
         $limitReached = $styles->total() >= $styleLimit;
         $canUpgradeLimit = $this->canUpgradeStyleLimit($campaign, $styleLimit);
@@ -160,20 +162,34 @@ class StyleController extends Controller
     {
         $this->authorize('update', $campaign);
 
-        $themes = ['' => __('campaigns.themes.none')];
-        foreach (Theme::all() as $theme) {
-            $themes[$theme->id] = $theme->__toString();
-        }
+        $themes = UiTheme::campaignOptions();
+        $fonts = UiFont::options();
 
-        return view('campaigns.styles.theme', compact('campaign', 'themes'));
+        return view('campaigns.styles.theme', compact('campaign', 'themes', 'fonts'));
     }
 
     public function themeSave(StoreCampaignTheme $request, Campaign $campaign)
     {
         $this->authorize('update', $campaign);
 
+        $uiSettings = $campaign->ui_settings ?? [];
+
+        $theme = $request->input('theme');
+        if (is_string($theme) && $theme !== '') {
+            $uiSettings['theme'] = $theme;
+        } else {
+            unset($uiSettings['theme']);
+        }
+
+        $font = $request->input('font');
+        if (is_string($font) && $font !== '') {
+            $uiSettings['font'] = $font;
+        } else {
+            unset($uiSettings['font']);
+        }
+
         $campaign->update([
-            'theme_id' => $request->get('theme_id'),
+            'ui_settings' => $uiSettings,
         ]);
 
         return redirect()

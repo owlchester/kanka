@@ -3,7 +3,7 @@
         @include('partials.errors')
         @include($content)
     </div>
-    <div class="flex gap-2 items-center justify-between">
+    <div class="flex gap-2 items-center justify-between" data-form-footer>
         <div class="flex gap-2 items-center">
             @include('partials.footer_cancel')
 

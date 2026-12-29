@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Filters;
 
 use App\Datagrids\Filters\CustomEntityFilter;
 use App\Datagrids\Filters\DatagridFilter;
-use App\Datagrids\Filters\StandardTreeFilter;
+use App\Datagrids\Filters\RelationFilter;
 use App\Http\Controllers\Controller;
 use App\Models\Campaign;
 use App\Models\EntityType;
@@ -98,15 +98,7 @@ class FormController extends Controller
         }
         $mode = request()->get('m');
 
-        $filtersClass = match ($this->entityType->code ?? null) {
-            'ability', 'calendar', 'note', 'timeline' => StandardTreeFilter::class,
-            default => 'App\Datagrids\Filters\\' . class_basename($model) . 'Filter',
-        };
-        /** @var DatagridFilter $filters */
-        $filters = app()->make($filtersClass);
-        if (isset($this->entityType)) {
-            $filters->entityType($this->entityType);
-        }
+        $filters = isset($this->entityType) ? DatagridFilter::forType($this->entityType) : app(RelationFilter::class);
         $filters->campaign($this->campaign)->build();
 
         return view('filters.form')

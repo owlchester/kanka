@@ -6,6 +6,8 @@ use App\Enums\EntityTypeCode;
 
 class LocationFilter extends DatagridFilter
 {
+    public const array COMMON = ['parent_id', 'tags', 'type', 'status_id'];
+
     /**
      * Filters available for locations
      */

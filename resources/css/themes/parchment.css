@@ -1,0 +1,61 @@
+@layer theme {
+    html {
+        color-scheme: light;
+        accent-color: hsl(var(--a)/1);
+    }
+    :root {
+        /* Background colour behind the UI elements */
+        --content-wrapper-background: #f3efe6;
+        --boosted: 338 72% 45%;
+
+        /* Primary colour, used for buttons and links */
+        --p: 13 58% 36%;
+        /* Primary colour when focused */
+        --pf: 13 58% 29%;
+        /* Foreground content colour to use on primary colour */
+        --pc: 43 38% 97%;
+
+        /* Secondary colour */
+        --s: 38 30% 91%;
+        --sf: 38 28% 85%;
+        --sc: 28 32% 24%;
+
+        /* Accent colour, used for important buttons like "new post" */
+        --a: 39 72% 45%;
+        --af: 39 72% 38%;
+        --ac: 28 24% 15%;
+
+        /* Neutral colour, for default tags, code/pre elements, tooltip borders */
+        --n: 38 22% 88%;
+        --nf: 36 18% 76%;
+        --nc: 30 16% 36%;
+
+        /* Base background colours, used for boxes, panels, modals */
+        --b1: 43 38% 97%;
+        --b2: 40 27% 90%;
+        --b3: 38 22% 83%;
+        /* Text colour for elements on a base background */
+        --bc: 28 24% 18%;
+
+        /* Info messages background and foreground */
+        --in: 205 42% 90%;
+        --inc: 210 52% 28%;
+
+        /* Warning messages */
+        --wa: 44 85% 86%;
+        --wac: 28 80% 30%;
+
+        /* Error messages */
+        --er: 355 75% 90%;
+        --erc: 352 72% 44%;
+
+        /* Success messages */
+        --su: 145 45% 90%;
+        --suc: 152 62% 22%;
+
+        /* Sidebar */
+        --si: var(--b1);
+        --sif: var(--b2);
+        --sic: var(--bc);
+    }
+}

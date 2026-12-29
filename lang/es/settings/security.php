@@ -2,6 +2,13 @@
 
 return [
     'devices'   => [
+        'app'               => 'Aplicación',
+        'apps'              => [
+            'admin'     => 'Admin',
+            'auth'      => 'Auth',
+            'kanka'     => 'Kanka',
+            'plugins'   => 'Plugins',
+        ],
         'current'           => 'Este dispositivo',
         'empty'             => 'No se encontraron sesiones activas.',
         'ip_address'        => 'Dirección IP',

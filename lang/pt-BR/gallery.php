@@ -1,52 +1,176 @@
 <?php
 
 return [
-    'actions'   => [
-        'gallery'   => 'Da galeria',
-        'url'       => 'Carregar uma imagem de uma URL',
+    'actions'       => [
+        'add_url'           => 'Adicionar por URL',
+        'change'            => 'Alterar',
+        'copied'            => 'Copiado para a área de transferência',
+        'copy_admin_link'   => 'Copiar link administrativo',
+        'copy_url'          => 'Copiar URL',
+        'download'          => 'Baixar',
+        'gallery'           => 'Da galeria',
+        'paste_error'       => 'URL inválida',
+        'upload'            => 'Carregar do dispositivo',
+        'url'               => 'Carregar uma imagem de uma URL',
+        'url_hint'          => 'Cole a URL de uma imagem',
     ],
-    'browse'    => [
-        'layouts'       => [
+    'browse'        => [
+        'folder_count'      => ':count imagens',
+        'folder_count_one'  => '1 imagem',
+        'layouts'           => [
             'large' => 'Pré-visualizações grandes',
             'small' => 'Pré-visualizações pequenas',
         ],
-        'search'        => [
+        'search'            => [
+            'no_results'    => 'Nenhuma imagem corresponde a ":term"',
             'placeholder'   => 'Procurar uma imagem na galeria',
+            'results'       => 'Resultados para ":term"',
+            'try_again'     => 'Tente outro termo',
         ],
-        'title'         => 'Galeria',
-        'unauthorized'  => 'Nenhum de seus cargos tem a permissão "navegar pela galeria".',
+        'title'             => 'Galeria',
+        'unauthorized'      => 'Nenhum de seus cargos tem a permissão "navegar pela galeria".',
     ],
-    'cta'       => [
+    'bulk'          => [
+        'clear'             => 'Limpar seleção',
+        'move_to'           => 'Mover para pasta',
+        'select_all'        => 'Selecionar todos da página',
+        'selected_count'    => ':count selecionados',
+    ],
+    'cta'           => [
         'action'    => 'Desbloqueie mais espaço de armazenamento',
         'helper'    => 'Desbloqueie até :size GB de espaço de armazenamento com uma :premium-campaign.',
         'title'     => 'Armazenamento cheio',
     ],
-    'delete'    => [
+    'delete'        => [
         'success'   => '[0] Excluído 0 elementos|[1] Excluído um elemento|{2,*} Excluídos :count elementos',
     ],
-    'download'  => [
+    'delete_modal'  => [
+        'asset_warning' => 'Excluir uma imagem anexada a um recurso de entidade excluirá permanentemente esse registro de recurso.',
+        'checking'      => 'Verificando onde este item é utilizado...',
+        'confirm_button'=> 'Excluir permanentemente',
+        'entry_warning' => 'Esta imagem está incorporada em entidades ou artigos. Excluí-la NÃO editará essas entidades e deixará imagens quebradas.',
+        'folder_warning'=> 'Excluir pastas removerá permanentemente todas as subpastas e os arquivos que elas contêm.',
+        'title'         => 'Confirmar exclusão',
+        'unused_note'   => 'Esses arquivos não são utilizados em nenhum lugar da sua campanha.',
+    ],
+    'download'      => [
         'errors'    => [
             'copy_failed'           => 'Nossos servidores não conseguiram baixar a imagem fornecida.',
             'gallery_full_free'     => 'O espaço de armazenamento da galeria está cheio. Habilite recursos premium para mais armazenamento.',
             'gallery_full_premium'  => 'O espaço de armazenamento da galeria está cheio. Remova os arquivos não utilizados primeiro.',
             'invalid_format'        => 'O arquivo não está num formato válido.',
             'invalid_url'           => 'A URL fornecida não pôde ser decodificado como uma imagem.',
-            'too_big'               => 'O arquivo é muito grande.',
+            'too_big'               => 'O arquivo é muito grande (:size MiB de :max MiB permitidos).',
             'unauthorized'          => 'Nenhum dos seus cargos tem a permissão "carregar para a galeria".',
         ],
     ],
-    'file'      => [
+    'drop'          => [
+        'active'    => 'Solte para carregar',
+        'hint'      => 'Clique ou arraste uma imagem até aqui',
+        'overlay'   => 'Solte os arquivos para carregá-los',
+    ],
+    'empty'         => [
+        'filtered'  => 'Nenhum arquivo corresponde à busca ou aos filtros atuais.',
+        'title'     => 'Esta pasta está vazia',
+    ],
+    'fields'        => [
+        'dimensions'    => 'Dimensões',
+        'updated_at'    => 'Modificado',
+    ],
+    'file'          => [
         'saved' => 'Salvo',
     ],
-    'filters'   => [
-        'only_unused'   => 'Somente mostrar arquivos não salvos',
-        'sort'          => 'Ordenar por',
+    'filters'       => [
+        'all'                   => 'Todos',
+        'only_unused'           => 'Somente mostrar arquivos não salvos',
+        'orientation'           => 'Orientação',
+        'orientation_all'       => 'Todas as orientações',
+        'orientation_landscape' => 'Paisagem',
+        'orientation_portrait'  => 'Retrato',
+        'orientation_square'    => 'Quadrado',
+        'reset'                 => 'Redefinir filtros',
+        'sort'                  => 'Ordenar por',
+        'type'                  => 'Tipo do arquivo',
+        'type_all'              => 'Todos os tipos',
+        'type_font'             => 'Fontes (WOFF2)',
+        'type_image'            => 'Imagens',
+        'type_svg'              => 'Vetores (SVG)',
+        'uploader'              => 'Carregado por',
+        'usage'                 => 'Uso',
+        'usage_all'             => 'Todos os arquivos',
+        'usage_unused'          => 'Somente não utilizados',
+        'usage_used'            => 'Somente utilizados',
     ],
-    'move'      => [
+    'focus'         => [
+        'description'       => 'Clique ou arraste para definir o ponto focal que o Kanka utilizará ao recortar esta imagem para avatares, cartões e banners.',
+        'preview_avatar'    => 'Avatar (1:1)',
+        'preview_card'      => 'Cartão (4:3)',
+        'preview_header'    => 'Cabeçalho (16:9)',
+    ],
+    'folders'       => [
+        'title' => 'Pastas',
+    ],
+    'font'          => [
+        'copy_css'  => 'Copiar CSS @font-face',
+        'sample'    => 'A rápida raposa marrom salta sobre o cão preguiçoso',
+    ],
+    'move'          => [
         'success'   => '[0] Movido 0 elementos|[1] Movido um elemento|{2,*} Movidos :count elementos',
     ],
-    'update'    => [
+    'pagination'    => [
+        'next'      => 'Próximo',
+        'per_page'  => 'Por página',
+        'previous'  => 'Anterior',
+        'showing'   => 'Exibindo :from–:to de :total',
+    ],
+    'replace'       => [
+        'button'    => 'Substituir arquivo',
+        'errors'    => [
+            'folder'    => 'Pastas não podem ser substituídas.',
+        ],
+        'hint'      => 'Substitui esta imagem em todos os locais em que ela é utilizada, sem alterar seu link ou UUID.',
+        'success'   => 'Arquivo substituído.',
+    ],
+    'search'        => [
+        'placeholder'   => 'Buscar por nome, descrição, autor ou tipo...',
+        'scope_all'     => 'Todas as pastas',
+        'scope_folder'  => 'Esta pasta',
+    ],
+    'sort'          => [
+        'oldest'        => 'Mais antigo primeiro',
+        'size_asc'      => 'Menores primeiro',
+        'size_desc'     => 'Maiores primeiro',
+        'updated_asc'   => 'Modificados (mais antigos)',
+        'updated_desc'  => 'Modificados (mais recentes)',
+        'used_asc'      => 'Menos utilizados',
+        'used_desc'     => 'Mais utilizados',
+    ],
+    'storage'       => [
+        'cleanup_unused'    => 'Encontrar arquivos grandes não utilizados',
+    ],
+    'update'        => [
+        'errors'    => [
+            'folder_cycle'  => 'Uma pasta não pode ser movida para si mesma ou para uma de suas subpastas.',
+        ],
         'home'      => 'Pasta inicial',
         'success'   => '[0] Atualizado 0 elementos|[1] Atualizado um elemento|{2,*} Atualizados :count elementos',
+    ],
+    'upload'        => [
+        'files' => 'Carregar arquivos',
+    ],
+    'usage'         => [
+        'default'               => 'Imagem padrão da campanha',
+        'entity_assets'         => 'Recursos de entidades',
+        'entity_headers'        => 'Cabeçalhos de entidades',
+        'entity_images'         => 'Imagens de entidades',
+        'entry_mentions'        => 'Entidades e artigos',
+        'entry_mentions_note'   => 'Incorporada em texto: excluir esta imagem deixará uma imagem quebrada.',
+        'inventories'           => 'Itens de inventário',
+        'map_layers'            => 'Camadas de mapas',
+    ],
+    'views'         => [
+        'compact'   => 'Compacto',
+        'grid'      => 'Grade',
+        'table'     => 'Tabela',
     ],
 ];

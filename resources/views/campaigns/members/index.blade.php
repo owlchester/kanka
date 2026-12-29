@@ -25,7 +25,7 @@
                 title="{{ __('campaigns/members.overview.title') }}"
                 icon="{{ $unlimited ? 'fa-solid fa-infinity text-success-content' : 'fa-solid fa-warning text-error-content' }}"
                 subtitle="{{  __('campaigns/members.overview.' . ($unlimited ? 'unlimited' : 'limited'), ['total' => $campaign->memberLimit(), 'amount' => $rows->total()]) }}"
-                background="{{ $unlimited ? 'bg-green-200' : 'bg-error' }}"
+                background="{{ $unlimited ? 'bg-success' : 'bg-error' }}"
                 :campaign="$campaign"
                 premium
             ></x-infoBox>

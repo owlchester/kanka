@@ -14,6 +14,6 @@ return [
         'all'           => 'Receba atualizações ocasionais sobre novos recursos, votos da comunidade, promoções e eventos.',
         'newsletter'    => 'Newsletter',
     ],
-    'headline'  => 'Assine uma ou todas nossas newsletter para se manter atualizado sobre  o Kanka.',
+    'headline'  => 'Assine um ou todos os nossos boletins informativos para ficar por dentro das novidades de :kanka.',
     'title'     => 'Atualizações pelo E-mail',
 ];

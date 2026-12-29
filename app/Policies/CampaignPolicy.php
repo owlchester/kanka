@@ -261,6 +261,11 @@ class CampaignPolicy
         return $user && $user->can('admin', $campaign);
     }
 
+    public function relationPresets(?User $user, Campaign $campaign): bool
+    {
+        return $user && $user->can('admin', $campaign);
+    }
+
     /**
      * Check if a user can unboost a campaign
      */

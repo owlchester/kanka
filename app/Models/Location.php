@@ -194,6 +194,6 @@ class Location extends MiscModel
      */
     public function filterableColumns(): array
     {
-        return [];
+        return ['title'];
     }
 }

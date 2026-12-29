@@ -69,6 +69,7 @@ class ExploreResource extends JsonResource
             'attributes' => $attributes,
             'selected' => false,
             'children' => $entity->children_count ?? 0,
+            'children_label' => $entity->children_count ? trans_choice('datagrids.children', $entity->children_count) : null,
             'images' => [
                 'thumb' => Avatar::for($entity)->campaignDefault()->size(192, 144)->thumbnail(),
                 'full' => Avatar::for($entity)->original(),

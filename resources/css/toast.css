@@ -1,12 +1,17 @@
-/** Toast **/
 .toast-container {
-    .toast-success, .toast-error {
-        .toast-message {
-            background-color: var(--toast-background, #00a65a);
-            color: var(--toast-text, white);
-        }
+    width: max-content;
+    filter: drop-shadow(0 3px 10px rgb(0 0 0 / .14));
+}
+
+.toast-message {
+    max-width: 26rem;
+    flex-shrink: 0;
+
+    > i {
+        color: light-dark(hsl(var(--suc)), hsl(var(--su)));
     }
-    .toast-error .toast-message {
-        background-color: var(--toast-background-error, #d73925);
+
+    &[role="alert"] > i {
+        color: hsl(var(--erc));
     }
 }

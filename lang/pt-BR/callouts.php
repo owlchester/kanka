@@ -5,6 +5,10 @@ return [
         'subscription'  => 'Saiba mais sobre assinaturas',
         'upgrade'       => 'Atualizar para premium',
     ],
+    'alert'     => [
+        'enable'    => 'Ativar recursos premium para este mundo',
+        'sponsor'   => 'Patrocinar recursos premium para este mundo',
+    ],
     'booster'   => [
         'actions'       => [
             'boost'         => 'Impulsionar :campaign',
@@ -19,7 +23,7 @@ return [
         'multiple'      => 'Para acessar esses recursos, a campanha precisa ser impulsionada.',
         'pitches'       => [
             'element-class' => 'Dê a este elemento uma classe CSS personalizada com uma :boosted-campaign.',
-            'icon'          => 'Desbloqueie milhões de ícones personalizados do FontAwesome com uma :boosted-campaign.',
+            'icon'          => 'Desbloqueie milhões de ícones personalizados, como :example de :fontawesome, com uma :boosted-campaign.',
         ],
         'titles'        => [
             'boosted'       => 'Recurso impulsionado',
@@ -28,7 +32,7 @@ return [
     ],
     'premium'   => [
         'learn-more'    => 'O que são campanhas premium?',
-        'limitation'    => 'Para acessar esse recurso, os recursos premium precisam estar ativados.',
+        'limitation'    => 'Para acessar este recurso, os recursos premium precisam estar ativados em :campaign.',
         'multiple'      => 'Para acessar esses recursos, os recursos premium precisam ser habilitados para :campaign.',
         'title'         => 'Recurso de campanha premium',
         'unlock'        => 'Desbloqueie recursos premium para :campaign',

@@ -65,15 +65,14 @@
             </details>
         @endif
         @if ($active === 'story')
-            <a href="#entity-details-{{ $entity->id }}" class="btn2 btn-ghost min-h-11! px-1.5! gap-1! ml-auto [&[hidden]]:hidden!" data-reader-details-link>{{ __('Details') }}</a>
+            <a href="#entity-details-{{ $entity->id }}" class="btn2 btn-ghost min-h-11! px-1.5! gap-1! ml-auto [&[hidden]]:hidden!" data-reader-details-link>{{ __('crud.navigation.details') }}</a>
         @endif
         <div class="js-entity-reader contents"
              data-labels="{{ json_encode([
-                 'details' => __('Details'),
-                 'close' => __('Close dialog'),
-                 'jump' => __('Jump to article'),
-                 'onPage' => __('On this page - jump to article'),
-                 'story' => __('crud.tabs.overview'),
+                 'details' => __('crud.navigation.details'),
+                 'close' => __('crud.navigation.close_dialog'),
+                 'jump' => __('crud.navigation.jump'),
+                 'onPage' => __('crud.navigation.on_page'),
              ]) }}"
              data-entity-id="{{ $entity->id }}"></div>
     </nav>

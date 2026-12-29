@@ -2,6 +2,7 @@
 
 namespace App\Services\Auth;
 
+use App\Facades\Domain;
 use App\Models\User;
 use App\Models\UserDevice;
 use Illuminate\Http\Request;
@@ -24,6 +25,8 @@ class DeviceService
      * @var array<string, UserDevice|null>
      */
     protected array $resolvedDevices = [];
+
+    protected ?UserDevice $lastDevice = null;
 
     public function __construct(
         protected Request $request,
@@ -54,7 +57,7 @@ class DeviceService
                 $this->queueCookie($token);
                 $this->forgetDeviceCache($user->id, $token);
 
-                return $device;
+                return $this->lastDevice = $device;
             }
         }
 
@@ -72,11 +75,49 @@ class DeviceService
         $this->queueCookie($token);
         $this->forgetDeviceCache($user->id, $token);
 
-        return $device;
+        return $this->lastDevice = $device;
+    }
+
+    /**
+     * Update the session_id recorded on the device created/updated earlier in this request
+     * (e.g. after session()->regenerate() rotates the ID following Auth::login()).
+     */
+    public function syncSessionId(string $sessionId): void
+    {
+        if ($this->lastDevice === null || $sessionId === '' || $this->lastDevice->session_id === $sessionId) {
+            return;
+        }
+
+        $this->lastDevice->updateQuietly(['session_id' => $sessionId]);
+        $this->forgetDeviceCache($this->lastDevice->user_id, $this->lastDevice->token);
+    }
+
+    /**
+     * Delete any device record associated with a specific session ID for the given user.
+     */
+    public function forgetBySessionId(User $user, string $sessionId): void
+    {
+        if ($sessionId === '') {
+            return;
+        }
+
+        $devices = UserDevice::query()
+            ->where('user_id', $user->id)
+            ->where('session_id', $sessionId)
+            ->get();
+
+        foreach ($devices as $device) {
+            $this->forgetDeviceCache($device->user_id, $device->token);
+            $device->delete();
+        }
     }
 
     private function queueCookie(string $token): void
     {
+        if (Domain::isCustom()) {
+            return;
+        }
+
         Cookie::queue(
             self::COOKIE_NAME,
             $token,

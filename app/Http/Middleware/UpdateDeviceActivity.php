@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Facades\Domain;
 use App\Services\Auth\DeviceService;
 use Closure;
 use Illuminate\Http\Request;
@@ -13,6 +14,10 @@ class UpdateDeviceActivity
 
     public function handle(Request $request, Closure $next): Response
     {
+        if (Domain::isCustom()) {
+            return $next($request);
+        }
+
         if (auth()->check()) {
             $token = $request->cookie(DeviceService::COOKIE_NAME);
 

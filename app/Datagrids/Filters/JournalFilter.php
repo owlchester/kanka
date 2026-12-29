@@ -7,6 +7,8 @@ use App\Models\Entity;
 
 class JournalFilter extends DatagridFilter
 {
+    public const array COMMON = ['author_id', 'tags', 'locations', 'date_start'];
+
     /**
      * Filters available for journals
      */

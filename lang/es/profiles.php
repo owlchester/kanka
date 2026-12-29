@@ -90,8 +90,11 @@ return [
         'themes'    => [
             'dark'      => 'Oscuro',
             'default'   => 'Por defecto',
+            'forest'    => 'Bosque',
             'future'    => 'Futuro',
             'midnight'  => 'Azul medianoche',
+            'parchment' => 'Pergamino',
+            'slate'     => 'Pizarra',
         ],
     ],
     'title'                         => 'Actualizar perfil',

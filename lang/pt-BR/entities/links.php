@@ -4,11 +4,11 @@ return [
     'actions'           => [
         'add'   => 'Adicionar um link',
     ],
-    'call-to-action'    => 'Adicione links para fontes externas nesta entidade, como DnDBeyond, e eles serão exibidos diretamente na visão geral da entidade.',
+    'call-to-action'    => 'Adicione links externos a esta entidade, como uma ficha de personagem no D&D Beyond ou uma página de wiki relevante. Os recursos vinculados serão exibidos diretamente na visão geral da entidade para fácil acesso.',
     'create'            => [
         'helper'    => 'Adicione um link externo para :name, por exemplo, para a página DnDBeyond.',
         'success'   => 'Link :name adicionado para :entity.',
-        'title'     => 'Adicionar um link para :name',
+        'title'     => 'Novo link',
     ],
     'destroy'           => [
         'success'   => 'Link :name removido.',
@@ -28,7 +28,7 @@ return [
         'title'         => 'Saindo de Kanka',
     ],
     'helpers'           => [
-        'icon'      => 'Você pode personalizar o ícone exibido para o link. Use qualquer um dos ícones gratuitos de :fontawesome ou deixe este campo em branco para o padrão. Encontre mais em nossa :docs.',
+        'icon'      => 'Personalize o ícone do link com um ícone especial de :fontawesome, por exemplo :example. Saiba mais sobre os ícones disponíveis em nossa :docs.',
         'parent'    => 'Exiba este link rápido após um elemento da barra lateral, ao invés na seção de links rápidos da barra lateral.',
     ],
     'placeholders'      => [

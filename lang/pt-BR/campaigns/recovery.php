@@ -1,17 +1,44 @@
 <?php
 
 return [
-    'actions'   => [
+    'actions'           => [
         'recover'           => 'Recuperar',
         'recover_selected'  => 'Recuperar selecionado',
     ],
-    'error'     => 'Um erro ocorreu ao tentar recuperar as entidades',
-    'fields'    => [
-        'deleted'       => 'Removido',
-        'deleted_at'    => 'Removido :date por :user',
+    'cta'               => [
+        'lead'  => 'Restaure entidades e artigos excluídos antes que sejam removidos permanentemente.',
+        'title' => 'Recuperar conteúdo excluído',
     ],
-    'name_link' => ':nome foi recuperado com sucesso',
-    'order'     => [
+    'empty'             => 'As entidades e os artigos excluídos serão exibidos aqui enquanto puderem ser recuperados.',
+    'empty_title'       => 'Nada para recuperar',
+    'error'             => 'Um erro ocorreu ao tentar recuperar as entidades',
+    'fields'            => [
+        'days_left'         => '{0} Expira hoje|{1} Resta 1 dia|[2,*] Restam :count dias',
+        'deleted'           => 'Removido',
+        'deleted_at'        => 'Removido :date por :user',
+        'expires_tooltip'   => 'Remoção permanente em :date',
+        'parent_entity'     => 'em :name',
+    ],
+    'filters'           => [
+        'all_dates'     => 'Qualquer data',
+        'all_types'     => 'Todos os tipos',
+        'all_users'     => 'Excluído por qualquer usuário',
+        'clear'         => 'Limpar filtros',
+        'deleted_by'    => 'Excluído por',
+        'expiring_soon' => 'Expira em até 7 dias',
+        'last_24h'      => 'Últimas 24 horas',
+        'last_30d'      => 'Últimos 30 dias',
+        'last_7d'       => 'Últimos 7 dias',
+        'search'        => 'Buscar elementos excluídos...',
+        'sort'          => 'Ordenar por',
+        'timeframe'     => 'Período',
+        'type'          => 'Tipo',
+    ],
+    'name_link'         => ':name foi recuperado com sucesso',
+    'no_results'        => 'Tente ajustar sua busca ou seus filtros para encontrar o que procura.',
+    'no_results_title'  => 'Nenhum elemento correspondente',
+    'order'             => [
+        'name_asc'      => 'Nome (A–Z)',
         'newest'        => 'Ordenar por: Mais recente',
         'newest_first'  => 'Mais recente primeiro',
         'oldest'        => 'Ordenar por: Mais antigo',
@@ -19,9 +46,12 @@ return [
         'type'          => 'Ordenar por: Tipo',
         'type_order'    => 'Tipo',
     ],
-    'posts'     => [],
-    'success_v2'=> '{1} :count elemento foi recuperado.|[2,*] :count elementos foram recuperados.',
-    'title'     => 'Recuperação de Entidades - :campaign',
-    'toggle'    => [],
-    'tutorial'  => 'Visualize e restaure elementos recentemente excluídos. Entidades, artigos e outros dados complementares podem ser recuperados por um período de :amount dias antes de serem removidos permanentemente. Restaurar um elemento o retorna com todos os seus dados intactos.',
+    'posts'             => [],
+    'recovered_badge'   => 'Recuperado',
+    'showing_count'     => 'Exibindo :shown de :total',
+    'success_v2'        => '{1} :count elemento foi recuperado.|[2,*] :count elementos foram recuperados.',
+    'title'             => 'Recuperação',
+    'toggle'            => [],
+    'tutorial'          => 'Visualize e restaure elementos recentemente excluídos. Entidades, artigos e outros dados complementares podem ser recuperados por um período de :amount dias antes de serem removidos permanentemente. Restaurar um elemento o retorna com todos os seus dados intactos.',
+    'view_recovered'    => 'Visualizar',
 ];

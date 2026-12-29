@@ -37,6 +37,7 @@ window.onReady(() => {
         };
 
         update(localStorage.getItem(storageKey) === 'true');
+        inspector.addEventListener('reveal-validation-error', () => update(false));
         toggle.addEventListener('click', () => {
             const collapsed = !workspace.classList.contains('inspector-collapsed');
             localStorage.setItem(storageKey, String(collapsed));

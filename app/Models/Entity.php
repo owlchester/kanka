@@ -456,7 +456,10 @@ class Entity extends Model
             $items = new Collection($inventory[$position]);
             $ordered[$position] = $items->sortBy(function ($model) {
                 /** @var Inventory $model */
-                return $model->itemName();
+                return [
+                    (int) ($model->sort_order ?? 0),
+                    mb_strtolower($model->itemName()),
+                ];
             });
         }
 

@@ -36,6 +36,7 @@ return [
     'add'               => 'Añadir',
     'alerts'            => [
         'copy_attribute'    => 'Se ha copiado la mención del atributo al portapapeles.',
+        'copy_failed'       => 'No se pudo copiar al portapapeles.',
         'copy_invite'       => 'El enlace de invitación a la campaña se ha copiado en el portapapeles.',
         'copy_mention'      => 'La mención avanzada de la entidad se ha copiado al portapapeles.',
     ],
@@ -249,7 +250,11 @@ return [
     'move'              => [],
     'navigation'        => [
         'cancel'            => 'cancelar',
+        'close_dialog'      => 'Cerrar diálogo',
+        'details'           => 'Detalles',
         'entity'            => 'Navegación de la entrada',
+        'jump'              => 'Ir a la sección',
+        'on_page'           => 'En esta página - ir a la sección',
         'or_cancel'         => 'o :cancel',
         'skip_to_content'   => 'Saltar navegación',
     ],

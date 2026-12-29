@@ -1,11 +1,11 @@
 <?php
 
 return [
-    'actions'           => [
+    'actions'                   => [
         'mode-map'      => 'Explorador de relaciones',
         'mode-table'    => 'Tabla de relaciones y conexiones',
     ],
-    'bulk'              => [
+    'bulk'                      => [
         'delete'    => '{1} Se ha eliminado :count relación.|[2,*] Se han eliminado :count relaciones.',
         'fields'    => [
             'delete_mirrored'   => 'Borrar duplicado',
@@ -22,28 +22,29 @@ return [
             'editing_partial'   => '{1} Se ha eliminado :count/:total relación.|[2,*] Se han eliminado :count/:total relaciones.',
         ],
     ],
-    'call-to-action'    => 'Explore visualmente las conexiones de esta entidad y cómo se relaciona con el resto de la campaña.',
-    'connections'       => [
+    'call-to-action'            => 'Explore visualmente las conexiones de esta entidad y cómo se relaciona con el resto de la campaña.',
+    'call-to-action-kinship'    => 'Explora padres, hijos, parejas y hermanos en un árbol de parentesco interactivo creado automáticamente a partir de tus relaciones.',
+    'connections'               => [
         'map_point'         => 'Punto de mapa',
         'mention'           => 'Mención',
         'quest_element'     => 'Elemento de una misión',
         'timeline_element'  => 'Elemento de una línea de tiempo',
     ],
-    'create'            => [
+    'create'                    => [
         'helper'        => 'Crea una conexión entre :name y una o varias entidades.',
         'new_title'     => 'Nueva relación',
         'success_bulk'  => '{1} Se ha añadido :count conexión a :entity.|[2,*] Se han añadido :count conexiones a :entity.',
     ],
-    'delete_mirrored'   => [
+    'delete_mirrored'           => [
         'helper'    => 'Esta conexión se refleja en la entidad de destino. Seleccione esta opción para eliminar también la conexión duplicada.',
         'option'    => 'Borrar conexión duplicada',
     ],
-    'destroy'           => [
+    'destroy'                   => [
         'mirrored'  => 'Esto también eliminará la conexión duplicada permanentemente.',
         'success'   => 'Relación :target eliminada de :entity.',
     ],
-    'empty'             => 'No hay nada que ver aquí',
-    'fields'            => [
+    'empty'                     => 'No hay nada que ver aquí',
+    'fields'                    => [
         'attitude'          => 'Actitud',
         'is_pinned'         => 'Fijado',
         'link'              => 'Enlace recíproco',
@@ -55,52 +56,130 @@ return [
         'two_way'           => 'Reflejar relación',
         'unmirror'          => 'Desenlaza esta conexión.',
     ],
-    'filters'           => [
+    'filters'                   => [
         'connection'    => 'Relación de conexión',
         'name'          => 'Objetivo de la conexión',
     ],
-    'helper'            => 'Crea relaciones entre entidades y configura su actitud y visibilidad. Las relaciones también se pueden fijar al menú de la entidad.',
-    'helpers'           => [
+    'form'                      => [
+        'custom'            => 'Personalizado',
+        'family'            => 'Relación familiar',
+        'hint'              => 'Usa el valor predeterminado o agrega una etiqueta como “Padre, Mentor”.',
+        'invalid_subtype'   => 'Elige un subtipo válido para :kinship o déjalo sin especificar.',
+        'keep'              => 'Ambas relaciones se conservarán. Los cambios dejarán de sincronizarse.',
+        'label'             => 'Etiqueta en esta página',
+        'options'           => 'Actitud, visibilidad, color y fijación',
+        'owner'             => 'Mostrar relación en',
+        'subtype'           => 'Subtipo (opcional)',
+        'target'            => 'Conectar con',
+        'targets'           => 'Conectar con una o más entradas',
+        'unspecified'       => 'Sin especificar',
+    ],
+    'helper'                    => 'Crea relaciones entre entidades y configura su actitud y visibilidad. Las relaciones también se pueden fijar al menú de la entidad.',
+    'helpers'                   => [
         'description'       => 'Detalla la naturaleza de la conexión entre las dos entidades.',
         'link'              => 'Crear una relación coincidente en los objetivos.',
         'mirror_relation'   => 'Cómo ve el objetivo esta entrada (dejar en blanco para copiar lo anterior).',
         'no_relations'      => 'Esta entidad no tiene actualmente ninguna conexión con otras entidades de la campaña.',
     ],
-    'hints'             => [
+    'hints'                     => [
         'attitude'  => 'Aquí se puede definir opcionalmente el orden en el que las relaciones aparecen por defecto de forma descendiente.',
         'two_way'   => 'Al reflejar una relación, ésta se copiará en el objetivo seleccionado. Sin embargo, si editas una, la otra no se verá afectada.',
     ],
-    'index'             => [
+    'index'                     => [
         'title' => 'Relaciones',
     ],
-    'linked'            => [
+    'kinship_subtypes'          => [
+        'adopted'   => 'Adoptado',
+        'affair'    => 'Aventura',
+        'bastard'   => 'Ilegítimo',
+        'betrothed' => 'Prometido',
+        'biological'=> 'Biológico',
+        'divorced'  => 'Divorciado',
+        'foster'    => 'De crianza',
+        'full'      => 'Completo',
+        'half'      => 'Medio',
+        'married'   => 'Casado',
+        'partner'   => 'Pareja',
+        'step'      => 'Político',
+        'widowed'   => 'Viudo',
+    ],
+    'kinships'                  => [
+        'child'     => 'Hijo',
+        'parent'    => 'Padre/Madre',
+        'partner'   => 'Pareja',
+        'sibling'   => 'Hermano/a',
+    ],
+    'linked'                    => [
         'break'             => 'Romper enlace',
         'helper'            => 'Esta relación está sincronizada con :link',
         'label'             => 'Relación vinculada',
         'unmirror-helper'   => 'Convertir esto en una relación independiente no eliminará nada.',
     ],
-    'options'           => [
+    'modes'                     => [
+        'kinship'   => 'Parentesco',
+        'table'     => 'Tabla',
+        'web'       => 'Red',
+    ],
+    'options'                   => [
         'mentions'          => 'Relaciones + relacionadas + menciones',
         'only_relations'    => 'Sólo conexión directa',
         'related'           => 'Relaciones + relacionadas',
         'relations'         => 'Relaciones',
         'show'              => 'Mostrar',
     ],
-    'panels'            => [
+    'panels'                    => [
         'related'   => 'Eliminar',
     ],
-    'placeholders'      => [
+    'placeholders'              => [
         'attitude'  => 'Desde -100 hasta 100, siendo 100 muy positiva.',
         'role'      => 'Rival, Mejor amigo, Hermano',
     ],
-    'show'              => [
+    'preview'                   => [
+        'automatic'         => 'Usar etiqueta automática',
+        'empty'             => 'Elige una entrada para ver cómo se mostrará la relación.',
+        'hidden'            => 'La relación vinculada no está disponible.',
+        'inverse_multiple'  => 'Etiqueta en sus páginas',
+        'label'             => '[etiqueta]',
+        'mirror'            => 'Mostrar también en la página de :owner',
+        'multiple'          => 'Mostrar también en cada una de sus páginas',
+        'other_label'       => 'Etiqueta en la otra página',
+        'other_page'        => 'Mostrar también en la otra página',
+        'override'          => 'Usar una etiqueta diferente',
+        'owner'             => 'esta entrada',
+        'page'              => 'En la página de :owner',
+        'primary'           => 'Etiqueta en la página de :owner',
+        'sentence'          => ':target es :label de :owner.',
+        'sync'              => 'El parentesco y el subtipo se actualizan en ambas páginas. La etiqueta, la actitud, el color, la fijación y la visibilidad cambian solo en esta página.',
+        'target'            => 'La otra entrada',
+        'unlink'            => 'Rompe el vínculo para cambiar cualquiera de las entradas.',
+    ],
+    'show'                      => [
         'title' => 'Relaciones de :name',
     ],
-    'types'             => [
+    'templates'                 => [
+        'cancel'            => 'Cancelar',
+        'create'            => 'Crear plantilla',
+        'delete'            => 'Eliminar',
+        'delete_confirm'    => '¿Confirmar eliminación?',
+        'delete_error'      => 'No se pudo eliminar la plantilla.',
+        'done'              => 'Listo',
+        'manage'            => 'Administrar',
+        'name_placeholder'  => 'Nombre de la plantilla (p. ej. Rival, Mentor)',
+        'name_required'     => 'Ingresa un nombre para la plantilla.',
+        'save'              => 'Guardar plantilla',
+        'save_current'      => 'Guardar actual',
+        'save_error'        => 'No se pudo guardar la plantilla.',
+        'title'             => 'Plantillas',
+    ],
+    'tree'                      => [
+        'direction_lr'  => 'De izquierda a derecha',
+        'direction_tb'  => 'De arriba abajo',
+    ],
+    'types'                     => [
         'family_member'         => 'Familiar',
         'organisation_member'   => 'Miembro de organización',
     ],
-    'update'            => [
+    'update'                    => [
         'success'   => 'Relación :target de :entity actualizada.',
         'title'     => 'Actualizar relaciones de :name',
     ],

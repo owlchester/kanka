@@ -18,7 +18,6 @@ class DatabaseSeeder extends Seeder
         $this->call(CategoryStatusSeeder::class);
         $this->call(PresetTypeTableSeeder::class);
         $this->call(GameSystemSeeder::class);
-        $this->call(ThemesTableSeeder::class);
         $this->call(RolesTableSeeder::class);
         $this->call(VisibilitiesTableSeeder::class);
         $this->call(GenreTableSeeder::class);

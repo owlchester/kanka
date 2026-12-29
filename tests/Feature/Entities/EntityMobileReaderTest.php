@@ -11,6 +11,9 @@ use App\Models\Creature;
 use App\Models\Item;
 use App\Models\Post;
 use App\Models\Tag;
+use App\Models\Timeline;
+use App\Models\TimelineElement;
+use App\Models\TimelineEra;
 
 beforeEach(function () {
     $this->asUser()->withCampaign();
@@ -205,3 +208,55 @@ it('retains reader navigation and entries on type specific story layouts', funct
     'items' => [Item::class],
     'creatures' => [Creature::class],
 ]);
+
+it('marks entries, posts, and timeline eras with declarative reader section attributes without marking timeline elements', function () {
+    $timeline = Timeline::factory()->create(['campaign_id' => 1]);
+    $timeline->entity->update(['entry' => '<p>Timeline intro.</p>']);
+
+    $post = Post::factory()->create([
+        'entity_id' => $timeline->entity->id,
+        'name' => 'Chronicle notes',
+        'entry' => '<h2>Context</h2><p>Notes.</p>',
+    ]);
+
+    $openEra = TimelineEra::factory()->create([
+        'timeline_id' => $timeline->id,
+        'name' => 'First Age',
+        'abbreviation' => 'FA',
+        'start_year' => 1,
+        'end_year' => 100,
+        'entry' => '<h2>Major Turning Point</h2><p>Era notes.</p>',
+        'is_collapsed' => false,
+        'position' => 1,
+    ]);
+
+    $collapsedEra = TimelineEra::factory()->create([
+        'timeline_id' => $timeline->id,
+        'name' => 'Second Age',
+        'is_collapsed' => true,
+        'position' => 2,
+    ]);
+
+    $element = TimelineElement::factory()->create([
+        'timeline_id' => $timeline->id,
+        'era_id' => $openEra->id,
+        'name' => 'Founding of the city',
+        'position' => 1,
+    ]);
+
+    $response = $this->get(route('entities.show', [1, $timeline->entity]))
+        ->assertSuccessful()
+        ->assertSee('Timeline intro.')
+        ->assertSee('First Age')
+        ->assertSee('Second Age');
+    $document = mobileReaderDocument($response->getContent());
+
+    expect($document->query('//*[contains(@class, "entity-main-block")]//*[@id="entity-entry-' . $timeline->entity->id . '"][@data-reader-section]//*[@data-reader-section-body]')->length)->toBe(1)
+        ->and($document->query('//*[contains(@class, "entity-main-block")]//*[@id="post-' . $post->id . '"][@data-reader-section]//*[@data-reader-section-title]')->length)->toBe(1)
+        ->and($document->query('//*[contains(@class, "entity-main-block")]//*[@id="post-' . $post->id . '"]//*[@data-reader-section-body]')->length)->toBe(1)
+        ->and($document->query('//*[contains(@class, "entity-main-block")]//*[@id="era' . $openEra->id . '"][@data-reader-section]//*[@data-reader-section-title]')->length)->toBe(1)
+        ->and($document->query('//*[contains(@class, "entity-main-block")]//*[@id="era' . $openEra->id . '"]//*[@data-reader-section-body]')->length)->toBe(1)
+        ->and($document->query('//*[contains(@class, "entity-main-block")]//*[@id="era' . $collapsedEra->id . '"][@data-reader-section]//*[@data-reader-section-title]')->length)->toBe(1)
+        ->and($document->query('//ul[@id="era-items-' . $collapsedEra->id . '"][contains(@class, "hidden")]')->length)->toBe(1)
+        ->and($document->query('//li[@id="timeline-element-' . $element->id . '"][@data-reader-section]')->length)->toBe(0);
+});

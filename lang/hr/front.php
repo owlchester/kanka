@@ -18,7 +18,6 @@ return [
         'patreon'   => [
             'api_calls'         => 'Povećani API pozivi (90)',
             'boosts'            => 'Pojačivačima kampanje',
-            'default_image'     => 'Lijepe zadane slike za entitete',
             'discord'           => 'Privatni Discord kanal',
             'free'              => 'Besplatno',
             'hall_of_fame'      => 'Ime u :link',

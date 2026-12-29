@@ -8,7 +8,7 @@ return [
         ],
     ],
     'create'        => [
-        'title' => 'Novo Objeto',
+        'title' => 'Novo Item',
     ],
     'destroy'       => [],
     'edit'          => [],
@@ -27,10 +27,10 @@ return [
         'empty' => 'Adicione armas, artefatos ou itens importantes ao seu mundo.',
     ],
     'placeholders'  => [
-        'price' => 'Preço do objeto',
+        'price' => 'Preço do item',
         'size'  => 'Tamanho, Peso, Dimensões',
         'type'  => 'Arma, Poção, Artefato',
-        'weight'=> 'Peso do objeto',
+        'weight'=> 'Peso do item',
     ],
     'show'          => [
         'tabs'  => [

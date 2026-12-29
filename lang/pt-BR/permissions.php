@@ -10,7 +10,7 @@ return [
         'inherited' => ':member já pode fazer isso sendo parte do cargo :role.',
     ],
     'roles'     => [
-        'inherited' => 'O cargo :role já pode fazer isso em todo o módulo :module.',
+        'inherited' => 'O cargo :role já possui essa permissão em toda a categoria :module.',
     ],
     'switch'    => 'Visualize a campanha como :name para testar as permissões dele(a).',
 ];

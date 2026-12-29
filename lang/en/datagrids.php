@@ -8,6 +8,7 @@ return [
     'bulks'         => [
         'selected'  => 'selected',
     ],
+    'children'      => ':count child|:count children',
     'columns'       => [
         'reset' => 'Reset to default',
         'title' => 'Control visible columns',
@@ -19,7 +20,9 @@ return [
     ],
     'filters'       => [
         'clear' => 'Clear filters',
+        'empty' => 'No entries match these filters.',
     ],
+    'loading'       => 'Loading entries…',
     'modes'         => [
         'flatten'   => 'Switch to a flattened layout',
         'grid'      => 'Switch to the grid view',

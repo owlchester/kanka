@@ -12,7 +12,7 @@ return [
     'create'    => [
         'helper'            => 'Anexar uma das diversas habilidades a :name.',
         'success'           => 'Habilidade :ability adicionada a :entity.',
-        'success_multiple'  => 'Habilidades :abilities adicionadas a entidade.',
+        'success_multiple'  => 'Habilidades :abilities adicionadas a :entity.',
         'title'             => 'Adicionar habilidades',
     ],
     'fields'    => [
@@ -23,7 +23,7 @@ return [
         'unorganised'   => 'Desorganizado',
     ],
     'helpers'   => [
-        'note'      => 'Você pode fazer referência a entidades usando as menções avançadas (ex :code) e atributos da entidade (ex :attr) nesse campo.',
+        'note'      => 'Você pode fazer referência a entidades usando menções avançadas (ex.: :code) e propriedades da entidade (ex.: :attr) neste campo.',
         'recharge'  => 'Redefina todas as cargas de habilidades que foram usadas.',
         'sync'      => 'Importe habilidades definidas nas raças do personagem.',
     ],
@@ -45,7 +45,7 @@ return [
         'success'       => 'Habilidades reordenadas com sucesso',
     ],
     'show'      => [
-        'helper'    => 'Adicione habilidades a esta entidade. Você sempre pode editar a visibilidade ou remover uma habilidade. Habilidades pertencentes à mesma habilidade primária serão exibidas como caixas de filtro.',
+        'helper'    => 'Vincule habilidades a :name para representar os poderes que possui.',
         'reorder'   => 'Reordenar',
         'title'     => 'Habilidades de :name',
     ],

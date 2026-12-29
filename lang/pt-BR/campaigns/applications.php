@@ -103,6 +103,7 @@ return [
         'done'                  => 'Configurações da campanha pública preenchidas.',
         'prioritise'            => 'Priorize esta campanha',
         'prioritise_conflict'   => 'Você só pode priorizar uma campanha por vez. Desative a priorização em :campaign primeiro.',
+        'prioritise_help'       => 'Campanhas priorizadas aparecem no topo da lista de campanhas públicas, antes de outras campanhas abertas.',
         'prioritise_upgrade'    => 'Este recurso é exclusivo para assinantes do :link.',
         'prioritised'           => 'Campanha priorizada',
         'setup'                 => 'Configure as definições da campanha pública para disponibilizá-la ao público.',
@@ -122,7 +123,7 @@ return [
         'success_open'  => 'A campanha já é pública e os usuários podem se inscrever para participar.',
         'title'         => 'Status das inscrições',
     ],
-    'tutorial'          => 'As solicitações de campanha permitem que as pessoas peçam acesso a esta campanha. Os candidatos preenchem um formulário breve, e o administrador pode analisar, aceitar ou recusar cada solicitação. Os usuários aprovados são adicionados à campanha com a função que você definir durante a análise.',
+    'tutorial'          => 'As solicitações de campanha permitem que as pessoas peçam acesso a esta campanha. Os candidatos preenchem um formulário breve, e os administradores podem analisar, aceitar ou recusar cada solicitação. Os usuários aprovados são adicionados à campanha com o cargo que você definir durante a análise.',
     'update'            => [
         'approve'   => 'Selecione o cargo do usuário que será adicionado em sua campanha.',
         'approved'  => 'Inscrição aprovada.',

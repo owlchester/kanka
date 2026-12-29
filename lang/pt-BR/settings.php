@@ -58,7 +58,7 @@ return [
         ],
         'benefits'  => 'Kanka oferece integração com alguns serviços de terceiros. Mais integrações de terceiros estão planejadas para o futuro.',
         'discord'   => [
-            'confirm'   => 'Tem certeza de que deseja desconectar sua conta do Discord? Isso removerá todas as funções com as quais você foi sincronizado.',
+            'confirm'   => 'Tem certeza de que deseja desconectar sua conta do Discord? Isso removerá todos os cargos com os quais você foi sincronizado.',
             'errors'    => [
                 'add'   => 'Ocorreu um erro ao vincular sua conta do Discord ao Kanka. Por favor, tente novamente. Se isso continuar acontecendo, saiba que o Discord tem um limite de 100 servidores associados ao usar suas APIs.',
             ],
@@ -124,15 +124,23 @@ return [
             'text'      => 'Desvincular sua conta Patreon com Kanka removerá seus bônus, nome no hall da fama, incentivos de campanha e outros recursos vinculados ao apoio a Kanka. Nenhum conteúdo impulsionado será perdido (por exemplo, cabeçalhos de entidade). Ao assinar novamente, você terá acesso a todos os seus dados anteriores, incluindo a capacidade de impulsionar suas campanhas impulsionadas anteriormente.',
             'title'     => 'Desvincule sua conta Patreon com Kanka',
         ],
+        'subtitle'      => 'Interface antiga para apoiadores que vincularam a conta do Patreon antes da migração do Kanka para as assinaturas integradas.',
         'title'         => 'Patreon',
     ],
     'profile'       => [
-        'actions'   => [
+        'actions'           => [
             'update_profile'    => 'Atualizar perfil',
         ],
-        'avatar'    => 'Foto de Perfil',
-        'success'   => 'Perfil atualizado.',
-        'title'     => 'Perfil público',
+        'add_photo'         => 'Adicionar foto',
+        'avatar'            => 'Foto de Perfil',
+        'avatar_alt'        => 'Foto de perfil',
+        'avatar_menu'       => 'Adicionar ou alterar foto de perfil',
+        'avatar_success'    => 'Sucesso',
+        'remove_image'      => 'Remover imagem',
+        'select_image'      => 'Selecionar uma imagem',
+        'subtitle'          => 'Gerencie como seu perfil, avatar, biografia e preferências aparecem para outros usuários do Kanka.',
+        'success'           => 'Perfil atualizado.',
+        'title'             => 'Perfil público',
     ],
     'referrals'     => [
         'title' => 'Referências',
@@ -149,7 +157,7 @@ return [
         ],
         'cancel'                => [
             'grace'     => [
-                'text'  => 'Sua assinatura já está definida para terminar em :data, após a qual suas campanhas premium voltarão a ser campanhas padrão e outros benefícios relacionados ao suporte ao Kanka serão desativados.',
+                'text'  => 'Sua assinatura já está programada para terminar em :date. Após essa data, suas campanhas premium voltarão ao padrão e outros benefícios relacionados ao apoio ao Kanka serão desativados.',
                 'title' => 'Período de carência',
             ],
             'options'   => [
@@ -233,8 +241,11 @@ return [
             'reason'            => 'Opcionalmente, diga-nos por que você não está mais apoiando o Kanka. Estava faltando algum recurso? Sua situação financeira mudou?',
         ],
         'plans'                 => [
-            'cost_monthly'  => ':currency :amount cobrado mensalmente',
-            'cost_yearly'   => ':currency :amount cobrado anualmente',
+            'cost_monthly'      => ':currency :amount cobrado mensalmente',
+            'cost_yearly'       => ':currency :amount cobrado anualmente',
+            'grandfathered'     => 'Preço anterior mantido',
+            'standard_monthly'  => 'Preço padrão: :currency :amount cobrados mensalmente',
+            'standard_yearly'   => 'Preço padrão: :currency :amount cobrados anualmente',
         ],
         'sub_status'            => 'Informação da assinatura',
         'subscription'          => [

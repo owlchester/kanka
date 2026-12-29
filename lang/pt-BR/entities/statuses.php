@@ -16,6 +16,7 @@ return [
     'item'          => [
         'destroyed' => 'Destruído',
         'lost'      => 'Perdido',
+        'owned'     => 'Possuído',
     ],
     'location'      => [
         'destroyed' => 'Destruído',

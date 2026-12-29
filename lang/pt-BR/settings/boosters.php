@@ -17,7 +17,7 @@ return [
             'subscribe' => 'Inscreva-se no Kanka',
             'upgrade'   => 'Atualize sua assinatura',
         ],
-        'confirm'   => 'Que legal! Você está prestes a impulsionar :campaign. Isso atribuirá um (:custo) de seus impulsos disponíveis de campanha.',
+        'confirm'   => 'Que legal! Você está prestes a impulsionar :campaign. Isso atribuirá um (:cost) de seus impulsos de campanha disponíveis.',
         'duration'  => 'Impulsos atribuídos permanecem atribuídos até que você os remova manualmente ou quando sua assinatura terminar.',
         'errors'    => [
             'boosted'           => 'Oh oh, parece que :campaign já foi impulsionada!',
@@ -30,6 +30,7 @@ return [
     ],
     'campaign'  => [
         'boosted'       => 'Impulsionado por :user desde :time',
+        'members'       => ':amount membro receberá melhorias instantaneamente|:amount membros receberão melhorias instantaneamente',
         'premium'       => 'Premium graças a :user desde :time',
         'standard'      => 'Padrão',
         'superboosted'  => 'Superimpulsionado por :user desde :time',

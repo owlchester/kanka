@@ -24,7 +24,6 @@ return [
         'file_size'         => 'Dodawanie plików o rozmiarze :size',
         'import'            => 'Import kampanii',
         'modules'           => ':count kategorii dodatkowych',
-        'nice_image'        => 'Domyślne ikony elementów',
         'no_ads'            => 'Brak reklam',
         'pagination'        => 'Do :amount elementów wyświetlanych na stronie',
         'premium'           => 'Każda zawiera: :storage GB miejsca, :modules',

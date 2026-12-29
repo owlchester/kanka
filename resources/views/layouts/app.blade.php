@@ -7,21 +7,16 @@ $seoTitle = isset($seoTitle) ? $seoTitle : (isset($title) ? $title : null);
 $showSidebar = (!empty($sidebar) && $sidebar === 'settings') || !empty($campaign);
 $sidebarCollapsed = Cookie::get('toggleState') === 'collapsed';
 $cleanCanonical = Domain::canonicalUrl(request(), $campaign ?? null);
-$themeOverride = request()->get('_theme');
-if (!empty($themeOverride) && in_array($themeOverride, ['dark', 'midnight', 'base'])) {
-    $specificTheme = ($themeOverride === 'base') ? 'light' : $themeOverride;
-} elseif (!empty($campaign) && $campaign->boosted() && !empty($campaign->theme_id)) {
-    // In prod, midnight is theme id 4, but on local machines it's 3
-    $specificTheme = match ($campaign->theme_id) {
-        2 => 'dark',
-        1 => 'light',
-        default => 'midnight',
-    };
-} elseif (auth()->check() && !empty(auth()->user()->theme)) {
-    $specificTheme = auth()->user()->theme;
-} else {
-    $specificTheme = 'light';
-}
+$resolvedTheme = \App\Enums\UiTheme::resolve(
+    campaign: $campaign ?? null,
+    user: auth()->user(),
+    override: request()->get('_theme'),
+);
+$specificTheme = $resolvedTheme->value;
+$resolvedFont = \App\Enums\UiFont::resolve(
+    campaign: $campaign ?? null,
+    override: request()->get('_font'),
+);
 
 ?><!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" class="scroll-pt-16 overflow-auto">
@@ -34,7 +29,7 @@ if (!empty($themeOverride) && in_array($themeOverride, ['dark', 'midnight', 'bas
     <meta property="og:title" content="{!! $seoTitle !!}" />
     <meta property="og:site_name" content="{{ Domain::isCustom() && !empty($campaign) ? $campaign->name : config('app.site_name') }}" />
     <link rel="canonical" href="{{ $cleanCanonical }}" />
-    @if (!empty($campaign) && $campaign->isUnlisted())
+    @if (!empty($campaign) && ($campaign->isUnlisted() || $campaign->isPrivate()))
         <meta name="robots" content="noindex, nofollow" />
     @endif
 
@@ -67,7 +62,7 @@ if (!empty($themeOverride) && in_array($themeOverride, ['dark', 'midnight', 'bas
 <body class=" @if(DataLayer::groupB())ab-testing-second @else ab-testing-first @endif
 @if(!empty($campaign)) has-mobile-navigation @endif
 @if(isset($entity)){{ $entity->bodyClasses() }}@endif
-@if(isset($dashboard))dashboard-{{ $dashboard->id }}@endif @if(isset($bodyClass)){{ $bodyClass }}@endif @if (!empty($campaign) && auth()->check() && auth()->user()->can('admin', $campaign)) is-admin @endif @guest is-guest @endif @if(!app()->isProduction()) env-{{ app()->environment() }} @endif @if($showSidebar) has-sidebar @endif @if(!$showSidebar || $sidebarCollapsed) sidebar-collapse @endif antialiased" data-theme="{{ $specificTheme }}" @if (!empty($campaign)) data-user-member="{{ auth()->check() && auth()->user()->can('member', $campaign) ? 1 : 0 }}" @endif >
+@if(isset($dashboard))dashboard-{{ $dashboard->id }}@endif @if(isset($bodyClass)){{ $bodyClass }}@endif @if (!empty($campaign) && auth()->check() && auth()->user()->can('admin', $campaign)) is-admin @endif @guest is-guest @endif @if(!app()->isProduction()) env-{{ app()->environment() }} @endif @if($showSidebar) has-sidebar @endif @if(!$showSidebar || $sidebarCollapsed) sidebar-collapse @endif antialiased" data-theme="{{ $specificTheme }}" data-color-scheme="{{ $resolvedTheme->colorScheme() }}" data-font="{{ $resolvedFont->value }}" @if (!empty($campaign)) data-user-member="{{ auth()->check() && auth()->user()->can('member', $campaign) ? 1 : 0 }}" @endif >
 
 <a href="#{{ isset($contentId) ? $contentId : "main-content" }}" class="skip-nav-link absolute mx-2 top-0 btn2 btn-primary btn-sm rounded-t-none" tabindex="0">
     {{ __('crud.navigation.skip_to_content') }}
@@ -123,7 +118,7 @@ if (!empty($themeOverride) && in_array($themeOverride, ['dark', 'midnight', 'bas
     @include('layouts.dialogs.languages')
     @yield('modals')
 
-    <div class="toast-container fixed overflow-y-auto overflow-x-hidden bottom-4 right-4 max-h-full flex flex-col gap-2 z-1001"></div>
+    @include('layouts._toasts')
 
     @includeWhen(!config('fontawesome.pro_url') && config('fontawesome.kit'), 'layouts.scripts.fontawesome')
     <script>

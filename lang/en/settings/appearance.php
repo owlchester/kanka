@@ -28,12 +28,12 @@ return [
         'tiptap'    => 'Modern (:name)',
     ],
     'entry-forms'       => [
-        'legacy'    => 'Classic',
-        'modern'    => 'Modern',
         'helpers'   => [
             'legacy'    => 'Traditional tabbed form with stacked fields.',
             'modern'    => 'Writing-first canvas with a compact sidebar.',
         ],
+        'legacy'    => 'Classic',
+        'modern'    => 'Modern',
     ],
     'explore'           => [
         'grid'  => 'Grid (default)',
@@ -66,12 +66,6 @@ return [
         'advanced'  => 'Advanced mentions :code',
         'default'   => 'Standard mentions :mention',
         'preview'   => 'Met :mention at the tavern',
-    ],
-    'status'            => [
-        'error'     => 'Unable to save setting. Please try again.',
-        'reload'    => 'Reload the page for this to take effect.',
-        'saved'     => 'Saved',
-        'saving'    => 'Saving...',
     ],
     'status'            => [],
     'success'           => 'Appearance options saved.',

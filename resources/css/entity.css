@@ -3,6 +3,10 @@
  * For styling regarding the general layout of entities, check boosted.scss.
  */
 
+.entity-grid-card {
+    @apply overflow-hidden rounded-xl shadow-xs hover:ring-1 focus-within:ring-1 ring-primary/40 transition-shadow duration-150;
+}
+
 .entity-posts, .entity-notes {
     img {
         max-width: 100%;

@@ -18,7 +18,7 @@ return [
     ],
     'edit'          => [
         'success'   => 'Grupo :name atualizado.',
-        'title'     => 'Editar Grupo :name',
+        'title'     => 'Editar grupo',
     ],
     'fields'        => [
         'is_shown'  => 'Exibir marcadores do grupo',

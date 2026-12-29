@@ -18,12 +18,20 @@ return [
         'success'   => 'Webhook criado com sucesso',
         'title'     => 'Adicionar novo webhook',
     ],
+    'cta'           => [
+        'lead'  => 'Envie atualizações da campanha em tempo real para o Discord, ferramentas de automação e outros serviços.',
+        'title' => 'Conecte sua campanha a outras ferramentas.',
+    ],
     'destroy'       => [
         'success'   => 'Webhook removido com sucesso',
     ],
     'edit'          => [
         'success'   => 'Webhook atualizado com sucesso',
         'title'     => 'Atualizar webhook',
+    ],
+    'empty'         => [
+        'description'   => 'Crie um webhook para enviar eventos da campanha a um serviço externo quando entidades forem criadas, atualizadas ou excluídas.',
+        'title'         => 'Nenhum webhook criado',
     ],
     'error'         => [
         'pitch' => 'Desbloqueie recursos premium para acessar webhooks.',
@@ -52,11 +60,13 @@ return [
         'active'    => 'Se o webhook estiver ativo no momento',
         'message'   => 'Adicione uma mensagem personalizada com suporte para mapeamentos',
         'status'    => 'Alternar o status ativo do webhook',
+        'tutorial'  => 'Use webhooks para enviar atualizações da campanha em tempo real a ferramentas externas. Os eventos são acionados automaticamente quando entidades são criadas, atualizadas ou excluídas. Você pode adicionar vários webhooks e testá-los nesta página.',
     ],
     'placeholders'  => [
         'message'   => '{who} fez alterações em {name}, confira em {url}',
         'url'       => 'Url do webhook de destino',
     ],
+    'premium'       => 'Receba notificações no Discord ou em outros aplicativos quando houver alterações na campanha, como novas entidades, atualizações e muito mais.',
     'test'          => [
         'success'   => 'Requisição de teste enviada',
     ],

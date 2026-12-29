@@ -7,7 +7,7 @@ return [
         'title'         => 'Filtros da API',
     ],
     'attributes'        => [
-        'link'  => 'Opções de atributo',
+        'link'  => 'Opções de propriedade',
     ],
     'calendar-widget'   => [
         'info'  => 'Por que esses lembretes estão sendo exibidos?',

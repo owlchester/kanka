@@ -15,10 +15,16 @@ class InventorySectionController extends Controller
     public function delete(Campaign $campaign, Entity $entity, Inventory $inventory)
     {
         $this->authorize('update', $entity);
-        if ($inventory->position) {
-            Inventory::where('entity_id', $entity->id)->where('position', $inventory->position)->delete();
+        if (filled($inventory->position)) {
+            Inventory::where('entity_id', $entity->id)
+                ->where('position', $inventory->position)
+                ->delete();
         } else {
-            Inventory::where('entity_id', $entity->id)->where('position', '')->delete();
+            Inventory::where('entity_id', $entity->id)
+                ->where(function ($query) {
+                    $query->whereNull('position')->orWhere('position', '');
+                })
+                ->delete();
         }
 
         return redirect()

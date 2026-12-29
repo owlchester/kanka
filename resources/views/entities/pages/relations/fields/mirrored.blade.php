@@ -1,32 +1,16 @@
-<x-forms.field
-    field="field-two-way">
-    <label
-        for="two_way"
-        class="text-xs font-medium opacity-80">
-        {{ __('entities/relations.fields.link') }}
+<div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+    <input type="hidden" name="two_way" value="0" />
+    <label class="flex items-center gap-2 cursor-pointer">
+        <input type="checkbox" name="two_way" value="1" @checked(old('two_way')) />
+        <span data-mirror-label>{{ __('entities/relations.preview.other_page') }}</span>
     </label>
-    <label class="!flex gap-2">
-                <span>
-                    <input
-                        type="checkbox"
-                        name="two_way"
-                        id="two_way"
-                        value="1" @if (old('two_way', false)) checked="checked" @endif
-                        @click="opened = !opened" />
-                </span>
-        <div class="text-neutral-content">
-            {{ __('entities/relations.helpers.link') }}
-        </div>
-    </label>
-</x-forms.field>
-
-<div>
-    <div x-show="opened">
-        <x-forms.field
-            field="target-relation"
-            :label="__('entities/relations.fields.mirror_relation')"
-            :helper="__('entities/relations.helpers.mirror_relation')">
-            <input type="text" name="target_relation" value="{{ old('target_relation', $relation->target_relation ?? null) }}" maxlength="191" class="w-full" aria-label="{{ __('entities/relations.placeholders.role') }}" placeholder="{{ __('entities/relations.placeholders.role') }}" />
-        </x-forms.field>
-    </div>
+    <button type="button" class="text-link" data-override aria-expanded="{{ old('target_relation') ? 'true' : 'false' }}" hidden>
+        {{ __('entities/relations.preview.override') }}
+    </button>
+</div>
+<div data-override-field hidden>
+    <x-forms.field field="target_relation" id="inverse-label" :label="__('entities/relations.preview.other_label')">
+        <input type="text" id="inverse-label" name="target_relation" value="{{ old('target_relation') }}" maxlength="191" class="w-full" disabled />
+        @error('target_relation') <p class="text-error-content text-sm">{{ $message }}</p> @enderror
+    </x-forms.field>
 </div>

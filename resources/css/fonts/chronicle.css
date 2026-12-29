@@ -1,0 +1,14 @@
+@import '@fontsource-variable/source-serif-4';
+@import '@fontsource-variable/source-serif-4/wght-italic.css';
+
+@layer theme {
+    :root {
+        --font-heading: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
+        --font-body: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
+        --font-heading-weight: 500;
+        --font-heading-tracking: -0.01em;
+        --font-body-tracking: 0;
+        --font-content-size: 0.9375rem;
+        --font-content-line-height: 1.65;
+    }
+}

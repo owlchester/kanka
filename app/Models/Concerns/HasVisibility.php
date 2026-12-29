@@ -83,11 +83,11 @@ trait HasVisibility
             return __('crud.visibilities.all');
         } elseif ($this->isVisibleAdmin()) {
             return __('crud.visibilities.admin');
-        } elseif ($this->visibility_id === Visibility::Self->value) {
+        } elseif (in_array($this->visibility_id, [Visibility::Self, Visibility::Self->value], true)) {
             return __('crud.visibilities.self');
-        } elseif ($this->visibility_id === Visibility::AdminSelf->value) {
+        } elseif (in_array($this->visibility_id, [Visibility::AdminSelf, Visibility::AdminSelf->value], true)) {
             return __('crud.visibilities.admin-self');
-        } elseif ($this->visibility_id === Visibility::Member->value) {
+        } elseif (in_array($this->visibility_id, [Visibility::Member, Visibility::Member->value], true)) {
             return __('crud.visibilities.members');
         }
 
@@ -113,9 +113,9 @@ trait HasVisibility
         }
 
         // If it's a visibility self & admin, and we're not the creator, we can't change this
-        if ($this->visibility_id === Visibility::AdminSelf->value && ! $this->isCreator()) {
+        if (in_array($this->visibility_id, [Visibility::AdminSelf, Visibility::AdminSelf->value], true) && ! $this->isCreator()) {
             $options = [Visibility::AdminSelf->value => __('crud.visibilities.admin-self')];
-        } elseif ($this->visibility_id === Visibility::Self->value && ! $this->isCreator()) {
+        } elseif (in_array($this->visibility_id, [Visibility::Self, Visibility::Self->value], true) && ! $this->isCreator()) {
             $options = [Visibility::Self->value => __('crud.visibilities.self')];
         }
 

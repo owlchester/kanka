@@ -23,11 +23,11 @@ return [
     'permissions'   => [
         'actions'   => [
             'members'   => 'Adicionar membros',
-            'roles'     => 'Adicionar funções',
+            'roles'     => 'Adicionar cargos',
         ],
         'helpers'   => [
             'members'   => 'Adicione um ou vários membros para ter permissões especiais neste artigo.',
-            'roles'     => 'Adicione uma ou várias funções para ter permissões especiais neste artigo.',
+            'roles'     => 'Adicione um ou vários cargos para conceder permissões especiais neste artigo.',
         ],
     ],
     'placeholders'  => [

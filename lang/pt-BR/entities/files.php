@@ -15,10 +15,10 @@ return [
     'create'            => [
         'helper'            => 'Adicione um arquivo a :name. O arquivo será contabilizado no limite de armazenamento da galeria.',
         'success_plural'    => '{1} Arquivo :name adicionado.|[2,*] :count arquivos adicionados.',
-        'title'             => 'Novo arquivo para :entity',
+        'title'             => 'Novo arquivo',
     ],
     'destroy'           => [
-        'success'   => 'Arquivo :file removido.',
+        'success'   => 'Arquivo :name removido.',
     ],
     'fields'            => [
         'file'  => 'Arquivo',
@@ -29,7 +29,7 @@ return [
         'title' => 'Limite alcançado',
     ],
     'update'            => [
-        'success'   => 'Arquivo :file atualizado.',
+        'success'   => 'Arquivo :name atualizado.',
         'title'     => 'Atualizar arquivo',
     ],
 ];

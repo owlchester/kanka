@@ -9,6 +9,7 @@ return [
         'entity_privacy'                    => 'Visibilidade de nova entidade',
         'gallery_visibility'                => 'Visibilidade padrão da imagem da galeria',
         'post_collapsed'                    => 'Novo layout de artigo',
+        'private_mention_visibility'        => 'Menções a entidades privadas',
         'related_visibility'                => 'Visibilidade de conteúdo relacionado',
     ],
     'helpers'   => [

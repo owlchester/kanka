@@ -5,6 +5,10 @@ return [
         'reset' => 'Redefinir ao padrão',
     ],
     'call-to-action'    => 'Personalize a ordem, os ícones e os nomes dos elementos na barra lateral da campanha.',
+    'cta'               => [
+        'lead'  => 'Reorganize, renomeie e personalize o estilo da barra lateral de acordo com a forma como você conduz sua campanha.',
+        'title' => 'Personalize a barra lateral da sua campanha.',
+    ],
     'helpers'           => [
         'bookmarks' => 'Os favoritos não são listados aqui porque cada um tem sua própria configuração :position que determina onde ele aparece na barra lateral.',
         'image'     => 'Adicione uma imagem para representar a campanha. Esta imagem será usada na barra lateral e na interface do seletor de campanhas. Você pode alterá-la a qualquer momento editando a campanha.',

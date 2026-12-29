@@ -15,20 +15,24 @@ export const sectionSlug = (text) => text.normalize('NFKD')
     .replace(/^-|-$/g, '')
     .slice(0, 64) || 'section';
 
-export const collectSections = (story, storyLabel) => {
+export const collectSections = (story) => {
     if (!story) {
         return [];
     }
 
     const sections = [];
-    story.querySelectorAll('.box-entity-entry, .post-block').forEach((block) => {
-        const isPost = block.classList.contains('post-block');
-        const label = isPost ? block.querySelector('.post-title')?.textContent.trim() : storyLabel;
+    story.querySelectorAll('[data-reader-section]').forEach((block) => {
+        const label = (
+            block.querySelector('[data-reader-section-title]')?.textContent
+            ?? block.getAttribute?.('data-reader-section')
+            ?? block.dataset?.readerSection
+            ?? ''
+        ).trim().replace(/\s+/g, ' ');
         if (block.id && label) {
             sections.push({ id: block.id, label, nested: false });
         }
 
-        const body = block.querySelector(isPost ? '.post-body' : '.entity-content');
+        const body = block.querySelector('[data-reader-section-body]');
         body?.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach((heading) => {
             // Embedded interactive components aren't part of the author's outline.
             if (heading.closest('.js-map-preview')) {

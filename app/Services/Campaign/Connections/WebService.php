@@ -37,7 +37,7 @@ class WebService
 
     protected function loadConnections(): void
     {
-        $query = Relation::preparedWith();
+        $query = Relation::preparedWith()->with('mirror:id,relation');
         if (! $this->campaign->boosted()) {
             $query->limit(config('limits.campaigns.web'))->latest();
         }

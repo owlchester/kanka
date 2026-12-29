@@ -71,10 +71,26 @@ return [
         ],
         'edit'      => [
             'success'   => 'Filiação atualizada.',
-            'title'     => 'Atualizar filiação de :name',
+            'title'     => 'Atualizar vínculo',
         ],
         'fields'    => [
             'role'  => 'Cargo',
+        ],
+        'form'      => [
+            'add'           => 'Adicionar :organisation',
+            'empty'         => 'Vincule este personagem a :organisations para registrar sua função e sua situação como membro.',
+            'empty_title'   => 'Nenhum vínculo com organizações',
+            'helper'        => 'Vincule este personagem a :organisations e registre sua função.',
+            'pinned'        => 'Exibir nos destaques do perfil',
+            'private'       => 'Vínculo privado',
+            'private_hint'  => 'Apenas os membros do cargo :admin podem ver este vínculo.',
+            'profile'       => 'Perfil de :module',
+            'remove'        => 'Remover vínculo',
+            'removed'       => 'O vínculo será removido ao salvar.',
+            'save_hint'     => 'As alterações nos vínculos são salvas junto com o personagem.',
+            'settings'      => 'Exibição e visibilidade',
+            'title'         => 'Vínculos com organizações',
+            'undo'          => 'Desfazer',
         ],
     ],
     'personality_visibility'    => [

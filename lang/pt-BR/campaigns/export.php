@@ -9,7 +9,7 @@ return [
         'notification'  => 'Os membros do cargo :admin serão notificados quando a exportação estiver pronta para download.',
         'title'         => 'Exportar :name',
         'type'          => 'Tipo de Exportação',
-        'warning'       => 'Você está prestes a exportar os dados da campanha. Este processo pode demorar muito dependendo do tamanho da campanha. Você pode continuar usando o Kanka enquanto nossos servidores geram a exportação.',
+        'warning'       => 'Você está prestes a exportar todos os dados de :name. Isso pode levar alguns minutos, dependendo do tamanho da campanha. Você receberá uma notificação quando estiver pronto e poderá continuar usando o Kanka enquanto isso.',
     ],
     'errors'    => [
         'limit'     => 'A campanha já foi exportada uma vez hoje. Por favor, tente novamente amanhã.',
@@ -29,7 +29,7 @@ return [
         'running'   => 'Executando',
         'scheduled' => 'Agendado',
     ],
-    'success'   => 'A exportação da campanha está sendo preparada. Você será notificado em Kanka assim que estiver pronto para download.',
+    'success'   => 'A exportação foi colocada na fila de processamento. Todos os membros do cargo :admin serão notificados quando o arquivo estiver pronto para download.',
     'title'     => 'Exportação da Campanha',
     'type'      => 'Tipo',
     'types'     => [

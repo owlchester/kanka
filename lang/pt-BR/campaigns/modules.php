@@ -24,10 +24,11 @@ return [
         'limit'                 => 'As campanhas estão atualmente limitadas apenas a :max cateogias personalizadas enquanto ajustamos esse novo recurso.',
         'limit-title'           => 'Limite de categorias personalizadas atingido',
         'subscription-limit'    => 'A campanha atingiu o número máximo de categorias personalizadas disponíveis. A pessoa que desbloquear os recursos premium pode assinar um plano superior para aumentar esse limite.',
+        'subscription-upgrade'  => 'Faça upgrade para o plano Wyvern para permitir até :wyvern categorias personalizadas, ou para o Elemental para permitir até :elemental por campanha premium.',
     ],
     'fields'        => [
         'icon'          => 'Ícone da categoria',
-        'image'         => 'Imagem de espaço reservado',
+        'image'         => 'Imagem padrão',
         'plural'        => 'Nome plural da categoria',
         'singular'      => 'Nome singular da categoria',
         'status'        => 'Status da categoria',
@@ -44,8 +45,14 @@ return [
     ],
     'pitch'         => 'Renomeie e altere o ícone associado a esta categoria para toda a campanha.',
     'pitch-custom'  => 'Crie categorias personalizadas para qualquer necessidade do seu mundo. Acompanhe divindades, poções, leis de sucessão ou o que quer que torne sua campanha única. O plano Premium oferece total flexibilidade.',
+    'pitch-title'   => 'Desbloquear categorias personalizadas',
     'rename'        => [
         'helper'    => 'Personalize a forma como esta categoria é exibida ao longo da campanha. Deixe os campos em branco para usar os valores padrão.',
+        'premium'   => [
+            'description'   => 'Campanhas premium podem renomear esta categoria, definir sua forma no plural e escolher um ícone personalizado que combine com seu mundo.',
+            'title'         => 'Personalize esta categoria',
+            'upgrade'       => 'Fazer upgrade de :campaign',
+        ],
         'success'   => 'Categoria personalizada.',
         'title'     => 'Personalizar :module',
     ],

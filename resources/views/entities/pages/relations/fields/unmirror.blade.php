@@ -1,13 +1,9 @@
-<div class="col-span-2 bg-base-200 rounded-2xl p-4 border-left-">
-    <h4 class="text-md">{{ __('entities/relations.linked.label') }}</h4>
-    <p class="mb-4 text-xs">{!! __('entities/relations.linked.helper', [
-        'link' => '<a href="' . $relation->target->url() . '" data-toggle="tooltip-ajax" data-id="' . $relation->target_id . '" data-url="' . route('entities.tooltip', [$campaign, $relation->target->id]) . "\" class=\"text-link\">" . $relation->target->name . '</a>'
-        ]) !!}</p>
-    <x-forms.field field="unmirror" :helper="__('entities/relations.linked.unmirror-helper')">
-        <input type="hidden" name="unmirror" value="0" />
-        <x-checkbox
-            :text="__('entities/relations.linked.break')">
-            <input type="checkbox" name="unmirror" value="1" @if (old('unmirror', false)) checked="checked" @endif />
-        </x-checkbox>
-    </x-forms.field>
+<div class="flex flex-col gap-2 text-sm">
+    <p class="text-neutral-content" data-sync>{{ __('entities/relations.preview.sync') }}</p>
+    <input type="hidden" name="unmirror" value="0" />
+    <label class="flex items-center gap-2 cursor-pointer">
+        <input type="checkbox" name="unmirror" value="1" @checked(old('unmirror')) />
+        <span>{{ __('entities/relations.linked.break') }}</span>
+        <span class="text-xs text-neutral-content">{{ __('entities/relations.form.keep') }}</span>
+    </label>
 </div>

@@ -30,7 +30,7 @@ return [
         'theme'                     => 'Tema',
     ],
     'helpers'                       => [
-        'link'          => 'Altere a forma como um link para o seu perfil social aparece no seu :perfil e no :marketplace. Se deixado em branco, nenhum link será exibido.',
+        'link'          => 'Altere a forma como um link para seu perfil social aparece em seu :profile e no :marketplace. Se deixado em branco, nenhum link será exibido.',
         'profile-name'  => 'Altere a forma como o seu nome aparece no seu :profile e no :marketplace. Se deixado em branco, o nome da sua conta será usado.',
         'pronouns'      => 'Altere a forma como seus pronomes aparecem no seu :profile e no :marketplace. Se deixado em branco, nenhum pronome será exibido.',
     ],
@@ -46,6 +46,12 @@ return [
         ],
         'title'     => 'Boletim de Notícias',
         'updated'   => 'Preferências do boletim de notícias atualizadas.',
+    ],
+    'options'                       => [
+        'dont_share_last_login' => 'Ocultar meu último acesso',
+        'hide_subscription'     => 'Ocultar meu nome no Salão da Fama',
+        'share_last_login'      => 'Compartilhar meu último acesso com outros membros da campanha',
+        'show_subscription'     => 'Exibir meu nome no Salão da Fama',
     ],
     'password'                      => [
         'success'   => 'Senha atualizada',
@@ -85,8 +91,11 @@ return [
         'themes'    => [
             'dark'      => 'Escuro',
             'default'   => 'Padrão',
+            'forest'    => 'Floresta',
             'future'    => 'Futurista',
             'midnight'  => 'Azul Meia-Noite',
+            'parchment' => 'Pergaminho',
+            'slate'     => 'Ardósia',
         ],
     ],
     'title'                         => 'Atualizar seu perfil',

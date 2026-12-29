@@ -36,7 +36,7 @@ return [
         'ext'                   => 'Sair',
         'file_type'             => 'Tipo do arquivo',
         'folder'                => 'Pasta',
-        'image_mentioned_in'    => '{0} Esta imagem não é mencionada em nenhuma das entidades da campanha.|{1} Mencionada em uma introdução/post.|[2,*] mencionada em :count introduções/posts.',
+        'image_mentioned_in'    => '{0} Esta imagem não é mencionada em nenhuma entidade.|{1} Mencionada em uma entidade ou artigo.|[2,*] Mencionada em :count entidades ou artigos.',
         'image_used_in'         => '{0} Esta imagem não é usada em nenhuma das entidades da campanha.|{1} Usada como a imagem de uma entidade.|[2,*] Usada como a imagem de :count entidades.',
         'link'                  => 'Link',
         'name'                  => 'Nome',

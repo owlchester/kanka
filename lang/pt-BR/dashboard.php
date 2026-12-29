@@ -22,7 +22,7 @@ return [
             'text'  => 'Atualmente você está editando o dashboard :name da campanha.',
         ],
         'default'       => [
-            'text'  => 'Atualmente você está editando o dashboard padrão da campanha.',
+            'text'  => 'Você está editando o dashboard padrão de :campaign.',
             'title' => 'Dashboard Padrão',
         ],
         'delete'        => [
@@ -42,7 +42,7 @@ return [
         ],
         'update'        => [
             'success'   => 'Dashboard :name da campanha atualizado.',
-            'title'     => 'Atualizar dashboard :name da campanha',
+            'title'     => 'Atualizar dashboard',
         ],
         'visibility'    => [
             'default'   => 'Padrão',
@@ -106,15 +106,19 @@ return [
         'fields'                    => [
             'class'             => 'Classe CSS',
             'dashboard'         => 'Dashboard',
+            'dashboard-link'    => 'Link para dashboard',
+            'link'              => 'Destino do link',
             'name'              => 'Nome do widget',
+            'no-link'           => 'Sem link',
             'optional-entity'   => 'Link para entidade',
             'order'             => 'Ordenação',
             'size'              => 'Tamanho',
             'width'             => 'Largura',
         ],
         'helpers'                   => [
-            'class'     => 'Defina uma classe CSS personalizada para adicionar ao widget.',
-            'filters'   => 'Clique para aprender sobre as opções de filtro disponíveis.',
+            'class'                     => 'Defina uma classe CSS personalizada para adicionar ao widget.',
+            'filters'                   => 'Clique para aprender sobre as opções de filtro disponíveis.',
+            'premium-dashboard-target'  => 'Esta campanha não é mais premium. O link para o dashboard existente será mantido, a menos que você o altere ou remova.',
         ],
         'orders'                    => [
             'name_asc'  => 'Nome ascendente',
@@ -151,11 +155,11 @@ return [
             'help'              => 'Exiba somente a primeira entidade como uma prévia em vez de uma lista.',
             'helpers'           => [
                 'entity-header'     => 'Se sua entidade tiver um cabeçalho de entidade (recurso de campanha aprimorada), defina este widget para usar essa imagem ao invés da imagem da entidade.',
-                'show_attributes'   => 'Exiba os atributos fixados da entidade abaixo da introdução.',
+                'show_attributes'   => 'Exiba as propriedades fixadas da entidade abaixo da introdução.',
                 'show_members'      => 'Se a entidade for uma família ou organização, exiba seus membros abaixo da introdução.',
                 'show_relations'    => 'Mostrar as relações fixadas da entidade abaixo da introdução.',
             ],
-            'show_attributes'   => 'Mostrar atributos fixados',
+            'show_attributes'   => 'Mostrar propriedades fixadas',
             'show_members'      => 'Mostrar membros',
             'show_relations'    => 'Mostrar relações fixadas',
             'singular'          => 'Pré-visualização',
@@ -171,6 +175,9 @@ return [
         ],
         'update'                    => [
             'success'   => 'Widget modificado.',
+        ],
+        'validation'                => [
+            'premium-dashboard-target'  => 'É necessária uma campanha premium para vincular um dashboard personalizado.',
         ],
         'widths'                    => [
             '0' => 'Automático',

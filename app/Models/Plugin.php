@@ -119,6 +119,7 @@ class Plugin extends Model
         if (empty($this->user)) {
             return __('crud.users.unknown');
         }
+
         return e($this->user->displayName());
     }
 
