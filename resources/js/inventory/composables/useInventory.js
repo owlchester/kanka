@@ -140,17 +140,25 @@ export function useInventory(apiUrl, entityId) {
     });
 
     const allKnownPositions = computed(() => {
-        const set = new Set();
-        for (const p of positions.value) {
-            if (p && p.trim()) set.add(p.trim());
-        }
+        const map = new Map();
+        const add = (value) => {
+            const trimmed = (value || '').trim();
+            if (!trimmed) return;
+            const key = trimmed.toLocaleLowerCase();
+            if (!map.has(key)) {
+                map.set(key, trimmed);
+            }
+        };
         for (const item of items.value) {
-            if (item.position && item.position.trim()) set.add(item.position.trim());
+            add(item.position);
         }
         for (const sec of extraSections.value) {
-            if (sec && sec.trim()) set.add(sec.trim());
+            add(sec);
         }
-        return Array.from(set).sort((a, b) => a.localeCompare(b));
+        for (const p of positions.value) {
+            add(p);
+        }
+        return Array.from(map.values()).sort((a, b) => a.localeCompare(b));
     });
 
     const hasActiveFilters = computed(() => {

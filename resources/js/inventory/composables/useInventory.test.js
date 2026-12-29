@@ -124,3 +124,15 @@ test('bulkAction notifies and returns null on failure instead of throwing', asyn
     assert.equal(result, null);
     assert.deepEqual(toasts, [{ msg: 'Forbidden', type: 'error' }]);
 });
+
+test('allKnownPositions deduplicates case-insensitively and prefers current entity section casing', context => {
+    const inventory = workspace(context);
+    inventory.positions.value = ['Left hand', 'Belt', 'belt'];
+    inventory.items.value = [
+        { id: 1, display_name: 'Shield+1', amount: 1, position: 'Left Hand' },
+    ];
+    inventory.addVirtualSection('Right Hand');
+    inventory.positions.value.push('right hand');
+
+    assert.deepEqual(inventory.allKnownPositions.value, ['Belt', 'Left Hand', 'Right Hand']);
+});

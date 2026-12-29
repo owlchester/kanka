@@ -101,7 +101,7 @@
 
                     <!-- Quantity -->
                     <td v-if="prefs.showQuantity" class="text-center" @click.stop>
-                        <div v-if="canManage" class="join inline-flex items-center">
+                        <div v-if="canManage" class="join">
                             <button
                                 type="button"
                                 class="btn2 btn-outline btn-xs join-item min-h-9 min-w-9 sm:min-h-6 sm:min-w-6"
@@ -118,7 +118,7 @@
                                 max="1000000000"
                                 :value="item.amount"
                                 :aria-label="t('fields.amount')"
-                                class="w-14 text-center py-0.5! px-1! min-h-9! h-9! sm:min-h-6! sm:h-6! sm:text-xs rounded-none! join-item"
+                                class="w-14 text-center py-0.5! px-1! min-h-0! sm:text-xs rounded-none! join-item"
                                 @change="onAmountChange(item, $event)"
                             />
                             <button

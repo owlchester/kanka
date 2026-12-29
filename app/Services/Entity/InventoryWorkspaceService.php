@@ -712,7 +712,7 @@ class InventoryWorkspaceService
 
         return [
             'position' => $position,
-            'positions' => array_values(collect($positions)->unique()->sort(SORT_NATURAL | SORT_FLAG_CASE)->all()),
+            'positions' => array_values(collect($positions)->unique(fn (string $pos) => mb_strtolower($pos))->sort(SORT_NATURAL | SORT_FLAG_CASE)->all()),
             'sort_order' => $sortOrder,
             'sources' => $sources,
             'destinations' => $destinations,
