@@ -184,6 +184,7 @@ return [
             'title' => 'Change Subscription Tier',
         ],
         'coupon'                => [
+            'amount_off'    => 'We will discount your first yearly subscription by :amount!',
             'check'         => 'Check promo code',
             'invalid'       => 'Invalid promotional code.',
             'label'         => 'Promotional code',
