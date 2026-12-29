@@ -26,7 +26,6 @@ class CachedResponse
             && $request->attributes->get(ConditionalStartSession::STATELESS_ATTRIBUTE) === true
             && auth()->guest()
             && ! $request->cookies->has('kanka_locale')
-            && ! $request->has('lang')
             && ! $isNoStore
             && ! (Domain::isCustom() && Domain::customCampaign()?->isPrivate())
             && $response->getStatusCode() === 200

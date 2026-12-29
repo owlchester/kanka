@@ -55,12 +55,23 @@ it('keeps kanka_locale cookie requests stateless but omits public edge cache hea
     expect((string) $response->headers->get('Cache-Control'))->not->toContain('s-maxage');
 });
 
-it('does not cache lang query redirects and sets kanka_locale cookie', function () {
+it('ignores lang query parameter on GET without redirecting or setting cookies', function () {
     [$campaign] = seedPublicCampaign();
 
     $response = $this->get('/w/' . $campaign->slug . '?lang=fr');
 
-    $response->assertRedirect();
+    $response->assertSuccessful();
+    expect($response->headers->getCookies())->toBe([]);
+    expect($response->headers->get('Cloudflare-CDN-Cache-Control'))->toBe('max-age=300');
+});
+
+it('sets kanka_locale cookie on POST /locale without public edge cache headers', function () {
+    [$campaign] = seedPublicCampaign();
+
+    $response = $this->from('/w/' . $campaign->slug)
+        ->post('/locale', ['lang' => 'fr']);
+
+    $response->assertRedirect('/w/' . $campaign->slug);
     $response->assertPlainCookie('kanka_locale', 'fr');
     expect($response->headers->get('Cloudflare-CDN-Cache-Control'))->toBeNull();
     expect((string) $response->headers->get('Cache-Control'))->not->toContain('s-maxage');

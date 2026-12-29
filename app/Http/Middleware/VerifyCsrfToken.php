@@ -14,6 +14,15 @@ class VerifyCsrfToken extends Middleware
         'api/*',
     ];
 
+    protected function inExceptArray($request)
+    {
+        if ($request->is('locale') && auth()->guest()) {
+            return true;
+        }
+
+        return parent::inExceptArray($request);
+    }
+
     protected function addCookieToResponse($request, $response)
     {
         if ($request->attributes->get(ConditionalStartSession::STATELESS_ATTRIBUTE)) {

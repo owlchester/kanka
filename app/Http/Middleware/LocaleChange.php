@@ -2,27 +2,21 @@
 
 namespace App\Http\Middleware;
 
-use App\Enums\UserAction;
 use App\Facades\Identity as IdentityFacade;
-use App\Facades\UserLogger;
-use App\Models\User;
 use Closure;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
-use Illuminate\Support\Str;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 
 class LocaleChange
 {
     /**
-     * List of languages that are no longer available and should redirect to english
+     * List of languages that are no longer available
+     *
+     * @var array<int, string>
      */
-    protected array $disabledLangs = ['he', 'hr', 'hu', 'ca', 'gl'];
+    protected const DISABLED_LANGS = ['he', 'hr', 'hu', 'ca', 'gl'];
 
-    /**
-     * @return RedirectResponse|mixed
-     */
     public function handle(Request $request, Closure $next)
     {
         // Never bother with any of these requests
@@ -51,12 +45,17 @@ class LocaleChange
         $locale = $this->currentLocale();
         LaravelLocalization::setLocale($locale);
 
-        $new = $request->get('lang');
-        if (! empty($new) && $this->valid($new)) {
-            return $this->update($request, $new);
+        return $next($request);
+    }
+
+    public static function isValidLocale(string $locale): bool
+    {
+        $locales = LaravelLocalization::getSupportedLocales();
+        if (! array_key_exists($locale, $locales)) {
+            return false;
         }
 
-        return $next($request);
+        return ! in_array($locale, self::DISABLED_LANGS, true);
     }
 
     protected function currentLocale(): string
@@ -68,45 +67,6 @@ class LocaleChange
         // Unlogged users can change language, we keep it in a cookie
         $locale = Cookie::get('kanka_locale');
 
-        return ! empty($locale) && $this->valid($locale) ? $locale : 'en-US';
-    }
-
-    protected function update(Request $request, string $locale): RedirectResponse
-    {
-        if (auth()->check()) {
-            /** @var User $user */
-            $user = auth()->user();
-            UserLogger::user($user)->log(UserAction::lang, ['from' => $user->locale, 'to' => $locale]);
-            $user->locale = $locale;
-            $user->saveQuietly();
-
-            return redirect()->to($request->path());
-        } else {
-            return redirect()->to($request->path())->withCookie(
-                Cookie::make('kanka_locale', $locale)
-            );
-        }
-    }
-
-    protected function valid(string $locale): bool
-    {
-        $locales = LaravelLocalization::getSupportedLocales();
-        if (! in_array($locale, array_keys($locales))) {
-            return false;
-        }
-
-        // Remove old
-        return ! in_array($locale, $this->disabledLangs);
-    }
-
-    protected function fallbackUrl(): string
-    {
-        $targetUrl = LaravelLocalization::getLocalizedURL('en');
-        // Prod is behind a reverse proxy that doesn't know about https
-        if (config('app.force_https') && ! Str::startsWith('https', $targetUrl)) {
-            $targetUrl = Str::replaceFirst('http://', 'https://', $targetUrl);
-        }
-
-        return $targetUrl;
+        return is_string($locale) && $locale !== '' && self::isValidLocale($locale) ? $locale : 'en-US';
     }
 }

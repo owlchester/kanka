@@ -148,6 +148,7 @@ class DomainService
             $uri === 'w/{campaign}'
             || str_starts_with($uri, 'w/{campaign}/')
             || $uri === '_ccapi/country'
+            || $uri === 'locale'
             || $uri === 'livewire/livewire.js'
             || $uri === 'livewire/livewire.min.js.map'
             || $uri === 'livewire/update'

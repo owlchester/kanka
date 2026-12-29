@@ -4,6 +4,7 @@ use App\Http\Controllers\CookieConsentController;
 use App\Http\Controllers\Datagrids\SubscriptionController;
 use App\Http\Controllers\FrontendPrepareController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\ReferralController;
 use App\Http\Controllers\Roadmap\FeatureController;
 use App\Http\Controllers\Roadmap\RoadmapController;
@@ -27,6 +28,9 @@ Route::get('users/{user}', [ProfileController::class, 'show'])->name('users.prof
 
 Route::get('/_ccapi/country', [CookieConsentController::class, 'index'])
     ->name('cookieconsent.country');
+
+Route::post('/locale', [LocaleController::class, 'update'])
+    ->name('locale.update');
 
 Route::get('/frontend-prepare', [FrontendPrepareController::class, 'index']);
 
