@@ -1,21 +1,88 @@
 <?php
 
 return [
-    'actions'   => [
-        'import'    => 'Carregar a exportação',
+    'actions' => [
+        'import' => 'Carregar a exportação',
     ],
-    'fields'    => [
-        'updated'   => 'Última atualização',
+    'fields' => [
+        'updated' => 'Última atualização',
+        'file_v2' => 'Arquivo de importação',
+        'type' => 'Tipo de importação',
     ],
-    'form'      => 'Carregar formulário',
-    'progress'  => [
+    'form' => 'Carregar formulário',
+    'progress' => [
         'uploading' => 'Carregando',
     ],
-    'status'    => [
-        'failed'    => 'Fracassado',
-        'finished'  => 'Finalizado',
-        'queued'    => 'Enfileirado',
-        'running'   => 'Executando',
+    'status' => [
+        'failed' => 'Fracassado',
+        'finished' => 'Finalizado',
+        'queued' => 'Enfileirado',
+        'running' => 'Executando',
+        'invalid' => 'Dados inválidos',
+        'processing' => 'Processando',
+        'ready' => 'Pronto para associação',
+        'validating' => 'Validando',
     ],
-    'title'     => 'Importar',
+    'title' => 'Importar',
+    'csv' => [
+        'preview' => 'Pré-visualização',
+        'continue' => 'Continuar',
+        'download_error' => 'Não foi possível baixar o arquivo CSV.',
+        'encoding_error' => 'O arquivo CSV deve usar a codificação UTF-8.',
+        'fields_helper' => 'Não foi possível salvar o arquivo CSV para processamento.',
+        'local_write_error' => 'Nenhum dado disponível para visualização',
+        'select_module' => 'Seleção de categoria',
+        'select_one' => 'Selecione uma opção',
+        'selected_tags' => 'Tags selecionadas',
+        'set_column' => 'Definir coluna',
+        'set_fields' => 'Definir campos',
+        'submit' => 'Enviar importação CSV',
+        'traits' => 'Traços do personagem',
+        'traits_helper' => 'Você pode adicionar traços aos personagens. O cabeçalho selecionado será usado como nome do traço e o conteúdo correspondente de cada linha será usado como seu valor.',
+        'type_helper' => 'Selecione a categoria para a qual deseja importar as novas entidades.',
+        'validation_error' => 'Pelo menos uma coluna deve estar completamente preenchida.',
+        'no_preview' => 'Nenhum dado disponível para visualização',
+    ],
+    'markdown' => [
+        'apply' => 'Aplicar',
+        'file' => 'Arquivo',
+        'apply_all' => 'Aplicar a todos',
+        'at_least_one' => 'Selecione uma categoria para pelo menos um arquivo.',
+        'default_category' => 'Categoria padrão',
+        'download_error' => 'Não foi possível baixar o arquivo compactado Markdown.',
+        'folder_bulk' => 'Atribuir em massa por pasta',
+        'invalid_category' => 'A categoria selecionada é inválida.',
+        'invalid_zip' => 'O arquivo enviado não é um arquivo zip válido.',
+        'is_private' => 'Tornar privadas as entidades importadas',
+        'local_write_error' => 'Não foi possível salvar o arquivo compactado Markdown para processamento.',
+        'mapping_helper' => ':mapped de :total arquivos associados a uma categoria. Os arquivos marcados para serem ignorados não serão importados.',
+        'mapping_title' => 'Associar arquivos Markdown às categorias',
+        'no_files' => 'Nenhum arquivo Markdown (.md) foi encontrado no arquivo zip.',
+        'skip' => '— Ignorar —',
+        'submit' => 'Iniciar importação Markdown',
+        'too_large' => 'Os arquivos Markdown descompactados excedem o tamanho máximo permitido.',
+        'too_many_files' => 'O arquivo compactado contém mais de :max arquivos Markdown.',
+    ],
+    'description_v2' => 'Importe entidades, artigos, propriedades, galerias e outros dados de uma exportação, ou novas entidades de um arquivo .CSV, para esta campanha. A importação é executada em segundo plano e pode levar algum tempo. Você e os demais administradores serão notificados quando ela terminar.',
+    'limitation_backup' => 'Apenas arquivos .zip de exportação do Kanka são aceitos. Máximo: :size.',
+    'limitation_csv' => 'Apenas arquivos .csv são aceitos. Máximo: :size.',
+    'limitation_markdown' => 'Apenas arquivos .zip contendo arquivos .md são aceitos. Máximo: :size e :count arquivos.',
+    'limitation_v2' => 'Apenas arquivos zip e csv são aceitos. Máximo: :size.',
+    'subscription' => [
+        'pitch' => 'Restaure um backup de campanha ou importe uma exportação de outra campanha. Disponível nos planos :wyvern ou :elemental.',
+    ],
+    'types' => [
+        'backup' => [
+            'description' => 'Backup completo de uma campanha do Kanka (.zip, máximo de 512 MiB).',
+            'title' => 'Backup do Kanka',
+        ],
+        'csv' => [
+            'description' => 'Importação de planilha (.csv, máximo de 50 MiB).',
+            'title' => 'Arquivo CSV',
+        ],
+        'markdown' => [
+            'description' => 'Arquivo do Obsidian, Notion ou Markdown (.zip, máximo de 50 MiB).',
+            'title' => 'Markdown (.zip)',
+        ],
+    ],
 ];

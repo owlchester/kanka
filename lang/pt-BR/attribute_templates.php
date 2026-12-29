@@ -1,35 +1,40 @@
 <?php
 
 return [
-    'attribute_templates'   => [],
-    'bulk'                  => [
-        'entity_type'   => [
+    'attribute_templates' => [
+    ],
+    'bulk' => [
+        'entity_type' => [
             'unset' => 'Não definido',
         ],
     ],
-    'create'                => [
-        'title' => 'Novo Modelo de Atributo',
+    'create' => [
+        'title' => 'Novo kit de propriedades',
     ],
-    'destroy'               => [],
-    'edit'                  => [],
-    'fields'                => [
-        'auto_apply'    => 'Auto-aplicar',
-        'is_enabled'    => 'Habilitado',
+    'destroy' => [
     ],
-    'hints'                 => [
-        'automatic'                 => 'Os seguintes :count atributos foram automaticamente aplicado de :link',
-        'automatic_apply'           => '{1} O seguinte :count atributo foi aplicado automaticamente de :link | [2,] Os seguintes :count atributos foram aplicados automaticamente de :link.',
-        'entity_type'               => 'Aplique automaticamente os atributos deste modelo a novas entidades do tipo selecionado.',
-        'is_disabled'               => 'Esse modelo está desabilitado.',
-        'is_enabled'                => 'Habilite esse modelo para usar na campanha.',
-        'parent_attribute_template' => 'Este modelo de atributo pode ser secundário de outro modelo de atributo. Ao aplicar este modelo de atributo, ele e todos os seus modelos primários serão aplicados.',
+    'edit' => [
     ],
-    'index'                 => [],
-    'lists'                 => [
-        'empty' => 'Criar um conjunto de ferramentas para reutilizar propriedades comuns em várias entradas.',
+    'fields' => [
+        'auto_apply' => 'Auto-aplicar',
+        'is_enabled' => 'Habilitado',
     ],
-    'placeholders'          => [
-        'name'  => 'Nome do Modelo de Atributo',
+    'hints' => [
+        'automatic' => 'As seguintes :count propriedades foram aplicadas automaticamente de :link.',
+        'automatic_apply' => '{1} A seguinte :count propriedade foi aplicada automaticamente de :link | [2,] As seguintes :count propriedades foram aplicadas automaticamente de :link.',
+        'entity_type' => 'Aplique automaticamente as propriedades deste kit às novas entidades da categoria selecionada.',
+        'is_disabled' => 'Este kit está desativado.',
+        'is_enabled' => 'Ative este kit para usá-lo na campanha.',
+        'parent_attribute_template' => 'Este kit de propriedades pode ser subordinado a outro kit de propriedades. Ao aplicar este kit, ele e todos os seus kits superiores serão aplicados.',
     ],
-    'show'                  => [],
+    'index' => [
+    ],
+    'lists' => [
+        'empty' => 'Crie um kit para reutilizar propriedades comuns em várias entidades.',
+    ],
+    'placeholders' => [
+        'name' => 'Nome do kit de propriedades',
+    ],
+    'show' => [
+    ],
 ];

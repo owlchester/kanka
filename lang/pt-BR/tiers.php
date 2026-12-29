@@ -1,54 +1,85 @@
 <?php
 
 return [
-    'actions'   => [
-        'pay'       => [
-            'monthly'   => 'Pagar mensalmente',
-            'save'      => 'economize 2 meses',
-            'yearly'    => 'Pagar anualmente',
+    'actions' => [
+        'pay' => [
+            'monthly' => 'Pagar mensalmente',
+            'save' => 'economize 2 meses',
+            'yearly' => 'Pagar anualmente',
         ],
         'subscribe' => [
-            'choose'    => 'Escolha :tier',
+            'choose' => 'Escolha :tier',
             'downgrade' => 'Fazer downgrade para :tier',
-            'monthly'   => ':tier mensalmente',
-            'upgrade'   => 'Fazer upgrade para :tier',
-            'yearly'    => ':tier anualmente',
+            'monthly' => ':tier mensalmente',
+            'upgrade' => 'Fazer upgrade para :tier',
+            'yearly' => ':tier anualmente',
         ],
     ],
-    'current'   => 'Sua assinatura atual',
-    'features'  => [
-        'api_requests'      => ':amount de solicitações de API / min',
-        'boosters'          => 'Impulsionamentos de Campanha',
-        'discord'           => 'Função e canal exclusivos do :discord',
+    'current' => 'Sua assinatura atual',
+    'features' => [
+        'api_requests' => ':amount de solicitações de API / min',
+        'boosters' => 'Impulsionamentos de Campanha',
+        'discord' => 'Cargo e canal exclusivos do :discord',
         'feature_influence' => 'Influência em novos recursos',
-        'file_size'         => ':size Tamanho de upload de arquivo',
-        'import'            => 'Importador de campanha',
-        'modules'           => ':count categorias personalizadas',
-        'nice_image'        => 'Imagens de entidade padrão',
-        'no_ads'            => 'Sem anúncios',
-        'pagination'        => ':amount Máximo de resultados paginados (entidades exibidas por página)',
-        'premium'           => 'Cada um inclui: :storage armazenamento em GB, :modules categorias personalizadas',
-        'roadmap'           => 'Vote em ideias no roadmap',
-        'storage'           => ':count GB de armazenamento',
+        'file_size' => ':size Tamanho de upload de arquivo',
+        'import' => 'Importador de campanha',
+        'modules' => ':count categorias personalizadas',
+        'nice_image' => 'Imagens de entidade padrão',
+        'no_ads' => 'Sem anúncios',
+        'pagination' => ':amount Máximo de resultados paginados (entidades exibidas por página)',
+        'premium' => 'Cada um inclui: :storage armazenamento em GB, :modules categorias personalizadas',
+        'roadmap' => 'Vote em ideias no roadmap',
+        'storage' => ':count GB de armazenamento',
+        'custom_domain' => 'Domínio personalizado para uma campanha',
+        'markdown_export' => 'Exportação completa da campanha em Markdown',
+        'mcp' => 'Acesso a assistentes de IA via Kanka MCP',
     ],
-    'helpers'   => [
-        'premium'   => 'Estes bônus se aplicam a campanhas premium que você desbloqueia.',
+    'helpers' => [
+        'premium' => 'Estes bônus se aplicam a campanhas premium que você desbloqueia.',
     ],
-    'periods'   => [
-        'billed_monthly'    => 'cobrado mensalmente',
-        'billed_yearly'     => 'cobrado anualmente',
+    'periods' => [
+        'billed_monthly' => 'cobrado mensalmente',
+        'billed_yearly' => 'cobrado anualmente',
+        'billed_yearly_amount' => ':currency:amount cobrados anualmente',
+        'per_month' => '/ mês',
     ],
-    'pricing'   => ':currency :amount / mês',
-    'ribbons'   => [
-        'best-value'    => 'Melhor valor',
-        'current'       => 'Assinatura atual',
+    'pricing' => ':currency :amount / mês',
+    'ribbons' => [
+        'best-value' => 'Melhor valor',
+        'current' => 'Assinatura atual',
     ],
-    'target'    => [
+    'target' => [
         'elemental' => 'Para profissionais de construção de mundos que gerenciam múltiplos cenários épicos e campanhas expansivas',
-        'owlbear'   => 'Perfeito para construtores de mundos solo que desejam turbinar sua campanha principal',
-        'wyvern'    => 'Ideal para mestres de jogo que executam múltiplas aventuras ou contadores de histórias colaborativos',
+        'owlbear' => 'Perfeito para construtores de mundos solo que desejam turbinar sua campanha principal',
+        'wyvern' => 'Ideal para mestres de jogo que executam múltiplas aventuras ou contadores de histórias colaborativos',
     ],
-    'tiny'      => 'equipe minúscula',
-    'toggle'    => [],
-    'why'       => 'O Kanka é desenvolvido por uma pequena equipe de criadores de mundos apaixonados. As assinaturas financiam as pessoas, os servidores e o tempo necessários para continuar aprimorando a plataforma de forma sustentável. Não existem *dark patterns* (padrões de interface enganosos), pressão de investidores ou a busca por um crescimento desenfreado. O desenvolvimento é constante e orientado pela nossa comunidade.',
+    'tiny' => 'equipe minúscula',
+    'toggle' => [
+    ],
+    'why' => 'O Kanka é desenvolvido por uma :tiny apaixonada pela construção de mundos. As assinaturas financiam as pessoas, os servidores e o tempo necessários para continuar aprimorando a plataforma de forma sustentável. Não há práticas manipulativas, pressão de investidores ou busca incessante por crescimento. O desenvolvimento é constante e orientado pela nossa comunidade.',
+    'includes' => [
+        'owlbear' => 'Tudo do plano Owlbear, mais:',
+        'wyvern' => 'Tudo do plano Wyvern, mais:',
+    ],
+    'premium_summary' => [
+        'maps_desc' => 'Mapas com várias camadas, ícones de marcadores de RPG, uploads maiores e de 3 a 25 GiB de espaço na galeria',
+        'maps_title' => 'Mapas maiores e mídia',
+        'more' => 'Ver todos os recursos',
+        'plugins_desc' => 'Instale temas e pacotes do Marketplace, adicione banners de cabeçalho ou personalize com CSS',
+        'plugins_title' => 'Temas, banners e plugins',
+        'sharing_desc' => 'Recuperação por :days dias, exportações Markdown, cargos e membros ilimitados e acesso sem anúncios para todos os jogadores',
+        'sharing_title' => 'Segurança e benefícios para toda a mesa',
+        'structure_desc' => 'Categorias de entidades personalizadas, layouts da barra lateral, dicas de ferramenta personalizadas e nomes alternativos de busca adicionais',
+        'structure_title' => 'Estrutura personalizada',
+        'subtitle' => 'Ative os recursos premium de qualquer campanha sua para desbloquear temas, plugins, mapas maiores e acesso sem anúncios, para você e todos os jogadores convidados.',
+        'subtitle_group' => 'Ative os recursos premium de :campaign para desbloquear benefícios e remover anúncios para todos os :count membros, inclusive os de contas gratuitas.',
+        'subtitle_solo' => 'Ative os recursos premium de :campaign para desbloquear temas, plugins, categorias personalizadas, mapas com várias camadas e :storage GiB de armazenamento.',
+        'title' => 'O que toda campanha premium desbloqueia',
+    ],
+    'reassurance' => [
+        'cancel' => 'Cancele ou altere seu plano a qualquer momento',
+        'data' => 'Seus dados nunca serão excluídos se você cancelar',
+        'refund' => 'Reembolso em até 14 dias para planos anuais, sem necessidade de justificativa',
+        'shared' => 'Todos os jogadores de uma campanha premium recebem os benefícios',
+    ],
 ];
