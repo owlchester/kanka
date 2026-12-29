@@ -78,7 +78,7 @@ class ExportController extends Controller
             ])->header('Cache-Control', 'private, no-store');
         }
 
-        if ($entity->child instanceof Event) {
+        if ($entity->hasChild() && $entity->child instanceof Event) {
             $entity->child->loadVisibleParticipants();
         }
 
