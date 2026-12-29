@@ -33,6 +33,20 @@ return [
         'submit'                => 'Acceder',
         'title'                 => 'Acceder',
     ],
+    'oauth'     => [
+        'authorize'                     => 'Autorizar',
+        'deny'                          => 'Denegar',
+        'full_access'                   => 'Esta aplicación tendrá acceso completo a tu cuenta y tus campañas.',
+        'heading'                       => 'Solicitud de autorización',
+        'mcp_subscription_description'  => 'Tu cuenta actualmente no tiene acceso a Kanka MCP. Mejora tu suscripción para conectar asistentes de IA como Claude o ChatGPT.',
+        'mcp_subscription_required'     => 'Kanka MCP requiere una suscripción Wyvern o Elemental.',
+        'redirect_uris'                 => 'URI de redirección',
+        'request'                       => 'La aplicación :client está solicitando permiso para acceder a tu cuenta de Kanka.',
+        'scopes_intro'                  => 'Esta aplicación podrá:',
+        'title'                         => 'Autorización OAuth de Kanka',
+        'unsure'                        => 'Si no estás seguro de por qué ves esto, contáctanos en :email o escríbenos directamente en :discord.',
+        'upgrade'                       => 'Mejorar suscripción',
+    ],
     'register'  => [
         'already'   => '¿Ya tienes una cuenta? :login',
         'errors'    => [

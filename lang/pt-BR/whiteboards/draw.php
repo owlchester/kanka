@@ -1,49 +1,49 @@
 <?php
 
 return [
-    'actions' => [
-        'start-drawing' => 'Começar a desenhar',
-        'unlock' => 'Desbloquear',
-        'add-circle' => 'Adicionar círculo',
-        'add-entity' => 'Adicionar entidade',
-        'add-image' => 'Adicionar imagem',
-        'add-square' => 'Adicionar quadrado',
-        'add-text' => 'Adicionar texto',
-        'duplicate' => 'Duplicar seleção',
-        'end-drawing' => 'Finalizar desenho',
-        'lock' => 'Bloquear',
-        'push-to-back' => 'Enviar para trás',
+    'actions'       => [
+        'add-circle'    => 'Adicionar círculo',
+        'add-entity'    => 'Adicionar entidade',
+        'add-image'     => 'Adicionar imagem',
+        'add-square'    => 'Adicionar quadrado',
+        'add-text'      => 'Adicionar texto',
+        'duplicate'     => 'Duplicar seleção',
+        'end-drawing'   => 'Finalizar desenho',
+        'lock'          => 'Bloquear',
+        'push-to-back'  => 'Enviar para trás',
         'push-to-front' => 'Trazer para frente',
-    ],
-    'fields' => [
-        'color' => 'Cor',
+        'start-drawing' => 'Começar a desenhar',
+        'unlock'        => 'Desbloquear',
     ],
     'entity-search' => [
-        'placeholder' => 'Digite o nome ou nome alternativo de uma entidade',
-        'title' => 'Busca de entidades',
+        'placeholder'   => 'Digite o nome ou nome alternativo de uma entidade',
+        'title'         => 'Busca de entidades',
     ],
-    'errors' => [
-        'websockets' => [
-            'disconnected' => 'A conexão com o WebSocket foi perdida. Tente novamente.',
-            'error' => 'Ocorreu um erro ao conectar ao servidor WebSocket.',
-            'unavailable' => 'O servidor WebSocket está indisponível. Tente novamente mais tarde.',
+    'errors'        => [
+        'websockets'    => [
+            'disconnected'  => 'A conexão com o WebSocket foi perdida. Tente novamente.',
+            'error'         => 'Ocorreu um erro ao conectar ao servidor WebSocket.',
+            'unavailable'   => 'O servidor WebSocket está indisponível. Tente novamente mais tarde.',
         ],
     ],
-    'pen' => [
-        'large-stroke' => 'Traço grosso',
-        'thin-stroke' => 'Traço fino',
+    'fields'        => [
+        'color' => 'Cor',
     ],
-    'reset' => [
-        'helper' => 'Tem certeza de que deseja redefinir o quadro branco? Esta ação não pode ser desfeita.',
-        'title' => 'Redefinir quadro branco',
+    'pen'           => [
+        'large-stroke'  => 'Traço grosso',
+        'thin-stroke'   => 'Traço fino',
     ],
-    'roles' => [
-        'edit' => 'Este usuário pode editar o quadro branco',
-        'view' => 'Este usuário pode visualizar o quadro branco',
+    'reset'         => [
+        'helper'    => 'Tem certeza de que deseja redefinir o quadro branco? Esta ação não pode ser desfeita.',
+        'title'     => 'Redefinir quadro branco',
     ],
-    'toast' => [
-        'copy' => [
-            'success' => 'Elementos copiados para a área de transferência.',
+    'roles'         => [
+        'edit'  => 'Este usuário pode editar o quadro branco',
+        'view'  => 'Este usuário pode visualizar o quadro branco',
+    ],
+    'toast'         => [
+        'copy'  => [
+            'success'   => 'Elementos copiados para a área de transferência.',
         ],
         'paste' => [
             'error' => 'Algo deu errado',

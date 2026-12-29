@@ -1,46 +1,40 @@
 <?php
 
 return [
-    'bulk' => [
-        'creators' => [
-            'action' => 'Ação para criadores',
-            'remove' => 'Remover todos os criadores',
+    'bulk'          => [
+        'creators'  => [
+            'action'    => 'Ação para criadores',
+            'remove'    => 'Remover todos os criadores',
         ],
     ],
-    'create' => [
+    'create'        => [
         'title' => 'Novo Item',
     ],
-    'destroy' => [
+    'destroy'       => [],
+    'edit'          => [],
+    'fields'        => [
+        'creators'      => 'Criadores',
+        'is_equipped'   => 'Equipado',
+        'price'         => 'Preço',
+        'size'          => 'Tamanho',
+        'weight'        => 'Peso',
     ],
-    'edit' => [
-    ],
-    'fields' => [
-        'creators' => 'Criadores',
-        'is_equipped' => 'Equipado',
-        'price' => 'Preço',
-        'size' => 'Tamanho',
-        'weight' => 'Peso',
-    ],
-    'helpers' => [
-    ],
-    'hints' => [
-    ],
-    'index' => [
-    ],
-    'inventories' => [
-    ],
-    'lists' => [
+    'helpers'       => [],
+    'hints'         => [],
+    'index'         => [],
+    'inventories'   => [],
+    'lists'         => [
         'empty' => 'Adicione armas, artefatos ou itens importantes ao seu mundo.',
     ],
-    'placeholders' => [
+    'placeholders'  => [
         'price' => 'Preço do item',
-        'size' => 'Tamanho, Peso, Dimensões',
-        'type' => 'Arma, Poção, Artefato',
-        'weight' => 'Peso do item',
+        'size'  => 'Tamanho, Peso, Dimensões',
+        'type'  => 'Arma, Poção, Artefato',
+        'weight'=> 'Peso do item',
     ],
-    'show' => [
-        'tabs' => [
-            'inventories' => 'Inventários',
+    'show'          => [
+        'tabs'  => [
+            'inventories'   => 'Inventários',
         ],
     ],
 ];

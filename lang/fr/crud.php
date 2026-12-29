@@ -36,6 +36,7 @@ return [
     'add'               => 'Ajouter',
     'alerts'            => [
         'copy_attribute'    => 'La mention de la propriété à été copiée au presse-papier.',
+        'copy_failed'       => 'Impossible de copier dans le presse-papiers.',
         'copy_invite'       => 'Le lien d\'invitation a été copié au presse-papier.',
         'copy_mention'      => 'La mention avancée de cette entrée a été copiée au presse-papier.',
     ],
@@ -246,7 +247,11 @@ return [
     'keyboard-shortcut' => 'Raccourci clavier :code',
     'navigation'        => [
         'cancel'            => 'annuler',
+        'close_dialog'      => 'Fermer la fenêtre',
+        'details'           => 'Détails',
         'entity'            => 'Navigation dans l’entrée',
+        'jump'              => 'Aller à la section',
+        'on_page'           => 'Sur cette page - aller à la section',
         'or_cancel'         => 'ou :cancel',
         'skip_to_content'   => 'Aller au contenu',
     ],

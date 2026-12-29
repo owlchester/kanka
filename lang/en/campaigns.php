@@ -26,8 +26,8 @@ return [
         'entity_count'              => 'Number of entries',
         'entry'                     => 'Description of the world',
         'followers'                 => 'Followers',
-        'genre'                     => 'Genres',
         'font'                      => 'Font style',
+        'genre'                     => 'Genres',
         'header_image'              => 'Billboard background image',
         'image'                     => 'Sidebar image',
         'locale'                    => 'Content language',
@@ -42,6 +42,13 @@ return [
         'vanity'                    => 'Custom URL',
     ],
     'following'                         => 'Following',
+    'fonts'                             => [
+        'chronicle' => 'Chronicle (Literary serif)',
+        'default'   => 'Default (Modern sans)',
+        'fantasy'   => 'Fantasy (Classic serif)',
+        'scifi'     => 'Sci-Fi (Geometric)',
+        'typewriter'=> 'Typewriter (Monospace)',
+    ],
     'helpers'                           => [
         'boosted'                   => 'Some features are unlocked because this campaign is being boosted. Find out more on the :settings page.',
         'css'                       => 'Write your own CSS that will be loaded into the pages of your campaign. Please note that any abuse of this feature can lead to a removal of your custom CSS. Repeated or grave offenses can lead to a removal of your campaign.',
@@ -376,13 +383,6 @@ return [
         'premium'   => 'Premium features unlocked by :name.',
         'sponsored' => 'Premium sponsored by :user.',
         'title'     => 'Premium features',
-    ],
-    'fonts'                             => [
-        'chronicle'     => 'Chronicle (Literary serif)',
-        'default'       => 'Default (Modern sans)',
-        'fantasy'       => 'Fantasy (Classic serif)',
-        'scifi'         => 'Sci-Fi (Geometric)',
-        'typewriter'    => 'Typewriter (Monospace)',
     ],
     'themes'                            => [
         'none'  => 'None (defaults to user\'s preference)',

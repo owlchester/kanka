@@ -28,6 +28,10 @@ return [
         'tiptap'    => 'Experimental 2026',
     ],
     'entry-forms'       => [
+        'helpers'   => [
+            'legacy'    => 'Formulario clásico con pestañas y campos apilados.',
+            'modern'    => 'Lienzo centrado en la escritura con una barra lateral compacta.',
+        ],
         'legacy'    => 'Clásico',
         'modern'    => 'Moderno',
     ],
@@ -61,6 +65,7 @@ return [
     'mentions'          => [
         'advanced'  => 'Mostrar menciones avanzadas :code',
         'default'   => 'Menciones como el nombre de la entidad',
+        'preview'   => 'Conocí a :mention en la taberna',
     ],
     'nested'            => [],
     'success'           => 'Opciones de apariencia guardadas.',

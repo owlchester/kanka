@@ -1,11 +1,11 @@
 <?php
 
 return [
-    'actions'           => [
+    'actions'                   => [
         'mode-map'      => 'Relations map',
         'mode-table'    => 'Table of relations and related elements',
     ],
-    'bulk'              => [
+    'bulk'                      => [
         'delete'    => '{0} Deleted :count relations|{1} Deleted :count relation.|[2,*] Deleted :count relations.',
         'fields'    => [
             'delete_mirrored'   => 'Delete mirrored',
@@ -22,29 +22,29 @@ return [
             'editing_partial'   => '{0} :count/:total relationss were updated|{1} :count/:total relation was updated.|[2,*] :count/:total relations were updated.',
         ],
     ],
-    'call-to-action'        => 'Visually explore how this entry connects to others in the campaign. See relationships, mentions, and shared history in a dynamic and interactive web.',
-    'call-to-action-kinship' => 'Explore parents, children, partners, and siblings in an interactive kinship tree built automatically from your relations.',
-    'connections'       => [
+    'call-to-action'            => 'Visually explore how this entry connects to others in the campaign. See relationships, mentions, and shared history in a dynamic and interactive web.',
+    'call-to-action-kinship'    => 'Explore parents, children, partners, and siblings in an interactive kinship tree built automatically from your relations.',
+    'connections'               => [
         'map_point'         => 'Map point',
         'mention'           => 'Mention',
         'quest_element'     => 'Quest element',
         'timeline_element'  => 'Timeline element',
     ],
-    'create'            => [
+    'create'                    => [
         'helper'        => 'Create a relation between :name and one or several entries.',
         'new_title'     => 'New relation',
         'success_bulk'  => '{1} Added :count relation to :entity.|[2,*] Added :count relations to :entity.',
     ],
-    'delete_mirrored'   => [
+    'delete_mirrored'           => [
         'helper'    => 'This relation is mirrored on the target entry. Select this option to also remove the mirrored relation.',
         'option'    => 'Delete mirrored relation',
     ],
-    'destroy'           => [
+    'destroy'                   => [
         'mirrored'  => 'This will also delete the mirrored relation and is permanent.',
         'success'   => 'Relation :target removed for :entity.',
     ],
-    'empty'             => 'Nothing to see here',
-    'fields'            => [
+    'empty'                     => 'Nothing to see here',
+    'fields'                    => [
         'attitude'          => 'Attitude',
         'is_pinned'         => 'Pinned',
         'link'              => 'Reciprocal link',
@@ -56,84 +56,44 @@ return [
         'two_way'           => 'Reciprocal',
         'unmirror'          => 'Untie this relation.',
     ],
-    'filters'           => [
+    'filters'                   => [
         'connection'    => 'Relation relation',
         'name'          => 'Relation target',
     ],
-    'form' => [
-        'owner' => 'Show relation on',
-        'target' => 'Connect to',
-        'targets' => 'Connect to one or more entries',
-        'family' => 'Family relationship',
-        'custom' => 'Custom',
-        'subtype' => 'Subtype (optional)',
-        'invalid_subtype' => 'Choose a valid subtype for :kinship or leave it unspecified.',
-        'unspecified' => 'Unspecified',
-        'label' => 'Label on this page',
-        'hint' => 'Use the default or add a label like “Father, Mentor”.',
-        'keep' => 'Both relations will remain. Changes will no longer sync.',
-        'options' => 'Attitude, visibility, colour and pinning',
+    'form'                      => [
+        'custom'            => 'Custom',
+        'family'            => 'Family relationship',
+        'hint'              => 'Use the default or add a label like “Father, Mentor”.',
+        'invalid_subtype'   => 'Choose a valid subtype for :kinship or leave it unspecified.',
+        'keep'              => 'Both relations will remain. Changes will no longer sync.',
+        'label'             => 'Label on this page',
+        'options'           => 'Attitude, visibility, colour and pinning',
+        'owner'             => 'Show relation on',
+        'subtype'           => 'Subtype (optional)',
+        'target'            => 'Connect to',
+        'targets'           => 'Connect to one or more entries',
+        'unspecified'       => 'Unspecified',
     ],
-    'templates' => [
-        'title' => 'Templates',
-        'save_current' => 'Save current',
-        'manage' => 'Manage',
-        'done' => 'Done',
-        'name_placeholder' => 'Template name (e.g. Rival, Mentor)',
-        'create' => 'Create template',
-        'save' => 'Save template',
-        'delete' => 'Delete',
-        'delete_confirm' => 'Confirm delete?',
-        'cancel' => 'Cancel',
-        'name_required' => 'Please enter a template name.',
-        'save_error' => 'Could not save template.',
-        'delete_error' => 'Could not delete template.',
-    ],
-    'preview' => [
-        'owner' => 'this entry',
-        'target' => 'The other entry',
-        'other_label' => 'Label on the other page',
-        'empty' => 'Choose an entry to see how the relation will appear.',
-        'other_page' => 'Also show on the other page',
-        'label' => '[label]',
-        'page' => 'On :owner’s page',
-        'sentence' => ':target is :owner’s :label.',
-        'primary' => 'Label on :owner’s page',
-        'mirror' => 'Also show on :owner’s page',
-        'multiple' => 'Also show on each of their pages',
-        'inverse_multiple' => 'Label on their pages',
-        'override' => 'Use a different label',
-        'automatic' => 'Use automatic label',
-        'sync' => 'Kinship and subtype update on both pages. The label, attitude, colour, pin and visibility change only on this page.',
-        'hidden' => 'The linked relation is unavailable.',
-        'unlink' => 'Break the link to change either entry.',
-    ],
-    'helper'            => 'Set up relations between entries with attitudes and visibility. Relations can also be pinned to the entry\'s menu.',
-    'helpers'           => [
+    'helper'                    => 'Set up relations between entries with attitudes and visibility. Relations can also be pinned to the entry\'s menu.',
+    'helpers'                   => [
         'description'       => 'Detail the nature of the relation between the two entries.',
         'link'              => 'Create a matching relation on the targets.',
         'mirror_relation'   => 'How the target sees this entry (leave blank to copy above).',
         'no_relations'      => 'This entry doesn\'t currently have any relations to other entries of the campaign.',
     ],
-    'hints'             => [
+    'hints'                     => [
         'attitude'  => 'This optional field can be used to define the default order relations appear in by descending order.',
         'two_way'   => 'Create a mirrored relation on the targets. Updating a mirrored relation doesn\'t update the original relation.',
     ],
-    'index'             => [
+    'index'                     => [
         'title' => 'Relations',
     ],
-    'kinships'          => [
-        'child'     => 'Child',
-        'parent'    => 'Parent',
-        'partner'   => 'Partner',
-        'sibling'   => 'Sibling',
-    ],
-    'kinship_subtypes'  => [
+    'kinship_subtypes'          => [
         'adopted'   => 'Adopted',
         'affair'    => 'Affair',
         'bastard'   => 'Illegitimate',
         'betrothed' => 'Betrothed',
-        'biological' => 'Biological',
+        'biological'=> 'Biological',
         'divorced'  => 'Divorced',
         'foster'    => 'Foster',
         'full'      => 'Full',
@@ -143,43 +103,83 @@ return [
         'step'      => 'Step',
         'widowed'   => 'Widowed',
     ],
-    'linked'            => [
+    'kinships'                  => [
+        'child'     => 'Child',
+        'parent'    => 'Parent',
+        'partner'   => 'Partner',
+        'sibling'   => 'Sibling',
+    ],
+    'linked'                    => [
         'break'             => 'Break link',
         'helper'            => 'This relation is synced with :link',
         'label'             => 'Linked relation',
         'unmirror-helper'   => 'Converting this to a standalone relation will not delete anything.',
     ],
-    'modes'             => [
-        'kinship'           => 'Kinship',
-        'table'             => 'Table',
-        'web'               => 'Web',
+    'modes'                     => [
+        'kinship'   => 'Kinship',
+        'table'     => 'Table',
+        'web'       => 'Web',
     ],
-    'options'           => [
+    'options'                   => [
         'mentions'          => 'Default + related + mentions',
         'only_relations'    => 'Only direct relations',
         'related'           => 'Default + related',
         'relations'         => 'Default',
         'show'              => 'Show',
     ],
-    'panels'            => [
+    'panels'                    => [
         'related'   => 'Related',
     ],
-    'placeholders'      => [
+    'placeholders'              => [
         'attitude'  => '-100 to 100, 100 being very positive',
         'role'      => 'Rival, Best Friend, Sibling',
     ],
-    'show'              => [
+    'preview'                   => [
+        'automatic'         => 'Use automatic label',
+        'empty'             => 'Choose an entry to see how the relation will appear.',
+        'hidden'            => 'The linked relation is unavailable.',
+        'inverse_multiple'  => 'Label on their pages',
+        'label'             => '[label]',
+        'mirror'            => 'Also show on :owner’s page',
+        'multiple'          => 'Also show on each of their pages',
+        'other_label'       => 'Label on the other page',
+        'other_page'        => 'Also show on the other page',
+        'override'          => 'Use a different label',
+        'owner'             => 'this entry',
+        'page'              => 'On :owner’s page',
+        'primary'           => 'Label on :owner’s page',
+        'sentence'          => ':target is :owner’s :label.',
+        'sync'              => 'Kinship and subtype update on both pages. The label, attitude, colour, pin and visibility change only on this page.',
+        'target'            => 'The other entry',
+        'unlink'            => 'Break the link to change either entry.',
+    ],
+    'show'                      => [
         'title' => ':name relations',
     ],
-    'tree'              => [
-        'direction_lr'      => 'Left to right',
-        'direction_tb'      => 'Top to bottom',
+    'templates'                 => [
+        'cancel'            => 'Cancel',
+        'create'            => 'Create template',
+        'delete'            => 'Delete',
+        'delete_confirm'    => 'Confirm delete?',
+        'delete_error'      => 'Could not delete template.',
+        'done'              => 'Done',
+        'manage'            => 'Manage',
+        'name_placeholder'  => 'Template name (e.g. Rival, Mentor)',
+        'name_required'     => 'Please enter a template name.',
+        'save'              => 'Save template',
+        'save_current'      => 'Save current',
+        'save_error'        => 'Could not save template.',
+        'title'             => 'Templates',
     ],
-    'types'             => [
+    'tree'                      => [
+        'direction_lr'  => 'Left to right',
+        'direction_tb'  => 'Top to bottom',
+    ],
+    'types'                     => [
         'family_member'         => 'Family member',
         'organisation_member'   => 'Organisation Member',
     ],
-    'update'            => [
+    'update'                    => [
         'success'   => 'Relation :target updated for :entity.',
         'title'     => 'Update relations between :source and :target',
     ],

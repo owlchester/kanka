@@ -88,8 +88,11 @@ return [
         'themes'    => [
             'dark'      => 'Sombre',
             'default'   => 'Défaut',
+            'forest'    => 'Forêt',
             'future'    => 'Futur',
             'midnight'  => 'Bleu Minuit',
+            'parchment' => 'Parchemin',
+            'slate'     => 'Ardoise',
         ],
     ],
     'title'         => 'Profil',
