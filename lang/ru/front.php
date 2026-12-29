@@ -19,7 +19,6 @@ return [
         'patreon'   => [
             'api_calls'         => 'Повышенный лимит API запросов (90 в минуту)',
             'boosts'            => 'Усилители кампаний',
-            'default_image'     => 'Эскизы для объектов',
             'discord'           => 'Приватный :discord канал',
             'free'              => 'Бесплатно',
             'hall_of_fame'      => 'Внесение в :link',

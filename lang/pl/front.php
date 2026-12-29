@@ -26,7 +26,6 @@ return [
         'patreon'   => [
             'api_calls'         => 'Więcej wywołań API (90 na minutę)',
             'boosts'            => 'Doładowania kampanii',
-            'default_image'     => 'Własne domyślne ikony elementów kampanii',
             'discord'           => 'Prywatny kanał na Discordzie',
             'free'              => 'Darmowa',
             'hall_of_fame'      => 'Miejsce w :link',

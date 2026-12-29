@@ -26,7 +26,6 @@ return [
         'patreon'   => [
             'api_calls'         => 'Aumento de requisições de API (90 por minuto)',
             'boosts'            => 'Impulsos de Campanha',
-            'default_image'     => 'Imagens padrão mais agradáveis para entidades em listas',
             'discord'           => 'Canal privado no :discord',
             'free'              => 'Grátis',
             'hall_of_fame'      => 'Nome no :link',

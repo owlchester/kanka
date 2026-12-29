@@ -27,7 +27,6 @@ return [
         'markdown_export'   => 'Export complet de la campagne en Markdown',
         'mcp'               => 'Accès assistant IA via Kanka MCP',
         'modules'           => ':count catégories personnalisées',
-        'nice_image'        => 'Images par défaut pour les entrées sans images',
         'no_ads'            => 'Sans publicité',
         'pagination'        => 'Jusqu\'à :amount résultats par page',
         'premium'           => 'Chaque offre inclut: :storage GiB de stockage, :modules catégories personnalisées',
