@@ -35,6 +35,8 @@ class EntityAbilityApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('view', $entity);
+        $this->ensureBelongsTo($entity->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($entityAbility->entity_id, $entity->id);
 
         return new Resource($entityAbility);
     }
@@ -46,7 +48,7 @@ class EntityAbilityApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('update', $entity);
-        $data = $request->all();
+        $data = $request->validated();
         $data['entity_id'] = $entity->id;
         if (isset($data['abilities']) && is_array($data['abilities'])) {
             $models = new Collection;
@@ -74,7 +76,9 @@ class EntityAbilityApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('update', $entity);
-        $entityAbility->update($request->all());
+        $this->ensureBelongsTo($entity->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($entityAbility->entity_id, $entity->id);
+        $entityAbility->update($request->validated());
 
         return new Resource($entityAbility);
     }
@@ -93,6 +97,8 @@ class EntityAbilityApiController extends ApiController
     ) {
         $this->authorize('access', $campaign);
         $this->authorize('update', $entity);
+        $this->ensureBelongsTo($entity->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($entityAbility->entity_id, $entity->id);
         $entityAbility->delete();
 
         return response()->json(null, 204);

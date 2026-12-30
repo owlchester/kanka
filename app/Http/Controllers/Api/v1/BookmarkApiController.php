@@ -36,6 +36,7 @@ class BookmarkApiController extends ApiController
     public function show(Campaign $campaign, Bookmark $bookmark)
     {
         $this->authorize('access', $campaign);
+        $this->ensureBelongsTo($bookmark->campaign_id, $campaign->id);
         $this->authorize('view', $bookmark);
 
         return new Resource($bookmark);
@@ -51,7 +52,7 @@ class BookmarkApiController extends ApiController
         $this->authorize('access', $campaign);
         $this->authorize('create', [Bookmark::class, $campaign]);
 
-        $data = $request->all();
+        $data = $request->validated();
         $data['campaign_id'] = $campaign->id;
         /** @var Bookmark $model */
         $model = Bookmark::create($data);
@@ -66,8 +67,9 @@ class BookmarkApiController extends ApiController
     public function update(Request $request, Campaign $campaign, Bookmark $bookmark)
     {
         $this->authorize('access', $campaign);
+        $this->ensureBelongsTo($bookmark->campaign_id, $campaign->id);
         $this->authorize('update', $bookmark);
-        $bookmark->update($request->all());
+        $bookmark->update($request->validated());
         $this->tagFormSyncService->sync($bookmark, $request);
 
         return new Resource($bookmark);
@@ -81,6 +83,7 @@ class BookmarkApiController extends ApiController
     public function destroy(Campaign $campaign, Bookmark $bookmark)
     {
         $this->authorize('access', $campaign);
+        $this->ensureBelongsTo($bookmark->campaign_id, $campaign->id);
         $this->authorize('delete', $bookmark);
         $bookmark->delete();
 

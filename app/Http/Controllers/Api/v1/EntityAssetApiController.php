@@ -38,6 +38,8 @@ class EntityAssetApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('view', $entity);
+        $this->ensureBelongsTo($entity->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($entityAsset->entity_id, $entity->id);
 
         return new Resource($entityAsset);
     }
@@ -51,7 +53,7 @@ class EntityAssetApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('update', $entity);
-        $data = $request->all();
+        $data = $request->validated();
         $data['entity_id'] = $entity->id;
 
         if ($request->get('type_id') == EntityAssetType::file->value) {
@@ -89,7 +91,9 @@ class EntityAssetApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('update', $entity);
-        $entityAsset->update($request->all());
+        $this->ensureBelongsTo($entity->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($entityAsset->entity_id, $entity->id);
+        $entityAsset->update($request->validated());
 
         return new Resource($entityAsset);
     }
@@ -107,6 +111,8 @@ class EntityAssetApiController extends ApiController
     ) {
         $this->authorize('access', $campaign);
         $this->authorize('update', $entity);
+        $this->ensureBelongsTo($entity->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($entityAsset->entity_id, $entity->id);
         $entityAsset->delete();
 
         return response()->json(null, 204);

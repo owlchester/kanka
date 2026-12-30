@@ -33,6 +33,8 @@ class EntityInventoryApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('view', $entity);
+        $this->ensureBelongsTo($entity->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($inventory->entity_id, $entity->id);
 
         return new Resource($inventory);
     }
@@ -46,7 +48,7 @@ class EntityInventoryApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('update', $entity);
-        $data = $request->all();
+        $data = $request->validated();
         $data['entity_id'] = $entity->id;
         $model = Inventory::create($data);
 
@@ -60,7 +62,11 @@ class EntityInventoryApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('update', $entity);
-        $inventory->update($request->all());
+        $this->ensureBelongsTo($entity->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($inventory->entity_id, $entity->id);
+        $data = $request->validated();
+        unset($data['entity_id']);
+        $inventory->update($data);
 
         return new Resource($inventory);
     }
@@ -79,6 +85,8 @@ class EntityInventoryApiController extends ApiController
     ) {
         $this->authorize('access', $campaign);
         $this->authorize('update', $entity);
+        $this->ensureBelongsTo($entity->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($inventory->entity_id, $entity->id);
         $inventory->delete();
 
         return response()->json(null, 204);

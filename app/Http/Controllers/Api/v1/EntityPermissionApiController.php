@@ -41,12 +41,15 @@ class EntityPermissionApiController extends ApiController
     /**
      * @return resource
      */
-    public function show(Campaign $campaign, Entity $entity, CampaignPermission $permission)
+    public function show(Campaign $campaign, Entity $entity, CampaignPermission $entityPermission)
     {
         $this->authorize('access', $campaign);
         $this->authorize('view', $entity);
+        $this->ensureBelongsTo($entity->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($entityPermission->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($entityPermission->entity_id, $entity->id);
 
-        return new Resource($permission);
+        return new Resource($entityPermission);
     }
 
     /**
@@ -67,13 +70,16 @@ class EntityPermissionApiController extends ApiController
     /**
      * @return resource
      */
-    public function update(Request $request, Campaign $campaign, Entity $entity, CampaignPermission $permission)
+    public function update(Request $request, Campaign $campaign, Entity $entity, CampaignPermission $entityPermission)
     {
         $this->authorize('access', $campaign);
         $this->authorize('update', $entity);
-        $permission->update($request->only('access', 'action'));
+        $this->ensureBelongsTo($entity->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($entityPermission->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($entityPermission->entity_id, $entity->id);
+        $entityPermission->update($request->only('access', 'action'));
 
-        return new Resource($permission);
+        return new Resource($entityPermission);
     }
 
     /**
@@ -81,11 +87,14 @@ class EntityPermissionApiController extends ApiController
      *
      * @throws AuthorizationException
      */
-    public function destroy(Campaign $campaign, Entity $entity, CampaignPermission $permission)
+    public function destroy(Campaign $campaign, Entity $entity, CampaignPermission $entityPermission)
     {
         $this->authorize('access', $campaign);
         $this->authorize('update', $entity);
-        $permission->delete();
+        $this->ensureBelongsTo($entity->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($entityPermission->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($entityPermission->entity_id, $entity->id);
+        $entityPermission->delete();
 
         return response()->json(null, 204);
     }

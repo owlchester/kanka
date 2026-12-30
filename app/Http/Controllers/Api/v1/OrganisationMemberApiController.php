@@ -33,6 +33,8 @@ class OrganisationMemberApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('view', $organisation->entity);
+        $this->ensureBelongsTo($organisation->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($organisationMember->organisation_id, $organisation->id);
 
         return new Resource($organisationMember);
     }
@@ -46,7 +48,10 @@ class OrganisationMemberApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('update', $organisation->entity);
-        $model = OrganisationMember::create($request->all());
+        $this->ensureBelongsTo($organisation->campaign_id, $campaign->id);
+        $data = $request->validated();
+        $data['organisation_id'] = $organisation->id;
+        $model = OrganisationMember::create($data);
 
         return new Resource($model);
     }
@@ -64,7 +69,11 @@ class OrganisationMemberApiController extends ApiController
     ) {
         $this->authorize('access', $campaign);
         $this->authorize('update', $organisation->entity);
-        $organisationMember->update($request->all());
+        $this->ensureBelongsTo($organisation->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($organisationMember->organisation_id, $organisation->id);
+        $data = $request->validated();
+        unset($data['organisation_id']);
+        $organisationMember->update($data);
 
         return new Resource($organisationMember);
     }
@@ -82,6 +91,8 @@ class OrganisationMemberApiController extends ApiController
     ) {
         $this->authorize('access', $campaign);
         $this->authorize('update', $organisation->entity);
+        $this->ensureBelongsTo($organisation->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($organisationMember->organisation_id, $organisation->id);
         $organisationMember->delete();
 
         return response()->json(null, 204);

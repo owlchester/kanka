@@ -33,6 +33,8 @@ class EntityAttributeApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('view', $entity);
+        $this->ensureBelongsTo($entity->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($attribute->entity_id, $entity->id);
 
         return new Resource($attribute);
     }
@@ -46,7 +48,7 @@ class EntityAttributeApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('update', $entity);
-        $data = $request->all();
+        $data = $request->validated();
         $data['entity_id'] = $entity->id;
         $model = Attribute::create($data);
 
@@ -60,9 +62,9 @@ class EntityAttributeApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('update', $entity);
-        $data = $request->all();
-        $data['entity_id'] = $entity->id;
-        $attribute->update($data);
+        $this->ensureBelongsTo($entity->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($attribute->entity_id, $entity->id);
+        $attribute->update($request->validated());
 
         return new Resource($attribute);
     }
@@ -76,6 +78,8 @@ class EntityAttributeApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('update', $entity);
+        $this->ensureBelongsTo($entity->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($attribute->entity_id, $entity->id);
         $attribute->delete();
 
         return response()->json(null, 204);

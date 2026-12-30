@@ -33,6 +33,8 @@ class MapMarkerApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('view', $map->entity);
+        $this->ensureBelongsTo($map->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($mapMarker->map_id, $map->id);
 
         return new Resource($mapMarker);
     }
@@ -46,7 +48,7 @@ class MapMarkerApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('update', $map->entity);
-        $data = $request->all();
+        $data = $request->validated();
         $data['map_id'] = $map->id;
         $model = MapMarker::create($data);
 
@@ -66,7 +68,9 @@ class MapMarkerApiController extends ApiController
     ) {
         $this->authorize('access', $campaign);
         $this->authorize('update', $map->entity);
-        $mapMarker->update($request->all());
+        $this->ensureBelongsTo($map->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($mapMarker->map_id, $map->id);
+        $mapMarker->update($request->validated());
 
         return new Resource($mapMarker);
     }
@@ -84,6 +88,8 @@ class MapMarkerApiController extends ApiController
     ) {
         $this->authorize('access', $campaign);
         $this->authorize('update', $map->entity);
+        $this->ensureBelongsTo($map->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($mapMarker->map_id, $map->id);
         $mapMarker->delete();
 
         return response()->json(null, 204);

@@ -39,7 +39,11 @@ class StoreBookmark extends FormRequest
             'css' => 'nullable|string|max:45',
             'filters' => 'nullable|string|max:191',
             'menu' => 'nullable|string|max:45',
+            'type' => 'nullable|string|max:45',
             'position' => 'nullable|integer|min:1|max:99',
+            'is_private' => 'nullable|boolean',
+            'is_active' => 'nullable|boolean',
+            'options' => 'nullable|array',
         ]);
     }
 }

@@ -39,6 +39,8 @@ class ConversationParticipantApiController extends ApiController
     ) {
         $this->authorize('access', $campaign);
         $this->authorize('view', $conversation->entity);
+        $this->ensureBelongsTo($conversation->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($conversationParticipant->conversation_id, $conversation->id);
 
         return new Resource($conversationParticipant);
     }
@@ -71,6 +73,8 @@ class ConversationParticipantApiController extends ApiController
     ) {
         $this->authorize('access', $campaign);
         $this->authorize('update', $conversation->entity);
+        $this->ensureBelongsTo($conversation->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($conversationParticipant->conversation_id, $conversation->id);
         $conversationParticipant->participant()->associate($this->participantFromRequest($requestParticipant->validated()));
         $conversationParticipant->save();
 
@@ -97,6 +101,8 @@ class ConversationParticipantApiController extends ApiController
     ) {
         $this->authorize('access', $campaign);
         $this->authorize('update', $conversation->entity);
+        $this->ensureBelongsTo($conversation->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($conversationParticipant->conversation_id, $conversation->id);
         $conversationParticipant->delete();
 
         return response()->json(null, 204);

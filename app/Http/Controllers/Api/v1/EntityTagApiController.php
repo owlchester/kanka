@@ -23,6 +23,8 @@ class EntityTagApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('view', $entity);
+        $this->ensureBelongsTo($entity->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($entityTag->entity_id, $entity->id);
 
         return new ApiResource($entityTag);
     }
@@ -42,7 +44,9 @@ class EntityTagApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('update', $entity);
-        $entityTag->update($request->all());
+        $this->ensureBelongsTo($entity->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($entityTag->entity_id, $entity->id);
+        $entityTag->update($request->validated());
 
         return new ApiResource($entityTag);
     }
@@ -55,6 +59,8 @@ class EntityTagApiController extends ApiController
     ) {
         $this->authorize('access', $campaign);
         $this->authorize('update', $entity);
+        $this->ensureBelongsTo($entity->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($entityTag->entity_id, $entity->id);
         $entityTag->delete();
 
         return response()->json(null, 204);

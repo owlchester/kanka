@@ -37,6 +37,7 @@ class StoreInventory extends FormRequest
             'visibility_id' => 'nullable|integer|exists:visibilities,id',
             'image_uuid' => 'nullable|exists:images,id',
             'is_equipped' => 'boolean',
+            'copy_item_entry' => 'nullable|boolean',
             'price' => 'nullable|string|max:45',
             'weight' => 'nullable|string|max:45',
             'charges' => 'nullable|string|max:45',

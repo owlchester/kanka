@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\CampaignPermission;
+
 it('POSTS a new permission test')
     ->asUser()
     ->withCampaign()
@@ -35,10 +37,19 @@ it('POSTS a new permission')
     ])
     ->assertStatus(200);
 
-it('DELETES a permission')
-    ->asUser()
-    ->withCampaign()
-    ->withCharacters()
-    ->withPermissions()
-    ->delete('/api/1.0/campaigns/1/entities/1/entity_permissions/1')
-    ->assertStatus(204);
+it('DELETES a permission', function () {
+    $this->asUser()->withCampaign()->withCharacters()->withMember();
+
+    $permission = CampaignPermission::create([
+        'campaign_id' => 1,
+        'entity_id' => 1,
+        'campaign_role_id' => 2,
+        'access' => true,
+        'action' => CampaignPermission::ACTION_READ,
+    ]);
+
+    $this->delete("/api/1.0/campaigns/1/entities/1/entity_permissions/{$permission->id}")
+        ->assertNoContent();
+
+    expect($permission->fresh())->toBeNull();
+});

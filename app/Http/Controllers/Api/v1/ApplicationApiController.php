@@ -39,6 +39,7 @@ class ApplicationApiController extends ApiController
     public function show(Campaign $campaign, Application $application)
     {
         $this->authorize('applications', $campaign);
+        $this->ensureBelongsTo($application->campaign_id, $campaign->id);
 
         return new Resource($application);
     }
@@ -49,6 +50,7 @@ class ApplicationApiController extends ApiController
     public function reject(RejectApplication $request, Campaign $campaign, Application $application)
     {
         $this->authorize('applications', $campaign);
+        $this->ensureBelongsTo($application->campaign_id, $campaign->id);
 
         $request->merge(['action' => 'reject']);
 
@@ -67,6 +69,7 @@ class ApplicationApiController extends ApiController
     public function approve(ApproveApplication $request, Campaign $campaign, Application $application)
     {
         $this->authorize('applications', $campaign);
+        $this->ensureBelongsTo($application->campaign_id, $campaign->id);
 
         if (! $campaign->canHaveMoreMembers()) {
             return response()->json(['Campaign is full, please boost it.']);

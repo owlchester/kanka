@@ -33,6 +33,8 @@ class TimelineElementApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('view', $timeline->entity);
+        $this->ensureBelongsTo($timeline->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($timelineElement->timeline_id, $timeline->id);
 
         return new Resource($timelineElement);
     }
@@ -65,7 +67,11 @@ class TimelineElementApiController extends ApiController
     ) {
         $this->authorize('access', $campaign);
         $this->authorize('update', $timeline->entity);
-        $timelineElement->update($request->validated());
+        $this->ensureBelongsTo($timeline->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($timelineElement->timeline_id, $timeline->id);
+        $data = $request->validated();
+        unset($data['timeline_id']);
+        $timelineElement->update($data);
 
         return new Resource($timelineElement);
     }
@@ -83,6 +89,8 @@ class TimelineElementApiController extends ApiController
     ) {
         $this->authorize('access', $campaign);
         $this->authorize('update', $timeline->entity);
+        $this->ensureBelongsTo($timeline->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($timelineElement->timeline_id, $timeline->id);
         $timelineElement->delete();
 
         return response()->json(null, 204);

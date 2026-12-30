@@ -36,6 +36,8 @@ class CalendarWeatherApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('view', $calendar->entity);
+        $this->ensureBelongsTo($calendar->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($calendarWeather->calendar_id, $calendar->id);
 
         return new Resource($calendarWeather);
     }
@@ -49,7 +51,7 @@ class CalendarWeatherApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('update', $calendar->entity);
-        $data = $request->all();
+        $data = $request->validated();
         $data['calendar_id'] = $calendar->id;
         $model = CalendarWeather::create($data);
 
@@ -65,7 +67,9 @@ class CalendarWeatherApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('update', $calendar->entity);
-        $calendarWeather->update($request->all());
+        $this->ensureBelongsTo($calendar->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($calendarWeather->calendar_id, $calendar->id);
+        $calendarWeather->update($request->validated());
 
         return new Resource($calendarWeather);
     }
@@ -79,6 +83,8 @@ class CalendarWeatherApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('update', $calendar->entity);
+        $this->ensureBelongsTo($calendar->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($calendarWeather->calendar_id, $calendar->id);
         $calendarWeather->delete();
 
         return response()->json(null, 204);

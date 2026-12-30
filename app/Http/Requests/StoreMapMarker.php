@@ -37,6 +37,7 @@ class StoreMapMarker extends FormRequest
             'longitude' => 'required|numeric',
             'latitude' => 'required|numeric',
             'colour' => 'nullable|string|max:7',
+            'font_colour' => 'nullable|string|max:7',
             'size_id' => 'nullable|integer',
 
             'shape_id' => 'required|integer',

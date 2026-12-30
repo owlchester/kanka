@@ -41,6 +41,7 @@ class CampaignStyleApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('update', $campaign);
+        $this->ensureBelongsTo($campaignStyle->campaign_id, $campaign->id);
 
         return new Resource($campaignStyle);
     }
@@ -68,7 +69,7 @@ class CampaignStyleApiController extends ApiController
             return response()->json(['error' => $message], 422);
         }
 
-        $model = new CampaignStyle($request->all());
+        $model = new CampaignStyle($request->validated());
         $model->campaign_id = $campaign->id;
         $model->save();
         $model->refresh();
@@ -83,7 +84,8 @@ class CampaignStyleApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('update', $campaign);
-        $campaignStyle->update($request->all());
+        $this->ensureBelongsTo($campaignStyle->campaign_id, $campaign->id);
+        $campaignStyle->update($request->validated());
 
         return new Resource($campaignStyle);
     }
@@ -97,6 +99,7 @@ class CampaignStyleApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('update', $campaign);
+        $this->ensureBelongsTo($campaignStyle->campaign_id, $campaign->id);
         $campaignStyle->delete();
 
         return response()->json(null, 204);

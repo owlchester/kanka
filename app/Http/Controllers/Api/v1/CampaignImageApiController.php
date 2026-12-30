@@ -38,6 +38,7 @@ class CampaignImageApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('update', $campaign);
+        $this->ensureBelongsTo($image->campaign_id, $campaign->id);
 
         return new Resource($image);
     }
@@ -58,6 +59,7 @@ class CampaignImageApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('update', $campaign);
+        $this->ensureBelongsTo($image->campaign_id, $campaign->id);
         $image->update($request->only('name', 'description', 'author', 'folder_id'));
 
         return new Resource($image);
@@ -72,6 +74,7 @@ class CampaignImageApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('update', $campaign);
+        $this->ensureBelongsTo($image->campaign_id, $campaign->id);
         $image->delete();
 
         return response()->json(null, 204);

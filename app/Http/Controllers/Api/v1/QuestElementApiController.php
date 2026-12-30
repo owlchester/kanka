@@ -34,6 +34,8 @@ class QuestElementApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('view', $quest->entity);
+        $this->ensureBelongsTo($quest->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($questElement->quest_id, $quest->id);
 
         return new Resource($questElement);
     }
@@ -47,7 +49,7 @@ class QuestElementApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('update', $quest->entity);
-        $data = $requestElement->all();
+        $data = $requestElement->validated();
         $data['quest_id'] = $quest->id;
         $model = QuestElement::create($data);
         $model->refresh();
@@ -66,7 +68,9 @@ class QuestElementApiController extends ApiController
     ) {
         $this->authorize('access', $campaign);
         $this->authorize('update', $quest->entity);
-        $questElement->update($requestElement->all());
+        $this->ensureBelongsTo($quest->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($questElement->quest_id, $quest->id);
+        $questElement->update($requestElement->validated());
 
         return new Resource($questElement);
     }
@@ -84,6 +88,8 @@ class QuestElementApiController extends ApiController
     ) {
         $this->authorize('access', $campaign);
         $this->authorize('update', $quest->entity);
+        $this->ensureBelongsTo($quest->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($questElement->quest_id, $quest->id);
         $questElement->delete();
 
         return response()->json(null, 204);

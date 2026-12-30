@@ -39,6 +39,7 @@ class CampaignDashboardWidgetApiController extends ApiController
     public function show(Campaign $campaign, CampaignDashboardWidget $campaignDashboardWidget)
     {
         $this->authorize('update', $campaign);
+        $this->ensureBelongsTo($campaignDashboardWidget->campaign_id, $campaign->id);
 
         return new Resource($campaignDashboardWidget);
     }
@@ -55,7 +56,7 @@ class CampaignDashboardWidgetApiController extends ApiController
             $this->authorize('galleryWidget', $campaign);
         }
 
-        $data = array_merge(['campaign_id' => $campaign->id], $request->all());
+        $data = array_merge(['campaign_id' => $campaign->id], $request->validated());
         $data = $this->prepareWidgetTarget($data);
         $model = CampaignDashboardWidget::create($data);
         $this->tagFormSyncService->sync($model, $request);
@@ -69,8 +70,8 @@ class CampaignDashboardWidgetApiController extends ApiController
     public function update(Request $request, Campaign $campaign, CampaignDashboardWidget $campaignDashboardWidget)
     {
         $this->authorize('update', $campaign);
-        $data = $request->all();
-        $data = $this->prepareWidgetTarget($data);
+        $this->ensureBelongsTo($campaignDashboardWidget->campaign_id, $campaign->id);
+        $data = $this->prepareWidgetTarget($request->validated());
         $campaignDashboardWidget->update($data);
         $this->tagFormSyncService->sync($campaignDashboardWidget, $request);
 
@@ -85,6 +86,7 @@ class CampaignDashboardWidgetApiController extends ApiController
     public function destroy(Campaign $campaign, CampaignDashboardWidget $campaignDashboardWidget)
     {
         $this->authorize('update', $campaign);
+        $this->ensureBelongsTo($campaignDashboardWidget->campaign_id, $campaign->id);
         $campaignDashboardWidget->delete();
 
         return response()->json(null, 204);

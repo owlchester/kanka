@@ -33,6 +33,8 @@ class UpdateEntityAsset extends FormRequest
             'type_id' => ['required', new Enum(EntityAssetType::class)],
             'name' => 'required_unless:type_id,' . EntityAssetType::file->value . '|string|max:45',
             'visibility_id' => 'nullable|integer|exists:visibilities,id',
+            'is_pinned' => 'nullable|boolean',
+            'image_uuid' => 'nullable|exists:images,id',
             'file' => [
                 'nullable',
                 'file',

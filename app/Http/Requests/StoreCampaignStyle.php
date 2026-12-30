@@ -32,6 +32,7 @@ class StoreCampaignStyle extends FormRequest
             'name' => 'required|string|max:45',
             'content' => ['required', 'string', 'max:' . self::MAX],
             'is_enabled' => 'nullable',
+            'order' => 'nullable|integer',
         ]);
     }
 }

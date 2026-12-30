@@ -42,6 +42,9 @@ class EntityRelationApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('view', $entity);
+        $this->ensureBelongsTo($entity->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($relation->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($relation->owner_id, $entity->id);
 
         return new Resource($relation);
     }
@@ -68,6 +71,9 @@ class EntityRelationApiController extends ApiController
     {
         $this->authorize('access', $campaign);
         $this->authorize('update', $entity);
+        $this->ensureBelongsTo($entity->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($relation->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($relation->owner_id, $entity->id);
         $this->relationService->updateRelation($relation, $request->validated(), $request->boolean('unmirror'));
 
         return new Resource($relation);
@@ -87,6 +93,9 @@ class EntityRelationApiController extends ApiController
     ) {
         $this->authorize('access', $campaign);
         $this->authorize('update', $entity);
+        $this->ensureBelongsTo($entity->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($relation->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($relation->owner_id, $entity->id);
         $relation->delete();
 
         return response()->json(null, 204);

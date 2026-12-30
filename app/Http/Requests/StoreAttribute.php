@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\AttributeType;
 use App\Traits\ApiRequest;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Enum;
 
 class StoreAttribute extends FormRequest
 {
@@ -30,7 +32,13 @@ class StoreAttribute extends FormRequest
             'name' => 'required|string|max:191',
             'value' => 'nullable|string',
             'type' => 'nullable|string',
+            'type_id' => ['nullable', new Enum(AttributeType::class)],
             'api_key' => 'nullable|string|max:20',
+            'is_private' => 'nullable|boolean',
+            'is_hidden' => 'nullable|boolean',
+            'is_pinned' => 'nullable|boolean',
+            'default_order' => 'nullable|integer',
+            'origin_attribute_id' => 'nullable|integer|exists:attributes,id',
         ]);
     }
 }
