@@ -30,7 +30,7 @@ class StoreDefaults extends FormRequest
             'settings.gallery_visibility' => 'nullable|string|in:admin,members,self,admin-self',
             'settings.private_mention_visibility' => 'boolean',
             'ui_settings' => 'array',
-            'ui_settings.connections' => 'boolean',
+            'ui_settings.connections' => 'nullable|integer|in:0,1,2',
             'ui_settings.connections_mode' => 'nullable|integer|in:0,1,2,3',
             'ui_settings.post_collapsed' => 'boolean',
             'ui_settings.descendants' => 'boolean',

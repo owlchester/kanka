@@ -94,7 +94,7 @@ $visibilities = [
                         :label="__('campaigns/defaults.fields.connections')"
                         :helper="__('campaigns/defaults.helpers.connections')"
                     >
-                        <x-forms.select name="ui_settings[connections]" :options="[0 => __('campaigns/defaults.values.connections.explorer'), 1 => __('campaigns/defaults.values.connections.list')]" :selected="$campaign->ui_settings['connections'] ?? null"  />
+                        <x-forms.select name="ui_settings[connections]" :options="[0 => __('campaigns/defaults.values.connections.explorer'), 1 => __('campaigns/defaults.values.connections.list'), 2 => __('campaigns/defaults.values.connections.kinship')]" :selected="$campaign->ui_settings['connections'] ?? null"  />
                     </x-forms.field>
 
                     <x-forms.field

@@ -287,7 +287,16 @@ class Campaign extends Model
 
     public function defaultToConnection(): bool
     {
-        return (bool) Arr::get($this->ui_settings, 'connections', false);
+        return (int) Arr::get($this->ui_settings, 'connections', 0) === 1;
+    }
+
+    public function defaultConnectionView(): string
+    {
+        return match ((int) Arr::get($this->ui_settings, 'connections', 0)) {
+            1 => 'table',
+            2 => 'kinship',
+            default => 'map',
+        };
     }
 
     public function defaultToConnectionMode(): int

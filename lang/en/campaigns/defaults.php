@@ -14,7 +14,7 @@ return [
     ],
     'helpers'   => [
         'character_visibility'          => 'Sets visibility for personality traits when creating characters.',
-        'connections'                   => 'Choose whether entry relation pages show a visual map or a list by default.',
+        'connections'                   => 'Choose the default view for entry relation pages. Kinship applies to characters and families and falls back to the relation map for other entries.',
         'connections_mode'              => 'Set the default layout style for relation maps (available with premium).',
         'descendants'                   => 'When viewing entry sublists (like a location\'s characters), show only direct children or all descendants.',
         'display'                       => 'Set default display options for entry pages.',
@@ -44,6 +44,7 @@ return [
         ],
         'connections'   => [
             'explorer'  => 'Relation map (premium)',
+            'kinship'   => 'Kinship tree (premium)',
             'list'      => 'List interface',
         ],
         'descendants'   => [

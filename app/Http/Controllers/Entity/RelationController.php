@@ -53,11 +53,14 @@ class RelationController extends Controller
         $order = request()->get('order', null);
 
         $rows = $connections = $connectionService = [];
-        // @phpstan-ignore-next-line
-        $defaultToTable = ! $campaign->boosted() || ($campaign->boosted() && $campaign->defaultToConnection());
-        if ($mode === 'table' || (empty($mode) && $defaultToTable)) {
-            $mode = 'table';
-
+        if ($mode === null) {
+            $defaultMode = $campaign->boosted() ? $campaign->defaultConnectionView() : 'table';
+            if ($defaultMode === 'kinship' && ! $supportsKinship) {
+                $defaultMode = 'map';
+            }
+            $mode = $defaultMode;
+        }
+        if ($mode === 'table') {
             Datagrid::layout(\App\Renderers\Layouts\Entity\Relation::class)
                 ->route('entities.relations_table', ['campaign' => $campaign, 'entity' => $entity, 'mode' => 'table']);
 
@@ -88,8 +91,6 @@ class RelationController extends Controller
                     'connectionService',
                 ));
             }
-        } else {
-            $mode = $mode ?: 'map';
         }
         // @phpstan-ignore-next-line
         $defaultToMap = ! $campaign->boosted() || ($campaign->boosted() && $campaign->defaultToConnectionMode());
