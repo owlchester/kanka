@@ -263,18 +263,7 @@ class SubscriptionService
             $this->user->subscription('kanka')->swap($this->tierPrice()->stripe_id, $swapOptions);
             UserLogger::user($this->user)->log(UserAction::subDowngrade);
         } else {
-            $subscription = $this->user->subscription('kanka');
-            $subscription->pendingIfPaymentFails()->swapAndInvoice($this->tierPrice()->stripe_id, $swapOptions);
-
-            // Cashier's handlePaymentFailure() only runs for past_due/incomplete statuses,
-            // which don't occur with pending_if_incomplete because Stripe keeps the subscription
-            // active on the previous price until the upgrade invoice is paid.
-            if ($subscription->stripe_price !== $this->tierPrice()->stripe_id) {
-                $subscription->latestPayment()?->validate();
-
-                throw new TranslatableException('subscription.errors.pending');
-            }
-
+            $this->user->subscription('kanka')->swapAndInvoice($this->tierPrice()->stripe_id, $swapOptions);
             UserLogger::user($this->user)->log(UserAction::subUpgrade);
         }
 
