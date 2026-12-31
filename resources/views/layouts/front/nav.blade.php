@@ -11,8 +11,8 @@
         <a href="{{ Domain::toFront('pricing') }}" class="link text-nav">
             {{ __('footer.pricing') }}
         </a>
-        <a href="{{ Domain::toFront('campaigns') }}" class="link text-nav">
-            {{ __('footer.public-campaigns') }}
+        <a href="{{ Domain::toFront('worlds') }}" class="link text-nav">
+            {{ __('footer.worlds') }}
         </a>
     </div>
     @if (!isset($minimal) || !$minimal)
@@ -57,8 +57,8 @@
                 <a href="https://kanka.io/pricing" class="link text-nav">
                     {{ __('footer.pricing') }}
                 </a>
-                <a href="https://kanka.io/campaigns" class="link text-nav">
-                    {{ __('footer.public-campaigns') }}
+                <a href="https://kanka.io/worlds" class="link text-nav">
+                    {{ __('footer.worlds') }}
                 </a>
 
 

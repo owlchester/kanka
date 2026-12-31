@@ -23,7 +23,7 @@
             </a>
         </li>
             <li>
-                <a href="{{ Domain::toFront('campaigns') }}" class="text-link">
+                <a href="{{ Domain::toFront('worlds') }}" class="text-link">
                     <x-icon class="fa-regular fa-globe" />
                     {{ __('footer.public-campaigns') }}
                 </a>

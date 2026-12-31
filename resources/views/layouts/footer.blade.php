@@ -91,7 +91,7 @@
                     {{ __('footer.whats-new') }}
                     <span class="text-[10px] opacity-40 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-80" aria-hidden="true">&#8599;</span>
                 </a>
-                <a href="{{ Domain::toFront('campaigns') }}" class="w-fit text-neutral-content transition-colors hover:text-base-content">{{ __('footer.public-campaigns') }}</a>
+                <a href="{{ Domain::toFront('worlds') }}" class="w-fit text-neutral-content transition-colors hover:text-base-content">{{ __('footer.worlds') }}</a>
                 <a href="{{ Domain::toFront('showcase') }}" class="w-fit text-neutral-content transition-colors hover:text-base-content">{{ __('footer.showcase') }}</a>
                 <a href="{{ route('roadmap') }}" class="w-fit text-neutral-content transition-colors hover:text-base-content">{{ __('footer.roadmap') }}</a>
                 <a href="{{ Domain::toFront('hall-of-fame') }}" class="w-fit text-neutral-content transition-colors hover:text-base-content">{{ __('front/hall-of-fame.title') }}</a>
