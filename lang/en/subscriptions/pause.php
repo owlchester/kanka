@@ -6,11 +6,11 @@ return [
         'resume'=> 'Resume billing now',
     ],
     'banner'        => [
-        'body'  => 'Your subscription billing is paused until :date. Your perks and Premium Campaigns remain active during the pause.',
+        'body'  => 'Your subscription billing is paused until :date. Your perks and Premium Worlds remain active during the pause.',
         'title' => 'Subscription paused',
     ],
     'cancel_modal'  => [
-        'helper'    => 'Keep your Premium Campaigns and perks intact while taking a break. Billing automatically resumes after your pause.',
+        'helper'    => 'Keep your Premium Worlds and perks intact while taking a break. Billing automatically resumes after your pause.',
         'month'     => ':count month|:count months',
         'title'     => 'Take a break instead?',
     ],

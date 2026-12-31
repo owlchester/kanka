@@ -4,11 +4,11 @@ return [
     'actions'   => [
         'boost_name'    => 'Boost :name',
     ],
-    'available' => 'Premium campaigns :amount/:total',
+    'available' => 'Premium worlds :amount/:total',
     'benefits'  => [
-        'boosted'       => 'Boosting a campaign with :one booster will unlock access to the :marketplace, theming options, larger uploads for all members, recovering deleted entities, and :more.',
+        'boosted'       => 'Boosting a world with :one booster will unlock access to the :marketplace, theming options, larger uploads for all members, recovering deleted entities, and :more.',
         'more'          => 'more amazing features',
-        'superboosted'  => 'Superboosting a campaign with :amount boosters will unlock all the benefits of a boosted campaign, as well as a campaign gallery, full logs changes are made to entries, and :more.',
+        'superboosted'  => 'Superboosting a world with :amount boosters will unlock all the benefits of a boosted world, full logs changes are made to entries, and :more.',
     ],
     'boost'     => [
         'actions'   => [
@@ -17,14 +17,14 @@ return [
             'subscribe' => 'Subscribe to Kanka',
             'upgrade'   => 'Upgrade your subscription',
         ],
-        'confirm'   => 'How exciting! You\'re about to boost :campaign. This will assign one (:cost) of your available campaign boosters.',
+        'confirm'   => 'How exciting! You\'re about to boost :campaign. This will assign one (:cost) of your available world boosters.',
         'duration'  => 'Assigned boosters remain assigned until you manually remove them, or when your subscription ends.',
         'errors'    => [
             'boosted'           => 'Oh oh, looks like :campaign is already boosted!',
-            'out-of-boosters'   => 'Oh no! You don\'t have enough boosters available. You have :available and need :cost. Either stop boosting other campaigns, or :upgrade.',
+            'out-of-boosters'   => 'Oh no! You don\'t have enough boosters available. You have :available and need :cost. Either stop boosting other worlds, or :upgrade.',
         ],
-        'pitch'     => 'Become a subscriber to unlock campaign boosters.',
-        'success'   => 'The :campaign campaign is now boosted. Enjoy all the new awesome features!',
+        'pitch'     => 'Become a subscriber to unlock world boosters.',
+        'success'   => 'The :campaign world is now boosted. Enjoy all the new awesome features!',
         'title'     => 'Boost :campaign',
         'upgrade'   => 'upgrade your subscription',
     ],
@@ -37,20 +37,20 @@ return [
         'unboosted'     => 'Unboosted',
     ],
     'intro'     => [
-        'anyone'    => 'You aren\'t limited to only boosting campaigns you\'ve created. You can boost any campaign you are a part of or can see. This includes campaigns where you are a player, or :public you enjoy.',
-        'data'      => 'When a campaign is no longer boosted, access to boosted features is removed. However, no content is deleted, so boosting the campaign again in the future restores access to it.',
-        'first'     => 'Advanced features are unlocked by assigning your boosters to boost or superboost to a campaign. The amount of boosters you have is determined by your :subscription. This number is available to you at all time while you are a subscriber. Boosting a campaign will assign one of your boosters to it, while superboosting a campaign assigns three of them.',
+        'anyone'    => 'You aren\'t limited to only boosting worlds you\'ve created. You can boost any world you are a part of or can see. This includes worlds where you are a player, or :public you enjoy.',
+        'data'      => 'When a world is no longer boosted, access to boosted features is removed. However, no content is deleted, so boosting the world again in the future restores access to it.',
+        'first'     => 'Advanced features are unlocked by assigning your boosters to boost or superboost to a world. The amount of boosters you have is determined by your :subscription. This number is available to you at all time while you are a subscriber. Boosting a world will assign one of your boosters to it, while superboosting a world assigns three of them.',
     ],
     'pitch'     => [
-        'description'   => 'Assign boosters to campaigns and help unlock amazing features for everyone involved. Not impressed by boosted campaigns? We\'ve got you covered with superboosted campaigns!',
+        'description'   => 'Assign boosters to worlds and help unlock amazing features for everyone involved. Not impressed by boosted worlds? We\'ve got you covered with superboosted worlds!',
         'more'          => 'Check out the full list of perks on our :boosters page.',
-        'title'         => 'Unlock the full potential of your campaigns',
+        'title'         => 'Unlock the full potential of your worlds',
     ],
     'ready'     => [
-        'available'         => 'Your available campaign boosters.',
-        'pricing'           => 'All of our subscription levels include at least one campaign booster and start at :amount per month.',
+        'available'         => 'Your available world boosters.',
+        'pricing'           => 'All of our subscription levels include at least one world booster and start at :amount per month.',
         'pricing-amount'    => ':currency:amount',
-        'title'             => 'Boost a campaign',
+        'title'             => 'Boost a world',
     ],
     'superboost'=> [
         'actions'   => [
@@ -58,23 +58,23 @@ return [
             'instead'   => 'Superboost it for :count!',
             'remove'    => 'Stop superboosting :campaign',
         ],
-        'confirm'   => 'How exciting! You\'re about to superboost :campaign. This will assign three (:cost) of your available campaign boosters.',
+        'confirm'   => 'How exciting! You\'re about to superboost :campaign. This will assign three (:cost) of your available world boosters.',
         'errors'    => [
             'boosted'   => 'Oh oh, looks like :campaign is already superboosted!',
         ],
-        'success'   => 'The :campaign campaign is now superboosted. Enjoy all the new awesome features!',
+        'success'   => 'The :campaign world is now superboosted. Enjoy all the new awesome features!',
         'title'     => 'Superboost :campaign',
-        'upgrade'   => 'Ready for the ultimate Kanka experience? Superboosting :campaign will assign :cost additional campaign boosters.',
+        'upgrade'   => 'Ready for the ultimate Kanka experience? Superboosting :campaign will assign :cost additional world boosters.',
     ],
-    'title'     => 'Campaign Boosters',
+    'title'     => 'World Boosters',
     'unboost'   => [
         'confirm'   => 'Yes, I\'m sure',
         'status'    => [
             'boosting'      => 'boosting',
             'superboosting' => 'superboosting',
         ],
-        'success'   => 'The :campaign campaign is no longer boosted, and your boosters are available again.',
-        'title'     => 'Unboosting a campaign',
-        'warning'   => 'Are you sure you want to stop :action :campaign? This will release your assigned boosters, and hide all content and features related to the perks until the campaign is boosted again.',
+        'success'   => 'The :campaign world is no longer boosted, and your boosters are available again.',
+        'title'     => 'Unboosting a world',
+        'warning'   => 'Are you sure you want to stop :action :campaign? This will release your assigned boosters, and hide all content and features related to the perks until the world is boosted again.',
     ],
 ];

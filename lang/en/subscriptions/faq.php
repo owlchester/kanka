@@ -14,7 +14,7 @@ TEXT
         'question'  => 'How much does a subscription cost?',
     ],
     'data'          => [
-        'answer'    => 'Rest assured, we never delete your data when a subscription ends. Premium campaigns simply revert to standard functionality, with premium features temporarily disabled. When you resubscribe, all your premium settings and data are immediately restored exactly as you left them.',
+        'answer'    => 'Rest assured, we never delete your data when a subscription ends. Premium worlds simply revert to standard functionality, with premium features temporarily disabled. When you resubscribe, all your premium settings and data are immediately restored exactly as you left them.',
         'question'  => 'What happens to my data if I cancel my subscription?',
     ],
     'discount'      => [
@@ -54,12 +54,12 @@ TEXT
         'question'  => 'How secure is my payment information?',
     ],
     'sharing'       => [
-        'answer'    => 'Absolutely! Your subscription allows you to enable premium campaigns that benefit everyone involved. All campaign members enjoy premium features within that campaign, regardless of their personal subscription status, making Kanka perfect for collaborative worldbuilding.',
+        'answer'    => 'Absolutely! Your subscription allows you to enable premium worlds that benefit everyone involved. All world members enjoy premium features within that world, regardless of their personal subscription status, making Kanka perfect for collaborative worldbuilding.',
         'question'  => 'Can I share my account/subscription with others?',
     ],
     'title'         => 'Frequently Asked Questions',
     'trial'         => [
-        'answer'    => 'While we don\'t offer a traditional trial, Kanka\'s free version provides robust worldbuilding and campaign management tools to get you started. When you\'re ready for more, subscribing unlocks premium features like increased image upload limits, an ad-free experience, exclusive Discord roles, and additional enhancements to your worldbuilding toolkit.',
+        'answer'    => 'While we don\'t offer a traditional trial, Kanka\'s free version provides robust worldbuilding and world management tools to get you started. When you\'re ready for more, subscribing unlocks premium features like increased image upload limits, an ad-free experience, exclusive Discord roles, and additional enhancements to your worldbuilding toolkit.',
         'question'  => 'Is there a free trial available?',
     ],
     'update'        => [
