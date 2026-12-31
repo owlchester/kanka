@@ -12,7 +12,7 @@
                 type="text"
                 name="name"
                 placeholder="{{ __('entities/notes.placeholders.name') }}"
-                value="{!! htmlspecialchars(old('name', str_replace('&amp;', '&', $model->name ?? ''))) !!}"
+                value="{!! htmlspecialchars(old('name', str_replace('&amp;', '&', $model->name ?? $defaultName ?? ''))) !!}"
                 maxlength="191"
                 data-live-disabled="1"
                 data-1p-ignore="true" />

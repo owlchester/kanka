@@ -2,7 +2,8 @@
 
 return [
     'description'   => 'Shows a list of recently modified entries.',
-    'name'          => 'Recently modified entries',
+    'example'       => 'Example',
+    'name'          => 'Recent changes',
     'placeholders'  => [
         'filters'   => 'e.g. status_id=9',
     ],

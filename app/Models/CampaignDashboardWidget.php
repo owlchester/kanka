@@ -293,6 +293,7 @@ class CampaignDashboardWidget extends Model
             'entities.child_type',
             'entities.status_id',
             'entities.name',
+            'entities.source',
             'entities.is_private',
             'entities.type_id',
             'entities.entity_id',

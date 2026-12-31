@@ -2,41 +2,51 @@
 
 namespace App\Http\Controllers\Dashboards;
 
+use App\Enums\Widget;
 use App\Http\Controllers\Controller;
 use App\Models\Campaign;
 use App\Models\CampaignDashboardWidget;
 use App\Models\CampaignEvent;
+use App\Services\Images\Avatar;
+use App\Services\Onboarding\WriteFirstService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class OnboardingWidgetController extends Controller
 {
-    public function state(Campaign $campaign): JsonResponse
+    public function state(Campaign $campaign, WriteFirstService $service): JsonResponse
     {
-        $this->authorize('access', $campaign);
+        $this->authorize('update', $campaign);
 
-        $settings = $campaign->settings ?? [];
-        $widgetState = $settings['onboarding_widget'] ?? null;
-
-        if ($widgetState !== null) {
-            return response()->json($widgetState);
-        }
-
-        $existingIntent = $settings['onboarding'] ?? null;
-        $validIntents = ['worldbuilding', 'campaign', 'story'];
-        $hasOldIntent = in_array($existingIntent, $validIntents);
-
-        $newState = [
-            'step' => $hasOldIntent ? 2 : 1,
-            'intent' => $hasOldIntent ? $existingIntent : null,
+        $intent = $campaign->settings['onboarding'] ?? null;
+        $state = $campaign->settings['onboarding_widget'] ?? [
+            'step' => $intent ? 2 : 1,
+            'intent' => $intent,
             'entities' => [],
             'dismissed' => false,
         ];
 
-        $settings['onboarding_widget'] = $newState;
-        $campaign->update(['settings' => $settings]);
+        $entry = $service->campaign($campaign)->firstEntry();
+        if ($entry && auth()->user()->can('update', $entry)) {
+            $timezone = auth()->user()->timezone ?? 'UTC';
+            $postParams = match ($state['intent'] ?? null) {
+                'campaign' => ['secret' => 1],
+                'worldbuilding' => ['legend' => 1],
+                'story' => ['backstory' => 1],
+                default => [],
+            };
+            $state['entry'] = [
+                'id' => $entry->id,
+                'name' => $entry->name,
+                'image' => Avatar::for($entry)->size(256)->thumbnail() ?: null,
+                'edit' => $entry->url('edit'),
+                'post' => route('entities.posts.create', [$campaign, $entry, ...$postParams]),
+                'relation' => route('entities.relations.create', [$campaign, $entry, 'mode' => 'table']),
+                'returning' => $entry->created_at->timezone($timezone)->isBefore(now($timezone)->startOfDay()),
+            ];
+        }
 
-        return response()->json($newState);
+        return response()->json($state);
     }
 
     public function progress(Request $request, Campaign $campaign): JsonResponse
@@ -88,6 +98,10 @@ class OnboardingWidgetController extends Controller
             'widget_id' => 'required|integer',
         ]);
 
+        $widget = CampaignDashboardWidget::where('campaign_id', $campaign->id)
+            ->where('widget', Widget::Onboarding)
+            ->findOrFail($validated['widget_id']);
+
         $settings = $campaign->settings ?? [];
         $state = $settings['onboarding_widget'] ?? [
             'step' => $validated['step'],
@@ -107,9 +121,7 @@ class OnboardingWidgetController extends Controller
             'metadata' => ['step' => $validated['step']],
         ]);
 
-        CampaignDashboardWidget::where('id', $validated['widget_id'])
-            ->where('campaign_id', $campaign->id)
-            ->delete();
+        $widget->delete();
 
         return response()->json(['success' => true]);
     }

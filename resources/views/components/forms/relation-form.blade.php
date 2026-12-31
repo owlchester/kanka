@@ -2,7 +2,7 @@
     $selected = old('kinship', $relation?->kinship?->value);
     $subtype = old('kinship_subtype', $relation?->kinship_subtype?->value);
     $label = $relation?->relation === $relation?->kinship?->defaultLabel() ? '' : $relation?->relation;
-    $search = route('search.entities-with-relations', $campaign);
+    $search = route('search.entities-with-relations', [$campaign, 'exclude' => $entity?->id]);
 @endphp
 <div class="flex flex-col gap-3 sm:gap-4 wrap-anywhere" data-relation-form='@json($config)'>
     @if ($canManagePresets || count($presets) > 0)

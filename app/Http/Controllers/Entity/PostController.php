@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Entity;
 
+use App\Enums\Visibility;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StorePost;
 use App\Models\Campaign;
@@ -41,7 +42,7 @@ class PostController extends Controller
     {
         $this->authorize('post', [$entity, 'add']);
         $parentRoute = $entity->entityType->pluralCode();
-        $templates = Post::postTemplates($campaign)->orderBy('name')->get();
+        $templates = Post::postTemplates($campaign)->orderBy('posts.name')->get();
 
         $data = [];
         $template = request()->input('template');
@@ -50,6 +51,13 @@ class PostController extends Controller
             $data['model'] = $template;
             $data['model']->name = '';
             $data['model']->position = null;
+        } elseif (request()->boolean('secret')) {
+            $data['defaultName'] = __('posts.create.secret');
+            $data['defaultVisibility'] = Visibility::Self->value;
+        } elseif (request()->boolean('legend')) {
+            $data['defaultName'] = __('posts.create.legend');
+        } elseif (request()->boolean('backstory')) {
+            $data['defaultName'] = __('posts.create.backstory');
         }
 
         /** @var PostLayout[] $layouts */

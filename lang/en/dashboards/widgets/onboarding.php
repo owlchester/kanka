@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'description'   => 'Shows a todo list for getting started with worldbuilding.',
+    'description'   => 'Helps you write your first character or location and pick up where you left off.',
     'name'          => 'Getting Started',
     'tag'           => 'Getting started',
     'tagline'       => 'Kickstart your worldbuilding',
