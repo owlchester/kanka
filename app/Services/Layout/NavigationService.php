@@ -141,7 +141,7 @@ class NavigationService
 
         $data['urls'] = [
             'new' => route('start'),
-            'follow' => Domain::toFront('campaigns'),
+            'follow' => Domain::toFront('worlds'),
             'reorder' => route('settings.appearance', ['highlight' => 'campaign-switcher']),
         ];
         $data['texts'] = [

@@ -25,7 +25,7 @@ return [
     'pricing'           => 'Pricing',
     'privacy'           => 'Privacy',
     'proof'             => 'Independent, :community-funded, with our :source.',
-    'public-campaigns'  => 'Public campaigns',
+    'worlds'            => 'Worlds',
     'resources'         => 'Resources',
     'roadmap'           => 'Roadmap',
     'security'          => 'Security',

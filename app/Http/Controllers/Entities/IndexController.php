@@ -386,7 +386,7 @@ class IndexController extends Controller
                 'title' => __('lists.empty.title', ['plural' => strtolower($entityType->plural())]),
                 'helper' => __($entityType->pluralCode() . '.lists.empty'),
                 'docsUrl' => 'https://docs.kanka.io/en/latest/entries/' . Str::replace('_', '-', $entityType->isAttributeTemplate() ? 'property-kits' : $entityType->pluralCode()) . '.html',
-                'publicUrl' => Domain::toFront('campaigns'),
+                'publicUrl' => Domain::toFront('worlds'),
                 'learn' => __('lists.actions.learn'),
                 'public' => __('lists.actions.public'),
             ],

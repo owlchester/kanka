@@ -15,7 +15,7 @@
     @endif
 
     <div class="flex gap-4 items-center justify-center flex-col lg:flex-row">
-        <a href="{{ Domain::toFront('campaigns') }}" class="text-link">
+        <a href="{{ Domain::toFront('worlds') }}" class="text-link">
             <x-icon class="fa-regular fa-sparkles" />
             {{ __('lists.actions.public') }}
         </a>
