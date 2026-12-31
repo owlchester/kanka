@@ -105,7 +105,7 @@ class OnboardingEmailService
     {
         return Entity::query()
             ->where('created_by', $user->id)
-            ->where('source', 'user')
+            ->whereIn('source', Entity::USER_CREATED_SOURCES)
             ->exists();
     }
 
@@ -114,6 +114,6 @@ class OnboardingEmailService
         $lastLogin = $user->getRawOriginal('last_login_at');
 
         return $lastLogin !== null
-            && Carbon::parse($lastLogin)->gt($user->created_at);
+            && Carbon::parse($lastLogin)->gt($user->created_at->copy()->addDay());
     }
 }

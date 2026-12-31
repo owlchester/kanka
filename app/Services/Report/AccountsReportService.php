@@ -2,6 +2,7 @@
 
 namespace App\Services\Report;
 
+use App\Models\Entity;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -29,7 +30,7 @@ class AccountsReportService extends BaseReportService
         $accountsWithEntities = DB::table('users')
             ->join('entities', function ($join) {
                 $join->on('entities.created_by', '=', 'users.id')
-                    ->where('entities.source', '=', 'user');
+                    ->whereIn('entities.source', Entity::USER_CREATED_SOURCES);
             })
             ->whereBetween('users.created_at', [$start, $end])
             ->distinct()
@@ -38,7 +39,7 @@ class AccountsReportService extends BaseReportService
         $entitiesCreated = DB::table('entities')
             ->join('users', 'users.id', '=', 'entities.created_by')
             ->whereBetween('users.created_at', [$start, $end])
-            ->where('entities.source', 'user')
+            ->whereIn('entities.source', Entity::USER_CREATED_SOURCES)
             ->count();
 
         return [

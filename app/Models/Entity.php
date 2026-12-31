@@ -77,6 +77,11 @@ use Staudenmeir\LaravelAdjacencyList\Eloquent\HasRecursiveRelationships;
 #[ObservedBy(EntityObserver::class)]
 class Entity extends Model
 {
+    /**
+     * Sources representing entities explicitly created by a user (excluding seeded starter/onboarding entities).
+     */
+    public const USER_CREATED_SOURCES = ['user', 'onboarding_widget'];
+
     public const CREATION_FIELDS = [
         'name',
         'is_private',

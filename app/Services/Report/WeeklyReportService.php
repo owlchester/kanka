@@ -2,6 +2,7 @@
 
 namespace App\Services\Report;
 
+use App\Models\Entity;
 use App\Models\UserLog;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -57,7 +58,7 @@ class WeeklyReportService extends BaseReportService
             ->whereIn('users.id', function ($query) {
                 $query->select('created_by')
                     ->from('entities')
-                    ->where('source', 'user')
+                    ->whereIn('source', Entity::USER_CREATED_SOURCES)
                     ->whereNull('deleted_at')
                     ->groupBy('created_by')
                     ->havingRaw('COUNT(*) >= 3');
@@ -65,13 +66,17 @@ class WeeklyReportService extends BaseReportService
             ->distinct()
             ->count('users.id');
 
-        // Second Login: campaign creators who logged in after their registration
+        $nextDayLoginSql = DB::connection()->getDriverName() === 'sqlite'
+            ? "users.last_login_at > datetime(users.created_at, '+1 day')"
+            : 'users.last_login_at > users.created_at + INTERVAL 1 DAY';
+
+        // Second Login: campaign creators who returned at least 24 hours after registration
         $secondLogin = DB::table('users')
             ->join('campaigns', 'campaigns.created_by', '=', 'users.id')
             ->whereBetween('users.created_at', [$start, $end])
             ->whereNull('campaigns.deleted_at')
             ->whereNotNull('users.last_login_at')
-            ->whereColumn('users.last_login_at', '>', 'users.created_at')
+            ->whereRaw($nextDayLoginSql)
             ->distinct()
             ->count('users.id');
 
@@ -93,7 +98,7 @@ class WeeklyReportService extends BaseReportService
                 ->count('user_id')
             : DB::table('users')
                 ->whereBetween('last_login_at', [$start, $end])
-                ->whereRaw('last_login_at > created_at')
+                ->whereRaw($nextDayLoginSql)
                 ->count();
 
         $activeCampaigns = DB::table('campaigns')
@@ -102,7 +107,7 @@ class WeeklyReportService extends BaseReportService
             ->count();
 
         $entitiesCreated = DB::table('entities')
-            ->where('source', 'user')
+            ->whereIn('source', Entity::USER_CREATED_SOURCES)
             ->whereBetween('created_at', [$start, $end])
             ->whereNull('deleted_at')
             ->count();
