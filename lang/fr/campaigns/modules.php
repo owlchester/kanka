@@ -23,7 +23,7 @@ return [
         'empty-custom'          => 'Ajoute des catégories personnalisées pour organiser les données qui ne rentrent pas dans ceux par défaut.',
         'limit'                 => 'Il n\'est actuellement que possible de créer :max catégories personnalitées pendant qu\'on termine de construire cette nouvelle fonctionnalité.',
         'limit-title'           => 'Limite des catégories personnalisées atteinte.',
-        'subscription-limit'    => 'Tu a atteint le nombre maximal de catégories personnalisées disponibles. La personne qui débloque les fonctionnalités premium peut souscrire à un abonnement supérieur pour augmenter cette limite.',
+        'subscription-limit'    => ':campaign a atteint le nombre maximal de catégories personnalisées disponibles. La personne qui débloque les fonctionnalités premium peut souscrire à un abonnement supérieur pour augmenter cette limite.',
         'subscription-upgrade'  => 'Passe à Wyvern pour autoriser jusqu’à :wyvern catégories personnalisées, ou à Elemental pour jusqu’à :elemental par campagne Premium.',
     ],
     'fields'        => [
@@ -41,13 +41,13 @@ return [
         'roles'     => 'Sélection de rôle qui ont la permission de voir les entrées de cette nouvelle catégorie. Ceci peut être modifié plus tard dans les permissions des rôles.',
         'singular'  => 'Le singulier d\'une entrée de cette nouvelle catégorie. Par example, potion.',
         'status'    => 'Les catégories désactivées sont cachées de la navigation et des menus. Aucune donnée n\'est supprimée.',
-        'tutorial'  => 'Les catégories contrôlent quelles fonctionnalités sont visibles dans la campagne. Active celles que tu utilises et masque les autres. Désactiver une catégorie ne supprime jamais de données; ça les enlève juste de la navigation et des menus de création',
+        'tutorial'  => 'Les catégories contrôlent quelles fonctionnalités sont visibles dans :campaign. Active celles que tu utilises et masque les autres. Désactiver une catégorie ne supprime jamais de données; ça les enlève juste de la navigation et des menus de création.',
     ],
     'pitch'         => 'Renommer et changer l\'icône associée à cette catégorie pour l\'ensemble de la campagne.',
     'pitch-custom'  => 'Créer des catégories personnalisées pour organiser des entrées uniques.',
     'pitch-title'   => 'Débloque les catégories personnalisées',
     'rename'        => [
-        'helper'    => 'Modifier le nom et l\'icône de la catégorie tout au long de la campagne. Laisser vide pour utiliser le nom par défaut de Kanka.',
+        'helper'    => 'Personnalise l\'affichage de cette catégorie dans :campaign. Laisse les champs vides pour utiliser les valeurs par défaut.',
         'premium'   => [
             'description'   => 'Les campagnes Premium peuvent renommer cette catégorie, choisir sa forme plurielle et lui donner une icône personnalisée adaptée à ton monde.',
             'title'         => 'Fais de cette catégorie la tienne',

@@ -60,13 +60,13 @@ return [
         'active'    => 'Si el webhook está activo',
         'message'   => 'Añade un mensaje personalizado con soporte para asignaciones',
         'status'    => 'Cambiar el estado activo del webhook',
-        'tutorial'  => 'Usa webhooks para enviar actualizaciones en tiempo real de la campaña a herramientas externas. Los eventos se activan automáticamente cuando se crean, actualizan o eliminan entidades. Puedes añadir varios webhooks y probarlos desde esta página.',
+        'tutorial'  => 'Usa webhooks para enviar actualizaciones en tiempo real de :campaign a herramientas externas. Los eventos se activan automáticamente cuando se crean, actualizan o eliminan entidades. Puedes añadir varios webhooks y probarlos desde esta página.',
     ],
     'placeholders'  => [
         'message'   => '{who} ha hecho cambios en {name}, revísalos en {url}.',
         'url'       => 'URL del webhook',
     ],
-    'premium'       => 'Recibe notificaciones en Discord u otras aplicaciones cuando tu campaña cambie: nuevas entradas, actualizaciones y más.',
+    'premium'       => 'Recibe notificaciones en Discord u otras aplicaciones cuando :campaign cambie: nuevas entradas, actualizaciones y más.',
     'test'          => [
         'success'   => 'Solicitud de prueba enviada',
     ],

@@ -10,8 +10,8 @@ return [
     'copyright_visibility_locked'   => 'A visibilidade da campanha não pode ser alterada enquanto houver uma notificação de direitos autorais ativa.',
     'helpers'                       => [
         'private_explanation'   => 'Somente membros podem acessar campanhas privadas.',
-        'public_explanation'    => 'Esta campanha é pública. Qualquer pessoa com o link pode explorá-la.',
-        'unlisted_explanation'  => 'Qualquer pessoa com o link pode explorar esta campanha, mas ela não aparece nos diretórios públicos.',
+        'public_explanation'    => ':campaign é público. Qualquer pessoa com o link pode explorá-lo.',
+        'unlisted_explanation'  => 'Qualquer pessoa com o link pode explorar :campaign, mas ele não aparece nos diretórios públicos.',
     ],
     'labels'                        => [
         'member_link'   => 'Somente membros podem abrir este link',

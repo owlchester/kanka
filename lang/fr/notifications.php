@@ -14,7 +14,7 @@ return [
             'rejected'              => 'Ton application pour rejoindre la campagne :campaign a été rejetée. Raison: :reason',
             'rejected_no_message'   => 'Ton application pour rejoindre la campagne :campaign a été rejetée.',
         ],
-        'asset_export'      => 'Un export des images de la campagne est disponible. Ce liens sera disponible durant :time minutes.',
+        'asset_export'      => 'Un export des fichiers de :campaign est disponible. Ce lien sera disponible durant :time minutes.',
         'boost'             => [
             'add'           => 'La campagne :campaign est à présent boostée par :user.',
             'remove'        => ':user ne boost plus la campagne :campaign.',
@@ -27,8 +27,8 @@ return [
             'suspended'     => 'Ton domaine personnalisé :domain pour :campaign a été suspendu.',
         ],
         'deleted'           => 'La campagne :campaign a été supprimée.',
-        'export'            => 'Un export de la campagne est disponible. Ce lien est disponible pendant :time minutes.',
-        'export_error'      => 'Une erreur est survenue lors de l\'export de la campagne. Prière de nous contacter si ce problème persiste.',
+        'export'            => 'Un export de :campaign est disponible. Ce lien est disponible pendant :time minutes.',
+        'export_error'      => 'Une erreur est survenue lors de l\'export de :campaign. Prière de nous contacter si ce problème persiste.',
         'hidden'            => 'La campagne :campaign est maintenant cachée de la page des campagnes publiques.',
         'import'            => [
             'csv_ready'         => 'L\'import CSV pour :campaign est prêt.',

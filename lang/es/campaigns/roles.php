@@ -5,7 +5,7 @@ return [
         'status'    => 'Estado: :status',
     ],
     'create'        => [
-        'helper'    => 'Crea un nuevo rol para la campaña.',
+        'helper'    => 'Crea un nuevo rol para :campaign.',
     ],
     'overview'      => [
         'limited'   => ':amount de :total roles creados.',
@@ -31,8 +31,8 @@ return [
         ],
         'helpers'               => [
             'click'     => 'Haz clic en cualquier módulo para cambiar el acceso público a todas las entidades que contiene.',
-            'intro'     => 'Controla lo que los no miembros pueden ver en la campaña.',
-            'main'      => 'Selecciona qué módulos son visibles para cualquiera que vea la campaña, tanto si ha iniciado sesión como si no. Esto incluye a visitantes públicos y a usuarios de Kanka que no son miembros de la campaña.',
+            'intro'     => 'Controla lo que los no miembros pueden ver en :campaign.',
+            'main'      => 'Selecciona qué módulos son visibles para cualquiera que vea :campaign, tanto si ha iniciado sesión como si no. Esto incluye a visitantes públicos y a usuarios de Kanka que no son miembros.',
             'preview'   => 'Vista previa como no miembro',
         ],
         'private_notice'        => [
@@ -89,6 +89,6 @@ return [
         'enabled'   => 'Los miembros del rol :role ahora pueden :action :entities',
     ],
     'warnings'      => [
-        'adding-to-admin'   => 'Los miembros del rol :name tienen acceso a todo en la campaña, y no pueden ser eliminados por otros miembros del rol. Después de :amount de minutos, sólo ellos pueden darse de baja del rol.',
+        'adding-to-admin'   => 'Los miembros del rol :name tienen acceso a todo en :campaign, y no pueden ser eliminados por otros miembros del rol. Después de :amount minutos, solo ellos pueden darse de baja del rol.',
     ],
 ];

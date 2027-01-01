@@ -10,7 +10,7 @@ return [
         'ineligible'    => 'Sua conta ou campanha não atende atualmente a todos os requisitos para um domínio personalizado.',
     ],
     'flash'         => [
-        'removed'   => 'O domínio personalizado foi removido desta campanha.',
+        'removed'   => 'O domínio personalizado foi removido de :campaign.',
         'requested' => 'Sua solicitação de domínio personalizado foi enviada e aguarda ativação.',
     ],
     'form'          => [
@@ -32,7 +32,7 @@ return [
     ],
     'lead'          => 'Disponibilize sua campanha pública ou não listada em seu próprio domínio, no modo somente leitura.',
     'remove'        => [
-        'description'   => 'Remover este domínio personalizado o desvincula desta campanha e libera a vaga da sua assinatura para outra campanha.',
+        'description'   => 'Remover este domínio personalizado o desvincula de :campaign e libera a vaga da sua assinatura para outro mundo.',
         'submit'        => 'Remover domínio personalizado',
         'title'         => 'Remover domínio personalizado',
     ],

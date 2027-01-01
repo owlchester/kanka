@@ -10,7 +10,7 @@ return [
         'ineligible'    => 'Ton compte ou ta campagne ne remplit pas actuellement toutes les conditions pour un domaine personnalisé.',
     ],
     'flash'         => [
-        'removed'   => 'Le domaine personnalisé a été supprimé de cette campagne.',
+        'removed'   => 'Le domaine personnalisé a été supprimé de :campaign.',
         'requested' => 'Ta demande de domaine personnalisé a été soumise et est en attente d\'activation.',
     ],
     'form'          => [
@@ -32,7 +32,7 @@ return [
     ],
     'lead'          => 'Diffuse ta campagne publique ou non répertoriée sur ton propre domaine en mode lecture seule.',
     'remove'        => [
-        'description'   => 'Supprimer ce domaine personnalisé le déconnecte de cette campagne et libère ton emplacement d’abonné pour une autre campagne.',
+        'description'   => 'Supprimer ce domaine personnalisé le déconnecte de :campaign et libère ton emplacement d’abonné pour un autre monde.',
         'submit'        => 'Supprimer le domaine personnalisé',
         'title'         => 'Supprimer le domaine personnalisé',
     ],

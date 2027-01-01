@@ -6,8 +6,8 @@ return [
         'upgrade'       => 'Passer en premium',
     ],
     'alert'     => [
-        'enable'    => 'Activer les fonctionnalités Premium pour ce monde',
-        'sponsor'   => 'Soutenir les fonctionnalités Premium de ce monde',
+        'enable'    => 'Activer les fonctionnalités Premium pour :campaign',
+        'sponsor'   => 'Soutenir les fonctionnalités Premium pour :campaign',
     ],
     'booster'   => [
         'actions'       => [
@@ -39,7 +39,7 @@ return [
     ],
     'subscribe' => [
         'pitch-image'   => 'Abonnes-toi pour télécharger des fichiers jusqu\'à :max MB.',
-        'share-booster' => 'Boostes :campaign pour augmenter la taille de fichier pour tous les membres de la campagne.',
-        'share-premium' => 'Augmenter la taille de téléchargement des fichiers pour tous les membres de la campagne avec une campagne Premium.',
+        'share-booster' => 'Booste :campaign pour augmenter la taille de téléchargement des fichiers pour tous ses membres.',
+        'share-premium' => 'Débloque les fonctionnalités Premium pour :campaign afin d\'augmenter la taille de téléchargement des fichiers pour tous ses membres.',
     ],
 ];

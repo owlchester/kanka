@@ -6,8 +6,8 @@ return [
         'upgrade'       => 'Atualizar para premium',
     ],
     'alert'     => [
-        'enable'    => 'Ativar recursos premium para este mundo',
-        'sponsor'   => 'Patrocinar recursos premium para este mundo',
+        'enable'    => 'Ativar recursos premium para :campaign',
+        'sponsor'   => 'Patrocinar recursos premium para :campaign',
     ],
     'booster'   => [
         'actions'       => [
@@ -39,7 +39,7 @@ return [
     ],
     'subscribe' => [
         'pitch-image'   => 'Inscreva-se para desbloquear até :max MB tamanhos de upload de arquivo.',
-        'share-booster' => 'Impulsione :campaign para aumentar o tamanho do upload do arquivo para todos os membros da campanha.',
-        'share-premium' => 'Aumente o tamanho do upload do arquivo para todos os membros da campanha com uma campanha premium.',
+        'share-booster' => 'Impulsione :campaign para aumentar o tamanho do upload de arquivos para todos os seus membros.',
+        'share-premium' => 'Desbloqueie recursos premium para :campaign para aumentar o tamanho do upload de arquivos para todos os seus membros.',
     ],
 ];

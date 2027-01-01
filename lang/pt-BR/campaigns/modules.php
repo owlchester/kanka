@@ -23,7 +23,7 @@ return [
         'empty-custom'          => 'Adicione categorias personalizadas para organizar dados que não se encaixam nas categorias padrão.',
         'limit'                 => 'As campanhas estão atualmente limitadas apenas a :max cateogias personalizadas enquanto ajustamos esse novo recurso.',
         'limit-title'           => 'Limite de categorias personalizadas atingido',
-        'subscription-limit'    => 'A campanha atingiu o número máximo de categorias personalizadas disponíveis. A pessoa que desbloquear os recursos premium pode assinar um plano superior para aumentar esse limite.',
+        'subscription-limit'    => ':campaign atingiu o número máximo de categorias personalizadas disponíveis. A pessoa que desbloquear os recursos premium pode assinar um plano superior para aumentar esse limite.',
         'subscription-upgrade'  => 'Faça upgrade para o plano Wyvern para permitir até :wyvern categorias personalizadas, ou para o Elemental para permitir até :elemental por campanha premium.',
     ],
     'fields'        => [
@@ -41,13 +41,13 @@ return [
         'roles'     => 'Selecione os cargos que devem ter permissão para visualizar entidades desta nova categoria. Isso pode ser alterado posteriormente nas permissões do cargo.',
         'singular'  => 'Usado ao se referir a um único item (por exemplo, "nova poção")',
         'status'    => 'Categorias desativadas são ocultadas da navegação e dos menus. Nenhum dado é excluído.',
-        'tutorial'  => 'As categorias controlam quais recursos ficam visíveis na campanha. Ative as que você utiliza e oculte as demais. Desativar uma categoria nunca exclui dados; apenas os remove dos menus de navegação e de criação.',
+        'tutorial'  => 'As categorias controlam quais recursos ficam visíveis em :campaign. Ative as que você utiliza e oculte as demais. Desativar uma categoria nunca exclui dados; apenas os remove dos menus de navegação e de criação.',
     ],
     'pitch'         => 'Renomeie e altere o ícone associado a esta categoria para toda a campanha.',
     'pitch-custom'  => 'Crie categorias personalizadas para qualquer necessidade do seu mundo. Acompanhe divindades, poções, leis de sucessão ou o que quer que torne sua campanha única. O plano Premium oferece total flexibilidade.',
     'pitch-title'   => 'Desbloquear categorias personalizadas',
     'rename'        => [
-        'helper'    => 'Personalize a forma como esta categoria é exibida ao longo da campanha. Deixe os campos em branco para usar os valores padrão.',
+        'helper'    => 'Personalize a forma como esta categoria é exibida em :campaign. Deixe os campos em branco para usar os valores padrão.',
         'premium'   => [
             'description'   => 'Campanhas premium podem renomear esta categoria, definir sua forma no plural e escolher um ícone personalizado que combine com seu mundo.',
             'title'         => 'Personalize esta categoria',

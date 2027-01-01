@@ -23,7 +23,7 @@ return [
         'type_helper'       => 'Selecciona la categoría en la que deseas importar las nuevas entradas.',
         'validation_error'  => 'Al menos 1 columna debe estar completamente rellena',
     ],
-    'description_v2'        => 'Importa entradas, artículos, propiedades, galerías y otros datos desde una exportación de campaña o nuevas entradas desde un archivo .CSV en esta campaña. La importación se ejecuta en segundo plano y puede tardar un tiempo. Tú y cualquier otro administrador serán notificados cuando finalice.',
+    'description_v2'        => 'Importa entradas, artículos, propiedades, galerías y otros datos desde una exportación o nuevas entradas desde un archivo .CSV en :campaign. La importación se ejecuta en segundo plano y puede tardar un tiempo. Tú y cualquier otro administrador serán notificados cuando finalice.',
     'fields'                => [
         'file_v2'   => 'Archivo CSV o archivo ZIP de exportación',
         'type'      => 'Tipo de importación',

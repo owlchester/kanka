@@ -4,7 +4,7 @@ return [
     'admin_role'                    => 'Admins de la campagne',
     'bookmark_placement'            => 'Les nouveaux favoris apparaissent à la fin de la section Favoris dans chaque barre latérale. Les admins de la campagne peuvent les réorganiser dans l’éditeur de la barre latérale.',
     'confirm'                       => [
-        'legacy'    => 'Revenir à l’ancienne barre latérale pour toute la campagne? Tes mises en page v2 seront conservées.',
+        'legacy'    => 'Revenir à l’ancienne barre latérale pour :campaign? Tes mises en page v2 seront conservées.',
         'reset'     => 'Réinitialiser cette mise en page? Les rôles utiliseront la mise en page par défaut de la campagne. Les catégories et les favoris ne seront pas supprimés.',
     ],
     'custom_badge'                  => 'Personnalisée',
@@ -92,7 +92,7 @@ return [
     'inherits_badge'                => 'Par défaut',
     'javascript'                    => 'Active JavaScript pour utiliser l’éditeur de la barre latérale.',
     'layout'                        => 'Barre latérale pour',
-    'lead'                          => 'Regroupe les catégories et les favoris dans des sections adaptées à ta campagne.',
+    'lead'                          => 'Regroupe les catégories et les favoris dans des sections adaptées à :campaign.',
     'legacy'                        => 'Revenir à l’ancienne version',
     'legacy_info'                   => 'Essaie le nouvel éditeur de la barre latérale. Pars d’une mise en page simple qui reprend les noms et les icônes de tes catégories. Les catégories personnalisées s’affichent désormais directement dans la barre latérale. Tu peux donc retirer ou supprimer les anciens favoris qui y renvoient. Tes anciens réglages sont conservés.',
     'legacy_title'                  => 'Revenir à l’ancienne barre latérale',

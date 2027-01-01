@@ -51,7 +51,7 @@ return [
         'entry_warning' => 'Esta imagen está incrustada en entradas o artículos. Eliminarla NO editará esas entradas y dejará imágenes rotas.',
         'folder_warning'=> 'Eliminar carpetas eliminará permanentemente todas las subcarpetas anidadas y los archivos dentro de ellas.',
         'title'         => 'Confirmar eliminación',
-        'unused_note'   => 'Estos archivos no se usan en ninguna parte de tu campaña.',
+        'unused_note'   => 'Estos archivos no se usan en ninguna parte de :campaign.',
     ],
     'download'      => [
         'errors'    => [

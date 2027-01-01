@@ -51,7 +51,7 @@ return [
         'entry_warning' => 'Cette image est intégrée dans des entrées ou articles. La supprimer ne modifiera PAS ces entrées et laissera des images cassées.',
         'folder_warning'=> 'Supprimer des dossiers supprimera définitivement tous les sous-dossiers imbriqués et les fichiers qu’ils contiennent.',
         'title'         => 'Confirmer la suppression',
-        'unused_note'   => 'Ces fichiers ne sont utilisés nulle part dans ta campagne.',
+        'unused_note'   => 'Ces fichiers ne sont utilisés nulle part dans :campaign.',
     ],
     'download'      => [
         'errors'    => [

@@ -19,8 +19,8 @@ return [
         'title'     => 'Nouveau style',
     ],
     'cta'           => [
-        'helper'    => 'Passe à Premium pour écrire du CSS personnalisé et styliser ta campagne à ta manière.',
-        'lead'      => 'Passe à Premium pour écrire du CSS personnalisé et restyler entièrement ta campagne.',
+        'helper'    => 'Passe à Premium pour écrire du CSS personnalisé et styliser :campaign à ta manière.',
+        'lead'      => 'Passe à Premium pour écrire du CSS personnalisé et restyler entièrement :campaign.',
         'title'     => 'Le CSS personnalisé est une fonctionnalité Premium.',
     ],
     'delete'        => [
@@ -44,7 +44,7 @@ return [
         'empty'         => 'Aucun style personnalisé pour le moment',
         'here'          => 'sur notre blog',
         'is_enabled'    => 'Activer ce style sur chaque page.',
-        'main'          => 'Tu peux créer des règles CSS personnalisées pour ta campagne premium. Ces styles sont chargés après les thèmes du marketplace activés pour la campagne. Tu peux en savoir plus sur comment personnalisé ta campagne :here.',
+        'main'          => 'Crée des règles CSS personnalisées pour :campaign. Les styles sont chargés dans l\'ordre indiqué ci-dessus, après les thèmes activés depuis la bibliothèque de plugins. En savoir plus :here.',
         'tutorial'      => 'Contrôle le style visuel de la campagne. Choisis les couleurs, les préférences de mise en page et les autres options de présentation. Ces changements n\'affectent que cette campagne et peuvent être modifiés à tout moment.',
         'what'          => 'Utilise le Theme Builder pour être guidé, ou écris ton propre CSS depuis zéro.',
     ],

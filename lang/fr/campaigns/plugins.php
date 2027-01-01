@@ -33,7 +33,7 @@ return [
         'success'   => 'Le plugin :plugin a été désactivé.',
     ],
     'empty'         => [
-        'description'   => 'Parcours la bibliothèque de plugins pour trouver de nouveaux outils et fonctionnalités pour ta campagne.',
+        'description'   => 'Parcours la bibliothèque de plugins pour trouver de nouveaux outils et fonctionnalités pour :campaign.',
         'title'         => 'Aucun plugin installé pour le moment',
     ],
     'empty_list'    => 'La campagne n\'a actuellement aucun plugin. Visiter la bibliothèque de plugins pour ajouter des plugins à la campagne, et revenir ici pour les activer.',
@@ -82,7 +82,7 @@ return [
         'name'  => ':name de :user',
     ],
     'title'         => 'Plugins de la campagne :name',
-    'tutorial'      => 'Installe des plugins pour ajouter des fiches de personnage, des thèmes et des packs de contenu à ta campagne. Gère ici les plugins installés en les activant, désactivant, mettant à jour ou important.',
+    'tutorial'      => 'Installe des plugins pour ajouter des fiches de personnage, des thèmes et des packs de contenu à :campaign. Gère ici les plugins installés en les activant, désactivant, mettant à jour ou important.',
     'types'         => [
         'attribute' => 'Character Sheet',
         'pack'      => 'Content Pack',

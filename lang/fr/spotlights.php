@@ -67,7 +67,7 @@ return [
             'save'      => 'Enregistrer le brouillon',
         ],
         'draft'         => 'Ceci est un brouillon de ta candidature. Tu peux l’enregistrer et y revenir plus tard.',
-        'not-public'    => 'Cette campagne n’est pas visible publiquement et ne peut pas postuler au Spotlight.',
+        'not-public'    => ':campaign n’est pas visible publiquement et ne peut pas postuler au Spotlight.',
         'preset'        => 'Parle-nous un peu de :campaign et explique pourquoi tu penses qu’elle mérite d’être mise en avant. Tu peux enregistrer et revenir à ces questions plus tard.',
         'required'      => 'Ce champ est obligatoire.',
         'title'         => 'Formulaire de candidature au Spotlight',

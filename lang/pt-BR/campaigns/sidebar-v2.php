@@ -4,7 +4,7 @@ return [
     'admin_role'                    => 'Administradores da campanha',
     'bookmark_placement'            => 'Novos favoritos aparecem no final de Favoritos em todas as barras laterais. Os administradores da campanha podem organizá-los no editor da barra lateral.',
     'confirm'                       => [
-        'legacy'    => 'Voltar toda a campanha à barra lateral antiga? Seus layouts da versão 2 serão mantidos.',
+        'legacy'    => 'Voltar :campaign à barra lateral antiga? Seus layouts da versão 2 serão mantidos.',
         'reset'     => 'Redefinir este layout? Os layouts dos cargos voltarão a usar o padrão da campanha. Categorias e favoritos não serão excluídos.',
     ],
     'custom_badge'                  => 'Personalizado',
@@ -92,7 +92,7 @@ return [
     'inherits_badge'                => 'Padrão',
     'javascript'                    => 'Ative o JavaScript para utilizar o editor da barra lateral.',
     'layout'                        => 'Barra lateral de',
-    'lead'                          => 'Organize categorias e favoritos em seções que façam sentido para sua campanha.',
+    'lead'                          => 'Organize categorias e favoritos em seções que façam sentido para :campaign.',
     'legacy'                        => 'Voltar à versão antiga',
     'legacy_info'                   => 'Experimente o novo editor da barra lateral. Comece com um layout limpo usando os nomes e ícones das suas categorias. As categorias personalizadas agora aparecem diretamente na barra lateral, portanto seus favoritos antigos podem ser removidos ou excluídos. As configurações da barra lateral antiga serão mantidas.',
     'legacy_title'                  => 'Voltar à barra lateral antiga',

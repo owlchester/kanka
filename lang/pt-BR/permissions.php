@@ -12,5 +12,5 @@ return [
     'roles'     => [
         'inherited' => 'O cargo :role já possui essa permissão em toda a categoria :module.',
     ],
-    'switch'    => 'Visualize a campanha como :name para testar as permissões dele(a).',
+    'switch'    => 'Visualize :campaign como :name para testar as permissões dele(a).',
 ];

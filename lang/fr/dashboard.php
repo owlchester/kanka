@@ -21,7 +21,7 @@ return [
             'text'  => 'Modification du tableau de bord :name de la campagne.',
         ],
         'default'       => [
-            'text'  => 'Modification du tableau de bord par défaut de la campagne.',
+            'text'  => 'Modification du tableau de bord par défaut de :campaign.',
             'title' => 'Tableau de bord par défaut',
         ],
         'delete'        => [
@@ -51,7 +51,7 @@ return [
     ],
     'helpers'       => [
         'follow'    => 'Suivre une campagne la rend visibile dans le changeur de campagne (en haut à droite) après tes campagnes.',
-        'join'      => 'Cette campagne est ouverte à de nouveaux membres. Cliquer pour postuler pour rejoindre.',
+        'join'      => ':campaign est ouvert à de nouveaux membres. Cliquer pour postuler pour rejoindre.',
     ],
     'setup'         => [
         'actions'   => [
@@ -114,7 +114,7 @@ return [
         'helpers'                   => [
             'class'                     => 'Définition d\'une classe css ajoutée au widget.',
             'filters'                   => 'Cliquer pour en savoir plus sur les options de filtrage.',
-            'premium-dashboard-target'  => 'Cette campagne n\'est plus premium. Le lien existant vers le tableau de bord sera conservé, sauf si tu le modifies ou le supprimes.',
+            'premium-dashboard-target'  => ':campaign n\'est plus premium. Le lien existant vers le tableau de bord sera conservé, sauf si tu le modifies ou le supprimes.',
         ],
         'orders'                    => [
             'name_asc'  => 'Nom ascendant',

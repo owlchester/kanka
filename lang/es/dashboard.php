@@ -22,7 +22,7 @@ return [
             'text'  => 'Estás editando el tablero :name de la campaña.',
         ],
         'default'       => [
-            'text'  => 'Estás editando el tablero por defecto de la campaña.',
+            'text'  => 'Estás editando el tablero por defecto de :campaign.',
             'title' => 'Tablero por defecto',
         ],
         'delete'        => [
@@ -52,7 +52,7 @@ return [
     ],
     'helpers'       => [
         'follow'    => 'Si sigues una campaña, esta aparecerá en el menú de cambio de campaña (arriba a la derecha) bajo tus campañas.',
-        'join'      => 'Esta campaña está abierta a nuevos miembros. Haz clic en unirse para enviar una solicitud.',
+        'join'      => ':campaign está abierto a nuevos miembros. Haz clic en unirse para enviar una solicitud.',
     ],
     'notifications' => [],
     'recent'        => [],
@@ -119,7 +119,7 @@ return [
         'helpers'                   => [
             'class'                     => 'Define una clase CSS personalizada para este widget.',
             'filters'                   => 'Haz clic para conocer las opciones de filtro disponibles.',
-            'premium-dashboard-target'  => 'Esta campaña ya no es premium. El enlace existente al tablero se conservará a menos que lo cambies o elimines.',
+            'premium-dashboard-target'  => ':campaign ya no es premium. El enlace existente al tablero se conservará a menos que lo cambies o elimines.',
         ],
         'orders'                    => [
             'name_asc'  => 'Ascendente por nombre',

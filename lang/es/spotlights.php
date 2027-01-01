@@ -67,7 +67,7 @@ return [
             'save'      => 'Guardar borrador',
         ],
         'draft'         => 'Este es un borrador de tu solicitud. Puedes guardarlo y volver más tarde.',
-        'not-public'    => 'Esta campaña no es públicamente visible y no puede postularse al Spotlight.',
+        'not-public'    => ':campaign no es públicamente visible y no puede postularse al Spotlight.',
         'preset'        => 'Cuéntanos un poco sobre :campaign y por qué crees que merece ser destacada. Puedes guardar y volver a estas preguntas más tarde.',
         'required'      => 'Este campo es obligatorio.',
         'title'         => 'Formulario de solicitud para destacados',

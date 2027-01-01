@@ -19,8 +19,8 @@ return [
         'title'     => 'Nova estilo',
     ],
     'cta'           => [
-        'helper'    => 'Ative os recursos premium para escrever CSS personalizado e estilizar esta campanha do seu jeito.',
-        'lead'      => 'Ative os recursos premium para escrever CSS personalizado e transformar completamente o visual desta campanha.',
+        'helper'    => 'Ative os recursos premium para escrever CSS personalizado e estilizar :campaign do seu jeito.',
+        'lead'      => 'Ative os recursos premium para escrever CSS personalizado e transformar completamente o visual de :campaign.',
         'title'     => 'O CSS personalizado é um recurso premium.',
     ],
     'delete'        => [
@@ -44,7 +44,7 @@ return [
         'empty'         => 'Nenhum estilo personalizado',
         'here'          => 'no nosso blog',
         'is_enabled'    => 'Habilite este tema em todas as páginas.',
-        'main'          => 'Você pode criar um estilo CSS personalizado para sua campanha impulsionada. Esses estilos são carregados após quaisquer temas do mercado que estiverem habilitados para a campanha. Você pode aprender mais sobre como estilizar sua campanha :here.',
+        'main'          => 'Crie estilos CSS personalizados para :campaign. Os estilos são carregados na ordem mostrada acima, após quaisquer temas da biblioteca de plugins que estejam ativados. Saiba mais :here.',
         'tutorial'      => 'Controle o estilo visual da campanha. Escolha cores, preferências de layout e outras opções de apresentação. Essas alterações afetam apenas esta campanha e podem ser atualizadas a qualquer momento.',
         'what'          => 'Use o Criador de Temas para personalizar o visual de forma guiada ou escreva seu próprio CSS do zero.',
     ],

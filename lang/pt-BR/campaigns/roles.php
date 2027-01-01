@@ -5,7 +5,7 @@ return [
         'status'    => 'Status :status',
     ],
     'create'        => [
-        'helper'    => 'Crie um novo cargo para a campanha.',
+        'helper'    => 'Crie um novo cargo para :campaign.',
     ],
     'overview'      => [
         'limited'   => ':amount de :total cargos criados.',
@@ -31,8 +31,8 @@ return [
         ],
         'helpers'               => [
             'click'     => 'Clique em uma categoria para alternar o acesso público a todas as entidades que ela contém.',
-            'intro'     => 'Controle o que pessoas que não são membros podem ver na campanha.',
-            'main'      => 'Selecione quais categorias ficam visíveis para qualquer pessoa que acesse a campanha, esteja ou não conectada. Isso inclui visitantes públicos e usuários do Kanka que não são membros da campanha.',
+            'intro'     => 'Controle o que pessoas que não são membros podem ver em :campaign.',
+            'main'      => 'Selecione quais categorias ficam visíveis para qualquer pessoa que acesse :campaign, esteja ou não conectada. Isso inclui visitantes públicos e usuários do Kanka que não são membros.',
             'preview'   => 'Pré-visualizar como não membro',
         ],
         'private_notice'        => [
@@ -89,6 +89,6 @@ return [
         'enabled'   => 'Membros do cargo :role agora podem :action :entities',
     ],
     'warnings'      => [
-        'adding-to-admin'   => 'Os membros do cargo :name têm acesso a tudo na campanha e não podem ser removidos por outros membros do cargo . Após :amount minutos, somente eles próprios podem se retirar do cargo.',
+        'adding-to-admin'   => 'Os membros do cargo :name têm acesso a tudo em :campaign e não podem ser removidos por outros membros do cargo. Após :amount minutos, somente eles próprios podem se retirar do cargo.',
     ],
 ];
