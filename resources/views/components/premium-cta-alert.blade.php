@@ -12,9 +12,9 @@
         @can('boost', auth()->user())
             <a href="{{ route('settings.premium', ['campaign' => $campaign->id, 'f' => 'cta', 's' => $source]) }}" class="text-primary font-semibold flex-none">
                 @can('admin', $campaign)
-                    {!! __('callouts.alert.enable', ['campaign' => $campaign]) !!}
+                    {!! __('callouts.alert.enable', ['campaign' => e($campaign->name)]) !!}
                 @else
-                    {!! __('callouts.alert.sponsor', ['campaign' => $campaign]) !!}
+                    {!! __('callouts.alert.sponsor', ['campaign' => e($campaign->name)]) !!}
                 @endif
                 <i class="fa-regular fa-arrow-right" aria-hidden="true"></i>
             </a>

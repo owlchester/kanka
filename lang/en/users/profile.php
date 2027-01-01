@@ -9,7 +9,7 @@ return [
         'banned'            => 'This user has been banned',
         'entities_created'  => 'Entries created :help :count',
         'member_since'      => 'Member since :date',
-        'public_campaigns'  => 'Public campaigns',
+        'public_campaigns'  => 'Public worlds',
         'subscriber_since'  => 'Subscriber since :date',
     ],
     'helpers'       => [

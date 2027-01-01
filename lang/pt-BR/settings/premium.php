@@ -11,7 +11,7 @@ return [
         ],
         'confirm'   => 'Que legal! Você está prestes a desbloquear recursos premium para :campaign. Isso usará uma de suas campanhas premium disponíveis.',
         'more'      => 'Além de temas personalizados, plugins, árvores genealógicas, categorias personalizadas e muito mais. Esta é apenas uma prévia de tudo que será desbloqueado. Campanhas premium permanecem assim até você remover esse status manualmente ou sua assinatura terminar.',
-        'no-stock'  => 'Ops, parece que você não possui campanhas premium suficientes disponíveis para desbloquear esta campanha. Você pode remover o status premium de outra campanha ou :upgrade.',
+        'no-stock'  => 'Ops, parece que você não possui mundos premium suficientes disponíveis para desbloquear :campaign. Você pode remover o status premium de outro mundo ou :upgrade.',
         'pitch'     => 'Uma prévia do que :name ganha assim que você ativa os recursos premium, e há muito mais.',
         'recap'     => [
             'control'   => [
@@ -35,7 +35,7 @@ return [
         'success'   => 'A campanha :campaign agora é premium. Aproveite todos os novos recursos incríveis!',
     ],
     'exceptions'    => [
-        'already'       => 'Os recursos premium já foram desbloqueados para esta campanha.',
+        'already'       => 'Os recursos premium já foram desbloqueados para :campaign.',
         'out-of-stock'  => 'Você não tem campanhas premium suficientes disponíveis para desbloquear esta campanha. Remova o status premium de outra campanha ou :upgrade.',
     ],
     'pitch'         => [

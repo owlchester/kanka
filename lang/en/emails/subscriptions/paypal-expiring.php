@@ -7,7 +7,7 @@ return [
     'intro'         => 'Your Kanka PayPal subscription expires on **:date**. After that date your account will revert to the free tier.',
     'loss'          => [
         'ads'       => 'Ad-free experience',
-        'campaign'  => 'Premium campaign **:campaign**|Premium campaigns **:campaign** and :count more',
+        'campaign'  => 'Premium world **:campaign**|Premium worlds **:campaign** and :count more',
         'discord'   => 'Your **:role** Discord role',
         'players'   => ':count player will lose access|:count players will lose access',
         'plugins'   => ':count plugin|:count plugins',

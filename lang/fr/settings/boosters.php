@@ -58,7 +58,7 @@ return [
             'instead'   => 'Superbooste-la pour :count!',
             'remove'    => 'Ne plus superbooster :campaign',
         ],
-        'confirm'   => 'Oooh! Tu es le point de booster :campagne. Cela attribuera trois (:cost) de tes boosters de campagne disponibles.',
+        'confirm'   => 'Oooh! Tu es sur le point de superbooster :campaign. Cela attribuera trois (:cost) de tes boosters disponibles.',
         'errors'    => [
             'boosted'   => 'Oups, on dirait que :campaign est déjà superboostée!',
         ],

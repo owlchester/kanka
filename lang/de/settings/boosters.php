@@ -17,10 +17,10 @@ return [
             'subscribe' => 'Kanka abonnieren',
             'upgrade'   => 'Aktualisieren Sie Ihr Abonnement',
         ],
-        'confirm'   => 'Wie aufregend! Du bist dabei, :campaign zu verstärken. Dadurch wird einer (:Kosten) deiner verfügbaren Kampagnen-Booster zugewiesen.',
+        'confirm'   => 'Wie aufregend! Du bist dabei, :campaign zu verstärken. Dadurch wird einer (:cost) deiner verfügbaren Kampagnen-Booster zugewiesen.',
         'duration'  => 'Zugewiesene Booster bleiben zugewiesen, bis du sie manuell entfernst oder dein Abonnement endet.',
         'errors'    => [
-            'boosted'           => 'Oh oh, sieht so aus, als ob die Kampagne bereits geboosted wurde!',
+            'boosted'           => 'Oh oh, sieht so aus, als ob :campaign bereits geboostet wurde!',
             'out-of-boosters'   => 'Ach nein! Du hast nicht genügend Booster zur Verfügung. Du hast :available und benötigen :cost. Beende entweder das Boosten anderer Kampagnen oder führe ein Upgrade durch.',
         ],
         'pitch'     => 'Werde Abonnent, um Kampagnen-Booster freizuschalten.',

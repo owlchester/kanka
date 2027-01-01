@@ -20,7 +20,7 @@ return [
     'newsletter'        => 'Newsletter',
     'platform'          => 'Platform',
     'plugins'           => 'Plugins Library',
-    'premium'           => 'Premium campaigns',
+    'premium'           => 'Premium worlds',
     'press-kit'         => 'Press kit',
     'pricing'           => 'Pricing',
     'privacy'           => 'Privacy',

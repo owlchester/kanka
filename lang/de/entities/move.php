@@ -24,8 +24,8 @@ return [
         'description_bulk_copy' => 'Wählen Sie eine Kampagne aus, in die Sie die ausgewählten Objekte kopieren möchten.',
         'title'                 => 'Verschieben oder kopieren Sie ein Objekt in eine andere Kampagne',
     ],
-    'success'       => 'Objekt :name verschoben',
-    'success_copy'  => 'Objekt :name kopiert',
+    'success'       => 'Objekt :name nach :campaign verschoben.',
+    'success_copy'  => 'Objekt :name nach :campaign kopiert.',
     'title'         => 'Bewege :name',
     'warnings'      => [
         'custom'    => 'Dieses Objekt gehört nicht zu einem Standardmodul, sondern zu einem benutzerdefinierten „:module“-Objekttyp. Sie wird als Notiz-Objekt in der Zielkampagne erstellt.',

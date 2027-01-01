@@ -445,7 +445,7 @@ class SetupService
             'delete_entry_warning' => __('gallery.delete_modal.entry_warning'),
             'delete_asset_warning' => __('gallery.delete_modal.asset_warning'),
             'delete_folder_warning' => __('gallery.delete_modal.folder_warning'),
-            'delete_unused_note' => __('gallery.delete_modal.unused_note'),
+            'delete_unused_note' => __('gallery.delete_modal.unused_note', ['campaign' => $this->campaign->name]),
             'checking_usage' => __('gallery.delete_modal.checking'),
             'usage_entity_images' => __('gallery.usage.entity_images'),
             'usage_entity_headers' => __('gallery.usage.entity_headers'),

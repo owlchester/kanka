@@ -705,7 +705,7 @@ it('exposes group modal translations', function () {
     expect($response->json('i18n.create_group'))->toBe('Create group');
     expect($response->json('i18n.placement_after'))->toBe('After :name');
     expect($response->json('i18n.group_limit_reached'))->toBe('You\'ve reached the limit of 1 group for this map.');
-    expect($response->json('i18n.group_limit_upgrade'))->toBe('Upgrade to a premium campaign to add up to 20 groups and unlock even more creative flexibility.');
+    expect($response->json('i18n.group_limit_upgrade'))->toBe('Upgrade to a premium world to add up to 20 groups and unlock even more creative flexibility.');
 });
 
 it('exposes the group_store_url for creating new groups', function () {

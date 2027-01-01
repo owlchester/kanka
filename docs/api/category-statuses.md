@@ -2,7 +2,7 @@
 
 All paths below are relative to `/api/1.0`. Use the existing Passport bearer token authentication and campaign access rules. The existing API rate limits apply.
 
-Custom status definitions are available only for **premium campaigns' custom categories**. Built-in categories retain their application-defined statuses. There is a limit of **10 definitions per custom category**, with case-insensitively unique, nonempty labels of up to 45 characters. Statuses do not impose transitions or trigger automation.
+Custom status definitions are available only for **premium worlds' custom categories**. Built-in categories retain their application-defined statuses. There is a limit of **10 definitions per custom category**, with case-insensitively unique, nonempty labels of up to 45 characters. Statuses do not impose transitions or trigger automation.
 
 In the UI, statuses with icons display the icon with an accessible label/tooltip; iconless statuses display their label as text.
 

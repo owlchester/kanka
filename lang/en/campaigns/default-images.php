@@ -24,11 +24,11 @@ return [
     ],
     'helper'            => 'Used for all entries of this category without an image.',
     'reset'             => [
-        'helper'    => 'Are you sure you want to remove the placeholder images for all campaign categories?',
+        'helper'    => 'Are you sure you want to remove the placeholder images for all categories?',
         'success'   => 'Successfully removed all categories\' placeholder images.',
         'title'     => 'Reset placeholder images',
         'warning'   => 'This action is permanent and cannot be undone.',
     ],
     'title'             => 'Placeholder images',
-    'tutorial'          => 'Set default images for entries without custom pictures. These thumbnails appear immediately across the campaign and keep lists visually consistent.',
+    'tutorial'          => 'Set default images for entries without custom pictures. These thumbnails appear immediately and keep lists visually consistent.',
 ];

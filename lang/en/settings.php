@@ -47,7 +47,7 @@ return [
         'title'             => 'Account',
     ],
     'api'           => [
-        'helper'    => 'Welcome to the Kanka APIs. Generate a Personal Access Token to use in your API request to gather information about the campaigns you are a part of.',
+        'helper'    => 'Welcome to the Kanka APIs. Generate a Personal Access Token to use in your API request to gather information about the worlds you are a part of.',
         'link'      => 'Read the API documentation',
         'title'     => 'API',
     ],
@@ -79,8 +79,8 @@ return [
     'boost'         => [
         'exceptions'    => [
             'already_boosted'       => ':name is already being boosted.',
-            'exhausted_boosts'      => 'You are out of boosts to give. Remove your boost from a campaign before giving it to another.',
-            'exhausted_superboosts' => 'You are out of boosts. You need 3 boosters to superboost a campaign.',
+            'exhausted_boosts'      => 'You are out of boosts to give. Remove your boost from a world before giving it to another.',
+            'exhausted_superboosts' => 'You are out of boosts. You need 3 boosters to superboost a world.',
         ],
     ],
     'countries'     => [
@@ -106,7 +106,7 @@ return [
         'patreon'               => 'Patreon',
         'payment_options'       => 'Payment Options',
         'personal_settings'     => 'Personal Settings',
-        'premium'               => 'Premium campaigns',
+        'premium'               => 'Premium worlds',
         'profile'               => 'Public profile',
         'security'              => 'Security',
         'settings'              => 'Settings',
@@ -119,7 +119,7 @@ return [
         'remove'        => [
             'button'    => 'Unlink your Patreon account',
             'success'   => 'Your Patreon account has been unlinked.',
-            'text'      => 'Unlinking your Patreon account with Kanka will remove your bonuses, name on the hall of fame, campaign boosts, and other features linked to supporting Kanka. None of your boosted content will be lost (e.g. entry headers). By subscribing again, you will have access to all your previous data, including the ability to unlock your previously premium campaigns.',
+            'text'      => 'Unlinking your Patreon account with Kanka will remove your bonuses, name on the hall of fame, premium boosts, and other features linked to supporting Kanka. None of your boosted content will be lost (e.g. headers). By subscribing again, you will have access to all your previous data, including the ability to unlock your previously premium worlds.',
             'title'     => 'Unlink your Patreon account with Kanka',
         ],
         'subtitle'      => 'Legacy view for patrons who linked their Patreon account before Kanka moved to built-in subscriptions.',
@@ -155,7 +155,7 @@ return [
         ],
         'cancel'                => [
             'grace'     => [
-                'text'  => 'Your subscription is already set to end on :date, after which your premium campaigns will revert to standard campaigns and other benefits related to supporting Kanka will be disabled.',
+                'text'  => 'Your subscription is already set to end on :date, after which your premium worlds will revert to standard worlds and other benefits related to supporting Kanka will be disabled.',
                 'title' => 'Grace period',
             ],
             'options'   => [
@@ -168,7 +168,7 @@ return [
                 'other'             => 'Other',
                 'testing'           => 'Just testing Kanka',
             ],
-            'text'      => 'Sorry to see you go! Cancelling your subscription will keep it active until :date, after which your premium campaigns will revert to standard campaigns and other benefits related to supporting Kanka will be disabled. Feel free to fill out the following form to inform us what we can do better, or what led to your decision.',
+            'text'      => 'Sorry to see you go! Cancelling your subscription will keep it active until :date, after which your premium worlds will revert to standard worlds and other benefits related to supporting Kanka will be disabled. Feel free to fill out the following form to inform us what we can do better, or what led to your decision.',
             'title'     => 'Cancelling subscription',
         ],
         'cancelled'             => 'Your subscription has been cancelled. You can renew a subscription once your current subscription ends after :date.',
@@ -269,9 +269,9 @@ return [
             'cancel'    => [
                 'bullets'   => [
                     'bonuses'   => 'Your bonuses stay enabled until the end of your payment period.',
-                    'boosts'    => 'The same happens for your boosted campaigns. Boosted features become invisible but aren\'t deleted when a campaign is no longer boosted.',
+                    'boosts'    => 'The same happens for your boosted worlds. Boosted features become invisible but aren\'t deleted when a world is no longer boosted.',
                     'kobold'    => 'To cancel your subscription, change to the Kobold tier.',
-                    'premium'   => 'The same happens for your premium campaigns. Premium features become invisible but aren\'t deleted when a campaign is no longer premium.',
+                    'premium'   => 'The same happens for your premium worlds. Premium features become invisible but aren\'t deleted when a world is no longer premium.',
                 ],
                 'title'     => 'When cancelling your subscription',
             ],

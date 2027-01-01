@@ -67,7 +67,7 @@ return [
             'save'      => 'Salvar rascunho',
         ],
         'draft'         => 'Este é um rascunho da sua candidatura. Você pode salvá-lo e voltar a ele mais tarde.',
-        'not-public'    => 'Esta campanha não está visível ao público e não pode se candidatar ao Destaque.',
+        'not-public'    => ':campaign não está visível ao público e não pode se candidatar ao Destaque.',
         'preset'        => 'Conte-nos um pouco sobre :campaign e por que você acha que ela merece destaque. Você pode salvar e voltar a estas perguntas mais tarde.',
         'required'      => 'Este campo é obrigatório.',
         'title'         => 'Formulário de candidatura ao Destaque',

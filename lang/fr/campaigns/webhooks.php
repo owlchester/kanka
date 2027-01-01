@@ -60,13 +60,13 @@ return [
         'active'    => 'Si le webhook est actuellement activé',
         'message'   => 'Ajouter un message personnalisé avec prise en charge des paramètres',
         'status'    => 'Basculer l\'état actif du webhook',
-        'tutorial'  => 'Utilise des webhooks pour envoyer des mises à jour en temps réel de la campagne vers des outils externes. Les événements se déclenchent automatiquement quand des entrées sont créées, modifiées ou supprimées. Tu peux ajouter plusieurs webhooks et les tester depuis cette page',
+        'tutorial'  => 'Utilise des webhooks pour envoyer des mises à jour en temps réel de :campaign vers des outils externes. Les événements se déclenchent automatiquement quand des entrées sont créées, modifiées ou supprimées. Tu peux ajouter plusieurs webhooks et les tester depuis cette page.',
     ],
     'placeholders'  => [
         'message'   => '{who} a apporté des modifications à {name}, consulter le site {url}',
         'url'       => 'URL du webhook cible',
     ],
-    'premium'       => 'Sois notifié sur Discord ou dans d\'autres applications lorsque ta campagne change, pour les nouvelles entrées, les mises à jour, et plus encore.',
+    'premium'       => 'Sois notifié sur Discord ou dans d\'autres applications lorsque :campaign change, pour les nouvelles entrées, les mises à jour, et plus encore.',
     'test'          => [
         'success'   => 'Test envoyé',
     ],

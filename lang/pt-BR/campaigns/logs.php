@@ -8,7 +8,7 @@ return [
     'helpers'   => [
         'empty'     => 'Não há registros recentes para exibir.',
         'history'   => 'Lembre-se de que os registros são mantidos por até :amount dias.',
-        'list'      => 'Veja o registro das principais alterações feitas recentemente nesta campanha. Os registros capturam as ações gerais, não as edições detalhadas de cada campo.',
+        'list'      => 'Veja o registro das principais alterações feitas recentemente em :campaign. Os registros capturam as ações gerais, não as edições detalhadas de cada campo.',
         'title'     => 'Nenhum log',
     ],
     'pitch'     => 'Acompanhe as alterações gerais feitas na campanha por até :amount dias com uma campanha premium.',

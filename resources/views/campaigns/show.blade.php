@@ -61,6 +61,7 @@
             @if(!$campaign->isPrivate() && $campaign->publicHasNoVisibility())
                 <x-alert type="warning">
                     <p>{!! __('campaigns.helpers.public_no_visibility', [
+                    'campaign' => e($campaign->name),
                     'public' => $campaign->publicRole->name,
 'fix' => '<a href="' . route('campaigns.campaign_roles.public', $campaign) . '">' . __('crud.fix-this-issue') . '</a>'
 ]) !!}</p>
@@ -72,7 +73,7 @@
             <x-box class="rounded-xl">
                 @if (auth()->check() && auth()->user()->can('update', $campaign) && empty($campaign->entry))
                     <a href="{{ route('campaigns.edit', $campaign) }}" class="text-link">
-                        {{ __('campaigns.helpers.no_entry') }}
+                        {{ __('campaigns.helpers.no_entry', ['campaign' => $campaign->name]) }}
                     </a>
                 @else
                 <div class="entity-content">

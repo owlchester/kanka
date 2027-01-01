@@ -9,8 +9,8 @@ return [
         'body'      => 'We redesigned Kanka to feel cleaner, less cluttered, and stay out of your way while you build your worlds. A few navigation buttons moved, so we put together a quick tour to show you where things are now.',
         'steps'     => [
             'campaigns'     => [
-                'body_desktop'  => 'Click your campaign name at the top of the sidebar (or the world icon when collapsed) to switch campaigns or create a new one.',
-                'body_mobile'   => 'Open the Account tab at the bottom to switch between your campaigns or start a new one.',
+                'body_desktop'  => 'Click your world name at the top of the sidebar (or the world icon when collapsed) to switch worlds or create a new one.',
+                'body_mobile'   => 'Open the Account tab at the bottom to switch between your worlds or start a new one.',
                 'title'         => 'Campaign switcher',
             ],
             'profile'       => [

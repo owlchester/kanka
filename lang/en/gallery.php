@@ -51,7 +51,7 @@ return [
         'entry_warning' => 'This image is embedded in entries or articles. Deleting it will NOT edit those entries and will leave broken images behind.',
         'folder_warning'=> 'Deleting folders will permanently remove all nested subfolders and files inside them.',
         'title'         => 'Confirm deletion',
-        'unused_note'   => 'These files are not used anywhere in your campaign.',
+        'unused_note'   => 'These files are not used anywhere in :campaign.',
     ],
     'download'      => [
         'errors'    => [
@@ -159,7 +159,7 @@ return [
         'files' => 'Upload files',
     ],
     'usage'         => [
-        'default'               => 'Campaign default placeholder',
+        'default'               => 'World default placeholder',
         'entity_assets'         => 'Entity assets',
         'entity_headers'        => 'Entity headers',
         'entity_images'         => 'Entry images',

@@ -23,7 +23,7 @@ return [
         'type_helper'       => 'Select the category you want to import the new entries into.',
         'validation_error'  => 'At least 1 column must be fully populated',
     ],
-    'description_v2'        => 'Import entries, articles, properties, galleries, and other data from an export  or new entries from a .CSV file into this campaign. The import runs in the background and may take some time. You and any other  admins will be notified when it finishes.',
+    'description_v2'        => 'Import entries, articles, properties, galleries, and other data from an export or new entries from a .CSV file into :campaign. The import runs in the background and may take some time. You and any other admins will be notified when it finishes.',
     'fields'                => [
         'file_v2'   => 'Import file',
         'type'      => 'Import type',
@@ -68,12 +68,12 @@ return [
         'validating'    => 'Validating',
     ],
     'subscription'          => [
-        'pitch' => 'Restore a campaign backup or bring in an export from another campaign. Available on :wyvern or :elemental plans.',
+        'pitch' => 'Restore a world backup or bring in an export from another world. Available on :wyvern or :elemental plans.',
     ],
     'title'                 => 'Import',
     'types'                 => [
         'backup'    => [
-            'description'   => 'Full Kanka campaign backup (.zip, max 512 MiB).',
+            'description'   => 'Full Kanka backup (.zip, max 512 MiB).',
             'title'         => 'Kanka backup',
         ],
         'csv'       => [

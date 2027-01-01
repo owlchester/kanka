@@ -25,7 +25,7 @@
     'doc' => '[' . __('footer.documentation') . '](https://docs.kanka.io/en/latest/index.html)',
 ]) !!}
 - {!! __('emails/welcome/2024.what_5', [
-    'campaigns' => '[' . __('footer.public-campaigns') . '](https://kanka.io/campaigns)',
+    'campaigns' => '[' . __('footer.worlds') . '](https://kanka.io/worlds)',
 ]) !!}
 
 </x-mail::panel>

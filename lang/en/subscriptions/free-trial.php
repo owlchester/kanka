@@ -6,7 +6,7 @@ return [
         'magic'     => 'No credit card required. Just pure magic.',
     ],
     'final'     => [
-        'magic' => 'No commitments, no traps. Just more magic for your campaign.',
+        'magic' => 'No commitments, no traps. Just more magic for your world.',
         'title' => 'Start my 15-day trial now',
     ],
     'header'    => 'We\'ve seen your dedication in the realms of Kanka. To honor your journey, we\'re granting you a :what. No gold, gems, or credit card required.',
@@ -25,13 +25,13 @@ return [
         'title'     => 'Welcome to your free trial!',
     ],
     'tease'     => [
-        'helper'    => 'Want to unlock higher file uploads and more premium campaign slots? Visit the :subscription page to see what else awaits you.',
+        'helper'    => 'Want to unlock higher file uploads and more premium world slots? Visit the :subscription page to see what else awaits you.',
         'title'     => 'But you want more',
     ],
     'title'     => 'A New Quest Awaits, Adventurer!',
     'what'      => ':amount-day free trial of the :tier tier',
     'why'       => [
-        'helper'    => 'You\'ve created, explored, and grown your campaign. Your loyalty hasn\'t gone unnoticed. Think of this as a thank-you gift from us.',
+        'helper'    => 'You\'ve created, explored, and grown your world. Your loyalty hasn\'t gone unnoticed. Think of this as a thank-you gift from us.',
         'title'     => 'You\'ve earned this reward',
     ],
 ];

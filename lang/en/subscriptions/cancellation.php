@@ -5,7 +5,7 @@ return [
         'label'         => 'Anything else you\'d like to share?',
         'placeholder'   => 'We read every response.',
     ],
-    'intro'         => 'Thanks for being a subscriber! Your subscription will remain active until :date, after which your premium campaigns will revert to standard and these benefits will be disabled.',
+    'intro'         => 'Thanks for being a subscriber! Your subscription will remain active until :date, after which your premium worlds will revert to standard and these benefits will be disabled.',
     'loss'          => [
         'ads'       => [
             'title' => 'Ad-free experience for you and your players',
@@ -18,7 +18,7 @@ return [
             'players'   => '{1}:count player will lose access to premium features|[2,*]:count players will lose access to premium features',
             'plugins'   => '{1}Access to :count installed plugin|[2,*]Access to :count installed plugin',
             'storage'   => 'Your :current',
-            'title'     => '{0}Premium status on ":campaign"|{1}Premium status on ":campaign" and :count other campaign|[2,*]Premium status on ":campaign" and :count other campaigns',
+            'title'     => '{0}Premium status on ":campaign"|{1}Premium status on ":campaign" and :count other world|[2,*]Premium status on ":campaign" and :count other worlds',
         ],
         'roadmap'   => 'Check the :roadmap, it might already be planned.',
         'title'     => 'Before you cancel, here\'s what will change:',

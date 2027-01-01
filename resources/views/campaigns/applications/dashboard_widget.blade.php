@@ -37,7 +37,7 @@
                 </div>
                 <div class="flex flex-col gap-1">
                     <span class="font-medium">{{ __('campaigns/applications.dashboard_widget.no_widget') }}</span>
-                    <span class="text-sm text-base-content/70">{{ __('campaigns/applications.dashboard_widget.no_widget_help') }}</span>
+                    <span class="text-sm text-base-content/70">{{ __('campaigns/applications.dashboard_widget.no_widget_help', ['campaign' => $campaign->name]) }}</span>
                 </div>
             </div>
 

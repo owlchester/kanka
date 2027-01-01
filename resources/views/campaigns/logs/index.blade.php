@@ -20,7 +20,7 @@
         <x-campaigns.page-header
             :title="__('campaigns/logs.title')"
             learn-more-url="features/campaigns/logs"
-            :lead="__('campaigns/logs.helpers.list', ['amount' => '<code>' . $premium . '</code>'])"
+            :lead="__('campaigns/logs.helpers.list', ['campaign' => e($campaign->name), 'amount' => '<code>' . $premium . '</code>'])"
         />
 
         @if (!$campaign->premium())

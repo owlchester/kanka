@@ -125,7 +125,7 @@ class RecoverySetupService
             'premium_title' => __('campaigns/recovery.cta.title'),
             'premium' => __('campaigns/recovery.cta.lead'),
             'upgrade' => $this->canEnablePremium()
-                ? __('callouts.alert.enable', ['campaign' => $this->campaign])
+                ? __('callouts.alert.enable', ['campaign' => $this->campaign->name])
                 : __('callouts.actions.subscription'),
             'confirm' => __('crud.actions.confirm'),
             'deleted_at' => __('campaigns/recovery.fields.deleted_at', ['date' => 'placeholder', 'user' => 'placeholder']),

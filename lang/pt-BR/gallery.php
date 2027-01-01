@@ -51,7 +51,7 @@ return [
         'entry_warning' => 'Esta imagem está incorporada em entidades ou artigos. Excluí-la NÃO editará essas entidades e deixará imagens quebradas.',
         'folder_warning'=> 'Excluir pastas removerá permanentemente todas as subpastas e os arquivos que elas contêm.',
         'title'         => 'Confirmar exclusão',
-        'unused_note'   => 'Esses arquivos não são utilizados em nenhum lugar da sua campanha.',
+        'unused_note'   => 'Esses arquivos não são utilizados em nenhum lugar de :campaign.',
     ],
     'download'      => [
         'errors'    => [

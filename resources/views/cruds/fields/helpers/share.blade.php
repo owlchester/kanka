@@ -4,14 +4,14 @@
             <p>
                 <a href="{{ route('settings.boost', ['campaign' => $campaign]) }}" class="text-link">
                     <x-icon class="premium" />
-                    {!! __('callouts.subscribe.share-booster', ['campaign' => $campaign->name]) !!}
+                    {!! __('callouts.subscribe.share-booster', ['campaign' => e($campaign->name)]) !!}
                 </a>
             </p>
         @else
             <p>
                 <a href="{{ route('settings.premium', ['campaign' => $campaign]) }}" class="text-link">
                     <x-icon class="premium" />
-                    {!! __('callouts.subscribe.share-premium', ['campaign' => $campaign->name]) !!}
+                    {!! __('callouts.subscribe.share-premium', ['campaign' => e($campaign->name)]) !!}
                 </a>
             </p>
         @endif

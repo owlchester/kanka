@@ -6,8 +6,8 @@ return [
         'upgrade'       => 'Mejorar a premium',
     ],
     'alert'     => [
-        'enable'    => 'Activa las funciones premium para este mundo',
-        'sponsor'   => 'Patrocina las funciones premium de este mundo',
+        'enable'    => 'Activa las funciones premium para :campaign',
+        'sponsor'   => 'Patrocina las funciones premium de :campaign',
     ],
     'booster'   => [
         'actions'       => [
@@ -32,14 +32,14 @@ return [
     ],
     'premium'   => [
         'learn-more'    => '¿Qué son las campañas premium?',
-        'limitation'    => 'Para acceder a esta función, es necesario activar las funciones Premium.',
+        'limitation'    => 'Para acceder a esta función, es necesario activar las funciones premium para :campaign.',
         'multiple'      => 'Para acceder a estas funciones, es necesario habilitar las funciones premium para :campaign.',
         'title'         => 'Característica de campaña Premium',
-        'unlock'        => 'Desbloquea funciones premium para :campaña',
+        'unlock'        => 'Desbloquea funciones premium para :campaign',
     ],
     'subscribe' => [
         'pitch-image'   => 'Suscríbete para desbloquear la carga de archivos de tamaños de hasta :max MB.',
-        'share-booster' => 'Mejora :campaign para aumentar el tamaño de maximo de carga de archivos para todos los miembros de la campaña.',
-        'share-premium' => 'Aumenta el tamaño de subida de archivos para todos los miembros de la campaña con una campaña premium.',
+        'share-booster' => 'Mejora :campaign para aumentar el tamaño máximo de carga de archivos para todos sus miembros.',
+        'share-premium' => 'Desbloquea las funciones premium para :campaign para aumentar el tamaño de subida de archivos para todos sus miembros.',
     ],
 ];

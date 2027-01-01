@@ -7,12 +7,13 @@
 
             @if (isset($model) && $model->isPublic())
                 <x-helper>
-                    <p>{!! __('campaigns.helpers.view_public', ['link' => '<a href="' . route('dashboard', $campaign) . '" class="text-link">' . route('dashboard', $campaign) . '</a>']) !!}</p>
+                    <p>{!! __('campaigns.helpers.view_public', ['campaign' => e($model->name), 'link' => '<a href="' . route('dashboard', $campaign) . '" class="text-link">' . route('dashboard', $campaign) . '</a>']) !!}</p>
                 </x-helper>
 
                 @if ($model->publicHasNoVisibility())
                     <x-alert type="warning">
                         {!! __('campaigns.helpers.public_no_visibility', [
+                    'campaign' => e($model->name),
                     'public' => $campaign->publicRole->name,
         'fix' => '<a href="' . route('campaigns.campaign_roles.public', $campaign) . '" class="text-link">' . __('crud.fix-this-issue') . '</a>',
         ]) !!}

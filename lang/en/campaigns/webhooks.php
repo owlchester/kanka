@@ -19,8 +19,8 @@ return [
         'title'     => 'Add new webhook',
     ],
     'cta'           => [
-        'lead'  => 'Send real-time campaign updates to Discord, automation tools, and other services.',
-        'title' => 'Connect your campaign to other tools.',
+        'lead'  => 'Send real-time updates to Discord, automation tools, and other services.',
+        'title' => 'Connect your world to other tools.',
     ],
     'destroy'       => [
         'success'   => 'Webhook deleted successfully',
@@ -30,7 +30,7 @@ return [
         'title'     => 'Update webhook',
     ],
     'empty'         => [
-        'description'   => 'Create a webhook to send campaign events to an external service when entries are created, updated, or deleted.',
+        'description'   => 'Create a webhook to send events to an external service when entries are created, updated, or deleted.',
         'title'         => 'No webhooks yet',
     ],
     'error'         => [
@@ -60,13 +60,13 @@ return [
         'active'    => 'The webhook is active and will trigger on the selected event.',
         'message'   => 'Add a custom message with support for mappings',
         'status'    => 'Toggle the active status of the webhook',
-        'tutorial'  => 'Use webhooks to send real-time updates from the campaign to external tools. Events trigger automatically when entries are created, updated, or deleted. You can add multiple webhooks and test them from this page.',
+        'tutorial'  => 'Use webhooks to send real-time updates from :campaign to external tools. Events trigger automatically when entries are created, updated, or deleted. You can add multiple webhooks and test them from this page.',
     ],
     'placeholders'  => [
         'message'   => '{who} made changes to {name}, check it out at {url}',
         'url'       => 'Target webhook\'s url',
     ],
-    'premium'       => 'Get notified in Discord or other apps when your campaign changes, for new entries, updates, and more.',
+    'premium'       => 'Get notified in Discord or other apps when :campaign changes, for new entries, updates, and more.',
     'test'          => [
         'success'   => 'Test request sent.',
     ],

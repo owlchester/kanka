@@ -6,7 +6,7 @@
 <x-grid type="1/1">
     <x-helper>
         <p>
-            {{ __('campaigns/modules.rename.helper') }}
+            {{ __('campaigns/modules.rename.helper', ['campaign' => $campaign->name]) }}
         </p>
     </x-helper>
 

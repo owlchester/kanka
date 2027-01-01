@@ -27,11 +27,11 @@
 
         <x-box>
             @cannot('delete', $campaign)
-                <p class="mb-2">{{ __('campaigns/delete.issue') }}</p>
+                <p class="mb-2">{{ __('campaigns/delete.issue', ['campaign' => $campaign->name]) }}</p>
 
                 <a href="{{ route('campaign_users.index', $campaign) }}" class="text-link">
                     <x-icon class="fa-solid fa-circle-xmark" />
-                    {{ __('campaigns/delete.members') }}
+                    {{ __('campaigns/delete.members', ['campaign' => $campaign->name]) }}
 
                 </a>
             @else

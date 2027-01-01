@@ -5,7 +5,7 @@ return [
         'status'    => 'Visibility: :status',
     ],
     'create'        => [
-        'helper'    => 'Create a new role for the campaign.',
+        'helper'    => 'Create a new role for :campaign.',
     ],
     'overview'      => [
         'limited'   => ':amount of :total roles created.',
@@ -26,19 +26,19 @@ return [
             'enable_all'    => 'Enable all',
         ],
         'disabled_categories'   => [
-            'helper'    => 'These categories are currently disabled in your campaign settings. Public access changes here will apply if you re-enable them later.',
+            'helper'    => 'These categories are currently disabled in your world settings. Public access changes here will apply if you re-enable them later.',
             'title'     => 'Disabled categories (:count)',
         ],
         'helpers'               => [
             'click'     => 'Click any category to toggle public access to all entries within it.',
-            'intro'     => 'Control what non-members can see in the campaign.',
-            'main'      => 'Select which categories are visible to anyone viewing the campaign, whether they\'re logged in or not. This includes both public visitors and Kanka users who aren\'t campaign members.',
+            'intro'     => 'Control what non-members can see in :campaign.',
+            'main'      => 'Select which categories are visible to anyone viewing :campaign, whether they\'re logged in or not. This includes both public visitors and Kanka users who aren\'t members.',
             'preview'   => 'Preview as non-member',
         ],
         'private_notice'        => [
             'action'    => 'Change visibility',
-            'body'      => 'Non-members cannot view anything yet. Changes you make here will take effect once you switch campaign visibility to Unlisted or Public.',
-            'title'     => 'This campaign is currently private.',
+            'body'      => 'Non-members cannot view anything yet. Changes you make here will take effect once you switch visibility to Unlisted or Public.',
+            'title'     => 'This world is currently private.',
         ],
         'status'                => [
             'hidden'    => 'Hidden from guests',
@@ -60,12 +60,12 @@ return [
         'features'  => [
             'groups'    => [
                 'bookmarks' => 'Bookmarks',
-                'campaign'  => 'Campaign',
+                'campaign'  => 'World',
                 'gallery'   => 'Gallery',
                 'templates' => 'Archetypes & Templates',
             ],
             'helpers'   => [
-                'bookmarks'         => 'Allow managing campaign bookmarks.',
+                'bookmarks'         => 'Allow managing bookmarks.',
                 'template_articles' => 'Allow managing article templates.',
                 'template_entries'  => 'Allow managing entry archetypes and templates.',
             ],
@@ -89,6 +89,6 @@ return [
         'enabled'   => 'Members of the :role role can now :action :entities',
     ],
     'warnings'      => [
-        'adding-to-admin'   => 'Members of the :name role have access to everything in the campaign, and cannot be removed by other members of the role. After :amount minutes, only they can remove themselves from the role.',
+        'adding-to-admin'   => 'Members of the :name role have access to everything in :campaign, and cannot be removed by other members of the role. After :amount minutes, only they can remove themselves from the role.',
     ],
 ];

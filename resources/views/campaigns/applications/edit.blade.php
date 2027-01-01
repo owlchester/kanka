@@ -10,7 +10,7 @@
         @if($action === 'approve')
 
             <x-grid type="1/1">
-                <p class="m-0">{{ __('campaigns/applications.update.approve') }}</p>
+                <p class="m-0">{{ __('campaigns/applications.update.approve', ['campaign' => $campaign->name]) }}</p>
 
                 <x-forms.field
                     field="role"

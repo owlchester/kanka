@@ -11,6 +11,6 @@ return [
         'custom'    => 'Show content from this entry\'s subpages directly on the overview with article layouts. For example, show :entry\'s inventory.',
         'title'     => 'Advanced article layouts',
     ],
-    'premium'               => 'Some layout options are disabled because they required a premium campaign.',
+    'premium'               => 'Some layout options are disabled because they require a premium world.',
     'quest_elements'        => 'Quest Elements',
 ];

@@ -23,8 +23,8 @@ return [
         'update'    => '{1} Updated :count plugin.|[2,*] Updated :count plugins.',
     ],
     'cta'           => [
-        'lead'  => 'Extend your campaign with community plugins that add new tools, themes, and ways to manage your world.',
-        'title' => 'Unlock campaign plugins.',
+        'lead'  => 'Extend your world with community plugins that add new tools, themes, and ways to manage your content.',
+        'title' => 'Unlock plugins.',
     ],
     'destroy'       => [
         'success'   => 'Plugin :plugin removed.',
@@ -33,10 +33,10 @@ return [
         'success'   => 'Plugin :plugin disabled.',
     ],
     'empty'         => [
-        'description'   => 'Browse the plugin library to find new tools and features for your campaign.',
+        'description'   => 'Browse the plugin library to find new tools and features for :campaign.',
         'title'         => 'No plugins installed yet',
     ],
-    'empty_list'    => 'The campaign doesn\'t currently have any plugins. Go to the plugin library to install a few and come back to activate them.',
+    'empty_list'    => 'This world doesn\'t currently have any plugins. Go to the plugin library to install a few and come back to activate them.',
     'enabled'       => [
         'success'   => 'Plugin :plugin enabled.',
     ],
@@ -66,13 +66,13 @@ return [
     ],
     'info'          => [
         'description'   => 'Showing the latest updates for the :plugin plugin.',
-        'helper'        => 'When a new version of a plugin is released, you can update it to the latest version for the campaign.',
+        'helper'        => 'When a new version of a plugin is released, you can update it to the latest version.',
         'installed'     => 'Installed',
         'title'         => 'Plugin :plugin updates',
         'updates'       => 'Updates',
         'versions'      => 'Versions',
     ],
-    'pitch'         => 'Extend your campaign with community-built themes, character sheets, and content from the :marketplace.',
+    'pitch'         => 'Extend your world with community-built themes, character sheets, and content from the :marketplace.',
     'status'        => [
         'always'    => 'This plugin type is always active unless removed.',
         'disabled'  => 'Disabled',
@@ -82,7 +82,7 @@ return [
         'name'  => ':name by :user',
     ],
     'title'         => 'Plugins - :name',
-    'tutorial'      => 'Install plugins to add character sheets, themes, and content packs to your campaign. Manage installed plugins here by enabling, disabling, updating, or importing their content.',
+    'tutorial'      => 'Install plugins to add character sheets, themes, and content packs to :campaign. Manage installed plugins here by enabling, disabling, updating, or importing their content.',
     'types'         => [
         'attribute' => 'Character Sheet',
         'pack'      => 'Content Pack',

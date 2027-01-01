@@ -140,7 +140,7 @@
             <x-box class="bg-base-100">
                 <x-form :action="['campaign.custom-domain.destroy', $campaign]" method="DELETE">
                     <div class="flex flex-col gap-3">
-                        <p class="text-sm">{{ __('campaigns/custom-domain.remove.description') }}</p>
+                        <p class="text-sm">{{ __('campaigns/custom-domain.remove.description', ['campaign' => $campaign->name]) }}</p>
                         <div>
                             <button type="submit" class="btn2 btn-error">
                                 {{ __('campaigns/custom-domain.remove.submit') }}

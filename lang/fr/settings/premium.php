@@ -11,7 +11,7 @@ return [
         ],
         'confirm'   => 'Waouw! Tu es sur le point de débloquer des fonctionnalités premium pour :campaign. Cette campagne utilisera l\'une de tes campagnes Premium disponibles.',
         'more'      => 'Plus de thèmes personnalisés, de plugins, d’arbres généalogiques, de catégories personnalisées et bien plus encore. Ceci n’est qu’un aperçu de tout ce qui est débloqué. Les campagnes Premium le restent jusqu’à ce que tu les retires manuellement ou que ton abonnement prenne fin.',
-        'no-stock'  => 'Oh non, il semble que tu n’aies pas assez de campagnes Premium disponibles pour débloquer celle-ci. Tu peux retirer le statut Premium d’une autre campagne ou :upgrade.',
+        'no-stock'  => 'Oh non, il semble que tu n’aies pas assez de mondes Premium disponibles pour débloquer :campaign. Tu peux retirer le statut Premium d’un autre monde ou :upgrade.',
         'pitch'     => 'Voici un aperçu de ce que :name gagne dès que tu passes à Premium, et ce n’est qu’un début.',
         'recap'     => [
             'control'   => [
@@ -35,7 +35,7 @@ return [
         'success'   => 'La campagne :campaign est maintenant Premium. Éclate-toi avec les chouettes fonctionnalités!',
     ],
     'exceptions'    => [
-        'already'       => 'Les fonctionnalités Premium ont déjà été débloquées pour cette campagne.',
+        'already'       => 'Les fonctionnalités Premium ont déjà été débloquées pour :campaign.',
         'out-of-stock'  => 'Tu n\'as pas assez de campagnes Premium disponibles pour débloquer cette campagne. Supprime le statut Premium d\'une autre campagne ou :upgrade.',
     ],
     'pitch'         => [

@@ -133,6 +133,6 @@ class ApplicationController extends Controller
 
         return redirect()
             ->route('applications.index', $campaign)
-            ->with('success', __($successKey));
+            ->with('success', __($successKey, ['campaign' => $campaign->name]));
     }
 }

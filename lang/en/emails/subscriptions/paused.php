@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'body'      => 'Your Kanka subscription has been paused. Billing is scheduled to automatically resume on :date, and your Premium Campaigns and perks will remain active in the meantime.',
+    'body'      => 'Your Kanka subscription has been paused. Billing is scheduled to automatically resume on :date, and your Premium Worlds and perks will remain active in the meantime.',
     'closing'   => 'See you when your group is ready to play again!',
     'cta'       => 'Manage subscription',
     'dear'      => 'Hello :name',

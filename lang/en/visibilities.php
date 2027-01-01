@@ -13,7 +13,7 @@ return [
         'admin-self'    => 'Only you and members of the :admin role can see this.',
         'all'           => 'Anyone who can see :entity can see this.',
         'failed'        => 'Failed to update visibility.',
-        'member'        => 'Only visible to campaign members. Useful for public campaigns.',
+        'member'        => 'Only visible to campaign members. Useful for public worlds.',
         'self'          => 'Only you can see this.',
     ],
     'title'     => 'Updating visibility',

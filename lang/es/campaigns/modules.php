@@ -23,7 +23,7 @@ return [
         'empty-custom'          => 'Añade módulos personalizados para organizar datos que no encajan en los predeterminados.',
         'limit'                 => 'Actualmente, las campañas están limitadas a :max módulos personalizados mientras perfeccionamos esta nueva función.',
         'limit-title'           => 'Límite de módulos personalizados alcanzado',
-        'subscription-limit'    => 'La campaña ha alcanzado el número máximo de módulos personalizados disponibles. La persona que desbloquea las funciones premium puede suscribirse a un nivel superior para aumentar este límite.',
+        'subscription-limit'    => ':campaign ha alcanzado el número máximo de módulos personalizados disponibles. La persona que desbloquea las funciones premium puede suscribirse a un nivel superior para aumentar este límite.',
         'subscription-upgrade'  => 'Pásate a Wyvern para permitir hasta :wyvern categorías personalizadas, o a Elemental para permitir hasta :elemental por campaña premium.',
     ],
     'fields'        => [
@@ -41,13 +41,13 @@ return [
         'roles'     => 'Selecciona los roles que tienen permiso para ver las entidades de este nuevo módulo. Esto puede cambiarse posteriormente en los permisos de rol.',
         'singular'  => 'El nombre singular de una entidad del nuevo módulo. Por ejemplo, poción',
         'status'    => 'Los módulos desactivados se ocultan de la navegación y los menús. No se elimina ningún dato.',
-        'tutorial'  => 'Los módulos controlan qué funciones son visibles en la campaña. Activa los que uses y oculta el resto. Desactivar un módulo nunca elimina datos; solo lo quita de la navegación y de los menús de creación.',
+        'tutorial'  => 'Los módulos controlan qué funciones son visibles en :campaign. Activa los que uses y oculta el resto. Desactivar un módulo nunca elimina datos; solo lo quita de la navegación y de los menús de creación.',
     ],
     'pitch'         => 'Cambia el nombre y el icono asociado a este módulo para toda la campaña.',
     'pitch-custom'  => 'Crea módulos personalizados para almacenar entidades únicas.',
     'pitch-title'   => 'Desbloquear módulos personalizados',
     'rename'        => [
-        'helper'    => 'Cambia el nombre y el icono del módulo a lo largo de la campaña. Déjalo en blanco para usar el predeterminado de Kanka.',
+        'helper'    => 'Cambia el nombre y el icono del módulo en :campaign. Déjalo en blanco para usar el predeterminado de Kanka.',
         'premium'   => [
             'description'   => 'Las campañas premium pueden cambiar el nombre de esta categoría, elegir su forma plural y asignarle un icono personalizado que encaje con tu mundo.',
             'title'         => 'Haz que esta categoría sea tuya',

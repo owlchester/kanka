@@ -22,7 +22,7 @@
             :label="__('campaigns.fields.vanity')">
             @if (isset($model) && $model->hasVanity())
                 <x-helper>
-                    <p>{!! __('campaigns/vanity.set', ['vanity' => '<code>' . $model->slug . '</code>']) !!}</p>
+                    <p>{!! __('campaigns/vanity.set', ['campaign' => e($model->name), 'vanity' => '<code>' . $model->slug . '</code>']) !!}</p>
                 </x-helper>
             @elseif(isset($model) && $model->premium())
                 <x-helper>
@@ -53,7 +53,7 @@
                 </x-helper>
                 @if (isset($model))
                     @if ($model->legacyBoosted())
-                        <a href="{{ route('settings.boost') }}" class="text-link">Switch to premium campaigns to unlock vanity urls on campaigns.</a>
+                        <a href="{{ route('settings.boost') }}" class="text-link">Switch to premium worlds to unlock vanity urls on worlds.</a>
                     @else
                         <a href="{{ route('settings.premium') }}" class="text-link">{{ __('callouts.premium.unlock', ['campaign' => $campaign->name]) }}</a>
                     @endif

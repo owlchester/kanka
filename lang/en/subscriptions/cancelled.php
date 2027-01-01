@@ -7,7 +7,7 @@ return [
         'helper'    => 'Your subscription will remain active until :date. Until then, you\'ll continue to enjoy all subscription perks, including:',
         'limit'     => 'Increased upload limits',
         'more'      => 'And more!',
-        'premium'   => 'Premium campaigns and their features',
+        'premium'   => 'Premium worlds and their features',
         'title'     => 'Your perks are still active',
     ],
     'change'    => [
@@ -25,7 +25,7 @@ return [
         'data'      => 'Your data will stay safe, nothing is deleted, and you can re-subscribe anytime',
         'discord'   => 'You\'ll no longer have access to subscriber-only features and channels',
         'helper'    => 'Once your subscription ends:',
-        'premium'   => 'Any campaigns with premium enabled will lose their premium status',
+        'premium'   => 'Any worlds with premium enabled will lose their premium status',
         'title'     => 'What happens after that?',
     ],
     'seo_title' => 'Sorry to see you go',

@@ -21,7 +21,7 @@ return [
             'title'     => 'Premium features enabled',
         ],
         'helper'    => 'Unlock premium features like custom categories, access to the :plugins, and more!',
-        'title'     => 'Enable premium features on a campaign',
+        'title'     => 'Enable premium features on a world',
     ],
     'roadmap'   => [
         'action'    => 'View the roadmap & suggest features',

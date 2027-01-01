@@ -14,13 +14,13 @@ return [
         'r_date_joined'     => 'Date Joined (newest first)',
     ],
     'dismissible'       => [
-        'main'  => 'Control the way Kanka looks and feels. Please note that campaigns can override some of these settings.',
+        'main'  => 'Control the way Kanka looks and feels. Please note that worlds can override some of these settings.',
     ],
     'editors'           => [
         'classic'   => 'Classic (:name)',
         'helpers'   => [
             'feedback'      => 'Help us improve it by giving feedback (2min)',
-            'legacy'        => 'The legacy text editor (TinyMCE) doesn\'t support mentions on mobile devices, campaign galleries or other advanced features.',
+            'legacy'        => 'The legacy text editor (TinyMCE) doesn\'t support mentions on mobile devices, galleries or other advanced features.',
             'summernote'    => 'Summernote is a legacy editor with limited table support. It will eventually be retired and stop working. Switch to Modern (Tiptap) for continued support.',
             'tiptap'        => 'This is our in house text editor that is actively being worked on and updated regularly. It works on a modern "slash" command workflow.',
         ],
@@ -40,7 +40,7 @@ return [
         'table' => 'Table',
     ],
     'fields'            => [
-        'campaign-order'        => 'Campaign list order',
+        'campaign-order'        => 'World list order',
         'date-format'           => 'Date formatting',
         'editor'                => 'Text editor',
         'entity-explore'        => 'Entry lists',
@@ -52,13 +52,13 @@ return [
     ],
     'helpers'           => [
         'advanced-mentions'     => 'When writing texts in the Legacy editors, control how @mentions are displayed.',
-        'campaign-order'        => 'Change the order in which campaigns are listed in the campaign switcher.',
+        'campaign-order'        => 'Change the order in which worlds are listed in the world switcher.',
         'date-format'           => 'When available, control the format in which to display real world dates.',
         'editors'               => 'Switch between text editors for when creating or editing large text fields.',
-        'entity-explore'        => 'Control the way in which entry lists are displayed on campaigns.',
+        'entity-explore'        => 'Control the way in which entry lists are displayed on worlds.',
         'entry-forms'           => 'Try the writing-first Modern layout for standard and custom entries, or keep the familiar Classic forms.',
         'new-entity-workflow'   => 'Control which interface you are taken to after creating a new entry.',
-        'overridable'           => 'Individual campaigns can override this preference.',
+        'overridable'           => 'Individual worlds can override this preference.',
         'pagination'            => 'For lists that span multiple pages, define how many are visible on each page.',
         'theme'                 => 'Choose how Kanka looks to you.',
     ],

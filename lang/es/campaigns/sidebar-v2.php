@@ -4,7 +4,7 @@ return [
     'admin_role'                    => 'Administradores de la campaña',
     'bookmark_placement'            => 'Los marcadores nuevos aparecen al final de la sección Marcadores en todas las barras laterales. Los administradores de la campaña pueden organizarlos en el editor de la barra lateral.',
     'confirm'                       => [
-        'legacy'    => '¿Quieres volver a la barra lateral clásica para toda la campaña? Se conservarán tus diseños de la versión 2.',
+        'legacy'    => '¿Quieres volver a la barra lateral clásica para :campaign? Se conservarán tus diseños de la versión 2.',
         'reset'     => '¿Quieres restablecer este diseño? Los roles volverán a usar el diseño predeterminado de la campaña. No se eliminarán categorías ni marcadores.',
     ],
     'custom_badge'                  => 'Personalizado',
@@ -92,7 +92,7 @@ return [
     'inherits_badge'                => 'Predeterminado',
     'javascript'                    => 'Activa JavaScript para usar el editor de la barra lateral.',
     'layout'                        => 'Barra lateral para',
-    'lead'                          => 'Organiza las categorías y los marcadores en secciones que se adapten a tu campaña.',
+    'lead'                          => 'Organiza las categorías y los marcadores en secciones que se adapten a :campaign.',
     'legacy'                        => 'Volver a la versión clásica',
     'legacy_info'                   => 'Prueba el nuevo editor de la barra lateral. Empieza con un diseño limpio que usa los nombres y los íconos de tus categorías. Las categorías personalizadas ahora aparecen directamente en la barra lateral, así que puedes quitar o eliminar los marcadores antiguos que enlazaban a ellas. Se conservará la configuración anterior de la barra lateral.',
     'legacy_title'                  => 'Volver a la barra lateral clásica',

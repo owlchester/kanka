@@ -7,7 +7,7 @@ return [
     ],
     'apply'         => [
         'apply'         => 'Candidati',
-        'help'          => 'Questa campagna è aperta a nuovi membri. Per aderire, compila il modulo. Verrai avvisato quando gli amministratori della campagna esamineranno la tua candidatura.',
+        'help'          => ':campaign è aperto a nuovi membri. Per candidarti, compila il modulo. Verrai avvisato quando gli amministratori esamineranno la tua candidatura.',
         'remove_text'   => 'la tua candidatura',
         'success'       => [
             'apply' => 'La tua candidatura è stata salvata. Puoi ancora cambiarla o cancellarla in qualunque momento. Verrai avvisato quando gli amministratori della campagna esamineranno la tua candidatura.',
@@ -35,7 +35,7 @@ return [
         'title'     => 'Stato di Candidatura',
     ],
     'update'        => [
-        'approve'   => 'Seleziona il ruolo in cui l\'utente verrà aggiunto alla campagna.',
+        'approve'   => 'Seleziona il ruolo con cui l\'utente verrà aggiunto in :campaign.',
         'approved'  => 'Candidatura approvata.',
         'reject'    => 'Scrivi un messaggio facoltativo all\'utente per spiegare il motivo del rifiuto della candidatura.',
         'rejected'  => 'Candidatura rifiutata',

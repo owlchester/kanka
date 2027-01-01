@@ -11,7 +11,7 @@ return [
         'warning'       => 'Du bist dabei, die Daten der Kampagne zu exportieren. Dieser Vorgang kann je nach Größe der Kampagne lange dauern. Du kannst Kanka weiterhin verwenden, während unsere Server den Export generieren.',
     ],
     'errors'    => [
-        'limit' => 'Die Kampagne wurde heute schon einmal exportiert. Bitte versuchen Sie es morgen erneut.',
+        'limit' => ':campaign wurde heute schon einmal exportiert. Bitte versuche es morgen erneut.',
     ],
     'expired'   => 'Link abgelaufen',
     'helpers'   => [],

@@ -36,7 +36,7 @@ return [
         'url'   => 'https://dndbeyond.com/character-url',
     ],
     'show'              => [
-        'helper'    => 'Premium campaigns can add links to entries that point to external websites.',
+        'helper'    => 'Premium worlds can add links to entries that point to external websites.',
         'title'     => 'Links for :name',
     ],
     'update'            => [

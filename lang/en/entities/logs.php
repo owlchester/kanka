@@ -13,7 +13,7 @@ return [
         'update_post'   => 'Updated article',
         'view'          => 'View changes',
     ],
-    'call-to-action'    => 'Premium campaigns can view the full changes made to this entry for up to :amount day.',
+    'call-to-action'    => 'Premium worlds can view the full changes made to this entry for up to :amount day.',
     'fields'            => [
         'action'    => 'Action',
         'date'      => 'Date',

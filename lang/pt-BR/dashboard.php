@@ -52,7 +52,7 @@ return [
     ],
     'helpers'       => [
         'follow'    => 'Seguir uma campanha fará com que ela apareça no seletor de campanha (canto superior esquerdo) abaixo de suas campanhas.',
-        'join'      => 'Essa campanha é aberta a novos membros. Clique para solicitar sua inscrição.',
+        'join'      => ':campaign está aberto a novos membros. Clique para solicitar sua inscrição.',
     ],
     'notifications' => [],
     'recent'        => [],
@@ -118,7 +118,7 @@ return [
         'helpers'                   => [
             'class'                     => 'Defina uma classe CSS personalizada para adicionar ao widget.',
             'filters'                   => 'Clique para aprender sobre as opções de filtro disponíveis.',
-            'premium-dashboard-target'  => 'Esta campanha não é mais premium. O link para o dashboard existente será mantido, a menos que você o altere ou remova.',
+            'premium-dashboard-target'  => ':campaign não é mais premium. O link para o dashboard existente será mantido, a menos que você o altere ou remova.',
         ],
         'orders'                    => [
             'name_asc'  => 'Nome ascendente',

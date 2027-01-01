@@ -1,10 +1,10 @@
 <?php
 
 return [
-    'boosted-campaign'          => 'boosted campaign',
-    'premium-campaign'          => 'premium campaign',
-    'premium-campaign-count'    => '{0} No Premium Campaigns |{1} 1 Premium Campaign |[2,*] :count Premium Campaigns',
-    'premium-campaigns'         => 'premium campaigns',
+    'boosted-campaign'          => 'boosted world',
+    'premium-campaign'          => 'premium world',
+    'premium-campaign-count'    => '{0} No Premium Worlds |{1} 1 Premium World |[2,*] :count Premium Worlds',
+    'premium-campaigns'         => 'premium worlds',
     'premium-feature'           => 'Premium feature',
-    'superboosted-campaign'     => 'superboosted campaign',
+    'superboosted-campaign'     => 'superboosted world',
 ];

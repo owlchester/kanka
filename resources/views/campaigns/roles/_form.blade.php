@@ -1,7 +1,7 @@
 <x-grid type="1/1">
     @empty($role)
         <x-helper>
-            <p>{{ __('campaigns/roles.create.helper') }}</p>
+            <p>{{ __('campaigns/roles.create.helper', ['campaign' => $campaign->name]) }}</p>
         </x-helper>
     @endif
 <x-forms.field

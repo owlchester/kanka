@@ -37,7 +37,7 @@ class ExportController extends Controller
         if (! $request->user()->can('export', $campaign)) {
             return redirect()
                 ->route('campaign.export', $campaign)
-                ->withError(__('campaigns/export.errors.limit'));
+                ->withError(__('campaigns/export.errors.limit', ['campaign' => $campaign->name]));
         }
 
         if ($request->get('type') == 2 && ! $campaign->premium()) {

@@ -9,7 +9,7 @@ $usages = [
 
 <x-grid type="1/1">
     <x-helper>
-        <p>{{ __('campaigns/invites.create.helper') }}</p>
+        <p>{{ __('campaigns/invites.create.helper', ['campaign' => $campaign->name]) }}</p>
     </x-helper>
     <x-forms.field
         field="usage"

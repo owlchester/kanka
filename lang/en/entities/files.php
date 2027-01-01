@@ -8,8 +8,8 @@ return [
         ],
         'upgrade'   => [
             'limit'     => 'You\'ve reached the limit of :limit files for this entity',
-            'premium'   => 'Upgrade to a premium campaign to attach unlimited files and unlock even more creative flexibility.',
-            'upgrade'   => 'Upgrade to a premium campaign to attach up to :limit files and unlock even more creative flexibility.',
+            'premium'   => 'Upgrade to a premium world to attach unlimited files and unlock even more creative flexibility.',
+            'upgrade'   => 'Upgrade to a premium world to attach up to :limit files and unlock even more creative flexibility.',
         ],
     ],
     'create'            => [

@@ -24,7 +24,7 @@
             <x-campaigns.page-header
                 :title="$role->name"
                 :lead="$role->isAdmin()
-                    ? __('campaigns.roles.hints.role_admin', ['name' => '<span class=\'font-semibold\'>' . e($role->name) . '</span>'])
+                    ? __('campaigns.roles.hints.role_admin', ['campaign' => e($campaign->name), 'name' => '<span class=\'font-semibold\'>' . e($role->name) . '</span>'])
                     : __('campaigns.roles.hints.role_permissions', ['name' => '<span class=\'font-semibold\'>' . e($role->name) . '</span>'])"
             >
                 <x-slot name="actions">

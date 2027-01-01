@@ -23,7 +23,7 @@ return [
         'type_helper'       => 'Selecione a categoria para a qual deseja importar as novas entidades.',
         'validation_error'  => 'Pelo menos uma coluna deve estar completamente preenchida.',
     ],
-    'description_v2'        => 'Importe entidades, artigos, propriedades, galerias e outros dados de uma exportação, ou novas entidades de um arquivo .CSV, para esta campanha. A importação é executada em segundo plano e pode levar algum tempo. Você e os demais administradores serão notificados quando ela terminar.',
+    'description_v2'        => 'Importe entidades, artigos, propriedades, galerias e outros dados de uma exportação, ou novas entidades de um arquivo .CSV, para :campaign. A importação é executada em segundo plano e pode levar algum tempo. Você e os demais administradores serão notificados quando ela terminar.',
     'fields'                => [
         'file_v2'   => 'Arquivo de importação',
         'type'      => 'Tipo de importação',

@@ -17,7 +17,7 @@
         <x-campaigns.page-header
             :title="__('campaigns/import.title')"
             learn-more-url="features/campaigns/import.html"
-            :lead="__('campaigns/import.description_v2')"
+            :lead="__('campaigns/import.description_v2', ['campaign' => e($campaign->name)])"
         />
 
         @if($token->isPrepared())

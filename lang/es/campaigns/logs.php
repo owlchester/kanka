@@ -8,7 +8,7 @@ return [
     'helpers'   => [
         'empty'     => 'No hay registros recientes para mostrar.',
         'history'   => 'Ten en cuenta que los registros solo se conservan durante un máximo de :amount días.',
-        'list'      => 'Mantenemos un registro de todos los cambios principales realizados en la campaña durante :amount días. Estos registros no detallan cambios individuales en los valores, sino el estado general de la campaña.',
+        'list'      => 'Consulta el registro de cambios principales realizados recientemente en :campaign. Estos registros capturan acciones de alto nivel, no ediciones detalladas campo por campo.',
         'title'     => 'Sin registros',
     ],
     'pitch'     => 'Mantén un registro de los cambios generales realizados en la campaña durante un máximo de :amount días con una campaña premium.',

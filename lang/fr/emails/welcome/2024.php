@@ -10,7 +10,7 @@ return [
     'what_2'    => 'Tu peux également consulter ces ressources:',
     'what_3'    => 'Notre :kb si tu as des questions de base sur les fonctionnalités de Kanka et sur te compte.',
     'what_4'    => 'La :doc couvre tous les aspects de manière plus approfondie.',
-    'what_5'    => 'Enfin, les "campaigns présentent ce que d\'autres ont fait avec Kanka.',
+    'what_5'    => 'Enfin, les :campaigns présentent ce que d\'autres ont fait avec Kanka.',
     'what_new'  => 'en commencer une nouvelle',
     'what_now'  => 'Et maintenant?',
     'why'       => 'Tu as reçu cet e-mail parce que tu t\'es inscrit sur notre site web.',

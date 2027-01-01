@@ -24,13 +24,13 @@ return [
     ],
     'premium'   => [
         'learn-more'    => 'Cosa sono le campagne premium?',
-        'limitation'    => 'Per accedere a questa funzione, le funzioni premium devono essere attivate.',
+        'limitation'    => 'Per accedere a questa funzione, le funzioni premium devono essere attivate per :campaign.',
         'title'         => 'Funzione di campagna premium',
         'unlock'        => 'Sblocca funzioni premium per :campaign',
     ],
     'subscribe' => [
         'pitch-image'   => 'Abbonati per sbloccare fino a :max MB per i caricamenti di files.',
-        'share-booster' => 'Potenzia :campaign per aumentare le dimensioni di caricamento file per tutti i membri della campagna.',
-        'share-premium' => 'Aumenta le dimensioni di caricamento dei file per tutti i membri della campagna con una campagna premium.',
+        'share-booster' => 'Potenzia :campaign per aumentare le dimensioni di caricamento dei file per tutti i suoi membri.',
+        'share-premium' => 'Sblocca le funzioni premium per :campaign per aumentare le dimensioni di caricamento dei file per tutti i suoi membri.',
     ],
 ];

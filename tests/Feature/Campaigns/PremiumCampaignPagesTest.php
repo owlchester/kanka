@@ -156,11 +156,11 @@ it('guides users without premium access to subscription plans when recovering co
 
 it('guides users with premium access to enable it when recovering content', function () {
     $this->asUser(true)
-        ->withCampaign()
+        ->withCampaign(['name' => 'Test Campaign'])
         ->get(route('recovery.setup', 1))
         ->assertOk()
         ->assertJsonPath('acl.premium', false)
-        ->assertJsonPath('i18n.upgrade', __('callouts.alert.enable', ['campaign' => 'test-campaign']))
+        ->assertJsonPath('i18n.upgrade', __('callouts.alert.enable', ['campaign' => 'Test Campaign']))
         ->assertJsonPath('upgrade', route('settings.premium', [
             'campaign' => 1,
             'f' => 'cta',

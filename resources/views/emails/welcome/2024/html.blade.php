@@ -63,7 +63,7 @@
                                 </li>
                                 <li dir="ltr">
                                     <p dir="ltr" style="font-family: 'Inter', sans-serif; color: #ffffff; font-size: 16px; line-height: 165%; margin-top: 0; margin-bottom: 0;">{!! __('emails/welcome/2024.what_5', [
-    'campaigns' => '<a href="https://kanka.io/campaigns?utm_source=welcome&utm_medium=email" style="color: #2CB191; font-weight: normal; font-style: normal; text-decoration: underline;"><strong>' . __('footer.public-campaigns') . '</strong></a>'
+    'campaigns' => '<a href="https://kanka.io/worlds?utm_source=welcome&utm_medium=email" style="color: #2CB191; font-weight: normal; font-style: normal; text-decoration: underline;"><strong>' . __('footer.worlds') . '</strong></a>'
     ]) !!}</p>
                                 </li>
                             </ul>

@@ -48,7 +48,7 @@ return [
     'oauth'     => [
         'authorize'                     => 'Authorize',
         'deny'                          => 'Deny',
-        'full_access'                   => 'This application will have full access to your account and campaigns.',
+        'full_access'                   => 'This application will have full access to your account and worlds.',
         'heading'                       => 'Authorization Request',
         'mcp_subscription_description'  => 'Your account does not currently have access to Kanka MCP. Upgrade your subscription to connect AI assistants like Claude or ChatGPT.',
         'mcp_subscription_required'     => 'Kanka MCP requires a Wyvern or Elemental subscription.',

@@ -1,7 +1,7 @@
 <x-grid type="1/1">
     @include('partials.errors')
 
-    <p class="text-neutral-content m-0">{{ __('campaigns/applications.apply.help') }}</p>
+    <p class="text-neutral-content m-0">{{ __('campaigns/applications.apply.help', ['campaign' => $campaign->name]) }}</p>
 
     <x-forms.field 
         field="character_concept" 

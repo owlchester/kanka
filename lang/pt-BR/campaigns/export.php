@@ -12,7 +12,7 @@ return [
         'warning'       => 'Você está prestes a exportar todos os dados de :name. Isso pode levar alguns minutos, dependendo do tamanho da campanha. Você receberá uma notificação quando estiver pronto e poderá continuar usando o Kanka enquanto isso.',
     ],
     'errors'    => [
-        'limit'     => 'A campanha já foi exportada uma vez hoje. Por favor, tente novamente amanhã.',
+        'limit'     => ':campaign já foi exportado uma vez hoje. Por favor, tente novamente amanhã.',
         'premium'   => 'A exportação em Markdown é um recurso exclusivo de campanhas premium.',
     ],
     'expired'   => 'Link expirado',

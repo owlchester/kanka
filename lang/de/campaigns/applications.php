@@ -7,7 +7,7 @@ return [
     ],
     'apply'         => [
         'apply'         => 'anwenden',
-        'help'          => 'Diese Kampagne steht neuen Mitgliedern offen. Um sich anzumelden, füllen Sie das Formular aus. Sie werden benachrichtigt, wenn die Kampagnenadministratoren Ihre Bewerbung überprüfen.',
+        'help'          => ':campaign steht neuen Mitgliedern offen. Um dich zu bewerben, fülle das Formular aus. Du wirst benachrichtigt, wenn die Administratoren deine Bewerbung prüfen.',
         'remove_text'   => 'Ihre Einreichung',
         'success'       => [
             'apply' => 'Ihre Bewerbung wurde gespeichert. Sie können sie jederzeit ändern oder abbrechen. Sie werden benachrichtigt, wenn die Kampagnenadministratoren dies überprüfen.',
@@ -50,9 +50,9 @@ return [
         'success'   => 'Anwendungsstatus der Kampagne aktualisiert.',
         'title'     => 'Anwendungsstatus',
     ],
-    'tutorial'      => 'Über Kampagnenanmeldungen können Personen Zugang zu dieser Kampagne beantragen. Die Antragsteller füllen ein kurzes Formular aus, und die Kampagnenadministratoren können jede Anfrage prüfen, annehmen oder ablehnen. Genehmigte Benutzer werden der Kampagne mit der Rolle hinzugefügt, die du ihnen bei der Prüfung zuweist.',
+    'tutorial'      => 'Über Bewerbungen können Personen Zugang zu :campaign beantragen. Die Antragsteller füllen ein kurzes Formular aus, und die Administratoren können jede Anfrage prüfen, annehmen oder ablehnen. Genehmigte Benutzer werden mit der Rolle hinzugefügt, die du ihnen bei der Prüfung zuweist.',
     'update'        => [
-        'approve'   => 'Wählen Sie die Rolle aus, die dem Benutzer in Ihrer Kampagne hinzugefügt werden soll.',
+        'approve'   => 'Wähle die Rolle aus, mit der der Benutzer zu :campaign hinzugefügt werden soll.',
         'approved'  => 'Bewerbung genehmigt',
         'reject'    => 'Schreiben Sie dem Benutzer eine optionale Nachricht, warum Sie seine Bewerbung ablehnen.',
         'rejected'  => 'Bewerbung abgelehnt',

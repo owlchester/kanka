@@ -24,8 +24,8 @@ return [
         'description_bulk_copy' => 'Selecciona una campaña adonde quieras copiar las entidades seleccionadas.',
         'title'                 => 'Mover o copiar una entidad a otra campaña',
     ],
-    'success'       => 'Entidad :name movida.',
-    'success_copy'  => 'Entidad :name copiada.',
+    'success'       => 'Entidad :name transferida a :campaign.',
+    'success_copy'  => 'Entidad :name copiada a :campaign.',
     'title'         => 'Mover :name',
     'warnings'      => [
         'custom'    => 'Esta entidad no es de un módulo por defecto, sino de un tipo de entidad personalizada ":module". Se creará como una entidad Nota en la campaña de destino.',

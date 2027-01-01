@@ -108,7 +108,7 @@ class DashboardController extends Controller
         return view('components.premium-dialog', [
             'campaign' => $campaign,
             'title' => __('dashboards/premium.title'),
-            'pitch' => __('dashboards/premium.pitch'),
+            'pitch' => __('dashboards/premium.pitch', ['campaign' => e($campaign->name)]),
             'doc' => 'guides/dashboard.html#custom-dashboards',
         ]);
     }

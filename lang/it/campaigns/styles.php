@@ -34,7 +34,7 @@ return [
     'helpers'       => [
         'here'          => 'sul nostro blog',
         'is_enabled'    => 'Attiva questo tema in ogni pagina.',
-        'main'          => 'Puoi creare il tuo stile CSS per la tua campagna potenziata. Questi stili vengono caricati dopo i temi del Mercato che sono stati abilitati per la campagna. Puoi saperne di più :here',
+        'main'          => 'Crea stili CSS personalizzati per :campaign. Gli stili vengono caricati nell\'ordine mostrato sopra, dopo eventuali temi abilitati dalla libreria dei plugin. Scopri di più :here.',
     ],
     'pitch'         => 'Crea uno stile CSS personalizzato per modificare l\'aspetto e l\'ambientazione della campagna',
     'placeholders'  => [
