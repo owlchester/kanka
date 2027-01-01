@@ -78,10 +78,15 @@ class InitialService
     protected function saveType(): self
     {
 
-        if (! $this->request->has('type')) {
+        if (! $this->request->filled('type')) {
             return $this;
         }
-        $type = $this->request->get('type');
+
+        return $this->applyIntent($this->request->get('type'));
+    }
+
+    public function applyIntent(string $type): self
+    {
         $this->log($type);
         CampaignEvent::create([
             'campaign_id' => $this->campaign->id,

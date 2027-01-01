@@ -86,6 +86,7 @@ class StarterService
         Post::create([
             'entity_id' => $kingdom->entity->id,
             'name' => __('starter.kingdom.recent.title'),
+            'position' => 1,
             'entry' => '<ol>' .
                 '<li>' . __('starter.kingdom.recent.first') . '</li>' .
                 '<li>' . __('starter.kingdom.recent.second') . '</li>' .
@@ -130,6 +131,7 @@ class StarterService
         Post::create([
             'entity_id' => $city->entity->id,
             'name' => __('starter.city.districts.title'),
+            'position' => 1,
             'entry' => '<ol>' .
                 '<li>' . __('starter.city.districts.first') . '</li>' .
                 '<li>' . __('starter.city.districts.second') . '</li>' .
@@ -140,6 +142,7 @@ class StarterService
         Post::create([
             'entity_id' => $city->entity->id,
             'name' => __('starter.city.locations.title'),
+            'position' => 2,
             'entry' => '<ol>' .
                 '<li>' . __('starter.city.locations.first') . '</li>' .
                 '<li>' . __('starter.city.locations.second') . '</li>' .
@@ -207,6 +210,7 @@ class StarterService
         Post::create([
             'entity_id' => $james->entity->id,
             'name' => __('starter.character1.background.title'),
+            'position' => 1,
             'entry' => '<ol>' .
                 '<li>' . __('starter.character1.background.loc') . '</li>' .
                 '<li>' . __('starter.character1.background.cur') . '</li>' .
@@ -265,6 +269,7 @@ class StarterService
         Post::create([
             'entity_id' => $irwie->entity->id,
             'name' => __('starter.character2.skills.title'),
+            'position' => 1,
             'entry' => '<ol>' .
                 '<li>' . __('starter.character2.skills.first') . '</li>' .
                 '<li>' . __('starter.character2.skills.second') . '</li>' .
@@ -297,7 +302,7 @@ class StarterService
         $widget = new CampaignDashboardWidget([
             'campaign_id' => $this->campaign->id,
             'widget' => Widget::Recent,
-            'width' => 4,
+            'width' => 6,
             'position' => $position++,
         ]);
         $widget->save();
@@ -305,7 +310,7 @@ class StarterService
         $widget = new CampaignDashboardWidget([
             'campaign_id' => $this->campaign->id,
             'widget' => Widget::Help,
-            'width' => 4,
+            'width' => 6,
             'position' => $position++,
         ]);
         $widget->save();

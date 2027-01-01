@@ -81,6 +81,7 @@ class EntityListing extends Component
                 'entities.child_type',
                 'entities.status_id',
                 'entities.name',
+                'entities.source',
                 'entities.is_private',
                 'entities.type_id',
                 'entities.entity_id',
@@ -102,8 +103,14 @@ class EntityListing extends Component
 
     public function render()
     {
+        $entities = $this->entities()->loadMissing([
+            'creator:id,name',
+            'updater:id,name',
+            'tags' => fn ($tags) => $tags->where('tags.is_hidden', false)->orderBy('tags.id'),
+        ]);
+
         return view('livewire.dashboards.entity-listing', [
-            'entities' => $this->entities(),
+            'entities' => $entities,
         ]);
     }
 }

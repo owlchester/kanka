@@ -6,42 +6,26 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Onboarding\QuickCreateRequest;
 use App\Models\Campaign;
 use App\Models\EntityType;
-use App\Services\Entity\StandardEntityCreationService;
+use App\Services\Onboarding\WriteFirstService;
 use Illuminate\Http\JsonResponse;
 
 class QuickCreateController extends Controller
 {
-    public function store(QuickCreateRequest $request, Campaign $campaign): JsonResponse
+    public function store(QuickCreateRequest $request, Campaign $campaign, WriteFirstService $service): JsonResponse
     {
         $this->authorize('update', $campaign);
+        $type = EntityType::default()->where('code', $request->validated('type'))->firstOrFail();
+        $this->authorize('create', [$type, $campaign]);
+        if ($request->hasFile('entry_image')) {
+            $this->authorize('galleryUpload', $campaign);
+        }
 
-        $name = $request->validated('name');
-        $type = (string) $request->validated('type');
-        $entityType = EntityType::where('code', $type)->firstOrFail();
-        $creator = app(StandardEntityCreationService::class);
-
-        [$model, $routeName] = match ($type) {
-            'character' => [
-                $creator->campaign($campaign)->entityType($entityType)->create(['name' => $name]),
-                'characters.show',
-            ],
-            'location' => [
-                $creator->campaign($campaign)->entityType($entityType)->create(['name' => $name]),
-                'locations.show',
-            ],
-            'organisation' => [
-                $creator->campaign($campaign)->entityType($entityType)->create(['name' => $name]),
-                'organisations.show',
-            ],
-            default => throw new \InvalidArgumentException("Unexpected type: {$type}"),
-        };
-
-        $model->entity->update(['source' => 'onboarding_widget']);
+        $entity = $service->campaign($campaign)->user($request->user())->create($type, $request->validated());
 
         return response()->json([
-            'id' => $model->id,
-            'name' => $model->name,
-            'url' => route($routeName, [$campaign, $model]),
+            'id' => $entity->entity_id,
+            'name' => $entity->name,
+            'url' => $entity->url(),
         ]);
     }
 }

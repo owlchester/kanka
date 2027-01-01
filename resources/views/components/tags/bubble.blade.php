@@ -1,6 +1,12 @@
 <?php /** @var \App\Models\Tag $tag */ ?>
-<a
-    href="{{ route('entities.show', [$campaign, $tag->entity]) }}"
+@php($element = $linked ? 'a' : 'span')
+<{{ $element }}
+    @if ($linked)
+        href="{{ route('entities.show', [$campaign, $tag->entity]) }}"
+    @else
+        role="img"
+    @endif
+    aria-label="{{ $tag->name }}"
     class="{{ $css }}"
     @if($inlineStyle) style="{{ $inlineStyle }}" @endif
     data-toggle="tooltip-ajax"
@@ -13,4 +19,4 @@
     @else
         {{ $tag->shortName() }}
     @endif
-</a>
+</{{ $element }}>

@@ -16,6 +16,7 @@ class Bubble extends Component
     public function __construct(
         public Tag $tag,
         public Campaign $campaign,
+        public bool $linked = true,
     ) {}
 
     /**
@@ -37,6 +38,9 @@ class Bubble extends Component
             $classes[] = $this->tag->colourClass();
         } else {
             $classes[] = 'color-tag';
+            if (! $this->linked) {
+                $classes[] = 'bg-base-200!';
+            }
         }
 
         return implode(' ', $classes);

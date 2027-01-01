@@ -16,7 +16,7 @@ $iconMap = [
 
 $visibilitySelected = (int) old('visibility_id', isset($model) && $model->exists
     ? ($model->visibility_id instanceof Visibility ? $model->visibility_id->value : $model->visibility_id)
-    : $campaign->defaultVisibility()->value
+    : ($defaultVisibility ?? $campaign->defaultVisibility()->value)
 );
 
 // Locked: admin-only visibility edited by non-admin, or self/admin-self edited by non-creator

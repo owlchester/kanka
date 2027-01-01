@@ -32,6 +32,17 @@ it('renders the same family controls in full pages and dialogs', function (bool 
         ->assertSee('data-preview', false);
 })->with([true, false])->with([true, false]);
 
+it('excludes the current entity from recent and searched relation targets', function () {
+    $search = route('search.entities-with-relations', [$this->world, 'exclude' => $this->origin->id]);
+    $this->get(route('entities.relations.create', [$this->world, $this->origin]), ['X-Requested-With' => 'XMLHttpRequest'])
+        ->assertOk()->assertSeeHtml('data-url="' . $search . '"');
+
+    $this->getJson($search)->assertOk()
+        ->assertJsonMissing(['id' => $this->origin->id])
+        ->assertJsonFragment(['id' => $this->other->id]);
+    $this->getJson($search . '&q=Luke')->assertOk()->assertJsonMissing(['id' => $this->origin->id]);
+});
+
 it('shows the saved inverse label and keeps it independent when defaulting an edited label', function (bool $campaign) {
     $relation = Relation::factory()->kinship(Kinship::Parent, KinshipSubtype::Foster)->create([
         'campaign_id' => 1, 'owner_id' => $this->origin->id, 'target_id' => $this->other->id,

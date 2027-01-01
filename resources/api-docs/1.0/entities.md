@@ -225,7 +225,7 @@ With each request to an object (ie. `character`, `location`, etc), you can inclu
 Notice the new array objects `attributes`, `entity_files`, `entity_events`, `posts`, `entity_abilities` and `relations`.
 
 <a name="recent-entities"></a>
-## Recently modified Entities
+## Recent changes
 
 You can see the 10 most recently edited entities on the `entities/recent` endpoint with the following option.
 

@@ -2,6 +2,9 @@
 
 return [
     'create'        => [
+        'backstory' => 'Backstory',
+        'legend' => 'Local legend',
+        'secret' => 'Secret',
         'title' => 'New Article',
     ],
     'fields'        => [
