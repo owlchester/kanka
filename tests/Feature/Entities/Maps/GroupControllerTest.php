@@ -25,6 +25,9 @@ it('creates a top-level group and returns it in GroupResource shape', function (
         'position' => 1,
         'is_shown' => true,
         'colour' => '#93c5fd',
+        'visibility_id' => Visibility::All->value,
+        'update_url' => route('entities.map-groups.update', [1, $map->entity->id, $group->id]),
+        'destroy_url' => route('entities.map-groups.destroy', [1, $map->entity->id, $group->id]),
     ]);
     expect($group->map_id)->toBe($map->id);
     expect($group->visibility_id)->toBe(Visibility::All);

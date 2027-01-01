@@ -52,6 +52,7 @@ use Illuminate\Support\Str;
  * @property array $polygon_style
  * @property float $opacity
  * @property ?int $group_id
+ * @property ?int $position
  * @property ?int $pin_size
  * @property MapGroup|null $group
  */
@@ -86,6 +87,7 @@ class MapMarker extends Model
         'latitude',
         'opacity',
         'group_id',
+        'position',
         'pin_size',
         'circle_radius',
         'polygon_style',
@@ -113,6 +115,7 @@ class MapMarker extends Model
         'shape_id' => MapMarkerShape::class,
         'is_popupless' => 'boolean',
         'is_draggable' => 'boolean',
+        'position' => 'integer',
     ];
 
     protected array $sanitizable = [

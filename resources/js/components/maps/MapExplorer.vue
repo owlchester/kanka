@@ -24,11 +24,14 @@
 
     <template v-else>
         <div
+            v-show="!positioningLayer"
             class="fixed top-4 left-4 z-[1200] items-center gap-4"
             :class="anyPanelOpen ? 'hidden md:flex' : 'flex'"
         >
             <button
                 class="legend-toggle btn2 btn-default"
+                :aria-label="data.i18n.legend_title"
+                :aria-expanded="legendOpen"
                 @click="toggleLegend"
             >
                 <i class="fa-regular fa-list" aria-hidden="true" />
@@ -92,7 +95,7 @@
         </div>
 
         <div
-            v-if="canEdit && data.map.tiling_prompt_eligible && !tilingPromptDismissed"
+            v-if="canEdit && !positioningLayer && data.map.tiling_prompt_eligible && !tilingPromptDismissed"
             class="fixed top-4 right-4 z-[1200] max-w-sm bg-base-100 border border-base-300 rounded-xl p-4 flex-col gap-2 shadow-lg"
             :class="anyPanelOpen ? 'hidden md:flex' : 'flex'"
         >
@@ -121,15 +124,80 @@
             </button>
         </div>
 
+        <div
+            v-if="positioningLayer"
+            class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[1250] bg-base-100 rounded-2xl shadow-lg px-4 py-3 flex flex-wrap items-center gap-3 w-max max-w-[94vw]"
+        >
+            <div class="flex flex-col min-w-0">
+                <span class="text-sm font-semibold truncate">{{ positioningLayer.name }}</span>
+                <span class="text-xs text-neutral-content">
+                    {{ data.i18n.layer.positioning_hint }} · X: {{ Number(positioningLayer.offset_x || 0).toFixed(1) }}, Y: {{ Number(positioningLayer.offset_y || 0).toFixed(1) }}
+                </span>
+            </div>
+
+            <label class="flex items-center gap-2 text-xs text-neutral-content">
+                <span>{{ data.i18n.layer.positioning_opacity }}</span>
+                <input
+                    v-model.number="positioningLayer.opacity"
+                    type="range"
+                    min="0.2"
+                    max="1"
+                    step="0.05"
+                    class="w-20"
+                />
+            </label>
+
+            <div class="flex items-center flex-wrap gap-1.5">
+                <button
+                    type="button"
+                    class="btn2 btn-default btn-sm"
+                    :disabled="savingLayerPosition"
+                    @click="resetPositioningLayer"
+                >
+                    {{ data.i18n.layer.reset_position }}
+                </button>
+                <button
+                    type="button"
+                    class="btn2 btn-default btn-sm"
+                    :disabled="savingLayerPosition"
+                    @click="cancelPositioningLayer"
+                >
+                    {{ data.i18n.cancel }}
+                </button>
+                <button
+                    type="button"
+                    class="btn2 btn-primary btn-sm"
+                    :disabled="savingLayerPosition"
+                    @click="confirmPositioningLayer"
+                >
+                    {{ positioningLayer.fromModal ? data.i18n.layer.apply_position : data.i18n.layer.save_position }}
+                </button>
+            </div>
+            <p v-if="layerPositionError" class="w-full text-xs text-error-content">{{ layerPositionError }}</p>
+        </div>
+
         <LegendPanel
-            :open="legendOpen"
+            :open="legendOpen && !positioningLayer"
             :groups="data.groups"
             :pins="data.pins"
+            :layers="data.layers"
             :can-edit="canEdit"
             :i18n="data.i18n"
+            :layer-reorder-url="data.map.layer_reorder_url"
+            :legend-reorder-url="data.map.legend_reorder_url"
+            :selected-pin-id="selectedPin?.id"
+            :visibility="mapVisibility"
+            @visibility="leafletCanvasRef?.changeVisibility($event)"
+            @preview-overlays="overlayOrder = $event"
             @select="selectPin"
             @close="legendOpen = false"
             @add-group="openGroupModal"
+            @edit-group="openEditGroupModal"
+            @add-layer="openLayerModal"
+            @edit-layer="openEditLayerModal"
+            @position-layer="startDirectLayerPositioning"
+            @layers-reordered="onLayersReordered"
+            @legend-reordered="onLegendReordered"
         />
 
         <GroupModal
@@ -142,6 +210,26 @@
             :group-limit="data.map.group_limit"
             :upgrade-url="data.map.group_upgrade_url"
             @created="onGroupCreated"
+            @updated="onGroupUpdated"
+            @deleted="onGroupDeleted"
+        />
+
+        <LayerModal
+            ref="layerModalRef"
+            :i18n="data.i18n"
+            :layers="data.layers"
+            :visibilities="data.visibilities"
+            :layer-store-url="data.map.layer_store_url"
+            :gallery-url="data.map.gallery_url"
+            :gallery-upload-url="data.map.gallery_upload_url"
+            :boosted="boosted"
+            :layer-limit="data.map.layer_limit"
+            :upgrade-url="data.map.layer_upgrade_url"
+            :current-zoom="currentZoom"
+            @created="onLayerCreated"
+            @updated="onLayerUpdated"
+            @deleted="onLayerDeleted"
+            @start-position="startModalLayerPositioning"
         />
 
         <LeafletCanvas
@@ -149,14 +237,16 @@
             :map="data.map"
             :layers="data.layers"
             :groups="data.groups"
-            :base-layer-name="data.i18n.layers_base"
-            :groups-label="data.i18n.groups_label"
+            :show-layer-control="false"
+            :overlay-order="overlayOrder"
+            @visibility-change="mapVisibility = $event"
             :pins="data.pins"
             :center-pin="selectedPin"
             :center-nonce="centerNonce"
             :active-mode="activeMode"
             :draft-pin="draftPin"
             :editing-pin="editingPin"
+            :positioning-layer="positioningLayer"
             :preview-center="previewCenter"
             :can-edit="canEdit"
             :remote-cursors="remoteCursors"
@@ -178,6 +268,8 @@
             @edit-polygon-change="handleEditPolygonChange"
             @edit-circle-change="handleEditCircleChange"
             @edit-path-change="handleEditPathChange"
+            @position-layer-change="handleLayerPositionChange"
+            @zoom-change="currentZoom = $event"
         />
 
         <DetailPanel
@@ -231,6 +323,7 @@
         />
 
         <Toolbar
+            v-if="!positioningLayer"
             :i18n="data.i18n"
             :can-edit="canEdit"
             :active-mode="activeMode"
@@ -261,10 +354,11 @@ import tippy from "tippy.js";
 import { colourForUser, useMapPresence } from "../../composables/useMapPresence.js";
 import { centroid } from "../../maps/polygon.js";
 import { panelsToClose } from "../../maps/panelExclusivity.js";
-import { insertGroupIntoList } from "../../maps/groupTree.js";
+import { applyPinReorder, insertGroupIntoList } from "../../maps/groupTree.js";
 import { upsertPin } from "../../maps/pinCollection.js";
 import DetailPanel from "./DetailPanel.vue";
 import GroupModal from "./GroupModal.vue";
+import LayerModal from "./LayerModal.vue";
 import LeafletCanvas from "./LeafletCanvas.vue";
 import LegendPanel from "./LegendPanel.vue";
 import SettingsPanel from "./SettingsPanel.vue";
@@ -284,6 +378,8 @@ const loading = ref(true);
 const error = ref(null);
 const data = ref({ map: {}, layers: [], groups: [], pins: [], visibilities: [], presets: [], i18n: {} });
 const legendOpen = ref(false);
+const mapVisibility = ref({ base: null, groups: new Set(), overlays: new Set() });
+const overlayOrder = ref(null);
 const selectedPin = ref(null);
 const centerNonce = ref(0);
 const activeMode = ref(null);
@@ -297,6 +393,11 @@ const mapMenuBtnRef = ref(null);
 const mapMenuRef = ref(null);
 const leafletCanvasRef = ref(null);
 const groupModalRef = ref(null);
+const layerModalRef = ref(null);
+const currentZoom = ref(null);
+const positioningLayer = ref(null);
+const savingLayerPosition = ref(false);
+const layerPositionError = ref(null);
 let mapMenuInstance = null;
 
 const {
@@ -312,6 +413,7 @@ const {
         onMapUpdated: handleRemoteMapUpdate,
         onContentsChanged: handleContentsChanged,
         onMarkerChanged: handleMarkerChanged,
+        onPinsReordered: handlePinsReordered,
         onTilingChanged: handleTilingChanged,
     },
 );
@@ -388,6 +490,7 @@ async function respondToTilingPrompt(action) {
 }
 
 function selectPin(pin) {
+    if (positioningLayer.value) return;
     enforceExclusivity("detail");
     selectedPin.value = pin;
 }
@@ -472,6 +575,10 @@ function handleMarkerChanged({ action, pin, id }) {
     }
 
     data.value.pins = upsertPin(data.value.pins, pin);
+}
+
+function handlePinsReordered({ pins = [], hidden_ids = [] }) {
+    data.value.pins = applyPinReorder(data.value.pins, pins, hidden_ids);
 }
 
 function defaultColour() {
@@ -596,12 +703,168 @@ function onPresetDeleted(preset) {
     data.value.presets = data.value.presets.filter((p) => p.id !== preset.id);
 }
 
-function openGroupModal() {
-    groupModalRef.value?.open(data.value.default_visibility_id);
+function openGroupModal(parentId = null) {
+    groupModalRef.value?.open(data.value.default_visibility_id, parentId);
+}
+
+function openEditGroupModal(group) {
+    groupModalRef.value?.openEdit(group);
 }
 
 function onGroupCreated(group) {
     data.value.groups = insertGroupIntoList(data.value.groups, group);
+}
+
+function onGroupUpdated(group) {
+    data.value.groups = data.value.groups.map((g) => (g.id === group.id ? group : g));
+}
+
+function onGroupDeleted(group) {
+    data.value.groups = data.value.groups
+        .filter((g) => g.id !== group.id)
+        .map((g) => (g.parent_id === group.id ? { ...g, parent_id: null } : g));
+    data.value.pins = data.value.pins.map((p) => (p.group_id === group.id ? { ...p, group_id: null } : p));
+}
+
+function onLegendReordered({ groups = [], pins = [] }) {
+    data.value.groups = groups;
+    data.value.pins = applyPinReorder(data.value.pins, pins);
+}
+
+function openLayerModal() {
+    layerModalRef.value?.open(data.value.default_visibility_id);
+}
+
+function openEditLayerModal(layer) {
+    layerModalRef.value?.openEdit(layer);
+}
+
+function onLayerCreated(layer) {
+    const exists = data.value.layers.some((l) => l.id === layer.id);
+    data.value.layers = exists
+        ? data.value.layers.map((l) => (l.id === layer.id ? layer : l))
+        : [...data.value.layers, layer];
+}
+
+function onLayerUpdated(layer) {
+    data.value.layers = data.value.layers.map((l) => (l.id === layer.id ? layer : l));
+}
+
+function onLayerDeleted(layer) {
+    data.value.layers = data.value.layers.filter((l) => l.id !== layer.id);
+    if (positioningLayer.value?.id === layer.id) {
+        positioningLayer.value = null;
+    }
+}
+
+function onLayersReordered(layers) {
+    data.value.layers = layers;
+}
+
+function startDirectLayerPositioning(layer) {
+    activeMode.value = null;
+    draftPin.value = null;
+    editingPin.value = null;
+    selectedPin.value = null;
+    layerPositionError.value = null;
+
+    positioningLayer.value = {
+        id: layer.id,
+        name: layer.name,
+        image: layer.image,
+        width: layer.width,
+        height: layer.height,
+        type_id: layer.type_id,
+        offset_x: Number(layer.offset_x ?? 0),
+        offset_y: Number(layer.offset_y ?? 0),
+        opacity: 0.85,
+        update_url: layer.update_url,
+        fromModal: false,
+    };
+}
+
+function startModalLayerPositioning(draftLayer) {
+    activeMode.value = null;
+    draftPin.value = null;
+    editingPin.value = null;
+    selectedPin.value = null;
+    layerPositionError.value = null;
+
+    positioningLayer.value = {
+        ...draftLayer,
+        opacity: 0.85,
+        fromModal: true,
+    };
+}
+
+function handleLayerPositionChange({ offset_x, offset_y }) {
+    if (!positioningLayer.value) {
+        return;
+    }
+
+    positioningLayer.value = {
+        ...positioningLayer.value,
+        offset_x,
+        offset_y,
+    };
+}
+
+function resetPositioningLayer() {
+    if (!positioningLayer.value) {
+        return;
+    }
+
+    positioningLayer.value = {
+        ...positioningLayer.value,
+        offset_x: 0,
+        offset_y: 0,
+    };
+}
+
+function cancelPositioningLayer() {
+    if (savingLayerPosition.value) return;
+    const fromModal = positioningLayer.value?.fromModal;
+    positioningLayer.value = null;
+    layerPositionError.value = null;
+
+    if (fromModal) {
+        layerModalRef.value?.resumeCancelledPosition();
+    }
+}
+
+async function confirmPositioningLayer() {
+    if (!positioningLayer.value) {
+        return;
+    }
+
+    const current = positioningLayer.value;
+
+    if (current.fromModal) {
+        positioningLayer.value = null;
+        layerPositionError.value = null;
+        layerModalRef.value?.resumeWithPosition({
+            offset_x: current.offset_x,
+            offset_y: current.offset_y,
+        });
+
+        return;
+    }
+
+    savingLayerPosition.value = true;
+    layerPositionError.value = null;
+
+    try {
+        const res = await axios.patch(current.update_url, {
+            offset_x: current.offset_x,
+            offset_y: current.offset_y,
+        });
+        onLayerUpdated(res.data);
+        positioningLayer.value = null;
+    } catch (e) {
+        layerPositionError.value = data.value.i18n.layer.error_save;
+    } finally {
+        savingLayerPosition.value = false;
+    }
 }
 
 const DEFAULT_STROKE_WIDTH = 1;
@@ -880,7 +1143,9 @@ function handleGlobalKeydown(event) {
         return;
     }
 
-    if (editingPin.value) {
+    if (positioningLayer.value) {
+        cancelPositioningLayer();
+    } else if (editingPin.value) {
         editingPin.value = null;
     } else if (draftPin.value) {
         draftPin.value = null;

@@ -13,13 +13,25 @@ class GroupResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
+        $group = $this->resource;
+        $map = $group->map;
+        $entity = $map?->entity;
+        $campaignId = $map?->campaign_id;
+
         return [
-            'id' => $this->resource->id,
-            'name' => $this->resource->name,
-            'parent_id' => $this->resource->parent_id,
-            'position' => $this->resource->position,
-            'is_shown' => $this->resource->is_shown,
-            'colour' => $this->resource->colour,
+            'id' => $group->id,
+            'name' => $group->name,
+            'parent_id' => $group->parent_id,
+            'position' => $group->position,
+            'is_shown' => $group->is_shown,
+            'colour' => $group->colour,
+            'visibility_id' => $group->visibility_id?->value,
+            'update_url' => ($campaignId && $entity)
+                ? route('entities.map-groups.update', [$campaignId, $entity->id, $group->id])
+                : null,
+            'destroy_url' => ($campaignId && $entity)
+                ? route('entities.map-groups.destroy', [$campaignId, $entity->id, $group->id])
+                : null,
         ];
     }
 }

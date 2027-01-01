@@ -85,6 +85,7 @@ class MapGroup extends Model
         });
 
         static::deleting(function (MapGroup $model) {
+            $model->markers()->update(['group_id' => null]);
             foreach ($model->children as $child) {
                 $child->parent_id = null;
                 $child->save();

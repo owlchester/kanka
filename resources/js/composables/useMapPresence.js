@@ -16,7 +16,7 @@ export function colourForUser(userId) {
     return `hsl(${hue}, 70%, 50%)`
 }
 
-export function useMapPresence(getInteractive, getI18n, { canEdit, onMapUpdated, onContentsChanged, onMarkerChanged, onTilingChanged } = {}) {
+export function useMapPresence(getInteractive, getI18n, { canEdit, onMapUpdated, onContentsChanged, onMarkerChanged, onPinsReordered, onTilingChanged } = {}) {
     const activeUsers = ref([])
     const remoteCursors = ref({})
     const error = ref(null)
@@ -99,12 +99,18 @@ export function useMapPresence(getInteractive, getI18n, { canEdit, onMapUpdated,
             adminChannel.listen('.MapMarkerChanged', (payload) => {
                 onMarkerChanged?.(payload)
             })
+            adminChannel.listen('.MapPinsReordered', (payload) => {
+                onPinsReordered?.(payload)
+            })
         } else {
             channel.listen('.MapContentsChanged', (payload) => {
                 onContentsChanged?.(payload)
             })
             channel.listen('.MapMarkerChanged', (payload) => {
                 onMarkerChanged?.(payload)
+            })
+            channel.listen('.MapPinsReordered', (payload) => {
+                onPinsReordered?.(payload)
             })
         }
 

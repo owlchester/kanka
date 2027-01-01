@@ -37,12 +37,16 @@ class ExploreApiService
         return [
             'map' => new MapResource($this->map)->campaign($this->campaign),
             'layers' => LayerResource::collection(
-                $this->map->layers
+                $this->map->layers()
+                    ->with(['image', 'map.entity'])
+                    ->orderBy('position')
+                    ->orderBy('name')
+                    ->get()
                     ->filter(fn ($layer) => $layer->isExplorable())
                     ->values()
             ),
             'groups' => GroupResource::collection(
-                $this->map->groups()->orderBy('position')->orderBy('name')->get()
+                $this->map->groups()->with('map.entity')->orderBy('position')->orderBy('name')->get()
             ),
             'pins' => $this->map->markers
                 ->filter(fn ($marker) => $marker->visible())
@@ -164,9 +168,36 @@ class ExploreApiService
 
         return [
             'legend_title' => __('maps.panels.legend'),
+            'legend_actions' => __('crud.actions.actions'),
+            'legend_close' => __('crud.actions.close'),
+            'legend_move' => __('crud.actions.move'),
+            'legend_empty' => __('search.no_results'),
+            'legend_no_pins' => __('crud.datagrid.empty'),
+            'legend_clear' => __('crud.filters.mobile.clear'),
+            'legend_up' => __('maps/explorer.legend.move_up'),
+            'legend_down' => __('maps/explorer.legend.move_down'),
+            'legend_move_group' => __('maps/explorer.legend.move_group'),
+            'legend_change_parent' => __('maps/explorer.legend.change_parent'),
+            'legend_subgroup' => __('maps/explorer.legend.subgroup'),
+            'legend_undo' => __('maps/explorer.legend.undo'),
+            'legend_unsaved' => __('maps/explorer.legend.unsaved'),
+            'legend_reordering' => __('maps/explorer.legend.reordering'),
+            'legend_show' => __('maps/explorer.legend.show'),
+            'legend_hide' => __('maps/explorer.legend.hide'),
+            'legend_visible' => __('maps/explorer.legend.visible'),
+            'legend_hidden' => __('crud.hidden'),
+            'legend_base' => __('maps/explorer.legend.base'),
+            'legend_overlays' => __('maps/explorer.legend.overlays'),
             'legend_search' => __('maps/explorer.legend.search'),
             'legend_expand' => __('maps/explorer.legend.expand'),
             'legend_collapse' => __('maps/explorer.legend.collapse'),
+            'legend_tab_pins' => __('maps/explorer.legend.tab_pins'),
+            'legend_tab_layers' => __('maps.panels.layers'),
+            'legend_reorder' => __('maps/explorer.legend.reorder'),
+            'legend_reorder_hint' => __('maps/explorer.legend.reorder_hint'),
+            'legend_reorder_save' => __('crud.save'),
+            'legend_reorder_error' => __('maps/explorer.legend.reorder_error'),
+            'legend_empty_drop' => __('maps/explorer.legend.empty_drop'),
             'layers_base' => __('maps/layers.base'),
             'groups_label' => __('maps.panels.groups'),
             'ungrouped' => __('maps/explorer.ungrouped'),
@@ -262,6 +293,9 @@ class ExploreApiService
             'css_class' => __('maps/explorer.marker.css_class'),
             'css_class_help' => __('maps/markers.helpers.css'),
             'new_group' => __('maps/explorer.group.new_group'),
+            'edit_group' => __('maps/explorer.group.edit_group'),
+            'delete_group' => __('maps/explorer.group.delete_group'),
+            'error_delete_group' => __('maps/explorer.group.error_delete_group'),
             'untitled_group' => __('maps/explorer.group.untitled_group'),
             'group_name_placeholder' => __('maps/explorer.group.name_placeholder'),
             'parent_group' => __('maps/explorer.group.parent_group'),
@@ -282,6 +316,55 @@ class ExploreApiService
             'unlock_premium' => __('callouts.premium.unlock', ['campaign' => $this->campaign->name]),
             'error_save_group' => __('maps/explorer.group.error_save_group'),
             'error_group_name_required' => __('maps/explorer.group.error_group_name_required'),
+            'layer' => [
+                'add' => __('maps/explorer.layer.add'),
+                'new' => __('maps/explorer.layer.new'),
+                'edit' => __('maps/explorer.layer.edit'),
+                'create' => __('maps/explorer.layer.create'),
+                'delete' => __('maps/explorer.layer.delete'),
+                'untitled' => __('maps/explorer.layer.untitled'),
+                'name_placeholder' => __('maps/explorer.layer.name_placeholder'),
+                'type' => __('maps/layers.fields.type'),
+                'types' => [
+                    0 => __('maps/layers.types.standard'),
+                    1 => __('maps/layers.types.overlay'),
+                    2 => __('maps/layers.types.overlay_shown'),
+                ],
+                'image' => __('crud.fields.image'),
+                'choose_gallery' => __('maps/explorer.layer.choose_gallery'),
+                'upload_image' => __('maps/explorer.layer.upload_image'),
+                'uploading' => __('maps/explorer.layer.uploading'),
+                'gallery_search' => __('maps/explorer.layer.gallery_search'),
+                'gallery_back' => __('crud.actions.back'),
+                'gallery_empty' => __('maps/explorer.layer.gallery_empty'),
+                'gallery_error' => __('maps/explorer.layer.gallery_error'),
+                'position_on_map' => __('maps/explorer.layer.position_on_map'),
+                'positioning_hint' => __('maps/explorer.layer.positioning_hint'),
+                'positioning_opacity' => __('maps/explorer.layer.positioning_opacity'),
+                'reset_position' => __('maps/explorer.layer.reset_position'),
+                'apply_position' => __('maps/explorer.layer.apply_position'),
+                'save_position' => __('maps/explorer.layer.save_position'),
+                'offset' => __('maps/explorer.layer.offset'),
+                'min_zoom' => __('maps/explorer.layer.min_zoom'),
+                'max_zoom' => __('maps/explorer.layer.max_zoom'),
+                'zoom_help' => __('maps/explorer.layer.zoom_help'),
+                'use_current_zoom' => __('maps/explorer.layer.use_current_zoom'),
+                'current_zoom' => __('maps/explorer.layer.current_zoom'),
+                'empty' => __('maps/explorer.layer.empty'),
+                'limit_reached' => trans_choice('maps/explorer.layer.limit_reached', config('limits.campaigns.maps.layers.standard'), [
+                    'count' => config('limits.campaigns.maps.layers.standard'),
+                ]),
+                'limit_upgrade' => __('maps/layers.pitch.upgrade.upgrade', [
+                    'limit' => config('limits.campaigns.maps.layers.premium'),
+                ]),
+                'error_name_required' => __('maps/explorer.layer.error_name_required'),
+                'error_image_required' => __('maps/explorer.layer.error_image_required'),
+                'error_zoom_range' => __('maps/explorer.layer.error_zoom_range'),
+                'error_save' => __('maps/explorer.layer.error_save'),
+                'error_delete' => __('maps/explorer.layer.error_delete'),
+                'error_reorder' => __('maps/explorer.layer.error_reorder'),
+                'error_upload' => __('maps/explorer.layer.error_upload'),
+            ],
             'toolbar' => [
                 'rapid' => __('maps/explorer.toolbar.rapid'),
                 'rapid_hint' => __('maps/explorer.toolbar.rapid_hint'),

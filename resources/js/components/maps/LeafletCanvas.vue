@@ -13,6 +13,7 @@ import '../../leaflet/ruler.js'
 import { sortGroups } from '../../maps/groupTree.js'
 import { svgIconDataUrl } from '../../maps/markerIcons.js'
 import { layerBounds } from '../../maps/layerBounds.js'
+import { hasZoomConstraint, isLayerVisibleAtZoom } from '../../maps/layerZoom.js'
 
 const props = defineProps({
     map: { type: Object, required: true },
@@ -21,12 +22,14 @@ const props = defineProps({
     baseLayerName: { type: String, default: '' },
     groupsLabel: { type: String, default: '' },
     showLayerControl: { type: Boolean, default: true },
+    overlayOrder: Array,
     pins: { type: Array, default: () => [] },
     centerPin: { type: Object, default: null },
     centerNonce: { type: Number, default: 0 },
     activeMode: { type: String, default: null },
     draftPin: { type: Object, default: null },
     editingPin: { type: Object, default: null },
+    positioningLayer: { type: Object, default: null },
     previewCenter: { type: Array, default: null },
     canEdit: { type: Boolean, default: false },
     remoteCursors: { type: Object, default: () => ({}) },
@@ -38,7 +41,7 @@ const props = defineProps({
     },
 })
 
-const emit = defineEmits(['pin-click', 'map-click', 'polygon-change', 'polygon-finish', 'circle-change', 'circle-finish', 'path-change', 'path-finish', 'measure-change', 'pin-moved', 'cursor-move', 'draft-move', 'edit-move', 'edit-polygon-change', 'edit-circle-change', 'edit-path-change'])
+const emit = defineEmits(['pin-click', 'map-click', 'polygon-change', 'polygon-finish', 'circle-change', 'circle-finish', 'path-change', 'path-finish', 'measure-change', 'pin-moved', 'cursor-move', 'draft-move', 'edit-move', 'edit-polygon-change', 'edit-circle-change', 'edit-path-change', 'position-layer-change', 'zoom-change', 'visibility-change'])
 
 const mapEl = ref(null)
 let leafletMap = null
@@ -57,6 +60,9 @@ let editCircle = null
 let editPolygon = null
 let editPath = null
 let baseMapLayer = null
+let positioningOverlay = null
+let cleanupPositioningDrag = null
+let draggingPositionLayer = false
 const renderedPins = new Map()
 
 function updatePinSelection(layer, id, shape) {
@@ -269,6 +275,52 @@ let layerControl = null
 const standardLayers = new Map()
 const overlayLayers = new Map()
 const groupLayers = new Map()
+const overlayOverrides = new Map()
+let activeBaseId = null
+
+function reportVisibility() {
+    if (props.showLayerControl) return
+    const visible = layers => new Set([...layers]
+        .filter(([, entry]) => leafletMap.hasLayer(entry.leafletLayer))
+        .map(([id]) => id))
+    emit('visibility-change', {
+        base: activeBaseId,
+        overlays: visible(overlayLayers),
+        groups: visible(groupLayers),
+    })
+}
+
+function selectBase(id) {
+    const previous = standardLayers.get(activeBaseId)?.leafletLayer ?? baseMapLayer
+    activeBaseId = standardLayers.has(id) ? id : null
+    const next = standardLayers.get(activeBaseId)?.leafletLayer ?? baseMapLayer
+    if (previous !== next) leafletMap.removeLayer(previous)
+    if (!leafletMap.hasLayer(next)) next.addTo(leafletMap)
+}
+
+function changeVisibility({ kind, id }) {
+    if (kind === 'base') {
+        selectBase(id)
+    } else {
+        const layers = kind === 'group' ? groupLayers : overlayLayers
+        const entry = layers.get(id)
+        if (!entry) return
+        const show = !leafletMap.hasLayer(entry.leafletLayer)
+        if (show) entry.leafletLayer.addTo(leafletMap)
+        else leafletMap.removeLayer(entry.leafletLayer)
+        if (kind === 'overlay') overlayOverrides.set(id, show)
+    }
+    reportVisibility()
+}
+
+// Preview stacking without reloading images. The base map stays below all overlays.
+function syncOverlayOrder() {
+    if (props.showLayerControl) return
+    const ids = props.overlayOrder ?? [...overlayLayers.keys()]
+    ids.forEach((id, index) => overlayLayers.get(id)?.leafletLayer.setZIndex(index + 2))
+}
+
+watch(() => props.overlayOrder, syncOverlayOrder)
 
 function buildLayers() {
     standardLayers.forEach(({ leafletLayer }) => {
@@ -281,28 +333,185 @@ function buildLayers() {
     })
     overlayLayers.clear()
 
+    const currentZoom = leafletMap.getZoom()
     const layers = [...props.layers].sort((first, second) => first.position - second.position)
     layers.forEach((layer) => {
         const leafletLayer = L.imageOverlay(layer.image, layerBounds(layer, props.map))
 
         if (layer.type_id < 1) {
             standardLayers.set(layer.id, { layer, leafletLayer })
-        } else {
-            overlayLayers.set(layer.id, { layer, leafletLayer })
+            return
+        }
+        overlayLayers.set(layer.id, { layer, leafletLayer })
+
+        if (props.positioningLayer?.id === layer.id) {
+            return
         }
 
-        if (layer.type_id === 2) {
-            leafletLayer.addTo(leafletMap)
-        }
+        const byDefault = hasZoomConstraint(layer) ? isLayerVisibleAtZoom(layer, currentZoom) : layer.type_id === 2
+        if (overlayOverrides.get(layer.id) ?? byDefault) leafletLayer.addTo(leafletMap)
     })
 
+    if (!props.showLayerControl) selectBase(activeBaseId)
+    syncOverlayOrder()
+    for (const id of overlayOverrides.keys()) {
+        if (!overlayLayers.has(id)) overlayOverrides.delete(id)
+    }
     buildLayerControl()
 }
 
-function buildLayerControl() {
-    if (! props.showLayerControl || ! leafletMap || ! baseMapLayer) {
+function syncZoomLayers() {
+    if (! leafletMap) {
         return
     }
+
+    const zoom = leafletMap.getZoom()
+    overlayLayers.forEach(({ layer, leafletLayer }) => {
+        if (! hasZoomConstraint(layer) || props.positioningLayer?.id === layer.id) {
+            return
+        }
+
+        overlayOverrides.delete(layer.id)
+        const shouldShow = isLayerVisibleAtZoom(layer, zoom)
+        const isShown = leafletMap.hasLayer(leafletLayer)
+
+        if (shouldShow && ! isShown) {
+            leafletLayer.addTo(leafletMap)
+        } else if (! shouldShow && isShown) {
+            leafletMap.removeLayer(leafletLayer)
+        }
+    })
+    reportVisibility()
+}
+
+function clearPositioningLayer() {
+    if (cleanupPositioningDrag) {
+        cleanupPositioningDrag()
+        cleanupPositioningDrag = null
+    }
+
+    if (positioningOverlay) {
+        leafletMap?.removeLayer(positioningOverlay)
+        positioningOverlay = null
+    }
+
+    draggingPositionLayer = false
+}
+
+function buildPositioningLayer() {
+    clearPositioningLayer()
+
+    const layer = props.positioningLayer
+    if (! leafletMap || ! layer || ! layer.image) {
+        return
+    }
+
+    if (! leafletMap.getPane('layerPositionPane')) {
+        const pane = leafletMap.createPane('layerPositionPane')
+        pane.style.zIndex = '650'
+    }
+
+    const initialBounds = layerBounds(layer, props.map)
+    positioningOverlay = L.imageOverlay(layer.image, initialBounds, {
+        pane: 'layerPositionPane',
+        opacity: layer.opacity ?? 0.85,
+        interactive: true,
+        className: 'map-layer-drag-overlay',
+    }).addTo(leafletMap)
+
+    const latLngBounds = L.latLngBounds(initialBounds)
+    if (! leafletMap.getBounds().intersects(latLngBounds)) {
+        leafletMap.panTo(latLngBounds.getCenter())
+    }
+
+    const el = positioningOverlay.getElement()
+    if (! el) {
+        return
+    }
+
+    el.setAttribute('draggable', 'false')
+    el.style.touchAction = 'none'
+
+    let startLatLng = null
+    let startOffsetX = 0
+    let startOffsetY = 0
+    let activePointerId = null
+
+    const onPointerMove = (moveEvent) => {
+        if (! draggingPositionLayer || moveEvent.pointerId !== activePointerId || ! leafletMap || ! props.positioningLayer) {
+            return
+        }
+
+        moveEvent.preventDefault()
+        const curLatLng = leafletMap.mouseEventToLatLng(moveEvent)
+        const nextOffsetX = Math.round((startOffsetX + (curLatLng.lng - startLatLng.lng)) * 1000) / 1000
+        const nextOffsetY = Math.round((startOffsetY + (curLatLng.lat - startLatLng.lat)) * 1000) / 1000
+        const nextBounds = layerBounds({
+            ...props.positioningLayer,
+            offset_x: nextOffsetX,
+            offset_y: nextOffsetY,
+        }, props.map)
+
+        positioningOverlay?.setBounds(nextBounds)
+        emit('position-layer-change', { offset_x: nextOffsetX, offset_y: nextOffsetY })
+    }
+
+    const stopDragging = (upEvent) => {
+        if (upEvent && activePointerId !== null && upEvent.pointerId !== activePointerId) {
+            return
+        }
+
+        window.removeEventListener('pointermove', onPointerMove)
+        window.removeEventListener('pointerup', stopDragging)
+        window.removeEventListener('pointercancel', stopDragging)
+        draggingPositionLayer = false
+        activePointerId = null
+        leafletMap?.dragging?.enable()
+    }
+
+    const onPointerDown = (downEvent) => {
+        if (downEvent.pointerType === 'mouse' && downEvent.button !== 0) {
+            return
+        }
+        if (! leafletMap || ! props.positioningLayer) {
+            return
+        }
+
+        downEvent.preventDefault()
+        downEvent.stopPropagation()
+
+        draggingPositionLayer = true
+        activePointerId = downEvent.pointerId
+        startLatLng = leafletMap.mouseEventToLatLng(downEvent)
+        startOffsetX = Number(props.positioningLayer.offset_x ?? 0)
+        startOffsetY = Number(props.positioningLayer.offset_y ?? 0)
+
+        leafletMap.dragging?.disable()
+
+        window.addEventListener('pointermove', onPointerMove)
+        window.addEventListener('pointerup', stopDragging)
+        window.addEventListener('pointercancel', stopDragging)
+    }
+
+    const stopNativeEvent = (event) => {
+        L.DomEvent.stopPropagation(event)
+    }
+
+    el.addEventListener('pointerdown', onPointerDown)
+    el.addEventListener('mousedown', stopNativeEvent)
+    el.addEventListener('touchstart', stopNativeEvent)
+
+    cleanupPositioningDrag = () => {
+        stopDragging()
+        el.removeEventListener('pointerdown', onPointerDown)
+        el.removeEventListener('mousedown', stopNativeEvent)
+        el.removeEventListener('touchstart', stopNativeEvent)
+    }
+}
+
+function buildLayerControl() {
+    if (!leafletMap || !baseMapLayer) return
+    if (!props.showLayerControl) return reportVisibility()
 
     if (layerControl) {
         leafletMap.removeControl(layerControl)
@@ -373,6 +582,42 @@ watch(
         if (leafletMap) {
             buildLayers()
         }
+    },
+)
+
+watch(
+    [
+        () => props.positioningLayer?.id,
+        () => props.positioningLayer?.image,
+        () => props.positioningLayer?.width,
+        () => props.positioningLayer?.height,
+    ],
+    () => {
+        if (leafletMap) {
+            buildLayers()
+            buildPositioningLayer()
+        }
+    },
+)
+
+watch(
+    () => props.positioningLayer?.opacity,
+    (opacity) => {
+        if (positioningOverlay && opacity != null) {
+            positioningOverlay.setOpacity(opacity)
+        }
+    },
+)
+
+watch(
+    [() => props.positioningLayer?.offset_x, () => props.positioningLayer?.offset_y],
+    () => {
+        if (! leafletMap || ! props.positioningLayer || draggingPositionLayer || ! positioningOverlay) {
+            return
+        }
+
+        const nextBounds = layerBounds(props.positioningLayer, props.map)
+        positioningOverlay.setBounds(nextBounds)
     },
 )
 
@@ -1013,13 +1258,7 @@ watch(() => props.centerNonce, () => {
 
 watch(() => [props.centerPin?.id, props.editingPin?.id], updateSelectedPin)
 
-watch(() => props.pins, () => {
-    if (leafletMap) {
-        buildPins()
-    }
-})
-
-watch(() => props.groups, () => {
+watch([() => props.pins, () => props.groups], () => {
     if (leafletMap) {
         buildPins()
     }
@@ -1204,12 +1443,19 @@ onMounted(() => {
 
     buildBaseLayer()
     buildLayers()
+    buildPositioningLayer()
     buildPins()
     buildDraftMarker()
     buildEditLayer()
     buildGrid()
     buildRuler()
     buildCursors()
+
+    emit('zoom-change', leafletMap.getZoom())
+    leafletMap.on('zoomend', () => {
+        emit('zoom-change', leafletMap.getZoom())
+        syncZoomLayers()
+    })
 
     let lastCursorSentAt = 0
     leafletMap.on('mousemove', (e) => {
@@ -1226,6 +1472,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
     renderedPins.clear()
+    clearPositioningLayer()
     document.removeEventListener('keydown', handlePolygonKeydown)
     rulerControl = null
     layerControl = null
@@ -1233,6 +1480,7 @@ onBeforeUnmount(() => {
 })
 
 defineExpose({
+    changeVisibility,
     // Offsets a lat/lng by a fixed amount of screen pixels at the map's current zoom, rather
     // than a fixed lat/lng delta — the latter would be imperceptible on a real (EPSG3857,
     // degree-scale) map and enormous on a large image (pixel-scale) map. A pixel offset looks
@@ -1440,5 +1688,14 @@ path.map-pin-selected {
 
 .plus-length {
     padding-left: 45px;
+}
+
+.map-layer-drag-overlay {
+    cursor: move !important;
+    pointer-events: auto;
+    outline: 2px dashed hsl(var(--p) / 1);
+    outline-offset: -2px;
+    user-select: none;
+    -webkit-user-drag: none;
 }
 </style>
