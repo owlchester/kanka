@@ -163,7 +163,7 @@ return [
                 'financial'         => 'Subscription is too expensive',
                 'missing_features'  => 'Missing features',
                 'not_for'           => 'Subscription is not for me',
-                'not_playing'       => 'No longer playing or campaig on hiatus',
+                'not_playing'       => 'No longer playing or campaign on hiatus',
                 'not_using'         => 'Not currently using Kanka',
                 'other'             => 'Other',
                 'testing'           => 'Just testing Kanka',

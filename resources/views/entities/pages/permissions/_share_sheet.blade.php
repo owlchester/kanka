@@ -271,7 +271,7 @@
                                             <span class="truncate" x-text="role.name"></span>
                                         </template>
                                         <template x-if="role.public_warning">
-                                            <i class="fa-regular fa-exclamation-triangle text-accent text-xs" data-toggle="tooltip" data-title="{{ __('campaigns.roles.permissions.helpers.not_public') }}" aria-hidden="true"></i>
+                                            <i class="fa-regular fa-exclamation-triangle text-accent text-xs" data-toggle="tooltip" data-title="{{ __('campaigns.roles.permissions.helpers.not_public', ['campaign' => $campaign->name]) }}" aria-hidden="true"></i>
                                         </template>
                                     </div>
                                     <span class="text-xs text-neutral-content" x-text="role.inherited[1] ? '{{ __('entities/permissions.share.inherited_allow') }}' : '{{ __('entities/permissions.share.inherited_deny') }}'"></span>

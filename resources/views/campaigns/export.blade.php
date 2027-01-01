@@ -104,7 +104,7 @@
         @else
             <x-helper>
                 <p>
-                    {{ __('campaigns/export.errors.limit') }}
+                    {{ __('campaigns/export.errors.limit', ['campaign' => $campaign->name]) }}
                 </p>
             </x-helper>
         @endif

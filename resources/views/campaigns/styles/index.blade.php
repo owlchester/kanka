@@ -41,7 +41,7 @@ use App\Facades\Datagrid ?>
                     {!! __('campaigns/styles.cta.title') !!}
                 </x-slot>
                 <x-slot name="lead">
-                    {!! __('campaigns/styles.cta.lead') !!}
+                    {!! __('campaigns/styles.cta.lead', ['campaign' => e($campaign->name)]) !!}
                 </x-slot>
             </x-premium-cta-alert>
         @endif
@@ -112,7 +112,7 @@ use App\Facades\Datagrid ?>
                         </a>
                     @else
                         <p class="text-neutral-content mb-4">
-                            {{ __('campaigns/styles.cta.helper') }}
+                            {{ __('campaigns/styles.cta.helper', ['campaign' => $campaign->name]) }}
                         </p>
 
                         <a href="{{ route('settings.subscription', ['f' => 'cta', 's' => 'theming', 'w' => $campaign->id]) }}" class="btn2 btn-primary">
@@ -125,7 +125,7 @@ use App\Facades\Datagrid ?>
             </x-box>
 
             <x-helper>
-                <p>{!! __('campaigns/styles.helpers.main', ['here' => '<a href="https://blog.kanka.io/category/tutorials" target="_blank" class="text text-link">' . __('campaigns/styles.helpers.here') . '</a>']) !!}</p>
+                <p>{!! __('campaigns/styles.helpers.main', ['campaign' => e($campaign->name), 'here' => '<a href="https://blog.kanka.io/category/tutorials" target="_blank" class="text text-link">' . __('campaigns/styles.helpers.here') . '</a>']) !!}</p>
             </x-helper>
         @else
             @if(Datagrid::hasBulks())
@@ -152,7 +152,7 @@ use App\Facades\Datagrid ?>
         'id' => 'theming-help',
         'title' => __('campaigns.show.tabs.styles'),
         'textes' => [
-            __('campaigns/styles.helpers.main', ['here' => '<a href="https://blog.kanka.io/category/tutorials" target="_blank">' . __('campaigns/styles.helpers.here') . '</a>']),
+            __('campaigns/styles.helpers.main', ['campaign' => e($campaign->name), 'here' => '<a href="https://blog.kanka.io/category/tutorials" target="_blank">' . __('campaigns/styles.helpers.here') . '</a>']),
     ]])
 
 @endsection

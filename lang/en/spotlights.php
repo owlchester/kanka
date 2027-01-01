@@ -22,40 +22,40 @@ return [
         'how'       => [
             'a' => [
                 'end'           => 'Not follower count. Not popularity. Not membership status',
-                'lead'          => 'We select 1-3 campaigns per month.',
+                'lead'          => 'We select 1-3 worlds per month.',
                 'req1'          => 'Clear identity and themes',
                 'req2'          => 'Thoughtful worldbuilding',
                 'req3'          => 'Interesting stories or approaches',
                 'requirements'  => 'Selection is editorial, not competitive. We look for:',
             ],
-            'q' => 'How are campaigns selected?',
+            'q' => 'How are worlds selected?',
         ],
         'reapply'   => [
-            'a' => 'Yes. If your campaign isn\'t selected, you\'re welcome to apply again later, especially if your world has evolved.',
+            'a' => 'Yes. If your world isn\'t selected, you\'re welcome to apply again later, especially if your world has evolved.',
             'q' => 'Can I apply more than once?',
         ],
         'selected'  => [
             'a' => [
                 'end'   => 'You\'ll be notified before publication.',
                 'lead'  => 'If selected:',
-                'req1'  => 'Your campaign receives the Spotlighted Campaign achievement',
+                'req1'  => 'Your world receives the Spotlighted World achievement',
                 'req2'  => 'We publish a feature on the :blog and :showcase',
                 'req3'  => 'We might lightly edit your answers for clarity',
             ],
-            'q' => 'What happens if my campaign is selected?',
+            'q' => 'What happens if my world is selected?',
         ],
         'what'      => [
-            'a' => 'The Spotlight highlights exceptional campaigns built with Kanka. Selected campaigns are featured on the Kanka Showcase and in a short interview-style blog post.',
+            'a' => 'The Spotlight highlights exceptional worlds built with Kanka. Selected worlds are featured on the Kanka Showcase and in a short interview-style blog post.',
             'q' => 'What is the Spotlight?',
         ],
         'who'       => [
             'a' => [
                 'end'           => 'No minimum size. No system restriction.',
-                'lead'          => 'Any public campaign on Kanka can apply',
-                'req1'          => 'Be publically accessible',
+                'lead'          => 'Any public world on Kanka can apply',
+                'req1'          => 'Be publicly accessible',
                 'req2'          => 'Show active use (content, history, or players)',
                 'req3'          => 'Represent the kind of worlds others can learn from',
-                'requirements'  => 'Your campaign should:',
+                'requirements'  => 'Your world should:',
             ],
             'q' => 'Who can apply?',
         ],
@@ -67,14 +67,14 @@ return [
             'save'      => 'Save draft',
         ],
         'draft'         => 'This is a draft of your application. You can save it and come back to it later.',
-        'not-public'    => 'This campaign isn\'t publically visible and cannot apply to the spotlight.',
+        'not-public'    => ':campaign isn\'t publicly visible and cannot apply to the spotlight.',
         'preset'        => 'Tell us a little bit about :campaign and why you think it deserves to be featured. You can save and come back to these questions later.',
         'required'      => 'This field is required.',
         'title'         => 'Spotlight application form',
     ],
     'overview'      => [
         'cta'           => 'Apply for spotlight with :name',
-        'not-public'    => ':name isn\'t a publically visible campaign.',
+        'not-public'    => ':name isn\'t a publicly visible world.',
         'showcase'      => 'View Showcase',
     ],
     'placeholders'  => [
@@ -102,10 +102,10 @@ return [
         'success'   => 'Your application has been successfully retracted. You can now edit your application again.',
     ],
     'rules'         => <<<'TEXT'
-We select 1–3 campaigns each month to feature on the Kanka :showcase.
-Selection isn’t guaranteed. Spotlighted campaigns receive a permanent achievement and a published interview.
+We select 1–3 worlds each month to feature on the Kanka :showcase.
+Selection isn’t guaranteed. Spotlighted worlds receive a permanent achievement and a published interview.
 TEXT
 ,
-    'started'       => 'To get started, select one of your campaigns.',
+    'started'       => 'To get started, select one of your worlds.',
     'title'         => 'Apply for the Spotlight',
 ];

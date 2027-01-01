@@ -23,7 +23,7 @@
     <section class="p-5 max-w-7xl mx-auto text-dark flex flex-col gap-10">
         @if (!$campaign->isPublic())
             <div class="p-5 rounded bg-orange-300 text-black">
-                <p>{{ __('spotlights.form.not-public') }}</p>
+                <p>{{ __('spotlights.form.not-public', ['campaign' => $campaign->name]) }}</p>
             </div>
         @else
             @if ($content?->isApplied())

@@ -93,8 +93,8 @@ return [
         'title' => 'Markers of :name',
     ],
     'pitches'       => [
-        'path'  => 'Use paths to draw roads, rivers, or routes on the map. Available as part of premium campaign features.',
-        'poly'  => 'Use areas to outline borders, territories, or uneven regions on the map. Available as part of premium campaign features.',
+        'path'  => 'Use paths to draw roads, rivers, or routes on the map. Available as part of premium world features.',
+        'poly'  => 'Use areas to outline borders, territories, or uneven regions on the map. Available as part of premium world features.',
     ],
     'placeholders'  => [
         'custom_icon'   => 'Try :example1 or :example2',

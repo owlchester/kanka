@@ -22,7 +22,7 @@ class LeaveService
             ->where('user_id', $this->user->id)
             ->first();
         if (empty($member)) {
-            throw new Exception(__('campaigns.leave.error'));
+            throw new Exception(__('campaigns.leave.error', ['campaign' => $this->campaign->name]));
         }
 
         // Delete the member

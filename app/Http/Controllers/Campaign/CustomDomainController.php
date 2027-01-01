@@ -86,6 +86,6 @@ class CustomDomainController extends Controller
 
         return redirect()
             ->route('campaign.custom-domain', $campaign)
-            ->with('success', __('campaigns/custom-domain.flash.removed'));
+            ->with('success', __('campaigns/custom-domain.flash.removed', ['campaign' => $campaign->name]));
     }
 }

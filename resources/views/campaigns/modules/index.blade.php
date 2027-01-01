@@ -17,7 +17,7 @@
         <x-campaigns.page-header
             :title="__('campaigns/categories.tab')"
             learn-more-url="features/campaigns/modules.html"
-            :lead="__('campaigns/modules.helpers.tutorial')"
+            :lead="__('campaigns/modules.helpers.tutorial', ['campaign' => e($campaign->name)])"
         >
             <x-slot name="actions">
                 @can('update', $campaign)

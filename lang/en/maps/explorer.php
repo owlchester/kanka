@@ -59,7 +59,7 @@ return [
         'none'                          => 'None',
         'peek_map'                      => 'Show map',
         'peek_panel'                    => 'Show details',
-        'premium_custom_icon'           => 'Unlock custom pins with a premium campaign',
+        'premium_custom_icon'           => 'Unlock custom pins with a premium world',
         'rapid_active_hint'             => 'Rapid on · save, then click the map to drop the next one',
         'save_continue'                 => 'Save & continue',
         'save_current'                  => 'Save current',

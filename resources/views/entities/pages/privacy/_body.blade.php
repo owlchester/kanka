@@ -77,7 +77,7 @@
                             {!! $role->name !!}
                         @endif
                         @if ($role->isPublic() && $campaign->isPrivate())
-                            <x-icon class="fa-regular fa-exclamation-triangle text-accent" tooltip :title="__('campaigns.roles.permissions.helpers.not_public')" />
+                            <x-icon class="fa-regular fa-exclamation-triangle text-accent" tooltip :title="__('campaigns.roles.permissions.helpers.not_public', ['campaign' => $campaign->name])" />
                         @endif
                     </span>
                 @endforeach

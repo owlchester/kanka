@@ -9,6 +9,7 @@
 
         <p class="">
             {!! __('settings/premium.create.no-stock', [
+                'campaign' => e($campaign->name),
                 'upgrade' => '<a href="' . route('settings.subscription') . '" class="text-link">' . __('settings/boosters.boost.upgrade') . '</a>',
             ]) !!}
         </p>

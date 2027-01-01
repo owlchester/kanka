@@ -41,7 +41,7 @@ return [
         ],
         'upgrade'   => [
             'limit'     => 'You\'ve reached the limit of :limit groups for this map',
-            'upgrade'   => 'Upgrade to a premium campaign to add up to :limit groups and unlock even more creative flexibility.',
+            'upgrade'   => 'Upgrade to a premium world to add up to :limit groups and unlock even more creative flexibility.',
         ],
     ],
     'placeholders'  => [

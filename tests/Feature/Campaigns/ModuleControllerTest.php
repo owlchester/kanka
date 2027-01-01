@@ -42,7 +42,7 @@ it('does not show premium guidance for a premium campaign', function () {
 
 it('shows subscription upgrade guidance to the user unlocking a premium campaign at the category limit', function () {
     $this->asUser()
-        ->withCampaign(['boost_count' => 4]);
+        ->withCampaign(['name' => 'Test Campaign', 'boost_count' => 4]);
 
     auth()->user()->update(['pledge' => 'Owlbear']);
     CampaignBoost::create([
@@ -74,7 +74,7 @@ it('shows subscription upgrade guidance to the user unlocking a premium campaign
 
 it('does not show subscription upgrade guidance to another campaign member at the category limit', function () {
     $this->asUser()
-        ->withCampaign(['boost_count' => 4]);
+        ->withCampaign(['name' => 'Test Campaign', 'boost_count' => 4]);
 
     $unlocker = User::factory()->create(['pledge' => 'Owlbear']);
     CampaignBoost::create([
@@ -96,7 +96,7 @@ it('does not show subscription upgrade guidance to another campaign member at th
 
     $this->get(route('entity_types.create', 1))
         ->assertOk()
-        ->assertSee(__('campaigns/modules.errors.subscription-limit'))
+        ->assertSee(__('campaigns/modules.errors.subscription-limit', ['campaign' => 'Test Campaign']))
         ->assertDontSee(__('campaigns/modules.errors.subscription-upgrade'))
         ->assertDontSee(e(route('settings.subscription')), false);
 });

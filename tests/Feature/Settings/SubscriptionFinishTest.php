@@ -69,7 +69,7 @@ it('does not automatically select a campaign when the user has multiple campaign
 
     $this->get(route('settings.subscription.finish'))
         ->assertOk()
-        ->assertSee('Enable premium features on a campaign');
+        ->assertSee('Enable premium features on a world');
 
     expect(CampaignBoost::query()->count())->toBe(0);
 });
@@ -84,7 +84,7 @@ it('only processes the subscription success session once', function () {
     $this->get(route('settings.subscription.finish'))->assertOk();
     $this->get(route('settings.subscription.finish'))
         ->assertOk()
-        ->assertSee('Enable premium features on a campaign');
+        ->assertSee('Enable premium features on a world');
 
     expect(CampaignBoost::query()->count())->toBe(4);
 });

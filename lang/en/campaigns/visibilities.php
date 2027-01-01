@@ -2,11 +2,11 @@
 
 return [
     'directory' => [
-        'public'    => 'Listed in public campaigns',
-        'unlisted'  => 'Hidden from public campaigns',
+        'public'    => 'Listed in public worlds',
+        'unlisted'  => 'Hidden from public worlds',
     ],
     'helpers'   => [
-        'premium'   => 'To enable this setting, premium features need to be unlocked for this campaign.',
+        'premium'   => 'To enable this setting, premium features need to be unlocked for this world.',
         'private'   => 'Only invited members can access',
         'public'    => 'Anyone with a link can view',
     ],

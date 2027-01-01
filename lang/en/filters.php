@@ -12,7 +12,7 @@ return [
     'bookmark'      => [
         'helper'    => 'Create a new bookmark to this view using the current filters.',
         'name'      => ':module (filtered)',
-        'premium'   => 'Adding more bookmarks requires enabling premium campaign features.',
+        'premium'   => 'Adding more bookmarks requires enabling premium world features.',
         'success'   => 'Bookmark created.',
     ],
     'date'          => 'Date',

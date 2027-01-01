@@ -5,16 +5,16 @@ return [
     'connections'       => '{0} No relation created|{1} One relation created|[2,*] :amount relations created',
     'created'           => '{0} No :plural created|{1} One :singular created|[2,*] :amount :plural created',
     'cta'               => [
-        'lead'  => 'Track milestones, engage your players, and celebrate your worldbuilding progress with campaign achievements.',
-        'title' => 'Celebrate your campaign milestones.',
+        'lead'  => 'Track milestones, engage your players, and celebrate your worldbuilding progress with achievements.',
+        'title' => 'Celebrate your milestones.',
     ],
-    'dead'              => '{0} No murder mysteries|{1} One muder mystery|[2,*] :amount murder mysteries',
+    'dead'              => '{0} No murder mysteries|{1} One murder mystery|[2,*] :amount murder mysteries',
     'goal'              => 'Goal :number',
     'goal_reached'      => 'Unlocked achievement',
     'level'             => 'level :number',
     'markers'           => '{0} No map markers created|{1} One map marker created|[2,*] :amount map markers created',
     'painter'           => '{0} No themes created|{1} One theme created|[2,*] :amount themes created',
-    'pitch'             => 'Campaign achievements are a fun way to celebrate milestones in your worldbuilding journey. Track progress, engage your players, and showcase your accomplishments with a premium campaign.',
+    'pitch'             => 'Achievements are a fun way to celebrate milestones in your worldbuilding journey. Track progress, engage your players, and showcase your accomplishments with a premium world.',
     'plugins'           => '{0} No plugins installed|{1} One plugin installed|[2,*] :amount plugins installed',
     'remaining'         => [
         'generic'   => 'More and the next level will be unlocked.',
@@ -25,11 +25,11 @@ return [
         ],
         'private'   => [
             'cta'       => 'Review public settings',
-            'helper'    => 'Make your campaign public to be eligible for the Spotlight.',
+            'helper'    => 'Make your world public to be eligible for the Spotlight.',
         ],
         'public'    => [
             'cta'       => 'Learn how spotlight works',
-            'helper'    => 'Selected campaigns are featured on the Kanka Showcase and blog.',
+            'helper'    => 'Selected worlds are featured on the Kanka Showcase and blog.',
         ],
     ],
     'spotlighted'       => '{0} Not spotlighted yet|[1,*] Spotlighted',
@@ -51,5 +51,5 @@ return [
         'tags'          => 'Under control',
         'themes'        => 'Painter',
     ],
-    'tutorial'          => 'Achievements track notable actions within this campaign such as creating entries or using key features. They are informational only and update automatically as you explore and build.',
+    'tutorial'          => 'Achievements track notable actions within this world such as creating entries or using key features. They are informational only and update automatically as you explore and build.',
 ];

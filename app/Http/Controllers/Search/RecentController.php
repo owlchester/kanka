@@ -35,8 +35,8 @@ class RecentController extends Controller
             $user = Auth::user();
             if ($user->can('boost', $user)) {
                 $premiumCtaLabel = $user->can('admin', $campaign)
-                    ? __('callouts.alert.enable', ['campaign' => $campaign])
-                    : __('callouts.alert.sponsor', ['campaign' => $campaign]);
+                    ? __('callouts.alert.enable', ['campaign' => $campaign->name])
+                    : __('callouts.alert.sponsor', ['campaign' => $campaign->name]);
                 $premiumCtaUrl = route('settings.premium', ['campaign' => $campaign->id, 'f' => 'cta', 's' => 'command-center']);
             } else {
                 $premiumCtaLabel = __('callouts.actions.subscription');

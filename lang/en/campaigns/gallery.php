@@ -17,7 +17,7 @@ return [
             'success'   => '{0}No files removed.|{1}One file removed.|{2,*} :count files removed.',
         ],
     ],
-    'cta'           => 'Manage and reuse images throughout the campaign.',
+    'cta'           => 'Manage and reuse images throughout the entries.',
     'destroy'       => [
         'folder'    => 'Folder :name deleted.',
         'success'   => 'File :name deleted.',
@@ -45,7 +45,7 @@ return [
         'used_in'               => 'Used in',
     ],
     'focus'         => [
-        'locked'    => 'A premium campaign is required to set the focus point of an image.',
+        'locked'    => 'A premium world is required to set the focus point of an image.',
         'removed'   => 'Image focus removed.',
         'updated'   => 'Image focus updated.',
     ],
@@ -61,7 +61,7 @@ return [
         'of'    => 'of',
         'title' => 'Storage',
     ],
-    'title'         => 'Campaign :campaign Gallery',
+    'title'         => ':campaign Gallery',
     'update'        => [
         'folder'    => 'Folder modified.',
         'success'   => 'File modified.',

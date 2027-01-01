@@ -16,7 +16,7 @@
                     {{ __('callouts.actions.subscription') }}
                 </a>
             @else
-                <p>{{ __('campaigns/modules.errors.subscription-limit') }}</p>
+                <p>{{ __('campaigns/modules.errors.subscription-limit', ['campaign' => $campaign->name]) }}</p>
             @endif
         </x-helper>
     </x-dialog.article>

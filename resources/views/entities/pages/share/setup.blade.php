@@ -1,22 +1,22 @@
 @php
     $shareTranslations = [
         'status_hidden'          => __('entities/share.status.hidden'),
-        'helper_hidden'          => __('entities/share.helpers.hidden_explanation'),
-        'helper_hidden_unlisted' => __('entities/share.helpers.hidden_unlisted_explanation'),
+        'helper_hidden'          => __('entities/share.helpers.hidden_explanation', ['campaign' => $campaign->name]),
+        'helper_hidden_unlisted' => __('entities/share.helpers.hidden_unlisted_explanation', ['campaign' => $campaign->name]),
         'status_public'          => __('entities/share.status.public'),
-        'helper_public'          => __('entities/share.helpers.public_explanation'),
+        'helper_public'          => __('entities/share.helpers.public_explanation', ['campaign' => $campaign->name]),
         'status_unlisted'        => __('entities/share.status.unlisted'),
-        'helper_unlisted'        => __('entities/share.helpers.unlisted_explanation'),
+        'helper_unlisted'        => __('entities/share.helpers.unlisted_explanation', ['campaign' => $campaign->name]),
         'status_private'         => __('entities/share.status.private'),
         'helper_private'         => __('entities/share.helpers.private_explanation'),
-        'warning_entity_permissions' => __('entities/share.helpers.entity_permissions_warning'),
+        'warning_entity_permissions' => __('entities/share.helpers.entity_permissions_warning', ['campaign' => $campaign->name]),
 
         'field_visibility_mode'  => __('entities/share.fields.visibility_mode'),
         'option_entity_public'   => __('entities/share.options.make_entity_public', ['name' => $entity->name]),
         'option_global_public'   => __('entities/share.options.make_all_public', ['module' => $entity->entityType->plural()]),
 
         'field_campaign_access'  => __('entities/share.fields.campaign_access'),
-        'helper_campaign_access' => __('entities/share.helpers.campaign_access'),
+        'helper_campaign_access' => __('entities/share.helpers.campaign_access', ['campaign' => $campaign->name]),
         'helper_member_link' => __('entities/share.helpers.member-link'),
 
         'label_member_link'      => __('entities/share.labels.member_link'),

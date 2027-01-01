@@ -4,7 +4,7 @@ return [
     'campaigns' => [
         'public'    => [
             'filters'   => [
-                'is-premium'    => 'This is a premium campaign!',
+                'is-premium'    => 'This is a premium world!',
             ],
         ],
     ],
@@ -19,7 +19,7 @@ return [
         ],
         'patreon'   => [
             'api_calls'         => 'Increased API calls (90 per minute)',
-            'boosts'            => 'Campaign Boosters',
+            'boosts'            => 'World Boosters',
             'discord'           => 'Private :discord channel',
             'free'              => 'Free',
             'hall_of_fame'      => 'Name in the :link',

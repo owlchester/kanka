@@ -7,16 +7,16 @@ return [
         'title'         => 'DNS configuration',
     ],
     'errors'        => [
-        'ineligible'    => 'Your account or campaign does not currently meet all custom domain requirements.',
+        'ineligible'    => 'Your account or world does not currently meet all custom domain requirements.',
     ],
     'flash'         => [
-        'removed'   => 'The custom domain has been removed from this campaign.',
+        'removed'   => 'The custom domain has been removed from :campaign.',
         'requested' => 'Your custom domain request has been submitted and is pending activation.',
     ],
     'form'          => [
         'domain_helper'     => 'Enter a subdomain or domain without https:// or paths (for example: wiki.example.com).',
         'domain_label'      => 'Domain name',
-        'read_only_notice'  => 'Members can sign in via Kanka Auth to view and edit this campaign on your custom domain. Account settings and other campaigns remain on the main Kanka app.',
+        'read_only_notice'  => 'Members can sign in via Kanka Auth to view and edit this world on your custom domain. Account settings and other worlds remain on the main Kanka app.',
         'submit'            => 'Request custom domain',
         'title'             => 'Request custom domain',
         'update_submit'     => 'Update custom domain',
@@ -26,23 +26,23 @@ return [
         'back_to_app'           => 'Go to :app',
         'body'                  => 'The custom domain :domain is not currently active.',
         'dns_ok'                => 'Your DNS is pointing to :app\'s servers.',
-        'not_active'            => 'This custom domain is active and eligible in :app campaign settings.',
+        'not_active'            => 'This custom domain is active and eligible in :app world settings.',
         'pending_activation'    => 'The :app team has activated your custom domain. You\'ll be notified as soon as it\'s live.',
         'title'                 => 'Custom domain inactive',
     ],
-    'lead'          => 'Serve your campaign on your own domain with full member login and editing support.',
+    'lead'          => 'Access your world on your own domain with full member login and editing support.',
     'remove'        => [
-        'description'   => 'Removing this custom domain disconnects it from this campaign and frees your subscriber slot for another campaign.',
+        'description'   => 'Removing this custom domain disconnects it from :campaign and frees your subscriber slot for another world.',
         'submit'        => 'Remove custom domain',
         'title'         => 'Remove custom domain',
     ],
     'requirements'  => [
-        'campaign_available'    => 'Campaign does not already have a custom domain owned by another subscriber',
-        'premium'               => 'Campaign has Premium features enabled',
-        'single_campaign'       => 'Only one custom domain campaign per subscriber at a time',
+        'campaign_available'    => 'World does not already have a custom domain owned by another subscriber',
+        'premium'               => 'World has Premium features enabled',
+        'single_campaign'       => 'Only one custom domain world per subscriber at a time',
         'tier'                  => 'Active Elemental subscription',
         'title'                 => 'Requirements',
-        'visibility'            => 'Campaign visibility is Public or Unlisted',
+        'visibility'            => 'World visibility is Public or Unlisted',
     ],
     'status'        => [
         'current_domain'    => 'Configured domain',
@@ -53,7 +53,7 @@ return [
             'suspended' => 'Suspended',
         ],
         'owned_by_other'    => 'This custom domain is currently managed by :user.',
-        'private_warning'   => 'This campaign is currently private. Custom domains only serve public or unlisted campaigns.',
+        'private_warning'   => 'This world is currently private. Custom domains only serve public or unlisted worlds.',
     ],
     'title'         => 'Custom domain',
     'ui'            => [
@@ -63,6 +63,6 @@ return [
     'validation'    => [
         'format'    => 'Please enter a valid domain name without protocols, ports, paths, or IP addresses.',
         'reserved'  => 'This domain is reserved and cannot be used as a custom domain.',
-        'taken'     => 'This domain is already in use by another campaign.',
+        'taken'     => 'This domain is already in use by another world.',
     ],
 ];

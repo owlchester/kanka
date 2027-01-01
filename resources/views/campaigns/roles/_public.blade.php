@@ -22,7 +22,7 @@ $anyVisibleCount = $modules->filter(
 <div class="flex flex-col gap-5">
     <x-campaigns.page-header
         :title="__('crud.permissions.title')"
-        :lead="__('campaigns/roles.public.helpers.intro')"
+        :lead="__('campaigns/roles.public.helpers.intro', ['campaign' => e($campaign->name)])"
     >
         <x-slot name="actions">
             <a href="#" data-url="{{ route('campaign-visibility', $campaign) }}" data-target="campaign-visibility" data-toggle="dialog" class="btn2 btn-sm btn-primary">
@@ -43,7 +43,7 @@ $anyVisibleCount = $modules->filter(
     </x-campaigns.page-header>
 
     <p class="text-neutral-content">
-        {!! __('campaigns/roles.public.helpers.main') !!}
+        {!! __('campaigns/roles.public.helpers.main', ['campaign' => e($campaign->name)]) !!}
     </p>
 
     @if ($campaign->isPrivate())

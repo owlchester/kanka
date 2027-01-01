@@ -46,7 +46,7 @@
             @endforeach
         </select>
         @if (!$premium && $target instanceof \App\Models\CampaignDashboard)
-            <p class="text-xs text-neutral-content mt-1">{{ __('dashboard.widgets.helpers.premium-dashboard-target') }}</p>
+            <p class="text-xs text-neutral-content mt-1">{{ __('dashboard.widgets.helpers.premium-dashboard-target', ['campaign' => $campaign->name]) }}</p>
         @endif
     </x-forms.field>
 

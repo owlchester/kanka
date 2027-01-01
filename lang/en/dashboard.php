@@ -50,8 +50,8 @@ return [
         ],
     ],
     'helpers'       => [
-        'follow'    => 'Following a campaign will make it appear in the campaign switcher below your own campaigns.',
-        'join'      => 'This campaign is open to new members. Click to apply to join it.',
+        'follow'    => 'Following a world will make it appear in the world switcher below your own worlds.',
+        'join'      => ':campaign is open to new members. Click to apply to join it.',
     ],
     'setup'         => [
         'actions'   => [
@@ -114,7 +114,7 @@ return [
         'helpers'                   => [
             'class'                     => 'Define a custom CSS class added to the widget.',
             'filters'                   => 'Click to learn about the available filter options.',
-            'premium-dashboard-target'  => 'This campaign is no longer premium. The existing dashboard link will be kept unless you change or remove it.',
+            'premium-dashboard-target'  => ':campaign is no longer premium. The existing dashboard link will be kept unless you change or remove it.',
         ],
         'orders'                    => [
             'name_asc'  => 'Name ascending',
@@ -150,7 +150,7 @@ return [
             'filters'           => 'Filters',
             'help'              => 'Show only the first entry as a preview',
             'helpers'           => [
-                'entity-header'     => 'If the entry has a header image (premium campaign feature), set this widget to use that image instead of the entry\'s image.',
+                'entity-header'     => 'If the entry has a header image (premium world feature), set this widget to use that image instead of the entry\'s image.',
                 'show_attributes'   => 'Show the entry\'s pinned properties below the entry.',
                 'show_members'      => 'If the entry is a family or organisation, show its members below the entry.',
                 'show_relations'    => 'Show the entry\'s pinned relations below the entry.',
@@ -173,7 +173,7 @@ return [
             'success'   => 'Widget modified.',
         ],
         'validation'                => [
-            'premium-dashboard-target'  => 'A premium campaign is required to link to a custom dashboard.',
+            'premium-dashboard-target'  => 'A premium world is required to link to a custom dashboard.',
         ],
         'widths'                    => [
             '0' => 'Auto',

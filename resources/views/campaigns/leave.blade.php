@@ -14,7 +14,7 @@
     </x-dialog.header>
 
     <article class="max-w-xl p-4 md:px-6">
-        <p class="">{{ __('campaigns.leave.no-admin-left') }}</p>
+        <p class="">{{ __('campaigns.leave.no-admin-left', ['campaign' => $campaign->name]) }}</p>
         <a href="{{ route('campaign_users.index', $campaign) }}" class="btn2 btn-outline">
             <x-icon class="arrow" />
             {{ __('campaigns.leave.fix') }}

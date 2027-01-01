@@ -11,7 +11,7 @@
     <x-form method="DELETE" :action="['campaign_users.destroy', $campaign, $campaignUser->id]">
 
     <p class="">
-        {!! __('campaigns.members.removal', ['member' => '<strong>' . $campaignUser->user->name. '</strong>']) !!}<br />
+        {!! __('campaigns.members.removal', ['campaign' => e($campaign->name), 'member' => '<strong>' . e($campaignUser->user->name) . '</strong>']) !!}<br />
         <span class="permanent">
             {{ __('crud.delete_modal.permanent') }}
         </span>

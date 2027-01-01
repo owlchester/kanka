@@ -65,7 +65,7 @@ class WebhookController extends Controller
             return view('components.premium-dialog', [
                 'campaign' => $campaign,
                 'title' => __('campaigns/webhooks.title'),
-                'pitch' => __('campaigns/webhooks.premium'),
+                'pitch' => __('campaigns/webhooks.premium', ['campaign' => e($campaign->name)]),
                 'doc' => 'features/campaigns/webhooks.html',
             ]);
         }

@@ -18,20 +18,20 @@
     @if(!$campaign->isOpen() && $campaign->isPublic())
         <x-alert type="info" :dismissible="true">
             <strong>{{ __('campaigns/applications.warnings.applications_closed') }}</strong><br/>
-            <p>{{ __('campaigns/applications.helpers.applications_closed') }}</p>
+            <p>{{ __('campaigns/applications.helpers.applications_closed', ['campaign' => $campaign->name]) }}</p>
         </x-alert>
     @endif
     @if($campaign->isOpen() && auth()->user()->cannot('canOpen', $campaign))
         <x-alert type="info" :dismissible="true">
             <strong>{{ __('campaigns/applications.warnings.filters_incomplete') }}</strong><br/>
-            <p>{{ __('campaigns/applications.helpers.filters_incomplete') }}</p>
+            <p>{{ __('campaigns/applications.helpers.filters_incomplete', ['campaign' => $campaign->name]) }}</p>
         </x-alert>
     @endif
     <div class="flex gap-5 flex-col">
         <x-campaigns.page-header
             :title="__('campaigns/applications.title')"
             learn-more-url="features/campaigns/applications.html"
-            :lead="__('campaigns/applications.tutorial')"
+            :lead="__('campaigns/applications.tutorial', ['campaign' => e($campaign->name)])"
         />
 
         @include('campaigns.applications._requirements')

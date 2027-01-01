@@ -32,7 +32,7 @@ return [
         'media'     => 'Media defaults',
         'mention'   => 'Mention behaviour',
     ],
-    'tutorial'  => 'Streamline content creation with smart defaults. Choose default visibility settings for entries, articles, images, and other content. These preferences will be automatically applied when you create new content, saving you time while keeping your campaign organised.',
+    'tutorial'  => 'Streamline content creation with smart defaults. Choose default visibility settings for entries, articles, images, and other content. These preferences will be automatically applied when you create new content, saving you time while keeping your world organised.',
     'update'    => [
         'success'   => 'Campaign defaults updated.',
     ],

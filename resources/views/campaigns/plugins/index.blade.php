@@ -3,7 +3,7 @@
  */?>
 <x-campaigns.page-header
     :title="__('campaigns.show.tabs.plugins')"
-    :lead="__('campaigns/plugins.tutorial')"
+    :lead="__('campaigns/plugins.tutorial', ['campaign' => e($campaign->name)])"
     learn-more-url="plugins/plugins.html">
     <x-slot name="actions">
         <a href="{{ config('marketplace.url') }}" class="btn2 btn-primary btn-sm">
@@ -27,7 +27,7 @@
     <x-box class="border-dashed border-neutral-content border">
         <div class="mx-auto max-w-2xl lg:p-4 flex flex-col items-center gap-2 text-center">
             <div class="font-bold text-lg">{{ __('campaigns/plugins.empty.title') }}</div>
-            <p class="text-neutral-content mb-4">{{ __('campaigns/plugins.empty.description') }}</p>
+            <p class="text-neutral-content mb-4">{{ __('campaigns/plugins.empty.description', ['campaign' => $campaign->name]) }}</p>
             <a href="{{ config('marketplace.url') }}" class="btn2 btn-primary">
                 {{ __('campaigns/plugins.actions.find-plugins') }}
                 <x-icon class="link" />

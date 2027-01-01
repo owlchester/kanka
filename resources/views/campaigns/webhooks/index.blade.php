@@ -1,7 +1,7 @@
 <x-campaigns.page-header
     :title="__('campaigns.show.tabs.webhooks')"
     learn-more-url="features/campaigns/webhooks.html"
-    :lead="__('campaigns/webhooks.helper.tutorial')"
+    :lead="__('campaigns/webhooks.helper.tutorial', ['campaign' => e($campaign->name)])"
 >
     <x-slot name="actions">
         @can('update', $campaign)

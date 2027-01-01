@@ -31,5 +31,5 @@ return [
         'quests'    => 'Mastermind level :level',
         'races'     => 'Breeder level :level',
     ],
-    'tutorial'      => 'Campaign statistics show entry counts and recent activity. Data updates every :amount hours. Use this to track growth and usage over time.',
+    'tutorial'      => 'Statistics show entry counts and recent activity. The numbers updates every :amount hours. Use this to track growth and usage over time.',
 ];

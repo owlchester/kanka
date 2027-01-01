@@ -10,7 +10,9 @@
     <div class="max-w-7xl mx-auto w-full flex flex-col gap-5">
         @include('partials.errors')
 
-        <x-campaigns.page-header :title="__('campaigns.show.tabs.sidebar')" :lead="__('campaigns/sidebar-v2.lead')">
+        <x-campaigns.page-header
+            :title="__('campaigns.show.tabs.sidebar')"
+            :lead="__('campaigns/sidebar-v2.lead', ['campaign' => e($campaign->name)])">
             @if ($campaign->boosted())
                 <x-slot name="actions">
                     <a href="{{ route('campaign_roles.index', $campaign) }}" class="btn2 btn-sm btn-ghost">
@@ -147,7 +149,7 @@
                     <input type="hidden" name="action" value="legacy" />
                     <input type="hidden" name="target" value="{{ $target }}" />
                     <input type="hidden" name="revision" value="{{ $revision }}" data-sidebar-revision-input />
-                    <p class="text-sm mb-0">{{ __('campaigns/sidebar-v2.confirm.legacy') }}</p>
+                    <p class="text-sm mb-0">{{ __('campaigns/sidebar-v2.confirm.legacy', ['campaign' => $campaign->name]) }}</p>
                     <div class="grid grid-cols-2 gap-2 w-full">
                         <x-buttons.confirm type="ghost" full="true" dismiss="dialog">
                             {{ __('crud.cancel') }}

@@ -28,7 +28,7 @@
         @can('apply', $campaign)
             <button id="campaign-apply" class="btn2 btn-block btn-primary" data-id="{{ $campaign->id }}"
                     data-url="{{ route('campaign.apply', $campaign) }}"
-                    data-toggle="dialog" data-title="{{ __('dashboard.helpers.join') }}"
+                    data-toggle="dialog" data-title="{{ __('dashboard.helpers.join', ['campaign' => $campaign->name]) }}"
                     data-target="apply-dialog"
                     data-placement="bottom"
             >

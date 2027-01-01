@@ -97,7 +97,8 @@ class BoostService
     public function premium(bool $automaticallyAssigned = false): void
     {
         if ($this->campaign->premium()) {
-            throw new TranslatableException('settings/premium.exceptions.already');
+            throw (new TranslatableException('settings/premium.exceptions.already'))
+                ->setOptions(['campaign' => $this->campaign->name]);
         } elseif ($this->user->availableBenefits() < 1) {
             throw new TranslatableException('settings/premium.exceptions.out-of-stock');
         }

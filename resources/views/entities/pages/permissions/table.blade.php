@@ -59,7 +59,7 @@ $moduleName = isset($entityType) ? $entityType->name() : $entity->entityType->na
                                 {!! $role->name !!}
                             </a>
                             @if ($role->isPublic() && !$campaign->isPublic())
-                                <x-icon class="fa-regular fa-exclamation-triangle" tooltip :title="__('campaigns.roles.permissions.helpers.not_public')" />
+                                <x-icon class="fa-regular fa-exclamation-triangle" tooltip :title="__('campaigns.roles.permissions.helpers.not_public', ['campaign' => $campaign->name])" />
                             @endif
                         @else
                             {!! $role->name !!}
@@ -194,7 +194,7 @@ $moduleName = isset($entityType) ? $entityType->name() : $entity->entityType->na
                         @if ($hasActionCol)
                             @can('switch', $member)
                                 <div class="flex items-center">
-                                    <a class="btn2 btn-outline btn-xs btn-view-as" href="{{ route('identity.switch-entity', [$campaign, $member, $entity]) }}" data-title="{{ __('permissions.switch', ['name' => $member->user->name]) }}" data-toggle="tooltip">
+                                    <a class="btn2 btn-outline btn-xs btn-view-as" href="{{ route('identity.switch-entity', [$campaign, $member, $entity]) }}" data-title="{{ __('permissions.switch', ['campaign' => $campaign->name, 'name' => $member->user->name]) }}" data-toggle="tooltip">
                                         <x-icon class="fa-solid fa-sign-in-alt" />
                                         {{ __('campaigns.members.actions.switch-entity') }}
                                     </a>

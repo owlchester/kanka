@@ -11,7 +11,7 @@ return [
         ],
         'confirm'   => 'How exciting! You\'re about to unlock premium features for :campaign. This will use one of your available premium worlds.',
         'more'      => 'Plus custom themes, plugins, family trees, custom category, and more. This is just a preview of everything unlocked. Premium worlds stay that way until you manually remove them, or your subscription ends.',
-        'no-stock'  => 'Oh no, looks like you don\'t have enough premium worlds available to unlock this world. You can either remove the premium status from another world, or :upgrade.',
+        'no-stock'  => 'Oh no, looks like you don\'t have enough premium worlds available to unlock :campaign. You can either remove the premium status from another world, or :upgrade.',
         'pitch'     => 'A preview of what :name gains the moment you upgrade, and there\'s more where this came from.',
         'recap'     => [
             'control'   => [
@@ -35,7 +35,7 @@ return [
         'success'   => 'The :campaign world is now premium. Enjoy all the new awesome features!',
     ],
     'exceptions'    => [
-        'already'       => 'Premium features have already been unlocked for this world.',
+        'already'       => 'Premium features have already been unlocked for :campaign.',
         'out-of-stock'  => 'You don\'t have enough premium worlds available to unlock this world. Either remove the premium status from another world, or :upgrade.',
     ],
     'pitch'         => [
