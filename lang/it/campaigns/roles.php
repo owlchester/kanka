@@ -13,6 +13,6 @@ return [
         'enabled'   => 'Membri del ruolo :role possono ora :action le :entities',
     ],
     'warnings'  => [
-        'adding-to-admin'   => 'I membri del ruolo :name hanno accesso a tutto nella campagna e non possono essere rimossi da altri membri del ruolo. Dopo :amount minuti, solo loro possono rimuovere se stessi dal ruolo.',
+        'adding-to-admin'   => 'I membri del ruolo :name hanno accesso a tutto in :campaign e non possono essere rimossi da altri membri del ruolo. Dopo :amount minuti, solo loro possono rimuoversi dal ruolo.',
     ],
 ];

@@ -17,7 +17,7 @@ return [
         'warning'   => 'Möchten Sie die Seitenleiste Ihrer Kampagne wirklich auf die Standardwerte zurücksetzen?',
     ],
     'success'           => 'Einrichtung der Kampagnenseitenleiste gespeichert.',
-    'title'             => 'Kampagne :campagin  Seitenleiste einrichten',
+    'title'             => ':campaign Seitenleiste einrichten',
     'tooltips'          => [
         'image' => 'Ändere das Hintergrundbild',
     ],

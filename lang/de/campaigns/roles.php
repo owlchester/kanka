@@ -5,7 +5,7 @@ return [
         'status'    => 'Status: :status',
     ],
     'create'    => [
-        'helper'    => 'Erstelle eine neue Rolle für die Kampagne.',
+        'helper'    => 'Erstelle eine neue Rolle für :campaign.',
     ],
     'overview'  => [
         'limited'   => ':amount der :total erstellter Rollen.',
@@ -21,6 +21,6 @@ return [
         'enabled'   => 'Mitglieder der Rolle :role können jetzt :action :entities',
     ],
     'warnings'  => [
-        'adding-to-admin'   => 'Mitglieder der Rolle :name haben Zugriff auf alles in der Kampagne und können nicht von anderen Mitgliedern der Rolle entfernt werden . Nach :amount Minuten können nur sie sich aus der Rolle entfernen.',
+        'adding-to-admin'   => 'Mitglieder der Rolle :name haben Zugriff auf alles in :campaign und können nicht von anderen Mitgliedern der Rolle entfernt werden. Nach :amount Minuten können nur sie sich selbst aus der Rolle entfernen.',
     ],
 ];

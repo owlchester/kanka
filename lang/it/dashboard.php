@@ -20,7 +20,7 @@ return [
             'text'  => 'Stai modificando la Pagina Principale :name della campagna.',
         ],
         'default'       => [
-            'text'  => 'Stai modificando la Pagina Principale predefinita della campagna.',
+            'text'  => 'Stai modificando la Pagina Principale predefinita di :campaign.',
             'title' => 'Pagina Principale Predefinita',
         ],
         'delete'        => [
@@ -50,7 +50,7 @@ return [
     ],
     'helpers'       => [
         'follow'    => 'Seguendo una campagna, questa apparirà nel selettore delle campagne sotto le vostre campagne.',
-        'join'      => 'Questa campagna è aperta a nuovi membri. Clicca per unirti.',
+        'join'      => ':campaign è aperto a nuovi membri. Clicca per candidarti.',
     ],
     'notifications' => [],
     'recent'        => [],

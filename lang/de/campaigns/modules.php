@@ -35,7 +35,7 @@ return [
     'pitch'         => 'Benenne das diesem Modul zugeordnete Symbol für die gesamte Kampagne um und ändere es.',
     'pitch-custom'  => 'Erstelle benutzerdefinierte Module, um einzigartige Objekte zu speichern.',
     'rename'        => [
-        'helper'    => 'Ändere den Namen und das Symbol des Moduls im Laufe der Kampagne. Lasse das Feld leer, um die Standardeinstellung von Kanka zu verwenden.',
+        'helper'    => 'Passe an, wie diese Kategorie in :campaign erscheint. Lasse die Felder leer, um die Standardwerte zu verwenden.',
         'success'   => 'Modul angepasst',
         'title'     => 'Passe das Modul :module an',
     ],

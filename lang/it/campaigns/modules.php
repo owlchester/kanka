@@ -12,7 +12,7 @@ return [
     'helpers'   => [],
     'pitch'     => 'Rinomina e cambia l\'cona associata a questo modulo per l\'intera campagna.',
     'rename'    => [
-        'helper'    => 'Cambia il nome e l\'icona del modulo durante la campagna. Lascia vuoto per utilizzare l\'icona predefinita di Kanka.',
+        'helper'    => 'Personalizza come questa categoria appare in :campaign. Lascia i campi vuoti per usare i valori predefiniti.',
         'success'   => 'Modulo personalizzato.',
         'title'     => 'Personalizza il modulo :module',
     ],

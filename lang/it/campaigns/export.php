@@ -10,7 +10,7 @@ return [
         'warning'   => 'Stai per esportare i dati della campagna. Questo processo può richiedere molto tempo, a seconda delle dimensioni della campagna. Puoi continuare a usare Kanka mentre i nostri server generano l\'esportazione.',
     ],
     'errors'    => [
-        'limit' => 'La campagna è stata già esportata una volta oggi. Per favore riprova domani.',
+        'limit' => ':campaign è già stato esportato una volta oggi. Per favore riprova domani.',
     ],
     'expired'   => 'Link scaduto',
     'helpers'   => [],

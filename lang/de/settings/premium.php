@@ -13,7 +13,7 @@ return [
         'success'   => 'Die :campaign Kampagne ist jetzt Premium. Genieße all die neuen, fantastischen Funktionen!',
     ],
     'exceptions'    => [
-        'already'       => 'Für diese Kampagne wurden bereits Premium-Funktionen freigeschaltet.',
+        'already'       => 'Für :campaign wurden bereits Premium-Funktionen freigeschaltet.',
         'out-of-stock'  => 'Du hast nicht genügend Premium-Kampagnen zur Verfügung, um diese Kampagne freizuschalten. Entweder entfernst du den Premium-Status von einer anderen Kampagne oder :upgrade.',
     ],
     'pitch'         => [
@@ -22,7 +22,7 @@ return [
     ],
     'ready'         => [
         'available'         => 'Ihre verfügbaren Premium-Kampagnen.',
-        'pricing'           => 'Alle unsere Abo-Stufen beinhalten mindestens eine Premium-Kampagne und beginnen mit :Betrag pro Monat.',
+        'pricing'           => 'Alle unsere Abo-Stufen beinhalten mindestens eine Premium-Kampagne und beginnen mit :amount pro Monat.',
         'pricing-amount'    => ':currency:amount',
         'title'             => 'Premium gehen',
     ],

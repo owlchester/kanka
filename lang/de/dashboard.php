@@ -22,7 +22,7 @@ return [
             'text'  => 'Sie bearbeiten derzeit das Dashboard :name der Kampagne.',
         ],
         'default'       => [
-            'text'  => 'Sie bearbeiten derzeit das Standard Dashboard der Kampagne.',
+            'text'  => 'Du bearbeitest derzeit das Standard-Dashboard von :campaign.',
             'title' => 'Standard Dashboard',
         ],
         'delete'        => [
@@ -52,7 +52,7 @@ return [
     ],
     'helpers'       => [
         'follow'    => 'Wenn du einer Kampagne folgst, wird sie im Kampagnenwähler (oben rechts) unter deinen Kampagnen angezeigt.',
-        'join'      => 'Diese Kampagne steht neuen Mitgliedern offen. Klicken Sie, um sich zu bewerben, um daran teilzunehmen.',
+        'join'      => ':campaign steht neuen Mitgliedern offen. Klicke, um dich zu bewerben.',
     ],
     'notifications' => [],
     'recent'        => [],

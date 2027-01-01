@@ -13,7 +13,7 @@ return [
         'success'   => 'La campagna :campaign è ora premium. Goditi tutte le nuove fantastiche funzionalità!',
     ],
     'exceptions'    => [
-        'already'       => 'Le funzioni premium sono già state sbloccate per questa campagna.',
+        'already'       => 'Le funzioni premium sono già state sbloccate per :campaign.',
         'out-of-stock'  => 'Non sono disponibili abbastanza campagne premium per sbloccare questa campagna. Rimuovi lo stato premium da un\'altra campagna oppure :upgrade.',
     ],
     'pitch'         => [
