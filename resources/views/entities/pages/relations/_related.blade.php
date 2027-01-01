@@ -16,7 +16,7 @@
                         {{ __('fields.entry.label') }}
                         <x-icon class="fa-regular fa-arrow-down" />
                     @else
-                        <a href="{{ route('entities.relations.index', [$campaign, $entity, 'mode' => 'table', '#entity-related', 'order' => 'name']) }}" class="text-link">
+                        <a href="{{ route('entities.relations.index', [$campaign, $entity, 'mode' => 'table', 'order' => 'name']) }}#entity-related" class="text-link">
                             {{ __('crud.fields.name') }}
                         </a>
                     @endif
@@ -26,7 +26,7 @@
                         {{ __('crud.fields.category') }}
                         <x-icon class="fa-regular fa-arrow-down" />
                     @else
-                        <a href="{{ route('entities.relations.index', [$campaign, $entity, 'mode' => 'table', '#entity-related', 'order' => 'type_id']) }}" class="text-link">
+                        <a href="{{ route('entities.relations.index', [$campaign, $entity, 'mode' => 'table', 'order' => 'type_id']) }}#entity-related" class="text-link">
                             {{ __('crud.fields.category') }}
                         </a>
                     @endif

@@ -51,7 +51,7 @@ class StandardController extends Controller
         if (! $campaign->enabled($module)) {
             return redirect()->route('dashboard', $campaign)->with('error_raw', __('campaigns/modules.errors.disabled', [
                 'name' => $module,
-                'fix' => '<a href="' . route('campaign.modules', [$campaign, '#' . $module]) . '" class="text-link">'
+                'fix' => '<a href="' . route('campaign.modules', [$campaign]) . '#' . $module . '" class="text-link">'
                     . __('crud.fix-this-issue') . '</a>',
             ]));
         }

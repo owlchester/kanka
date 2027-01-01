@@ -51,13 +51,15 @@ class MoveController extends Controller
             }
 
             return redirect()
-                ->route('entities.show', [$campaign, $newEntity, '#post-' . $newPost->id])
+                ->route('entities.show', [$campaign, $newEntity])
+                ->withFragment('post-' . $newPost->id)
                 ->with('success', __('entities/notes.move.' . $success, ['name' => $newPost->name,
                     'entity' => $newEntity->name,
                 ]));
         } catch (TranslatableException $ex) {
             return redirect()
-                ->route('entities.show', [$campaign, $entity, '#post-' . $post->id])
+                ->route('entities.show', [$campaign, $entity])
+                ->withFragment('post-' . $post->id)
                 ->with('error', __($ex->getMessage(), ['name' => $entity->name]));
         }
     }

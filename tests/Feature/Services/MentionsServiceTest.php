@@ -37,11 +37,12 @@ test('MentionsService renders entity, custom text, alias, page routes, params, a
     $map = Map::factory()->create(['campaign_id' => 1, 'is_real' => true]);
 
     $text = sprintf(
-        '[character:%d] [character:%d|Custom Name] [character:%d|alias:%d] [character:%d|page:inventory|params:tab=all|anchor:top] [map:%d|page:explore] [icon:fa-solid fa-star]',
+        '[character:%d] [character:%d|Custom Name] [character:%d|alias:%d] [character:%d|page:inventory|params:tab=all|anchor:top] [character:%d|anchor:#post-42] [map:%d|page:explore] [icon:fa-solid fa-star]',
         $entity->id,
         $entity->id,
         $entity->id,
         $alias->id,
+        $entity->id,
         $entity->id,
         $map->entity->id
     );
@@ -57,6 +58,8 @@ test('MentionsService renders entity, custom text, alias, page routes, params, a
         ->toContain('>Custom Name</a>')
         ->toContain('>The Archmage</a>')
         ->toContain(route('entities.inventory', [$campaign, $entity->id, 'tab' => 'all']) . '#top')
+        ->toContain(route('entities.show', [$campaign, $entity]) . '#post-42')
+        ->not->toContain('##post-42')
         ->toContain(route('entities.map', [$campaign, $map->entity->id]))
         ->toContain('<i class="fa-solid fa-star" aria-hidden="true"></i>');
 });
@@ -146,7 +149,8 @@ test('MentionsService renders post mentions and transcluded posts', function () 
     ));
 
     expect($rendered)
-        ->toContain(route('entities.show', [$campaign, $note->entity, '#post-' . $post->id]))
+        ->toContain('href="' . route('entities.show', [$campaign, $note->entity]) . '#post-' . $post->id . '"')
+        ->not->toContain('%23post-' . $post->id)
         ->toContain('>Chapter One</a>')
         ->toContain('mention-field-post block')
         ->toContain('mention-post-content')

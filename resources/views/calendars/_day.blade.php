@@ -95,7 +95,7 @@
                             @php unset($routeOptions[0]); unset($routeOptions['date']); @endphp
                             data-toggle="dialog" data-url="{{ route('reminders.edit', ($event->calendar_id !== $model->id ? [$campaign, $event->id, 'from' => $entity->parent->entity_id, 'next' => 'calendar.' . $model->id] : [$campaign, $event->id, 'next' => 'calendar.' . $model->id]) + $routeOptions) }}"
                         @elseif ($event->isPost())
-                            data-url="{{ route('entities.show', [$campaign, $event->remindable->entity, '#post-' . $event->remindable_id]) }}"
+                            data-url="{{ route('entities.show', [$campaign, $event->remindable->entity]) }}#post-{{ $event->remindable_id }}"
                         @else
                             data-url="{{ $event->remindable->url() }}"
                         @endif

@@ -38,8 +38,7 @@ class RecoveryService
             return null;
         }
         $post->restore();
-        $options = ['#post-' . $post->id];
 
-        return $post->entity->url('show', $options);
+        return $post->entity->url('show') . '#post-' . $post->id;
     }
 }

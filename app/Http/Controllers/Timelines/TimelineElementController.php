@@ -92,7 +92,8 @@ class TimelineElementController extends Controller
         $this->service->reorderElements($new);
 
         return redirect()
-            ->route('entities.show', [$campaign, $timeline->entity, '#timeline-element-' . $new->id])
+            ->route('entities.show', [$campaign, $timeline->entity])
+            ->withFragment('timeline-element-' . $new->id)
             ->withSuccess(__('timelines/elements.create.success', ['name' => $new->name]));
     }
 
@@ -157,7 +158,8 @@ class TimelineElementController extends Controller
         }
 
         return redirect()
-            ->route('entities.show', [$campaign, $timeline->entity, '#timeline-element-' . $timelineElement->id])
+            ->route('entities.show', [$campaign, $timeline->entity])
+            ->withFragment('timeline-element-' . $timelineElement->id)
             ->withSuccess(__('timelines/elements.edit.success', ['name' => $timelineElement->name]));
     }
 
