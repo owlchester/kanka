@@ -13,7 +13,7 @@ Kanka is a dockerized self-hosted PHP application.
 These developer docker instances are quite different from [kanka.io](https://kanka.io/) that we've listed below.
 
 * No security, no automatic backups.
-* No support for premium campaigns and subscriber bonuses.
+* No support for premium worlds and subscriber bonuses.
 * No advanced caching, meaning that as the data grows, the app will become much slower.
 * No third-party setup like discord, google/meta/x (formerly twitter) logins, stripe, or analytics.
 * No emails or notifications.

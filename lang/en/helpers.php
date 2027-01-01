@@ -18,7 +18,7 @@ return [
     'link'              => [
         'description'   => 'You can easily link to other entries in the campaign using the following shorthands.',
     ],
-    'public'            => 'Watch a tutorial video on Youtube explaining public campaigns.',
+    'public'            => 'Watch a tutorial video on Youtube explaining public worlds.',
     'troubleshooting'   => [
         'description'       => 'A member of Kanka\'s team has sent you to this page. Select a campaign from the dropdown to generate a token so we can temporarily join your campaign as an admin.',
         'errors'            => [

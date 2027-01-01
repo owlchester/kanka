@@ -27,7 +27,7 @@ return [
         'json'  => 'Kanka is currently under maintenance, please try again in a few minutes.',
         'title' => 'Maintenance',
     ],
-    'back-to-campaigns' => 'Go back to one of your campaigns',
+    'back-to-campaigns' => 'Go back to one of your worlds',
     'entity-visibility' => [
         'comparison'    => 'View settings by campaign role',
         'direct'        => 'Direct View setting for :member: :setting',
