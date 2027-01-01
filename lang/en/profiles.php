@@ -47,7 +47,7 @@ return [
     'options'       => [
         'dont_share_last_login' => 'Hide my last login time',
         'hide_subscription'     => 'Hide my name from the Hall of Fame',
-        'share_last_login'      => 'Share my last login with other campaign members',
+        'share_last_login'      => 'Share my last login with other members of my worlds',
         'show_subscription'     => 'Show my name in the Hall of Fame',
     ],
     'password'      => [

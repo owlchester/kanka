@@ -43,8 +43,8 @@ class ProfileController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        $user->saveProfile($request->input('profile', []))
-            ->update($request->only('name', 'has_last_login_sharing', 'avatar'));
+        $user->saveProfile($request->validated('profile', []))
+            ->update($request->safe()->only(['name', 'has_last_login_sharing', 'avatar']));
 
         return redirect()
             ->route('settings.profile')

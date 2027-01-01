@@ -39,4 +39,9 @@ const initRoadmap = () => {
     }
 };
 
+const activity = document.querySelector('[data-profile-activity]');
+if (activity) {
+    import('./profile-activity').then(({ initProfileActivity }) => initProfileActivity(activity));
+}
+
 import './utility/dialog';

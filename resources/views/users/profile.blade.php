@@ -2,7 +2,7 @@
 @extends('layouts.front', [
     'title' => __('users/profile.title', ['name' => $user->displayName()]),
     'skipPerf' => true,
-    'ogImage' => (bool) $user->avatar,
+    'ogImage' => $user->hasAvatar(),
 ])
 
 @section('og')
@@ -17,129 +17,91 @@
 @endsection
 
 @section('content')
-    <section class="bg-purple text-white gap-16">
-        <div class="px-6 py-20 lg:max-w-7xl mx-auto flex flex-col gap-8">
-            <div class="flex gap-10">
-                <div class="grow flex flex-col gap-3">
-                    <h1 class="flex items-center gap-2">
-                        {!! $user->displayName() !!}
-                        @if(! empty($user->profile['pronouns']))
-                            <span class="text-md">
-                            ({{ $user->profile['pronouns'] }})
-                        </span>
+    @php
+        $discord = $user->discord();
+        $owner = auth()->id() === $user->id && !Identity::isImpersonating();
+    @endphp
+    <main id="profile" class="mx-auto max-w-6xl px-4 pb-14 flex flex-col gap-8 text-dark">
+        <header class="rounded-3xl overflow-hidden shadow-sm ring-1 ring-indigo-950/10">
+            <div class="bg-linear-to-r from-indigo-950 to-indigo-900 text-white p-6 md:px-10 md:py-8">
+                <div class="flex flex-col gap-4 max-w-3xl">
+                    <div class="flex flex-wrap items-center gap-4">
+                        @if ($user->hasAvatar())
+                            <img src="{{ $user->getAvatarUrl(200) }}" alt="" class="rounded-full size-20 object-cover ring-4 ring-white/20" />
+                        @else
+                            <span aria-hidden="true" class="grid place-items-center rounded-full size-20 bg-indigo-100 text-indigo-950 ring-4 ring-white/20 text-4xl font-bold">{{ mb_strtoupper(mb_substr($user->displayName(), 0, 1)) }}</span>
                         @endif
-                    </h1>
-
+                        <div class="min-w-0 flex-1 basis-44">
+                            <h1 class="text-3xl md:text-4xl leading-tight wrap-anywhere">{{ $user->displayName() }}</h1>
+                            @if (!empty($user->profile['pronouns']))
+                                <span class="text-indigo-200 wrap-anywhere">{{ $user->profile['pronouns'] }}</span>
+                            @endif
+                        </div>
+                    </div>
                     @if ($user->isBanned())
-                        <x-alert type="warning">
-                            {{__('users/profile.fields.banned')}}
-                        </x-alert>
+                        <p class="font-semibold text-amber-200">{{ __('users/profile.fields.banned') }}</p>
                     @endif
                     @if (!empty($user->profile['bio']))
-                        <p class="text-light">
-                            {!! nl2br($user->profile['bio']) !!}
-                        </p>
+                        <p class="text-base text-indigo-50 leading-relaxed whitespace-pre-line wrap-anywhere">{{ $user->profile['bio'] }}</p>
                     @endif
-
-                    <div class="flex flex-wrap gap-3">
-                    @if ($discord = $user->discord())
-                        <span class="btn-round rounded-full" data-title="Discord" data-toggle="tooltip">
-                            <x-icon class="fa-brands fa-discord" />
-                            {{ $discord->settings['username'] }}
-                        </span>
-                    @endif
-
-                    @if ($user->hasPlugins())
-                        <a class="btn-round rounded-full" href="{{ config('marketplace.url') . '/profiles/' . $user->id }}" title="Marketplace" data-toggle="tooltip">
-                            <x-icon class="fa-regular fa-shop" />
-                            {{ __('footer.plugins') }}
-                        </a>
-                    @endif
-
-                    @if (! empty($user->profile['link']))
-                        <x-profile.social-link :link="$user->profile['link']" />
-                    @endif
-
-                    @if (auth()->check() && !Identity::isImpersonating() && auth()->user()->id === $user->id)
-                        <a href="{{ route('settings.profile') }}" class="btn-round rounded-full" target="_blank" data-title="{{ __('crud.edit') }}" data-toggle="tooltip">
-                            <x-icon class="pencil" />
-                            {{ __('settings.profile.actions.update_profile') }}
-                        </a>
-                    @endif
-                    </div>
-                </div>
-                <div class="w-60 profile-pledge flex flex-col items-center justify-center gap-3">
-                    @if ($user->isElemental())
-                        <a href="https://kanka.io/hall-of-fame">
-                            <img src="{{ asset('/images/tiers/elemental-128.png') }}"
-                                 class="profile-subscriber" title="Elemental" />
-                        </a>
-                        <div class="text-uppercase text-md">Elemental</div>
-                    @elseif ($user->isWyvern())
-                        <a href="https://kanka.io/hall-of-fame">
-                            <img src="{{ asset('/images/tiers/wyvern-128.png') }}"
-                                class="profile-subscriber" title="Wyvern" />
-                        </a>
-                        <div class="text-uppercase text-md">Wyvern</div>
-
-                    @elseif ($user->isOwlbear())
-                        <a href="https://kanka.io/hall-of-fame">
-                        <img src="{{ asset('/images/tiers/owlbear-128.png') }}"
-                                 class="profile-subscriber" title="Owlbear" />
-                        </a>
-                        <div class="text-uppercase text-md">Owlbear</div>
-                    @elseif ($user->hasRole('admin'))
-                        <a href="https://kanka.io/about">
-                            <img src="https://th.kanka.io/NrAzWia7iVRbKgID8_pVR1ol4kM=/80x80/smart/src/app/logos/icon.png"
-                                 class="profile-subscriber w-20 h-20" title="Kanka Team" />
-                        </a>
-                        <div class="text-uppercase text-md text-center">
-                            Kanka Team
+                    @if ($plugins || $discord || !empty($user->profile['link']))
+                        <div class="flex items-center gap-4 flex-wrap text-sm">
+                            @if ($plugins)
+                                <a class="inline-flex items-center gap-2 rounded-full bg-white text-indigo-950 px-4 py-2 hover:bg-indigo-100 transition-colors" href="{{ rtrim(config('marketplace.url'), '/') . '/profiles/' . $user->id }}">
+                                    <x-icon class="fa-solid fa-puzzle-piece" />
+                                    <span class="font-semibold">{{ __('footer.plugins') }}</span>
+                                    <span class="text-xs font-bold bg-indigo-100 rounded-full px-2">{{ $plugins }}</span>
+                                </a>
+                            @endif
+                            @if (!empty($user->profile['link']))
+                                <x-profile.social-link :link="$user->profile['link']" />
+                            @endif
+                            @if ($discord)
+                                <span class="inline-flex items-center gap-2 wrap-anywhere">
+                                    <x-icon class="fa-brands fa-discord" />
+                                    {{ $discord->settings['username'] }}
+                                </span>
+                            @endif
                         </div>
                     @endif
                 </div>
             </div>
-        </div>
-    </section>
-
-    <section class="lg:max-w-7xl lg:mx-auto flex flex-col gap-10 lg:gap-10 py-10 lg:py-12 px-4 xl:px-0 text-dark" id="profile">
-
-        <div class="flex gap-10 w-full justify-between">
-            <div class="flex flex-col gap-10">
-                @if (!$campaigns->isEmpty())
-                    <h2>{{ __('users/profile.fields.public_campaigns') }}</h2>
-
-                    <div class="flex gap-5 md:gap-10 flex-wrap">
-                        @foreach ($campaigns as $campaign)
-                            <div class="">
-                                @include('front._campaign', ['campaign' => $campaign, 'featured' => false])
-                            </div>
-                        @endforeach
-                    </div>
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-3 px-6 md:px-10 py-5 text-sm">
+                @if ($user->created_at)
+                    <span class="inline-flex items-center gap-2">
+                        <x-icon class="fa-regular fa-calendar" />
+                        {{ __('users/profile.fields.member_since', ['date' => $user->created_at->isoFormat('LL')]) }}
+                    </span>
+                @endif
+                <span class="inline-flex items-center gap-2" title="{{ __('users/profile.helpers.entities_created') }}">
+                    <x-icon class="fa-solid fa-feather" />
+                    {{ __('users/profile.fields.entities_created', ['count' => $entries, 'help' => '']) }}
+                </span>
+                @include('users._badges')
+                @if ($owner)
+                    <a href="{{ route('settings.profile') }}" class="inline-flex items-center gap-2 md:ml-auto font-semibold text-indigo-700 hover:underline">
+                        <x-icon class="fa-solid fa-pencil" />
+                        {{ __('settings.profile.actions.update_profile') }}
+                    </a>
                 @endif
             </div>
-            <div class="w-60 flex flex-col gap-10">
-                <div class="flex flex-col text-center">
-                    <p>
-                        {!! __('users/profile.fields.member_since', ['date' => '</p><p class="mb-3 text-light">' . $user->created_at->format('M d, Y')]) !!}
-                    </p>
+        </header>
 
-                    @if ($user->subscribed('kanka'))
-                        <p>
-                            {!! __('users/profile.fields.subscriber_since', ['date' => '</p><p class="mb-3 text-light">' . $user->subscription('kanka')->created_at->format('M d, Y')]) !!}
-                        </p>
-                    @endif
+        @if ($activity && $activity['active'])
+            @include('users._activity')
+        @endif
 
-                    <p>
-                        {!! __('users/profile.fields.entities_created', [
-'count' => '</p><p class="text-light mb-3">' . $user->createdEntitiesCount(),
-'help' => '<i class="fa-regular fa-question-circle" title="' . __('users/profile.helpers.entities_created') . '"></i>',
-]) !!}</p>
+        @if ($campaigns->total())
+            <section class="flex flex-col gap-5" id="worlds">
+                <h2 class="text-2xl leading-tight flex items-center gap-3">
+                    {{ __('users/profile.fields.public_campaigns') }}
+                    <span class="rounded-full px-2.5 py-0.5 bg-indigo-50 text-indigo-700 text-sm">{{ $campaigns->total() }}</span>
+                </h2>
+                <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    @each('front._campaign', $campaigns, 'campaign')
                 </div>
-
-
-                @includeWhen($user->hasAchievements(), 'users._badges')
-            </div>
-        </div>
-    </section>
+                {{ $campaigns->fragment('worlds')->links() }}
+            </section>
+        @endif
+    </main>
 @endsection

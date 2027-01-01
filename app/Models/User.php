@@ -269,11 +269,19 @@ class User extends \Illuminate\Foundation\Auth\User implements OAuthenticatable
     }
 
     /**
-     * Determine if the user has published plugins on the marketplace
+     * Count plugins visible to visitors in the plugin library.
      */
-    public function hasPlugins(): bool
+    public function publicPluginCount(): int
     {
-        return config('marketplace.enabled') && $this->plugins->count();
+        if (! config('marketplace.enabled')) {
+            return 0;
+        }
+
+        return Cache::remember(
+            "user_{$this->id}_public_plugins",
+            today()->addDay(),
+            fn () => $this->plugins()->where('status_id', 3)->where('is_personal', false)->count()
+        );
     }
 
     /**

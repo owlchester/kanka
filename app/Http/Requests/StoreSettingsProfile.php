@@ -24,7 +24,8 @@ class StoreSettingsProfile extends FormRequest
     public function rules()
     {
         $rules = [
-            'name' => 'required|string|min:2',
+            'name' => 'required|string|min:2|max:191',
+            'profile.show_activity' => 'boolean',
             'profile.marketplace_name' => 'nullable|string|max:32',
             'profile.pronouns' => 'nullable|string|max:45',
             'profile.bio' => 'nullable|string|max:300',

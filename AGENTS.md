@@ -34,3 +34,11 @@
 - Prefer method changing on PHP services using CampaignAware, UserAware, RequestAware traits and then calling $service->campaign($campaign)->user($user).
 - Prefer simple solutions to problems that are easy to review and don't touch large parts of the application, unless requested.
 - Avoid n+1 queries at all costs.
+
+## Nomenclature
+
+The code and models use old names, while the interface in english uses updated terms. Always use the updated terms for user-facing text.
+- campaign -> world
+- entity -> entry
+- post -> article
+- attribute -> property

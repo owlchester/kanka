@@ -1,5 +1,15 @@
 const api = document.getElementById('newsletter-api');
 const init = () => {
+    const bio = document.getElementById('bio');
+    const count = document.querySelector('[data-bio-count]');
+    if (bio && count) {
+        const updateCount = () => {
+            count.textContent = `${bio.value.length} / ${bio.maxLength}`;
+        };
+        bio.addEventListener('input', updateCount);
+        updateCount();
+    }
+
     const avatar = document.querySelector('[data-profile-avatar]');
     if (avatar) {
         const image = avatar.querySelector('[data-avatar-image]');
@@ -20,7 +30,6 @@ const init = () => {
                 const response = await axios.post(uploadUrl, form, { headers: { 'X-CSRF-TOKEN': token, Accept: 'application/json' } });
                 image.src = response.data.avatar;
                 image.dataset.hasAvatar = 'true';
-                avatar.querySelector('[data-profile-avatar-prompt]')?.classList.add('hidden');
                 remove.classList.remove('hidden');
                 trigger?._tippy?.setContent('<div class="dd-menu flex flex-col max-w-2xl">' + dropdown.innerHTML + '</div>');
                 window.showToast(response.data.message);
@@ -47,7 +56,6 @@ const init = () => {
                 const response = await axios.delete(removeUrl, { headers: { 'X-CSRF-TOKEN': token, Accept: 'application/json' } });
                 image.src = response.data.avatar || placeholder;
                 image.dataset.hasAvatar = 'false';
-                avatar.querySelector('[data-profile-avatar-prompt]')?.classList.remove('hidden');
                 remove.classList.add('hidden');
                 trigger?._tippy?.setContent('<div class="dd-menu flex flex-col max-w-2xl">' + dropdown.innerHTML + '</div>');
                 window.showToast(response.data.message);

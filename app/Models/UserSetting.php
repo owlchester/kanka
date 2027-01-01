@@ -125,11 +125,14 @@ trait UserSetting
             }
         }
 
-        if (array_key_exists('hide_subscription', $data)) {
-            if (! empty($data['hide_subscription'])) {
-                $profile['hide_subscription'] = true;
+        foreach (['hide_subscription', 'show_activity'] as $field) {
+            if (! array_key_exists($field, $data)) {
+                continue;
+            }
+            if (! empty($data[$field])) {
+                $profile[$field] = true;
             } else {
-                unset($profile['hide_subscription']);
+                unset($profile[$field]);
             }
         }
 
