@@ -15,7 +15,16 @@ class StoreCampaignVisibility extends FormRequest
      */
     public function authorize()
     {
-        return $this->user()?->can('visibility', $this->route('campaign')) ?? false;
+        $campaign = $this->route('campaign');
+        if (! ($this->user()?->can('visibility', $campaign) ?? false)) {
+            return false;
+        }
+
+        if ((int) $this->input('visibility_id') === CampaignVisibility::unlisted->value && ! $campaign?->premium()) {
+            return false;
+        }
+
+        return true;
     }
 
     /**

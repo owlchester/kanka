@@ -221,3 +221,12 @@ You can post an array with the IDs of the posts you want to recover to the `reco
 ### Result
 
 > {success} Code 200 with JSON.
+
+## Post Actions
+
+| Method | URI | Description |
+| :- | :- | :- |
+| POST | `entities/{entity.id}/posts/{post.id}/move` | Move (or copy with `copy: true`) a post to another entity (`entity`) |
+| POST | `entities/{entity.id}/posts/{post.id}/template` | Toggle whether a post is a post template |
+| PATCH | `entities/{entity.id}/posts/{post.id}/visibility` | Update post visibility and per-post permissions |
+| POST | `entities/{entity.id}/posts/reorder` | Reorder posts/story elements on an entity |

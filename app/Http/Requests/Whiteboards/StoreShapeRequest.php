@@ -15,6 +15,14 @@ class StoreShapeRequest extends FormRequest
         return $this->user()->can('update', $this->whiteboard->entity);
     }
 
+    protected function prepareForValidation(): void
+    {
+        $this->mergeIfMissing([
+            'scale_x' => 1,
+            'scale_y' => 1,
+        ]);
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *

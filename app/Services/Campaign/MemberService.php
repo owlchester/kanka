@@ -29,6 +29,13 @@ class MemberService
         return $this;
     }
 
+    public function role(CampaignRole $role): self
+    {
+        $this->campaignRole = $role;
+
+        return $this;
+    }
+
     public function fromRequest(UpdateUserRole $request): self
     {
         $this

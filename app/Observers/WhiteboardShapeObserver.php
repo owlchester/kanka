@@ -12,13 +12,16 @@ class WhiteboardShapeObserver
     {
         if (! empty($shape->scale_x)) {
             $shape->width *= $shape->scale_x;
-            unset($shape->scale_x);
         }
+        $shape->scale_x = 1;
 
         if (! empty($shape->scale_y)) {
             $shape->height *= $shape->scale_y;
-            unset($shape->scale_y);
         }
+        $shape->scale_y = 1;
+
+        $shape->rotation ??= 0;
+        $shape->z_index ??= 0;
 
         if ($shape->isDirty('x')) {
             $shape->x = (int) round($shape->x * self::SCALE);

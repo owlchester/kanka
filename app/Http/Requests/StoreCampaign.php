@@ -2,11 +2,13 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\CampaignVisibility;
 use App\Enums\UiFont;
 use App\Enums\UiTheme;
 use App\Facades\Domain;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Enum;
 
 class StoreCampaign extends FormRequest
 {
@@ -36,6 +38,7 @@ class StoreCampaign extends FormRequest
             'entity_visibility' => 'nullable',
             'entity_personality_visibility' => 'nullable',
             'css' => 'nullable|string',
+            'visibility_id' => ['nullable', new Enum(CampaignVisibility::class)],
             'ui_settings.theme' => ['nullable', 'string', Rule::in(UiTheme::values())],
             'ui_settings.font' => ['nullable', 'string', Rule::in(UiFont::nonDefaultValues())],
         ];

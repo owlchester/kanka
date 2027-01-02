@@ -97,3 +97,19 @@ To delete an inventory, use the following endpoint.
 ### Results
 
 > {success} Code 200 with JSON.
+
+## Inventory Actions & Workspace
+
+| Method | URI | Description |
+| :- | :- | :- |
+| POST | `entities/{entity.id}/inventory/reorder` | Reorder items (`items`: array of `{id, position, sort_order}`) |
+| POST | `entities/{entity.id}/inventory/bulk` | Bulk action (`action`: `delete`, `move`, `equip`, `unequip`, `visibility`; `ids`) |
+| POST | `entities/{entity.id}/inventory/transfer/preview` | Preview transferring items to another entity |
+| POST | `entities/{entity.id}/inventory/transfer` | Transfer items to `target_entity_id` |
+| POST | `entities/{entity.id}/inventory/{inventory.id}/promote` | Promote an ad-hoc inventory entry into a full Item entity |
+| PATCH | `entities/{entity.id}/inventory/sections/rename` | Rename a section (`from`, `to`) |
+| DELETE | `entities/{entity.id}/inventory/sections` | Delete a section (`position`) |
+| POST | `entities/{entity.id}/inventory/generate` | Generate (or preview) random inventory items |
+| POST | `entities/{entity.id}/inventory/copy` | Copy inventory from another entity (`entity_id`, optional `replace`) |
+| POST | `entities/{entity.id}/inventory/paste/preview` | Preview matching pasted item names (`names`) |
+| POST | `entities/{entity.id}/inventory/paste` | Paste items into inventory (`items`, optional `position`) |
