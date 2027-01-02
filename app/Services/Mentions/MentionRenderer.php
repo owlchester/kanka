@@ -237,7 +237,7 @@ class MentionRenderer
         }
 
         if (! empty($data['anchor'])) {
-            $url .= '#' . $data['anchor'];
+            $url .= '#' . ltrim((string) $data['anchor'], '#');
         }
 
         if (Domain::isApi()) {
@@ -412,7 +412,7 @@ class MentionRenderer
             );
         }
 
-        $url = route('entities.show', [$campaign, $post->entity, '#post-' . $post->id]);
+        $url = route('entities.show', [$campaign, $post->entity]) . '#post-' . $post->id;
         $tooltipUrl = route('entities.tooltip', [$campaign, $post->entity]);
         $cssClasses = ['entity-mention'];
         $tagClasses = $this->tagClasses($post->entity);

@@ -17,7 +17,7 @@
                 <div class="log-title flex gap-2 justify-between">
                     <div class="action flex gap-2 items-center">
                         @if ($log->isPost())
-                            <a href="{{ route('entities.show', [$campaign, $entity, '#post-' . $log->parent->id]) }}" data-title="{{ __('entities/logs.tooltips.post') }}" data-toggle="tooltip" class="text-link">
+                            <a href="{{ route('entities.show', [$campaign, $entity]) }}#post-{{ $log->parent->id }}" data-title="{{ __('entities/logs.tooltips.post') }}" data-toggle="tooltip" class="text-link">
                                 {!! $log->parent->name !!}
                             </a>
                             <x-icon class="fa-regular fa-chevron-right" />

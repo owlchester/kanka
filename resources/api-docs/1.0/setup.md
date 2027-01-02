@@ -88,7 +88,7 @@ Responses are JSON and normally wrap the result in a `data` property. List endpo
 
 Personal access tokens are for integrations that act as one Kanka user. An OAuth application is intended for software used by multiple Kanka users, where each user authorizes access to their own campaigns.
 
-Do not ask users to give your application their personal access tokens. Use the supported OAuth authorization flow instead. This documentation currently does not define a public OAuth authorization and callback flow, so contact the Kanka team before building a multi-user OAuth integration.
+Do not ask users to give your application their personal access tokens. Instead, create an OAuth client from [Profile > API](https://app.kanka.io/settings/api?clients=1) with your application name and callback URL, and follow the [API OAuth Client guide](https://docs.kanka.io/en/latest/advanced/api/oauth.html) to implement the authorization code flow (`https://app.kanka.io/oauth/authorize` and `https://app.kanka.io/oauth/token`).
 
 <a name="permissions-and-security"></a>
 ## Permissions and security

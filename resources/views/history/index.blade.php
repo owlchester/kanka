@@ -83,7 +83,7 @@ $entityLink = \Illuminate\Support\Facades\Blade::renderComponent(
                                 @if ($log->parent->trashed() || $logEntity?->trashed())
                                     {!! $log->parent->name !!}
                                 @else
-                                <a href="{{ route('entities.show', [$campaign, $logEntity, '#post-' . $log->parent?->id]) }}"  class="text-link">
+                                <a href="{{ route('entities.show', [$campaign, $logEntity]) }}#post-{{ $log->parent?->id }}"  class="text-link">
                                     {!! $log->parent->name !!}
                                 </a>
                                 @endif

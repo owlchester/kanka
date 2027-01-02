@@ -220,7 +220,8 @@ class PostController extends Controller
                 return response()->redirectTo($route);
             }
 
-            return redirect()->route('entities.show', [$campaign, $entity, '#post-' . $post->id])
+            return redirect()->route('entities.show', [$campaign, $entity])
+                ->withFragment('post-' . $post->id)
                 ->with('success', __('entities/notes.edit.success', [
                     'name' => $post->name, 'entity' => $entity->name,
                 ]));

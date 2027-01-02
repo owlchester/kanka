@@ -41,14 +41,14 @@ $direct = $entity->child->entities()->count();
             </button>
             <div class="dropdown-menu hidden" role="menu">
                 <x-dropdowns.item
-                    :link="route('entities.show', [$campaign, $entity, 'm' => \App\Enums\Descendants::Direct, '#tag-children'])"
+                    :link="route('entities.show', [$campaign, $entity, 'm' => \App\Enums\Descendants::Direct]) . '#tag-children'"
                     icon="fa-regular fa-filter"
                     :active="!$allMembers"
                 >
                     {{ __('crud.filters.lists.desktop.filtered', ['count' => $direct]) }}
                 </x-dropdowns.item>
                 <x-dropdowns.item
-                    :link="route('entities.show', [$campaign, $entity, 'm' => \App\Enums\Descendants::All, '#tag-children'])"
+                    :link="route('entities.show', [$campaign, $entity, 'm' => \App\Enums\Descendants::All]) . '#tag-children'"
                     icon="fa-regular fa-filter-list"
                     :active="$allMembers"
                 >

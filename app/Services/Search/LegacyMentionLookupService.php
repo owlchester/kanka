@@ -220,7 +220,7 @@ class LegacyMentionLookupService
                     'name' => $postName,
                     'type' => '',
                     'model_type' => 'post',
-                    'url' => route('entities.show', [$this->campaign, $model, '#post-' . $post->id]),
+                    'url' => route('entities.show', [$this->campaign, $model]) . '#post-' . $post->id,
                     'alias_id' => null,
                     'advanced_mention' => Mentions::advancedMentionHelper($post->name),
                     'advanced_mention_alias' => null,

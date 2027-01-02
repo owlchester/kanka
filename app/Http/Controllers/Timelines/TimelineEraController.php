@@ -99,7 +99,8 @@ class TimelineEraController extends Controller
 
         if (request()->post('from') == 'view') {
             return redirect()
-                ->route('entities.show', [$campaign, $timeline->entity, '#era' . $new->id])
+                ->route('entities.show', [$campaign, $timeline->entity])
+                ->withFragment('era' . $new->id)
                 ->withSuccess(__('timelines/eras.create.success', ['name' => $new->name]));
         }
 
@@ -142,7 +143,8 @@ class TimelineEraController extends Controller
 
         if (request()->post('from') == 'view') {
             return redirect()
-                ->route('entities.show', [$campaign, $timeline->entity, '#era' . $timelineEra->id])
+                ->route('entities.show', [$campaign, $timeline->entity])
+                ->withFragment('era' . $timelineEra->id)
                 ->withSuccess(__('timelines/eras.edit.success', ['name' => $timelineEra->name]));
         }
 

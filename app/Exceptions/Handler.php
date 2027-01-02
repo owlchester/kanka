@@ -189,12 +189,18 @@ class Handler extends ExceptionHandler
      */
     protected function unauthenticated($request, AuthenticationException $exception)
     {
-        return $request->is('api/*') || Domain::isApi()
-            ? response()->json([
+        if ($request->is('api/*') || Domain::isApi()) {
+            return response()->json([
                 'message' => 'Unauthenticated (missing the authorization token in the request headers, or the token is invalid).',
                 'documentation' => 'https://app.kanka.io/api-docs/1.0/setup#authentication',
-            ], 401)
-            : redirect()->guest(route('login'));
+            ], 401);
+        }
+
+        if ($request->hasSession()) {
+            $request->session()->forget('login_redirect');
+        }
+
+        return redirect()->guest(route('login'));
     }
 
     /**

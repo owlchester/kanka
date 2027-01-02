@@ -191,7 +191,8 @@ class MarkerController extends Controller
         }
 
         return redirect()
-            ->route('maps.map_markers.index', [$campaign, $map, '#tab_form-markers'])
+            ->route('maps.map_markers.index', [$campaign, $map])
+            ->withFragment('tab_form-markers')
             ->withSuccess(__('maps/markers.edit.success', ['name' => $mapMarker->name]));
     }
 

@@ -26,7 +26,7 @@ API requests act as the authenticated Kanka user. A token does not bypass campai
 | Create, update, and delete campaign entries | Yes, when the user has the required permission |
 | Synchronize campaign data with another tool | Yes |
 | Build a personal script or bot | Yes, using a personal access token |
-| Build an application for multiple Kanka users | Use OAuth only if your application has an approved OAuth flow |
+| Build an application for multiple Kanka users | Yes, using an [OAuth application](/api-docs/{{version}}/setup#oauth-applications) |
 | Read private campaigns or entries the user cannot access | No |
 
 <a name="what-the-api-does-not-do"></a>
@@ -39,7 +39,7 @@ The API operates on live Kanka data. There is no dry-run mode. Use a disposable 
 <a name="how-access-works"></a>
 ## How access works
 
-For a script or integration that runs for your own account, create a [personal access token](/api-docs/{{version}}/setup#personal-access-token). For an application that needs to be authorized by other Kanka users, see [OAuth applications](/api-docs/{{version}}/setup#oauth-applications) and confirm that your OAuth flow is supported before building against it.
+For a script or integration that runs for your own account, create a [personal access token](/api-docs/{{version}}/setup#personal-access-token). For an application that needs to be authorized by other Kanka users, create an OAuth client as described in [OAuth applications](/api-docs/{{version}}/setup#oauth-applications).
 
 Tokens are bearer credentials. Store them like passwords, never commit them to source control, and never place them in a URL or browser-side code.
 
