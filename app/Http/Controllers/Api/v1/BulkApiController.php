@@ -21,16 +21,12 @@ class BulkApiController extends ApiController
         $validated = $request->validate([
             'entities' => 'required|array|min:1',
             'entities.*' => 'integer',
-            'entity_type_id' => 'nullable|integer|exists:entity_types,id',
         ]);
 
         $entityIds = $this->scopedEntityIds($campaign, $validated['entities']);
-        $entityType = isset($validated['entity_type_id'])
-            ? EntityType::inCampaign($campaign)->findOrFail($validated['entity_type_id'])
-            : EntityType::findOrFail(EntityTypeCode::Character->id());
 
         $count = $this->bulkService
-            ->entityType($entityType)
+            ->entityType(EntityType::findOrFail(EntityTypeCode::Character->id()))
             ->entities($entityIds)
             ->campaign($campaign)
             ->user($request->user())

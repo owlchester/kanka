@@ -500,7 +500,6 @@ it('supports inventory workspace actions, post actions, and bulk operations', fu
 
     $this->postJson("/api/1.0/campaigns/{$campaign->id}/bulk/delete", [
         'entities' => [$charC->entity->id],
-        'entity_type_id' => EntityTypeCode::Note->id(),
     ])->assertOk()->assertJsonPath('count', 1);
 });
 
