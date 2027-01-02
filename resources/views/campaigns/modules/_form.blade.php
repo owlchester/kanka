@@ -95,7 +95,7 @@
                 <x-icon class="lock" />
             @endif
         </x-slot:label>
-        <input type="text" name="icon" value="{{ old('icon', $icon) }}" maxlength="60" class="w-full @if (!$campaign->boosted()) form-control @endif" list="module-icon-list" placeholder="{{ $entityType->icon() }}" @if (!$campaign->boosted()) disabled="disabled" @endif />
+        <input type="text" name="icon" value="{{ old('icon', $icon) }}" maxlength="60" class="w-full @if (!$campaign->boosted()) form-control @endif" list="module-icon-list" autocomplete="off" data-paste="fontawesome" placeholder="{{ $entityType->icon() }}" @if (!$campaign->boosted()) disabled="disabled" @endif />
     </x-forms.field>
 
     @if (!$campaign->boosted())
