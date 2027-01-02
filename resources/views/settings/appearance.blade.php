@@ -465,10 +465,10 @@
                         @checked($currentMentions === '0')
                     />
                     <div class="rounded-lg bg-base-200 border border-base-300 px-3 py-2.5 text-sm">
-                        {!! __('settings/appearance.mentions.preview', ['mention' => '<span class="mention">Entity</span>']) !!}
+                        {!! __('settings/appearance.mentions.preview', ['mention' => '<span class="mention">' . __('entities.entry') . '</span>']) !!}
                     </div>
                     <div class="flex items-center justify-between gap-2">
-                        <span class="font-medium text-sm">{!! __('settings/appearance.mentions.default', ['mention' => '<span class="mention">Entity</span>']) !!}</span>
+                        <span class="font-medium text-sm">{!! __('settings/appearance.mentions.default', ['mention' => '<span class="mention">' . __('entities.entry') . '</span>']) !!}</span>
                         <span class="inline-flex shrink-0 items-center justify-center size-4 rounded-full border border-base-content/25 text-primary opacity-0 peer-checked:opacity-100 peer-checked:border-primary transition-opacity">
                             <x-icon class="fa-solid fa-check text-[10px]" />
                         </span>

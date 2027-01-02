@@ -599,7 +599,7 @@
     "isDynamicEntry": true
   },
   "resources/css/app.css": {
-    "file": "assets/app-C6QgJ574.css",
+    "file": "assets/app-CWnVWJ5-.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -608,7 +608,7 @@
     ]
   },
   "resources/css/auth.css": {
-    "file": "assets/auth-B5AYoqrW.css",
+    "file": "assets/auth-Bz5ldZnq.css",
     "src": "resources/css/auth.css",
     "isEntry": true,
     "name": "auth",
@@ -671,7 +671,7 @@
     ]
   },
   "resources/css/front.css": {
-    "file": "assets/front-JMT2qIJ6.css",
+    "file": "assets/front-h7W71UsT.css",
     "src": "resources/css/front.css",
     "isEntry": true,
     "name": "front",
@@ -805,7 +805,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-By5qgLZu.js",
+    "file": "assets/app-D_qGPCqm.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -870,7 +870,7 @@
     ]
   },
   "resources/js/campaigns/sidebar.js": {
-    "file": "assets/sidebar-nJJrYeez.js",
+    "file": "assets/sidebar-On1oe_Sq.js",
     "name": "sidebar",
     "src": "resources/js/campaigns/sidebar.js",
     "isDynamicEntry": true,
@@ -1117,7 +1117,7 @@
     ]
   },
   "resources/js/entities/reader.js": {
-    "file": "assets/reader-CrZHmIr2.js",
+    "file": "assets/reader-DFDQy4Wa.js",
     "name": "reader",
     "src": "resources/js/entities/reader.js",
     "isDynamicEntry": true,

@@ -11,7 +11,7 @@ return [
         'date_joined'       => 'Date joined (oldest first)',
         'r_alphabetical'    => 'Alphabetically (Z-A)',
         'r_date_created'    => 'Date created (newest first)',
-        'r_date_joined'     => 'Date Joined (newest first)',
+        'r_date_joined'     => 'Date joined (newest first)',
     ],
     'dismissible'       => [
         'main'  => 'Control the way Kanka looks and feels. Please note that worlds can override some of these settings.',
@@ -67,7 +67,12 @@ return [
         'default'   => 'Standard mentions :mention',
         'preview'   => 'Met :mention at the tavern',
     ],
-    'status'            => [],
+    'status'            => [
+        'error'     => 'Unable to save setting. Please try again.',
+        'reload'    => 'Reload the page for this to take effect.',
+        'saved'     => 'Saved',
+        'saving'    => 'Saving...',
+    ],
     'success'           => 'Appearance options saved.',
     'values'            => [
         'pagination'        => ':amount results per page',

@@ -13,7 +13,6 @@
     @unless(isset($hideLocale) && $hideLocale)
     <x-forms.field
             field="locale"
-            required
             :label="__('campaigns.fields.locale')"
             :helper="__('campaigns.sharing.language')">
         <x-forms.select name="locale" :options="$languages" :selected="$campaign->locale ?? null" />
@@ -30,7 +29,6 @@
     <x-forms.foreign
         field="systems"
         label="campaigns.fields.system"
-        :required="!(isset($hideRequired) && $hideRequired)"
         :multiple="true"
         :helper="__('campaigns.sharing.system')"
         name="systems[]"
@@ -39,12 +37,10 @@
         allowClear="true"
         :route="route('search.systems')"
         :selected="$selected">
-    >
     </x-forms.foreign>
 
     <x-forms.field
         field="genre"
-        :required="!(isset($hideRequired) && $hideRequired)"
         :label="__('campaigns.fields.genre')">
         <input type="hidden" name="campaign_genre" value="1">
         @include('components.form.genres', ['options' => [

@@ -41,7 +41,7 @@
                 >{{ old('intro', $campaign->getFilter(\App\Enums\CampaignFilterType::Intro)) }}</textarea>
             </x-forms.field>
 
-            @include('campaigns.forms.panes._discovery', ['model' => $campaign, 'hideLocale' => true, 'hideRequired' => true])
+            @include('campaigns.forms.panes._discovery', ['model' => $campaign, 'hideLocale' => true])
 
             <x-forms.field
                 field="tags"

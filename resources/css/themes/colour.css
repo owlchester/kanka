@@ -28,7 +28,7 @@
 }
 
 .text-sidebar-content {
-    color: hsl(var(--sic) / 1);
+    color: var(--sidebar-text, hsl(var(--sic) / 1));
 }
 
 .help-block {

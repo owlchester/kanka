@@ -60,6 +60,10 @@
                 @else
                     <input type="text" maxlength="45" name="" class="w-full" readonly="readonly" />
                 @endif
+                <p class="text-neutral-content text-xs">
+                    <x-icon class="fa-regular fa-circle-info" />
+                    {!! __('campaigns/vanity.forever', ['docs' => '<a href="https://docs.kanka.io/en/latest/features/campaigns/vanity-url.html" class="text-link">' . __('general.learn-more') . '</a>']) !!}
+                </p>
             @endif
         </x-forms.field>
     </x-grid>

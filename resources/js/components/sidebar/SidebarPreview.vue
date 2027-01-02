@@ -5,31 +5,31 @@
             <span>{{ i18n.previewHideInaccessible.replace(':role', roleName) }}</span>
         </label>
 
-        <div class="rounded-lg bg-sidebar text-white/90 p-3 flex flex-col gap-0.5 text-sm max-h-[28rem] overflow-y-auto">
-            <p v-if="!previewItems.length" class="text-xs text-white/60 text-center py-6 mb-0">
+        <div class="rounded-lg bg-sidebar text-sidebar-content border border-base-300 p-3 flex flex-col gap-0.5 text-sm max-h-[28rem] overflow-y-auto">
+            <p v-if="!previewItems.length" class="text-xs opacity-60 text-center py-6 mb-0">
                 {{ i18n.previewEmpty }}
             </p>
             <template v-for="item in previewItems" :key="item.id">
                 <div v-if="item.children" class="pt-3 first:pt-1">
-                    <div class="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-white/60 truncate">
+                    <div class="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider opacity-65 truncate">
                         {{ item.label }}
                     </div>
                     <ul class="list-none p-0 m-0 flex flex-col gap-0.5">
                         <li
                             v-for="child in item.children"
                             :key="child.id"
-                            class="px-2 py-1.5 flex items-center gap-2 rounded text-sm text-white/90"
+                            class="px-2 py-1.5 flex items-center gap-2 rounded text-sm"
                         >
                             <span class="w-5 text-center shrink-0">
-                                <i class="shrink-0 text-sm" :class="child.icon" aria-hidden="true"></i>
+                                <i class="shrink-0 text-sm opacity-70" :class="child.icon" aria-hidden="true"></i>
                             </span>
                             <span class="truncate">{{ child.label }}</span>
                         </li>
                     </ul>
                 </div>
-                <div v-else class="px-2 py-1.5 flex items-center gap-2 rounded text-sm text-white/90">
+                <div v-else class="px-2 py-1.5 flex items-center gap-2 rounded text-sm">
                     <span class="w-5 text-center shrink-0">
-                        <i class="shrink-0 text-sm" :class="item.icon" aria-hidden="true"></i>
+                        <i class="shrink-0 text-sm opacity-70" :class="item.icon" aria-hidden="true"></i>
                     </span>
                     <span class="truncate">{{ item.label }}</span>
                 </div>
