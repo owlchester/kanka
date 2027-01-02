@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\ReplicationSwitcher;
 use App\Jobs\Emails\MailSettingsChangeJob;
 use App\Models\Campaign;
 use App\Models\User;
@@ -7,6 +8,7 @@ use App\Services\StarterService;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\URL;
+use Laravel\Passport\ClientRepository;
 
 beforeEach(function (): void {
     config([
@@ -237,4 +239,87 @@ it('respects remember flag from sso exchange', function (): void {
     $this->withSession(['sso_state' => 'state-no-remember'])
         ->get('/auth/callback?code=code-2&state=state-no-remember')
         ->assertCookieMissing($recallerName);
+});
+
+it('redirects back to oauth authorize after sso login for unauthenticated users', function (): void {
+    $this->withoutMiddleware(ReplicationSwitcher::class);
+
+    $user = User::factory()->create();
+
+    $client = app(ClientRepository::class)->createAuthorizationCodeGrantClient(
+        name: 'Test OAuth App',
+        redirectUris: ['https://app.example/callback'],
+        confidential: false,
+        enableDeviceFlow: false,
+    );
+
+    $codeChallenge = rtrim(strtr(base64_encode(hash('sha256', 'test-verifier', true)), '+/', '-_'), '=');
+    $authorizeUrl = route('passport.authorizations.authorize', [
+        'client_id' => $client->id,
+        'code_challenge' => $codeChallenge,
+        'code_challenge_method' => 'S256',
+        'redirect_uri' => 'https://app.example/callback',
+        'response_type' => 'code',
+        'scope' => '',
+    ]);
+
+    // Step 1: Guest visits /oauth/authorize (even with a stale login_redirect in session)
+    $this->withSession(['login_redirect' => '/w/stale-world'])
+        ->get($authorizeUrl)
+        ->assertRedirect(route('login'));
+
+    expect(session('url.intended'))->toBe($authorizeUrl)
+        ->and(session()->has('login_redirect'))->toBeFalse();
+
+    // Step 2: /login redirects to SSO provider while preserving url.intended
+    $loginResponse = $this->get(route('login'));
+    $loginResponse->assertRedirect();
+    parse_str((string) parse_url((string) $loginResponse->headers->get('Location'), PHP_URL_QUERY), $query);
+    $state = (string) ($query['state'] ?? '');
+
+    expect($state)->not->toBeEmpty()
+        ->and(session('url.intended'))->toBe($authorizeUrl);
+
+    // Step 3: SSO callback authenticates user and redirects back to /oauth/authorize
+    Http::fake([
+        'http://auth.kanka.test:8093/api/sso/exchange' => Http::response([
+            'user_id' => $user->id,
+            'two_factor_verified' => true,
+            'is_new_user' => false,
+            'authenticated_at' => now()->timestamp,
+        ], 200),
+    ]);
+
+    $this->get('/auth/callback?code=oauth-code&state=' . $state)
+        ->assertRedirect($authorizeUrl);
+
+    $this->assertAuthenticatedAs($user);
+    expect(session()->has('url.intended'))->toBeFalse();
+
+    // Step 4: Following the redirect renders the OAuth authorization screen
+    $this->get($authorizeUrl)
+        ->assertOk()
+        ->assertViewIs('vendor.passport.authorize')
+        ->assertSee('Test OAuth App');
+});
+
+it('ignores unsafe external url.intended on sso callback', function (): void {
+    $user = User::factory()->create();
+
+    Http::fake([
+        'http://auth.kanka.test:8093/api/sso/exchange' => Http::response([
+            'user_id' => $user->id,
+            'two_factor_verified' => true,
+            'is_new_user' => false,
+            'authenticated_at' => now()->timestamp,
+        ], 200),
+    ]);
+
+    $this->withSession([
+        'sso_state' => 'valid-state',
+        'url.intended' => 'https://evil.example/phish',
+    ])->get('/auth/callback?code=ok-code&state=valid-state')
+        ->assertRedirect(route('home'));
+
+    $this->assertAuthenticatedAs($user);
 });

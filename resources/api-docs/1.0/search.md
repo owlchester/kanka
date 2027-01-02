@@ -17,11 +17,14 @@ A search API is available at the following endpoint.
         "data": [
             {
                 "id": 5,
-                "entity_id": 1,
+                "child_id": 1,
+                "child_type": "App\Models\Character",
                 "name": "Tyrion Lannister",
                 "image": "{url}",
                 "image_thumb": "{url}",
-                "type": "character",
+                "type": "NCP",
+                "type_id": 1,
+                "entity_type": "character",
                 "tooltip": "Lorem Ipsum",
                 "url": "{url}",
                 "is_private": false,
