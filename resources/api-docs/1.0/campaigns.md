@@ -143,7 +143,7 @@ Update a campaign that the authenticated user can manage.
 | :- | :- | :- |
 | PUT/PATCH | `{{version}}/campaigns/{campaign.id}` | Default |
 
-The API updates the `name`, `locale`, `description`, and `excerpt` fields. The response contains the updated campaign resource.
+The API updates the `name`, `locale`, `description`, `excerpt`, and `visibility_id` fields (updating `visibility_id` requires campaign visibility permissions). The response contains the updated campaign resource.
 
 <a name="delete-campaign"></a>
 ## Delete a Campaign

@@ -125,3 +125,11 @@ To delete an entity-ability, use the following endpoint.
 ### Results
 
 > {success} Code 200 with JSON.
+
+## Ability Charges & Import
+
+| Method | URI | Description |
+| :- | :- | :- |
+| POST | `entities/{entity.id}/entity_abilities/{entity_ability.id}/use` | Update used charges (`used`: integer >= 0) |
+| POST | `entities/{entity.id}/entity_abilities/reset` | Reset charges for all abilities on the entity |
+| POST | `entities/{entity.id}/entity_abilities/import` | Import race abilities onto a character entity |

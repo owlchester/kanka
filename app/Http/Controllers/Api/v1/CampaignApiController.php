@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\v1;
 
+use App\Enums\CampaignVisibility;
 use App\Http\Requests\StoreCampaign as Request;
 use App\Http\Resources\CampaignResource;
 use App\Models\Campaign;
@@ -52,7 +53,19 @@ class CampaignApiController extends ApiController
     public function update(Request $request, Campaign $campaign)
     {
         $this->authorize('update', $campaign);
-        $campaign->update($request->only(['name', 'locale']));
+
+        $data = $request->only(['name', 'locale']);
+        if ($request->filled('visibility_id')) {
+            $this->authorize('visibility', $campaign);
+            if ((int) $request->input('visibility_id') === CampaignVisibility::unlisted->value && ! $campaign->premium()) {
+                return response()->json([
+                    'message' => __('campaigns/visibilities.helpers.premium'),
+                ], 403);
+            }
+            $data['visibility_id'] = $request->input('visibility_id');
+        }
+
+        $campaign->update($data);
 
         $descriptionData = $request->only(['description', 'excerpt']);
         if (! empty($descriptionData)) {

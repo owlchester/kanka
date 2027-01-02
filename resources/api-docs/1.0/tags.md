@@ -159,3 +159,10 @@ To delete a tag, use the following endpoint.
 ### Results
 
 > {success} Code 200 with JSON.
+
+## Tag Transfers
+
+| Method | URI | Description |
+| :- | :- | :- |
+| POST | `tags/{tag.id}/transfer` | Transfer all tagged entities from this tag to `tag_id` |
+| POST | `tags/{tag.id}/transfer-posts` | Transfer all tagged posts from this tag to `tag_id` |

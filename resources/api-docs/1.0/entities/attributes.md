@@ -231,3 +231,23 @@ To PUT properties, use the following endpoint, keep in mind that any other prope
 ### Results
 
 > {success} Code 200 with JSON body of the all of the entity's properties.
+
+
+<a name="apply-attribute-template"></a>
+## Apply Attribute Template
+
+To apply an attribute template (property kit) to an entity, use the following endpoint.
+
+| Method | URI | Headers |
+| :- | :- | :- |
+| POST | `entities/{entity.id}/attribute-template` | Default |
+
+### Body
+
+| Parameter | Type | Detail |
+| :- | :- | :- |
+| `template_id` | `integer\|string` (Required) | The attribute template ID to apply |
+
+### Results
+
+> {success} Code 200 with JSON body containing the updated list of attributes on the entity.

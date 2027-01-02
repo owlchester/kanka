@@ -8,6 +8,9 @@ use App\Models\Ability;
 use App\Models\Campaign;
 use App\Models\Entity;
 use App\Models\EntityAbility;
+use App\Services\Abilities\ChargeService;
+use App\Services\Abilities\ImportService;
+use Exception;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -15,6 +18,11 @@ use Illuminate\Support\Collection;
 
 class EntityAbilityApiController extends ApiController
 {
+    public function __construct(
+        protected ChargeService $chargeService,
+        protected ImportService $importService,
+    ) {}
+
     /**
      * @return AnonymousResourceCollection
      *
@@ -102,5 +110,70 @@ class EntityAbilityApiController extends ApiController
         $entityAbility->delete();
 
         return response()->json(null, 204);
+    }
+
+    public function useCharges(
+        \Illuminate\Http\Request $request,
+        Campaign $campaign,
+        Entity $entity,
+        EntityAbility $entityAbility
+    ): JsonResponse {
+        $this->authorize('access', $campaign);
+        $this->ensureBelongsTo($entity->campaign_id, $campaign->id);
+        $this->ensureBelongsTo($entityAbility->entity_id, $entity->id);
+        $this->authorize('update', $entity);
+
+        $validated = $request->validate([
+            'used' => 'required|integer|min:0',
+        ]);
+
+        $success = $this->chargeService
+            ->entity($entity)
+            ->ability($entityAbility)
+            ->use((int) $validated['used']);
+
+        return response()->json([
+            'success' => $success,
+            'data' => new Resource($entityAbility->refresh()),
+        ]);
+    }
+
+    public function resetCharges(Campaign $campaign, Entity $entity): JsonResponse
+    {
+        $this->authorize('access', $campaign);
+        $this->ensureBelongsTo($entity->campaign_id, $campaign->id);
+        $this->authorize('update', $entity);
+
+        $this->chargeService
+            ->entity($entity)
+            ->reset();
+
+        return response()->json([
+            'success' => true,
+            'message' => __('entities/abilities.recharge.success'),
+        ]);
+    }
+
+    public function import(Campaign $campaign, Entity $entity): JsonResponse
+    {
+        $this->authorize('access', $campaign);
+        $this->ensureBelongsTo($entity->campaign_id, $campaign->id);
+        $this->authorize('update', $entity);
+
+        try {
+            $count = $this->importService
+                ->entity($entity)
+                ->import();
+
+            return response()->json([
+                'success' => true,
+                'count' => $count,
+                'message' => trans_choice('entities/abilities.import.success', $count, ['count' => $count]),
+            ]);
+        } catch (Exception $e) {
+            return response()->json([
+                'message' => __('entities/abilities.import.errors.' . $e->getMessage()),
+            ], 422);
+        }
     }
 }

@@ -155,3 +155,14 @@ To delete a event, use the following endpoint.
 ### Results
 
 > {success} Code 200 with JSON.
+
+## Event Participants & Groups
+
+| Method | URI | Description |
+| :- | :- | :- |
+| GET | `events/{event.id}/participants` | Get all participants and groups for an event |
+| POST | `events/{event.id}/participants` | Add a participant (`entity_id`, optional `group_id`, `role`) |
+| PUT | `events/{event.id}/participants` | Replace/sync full participant and group state |
+| DELETE | `events/{event.id}/participants/{participant.id}` | Remove a participant |
+| POST | `events/{event.id}/groups` | Create a participant group (`name`) |
+| DELETE | `events/{event.id}/groups/{group.id}` | Delete a participant group (unassigns members) |

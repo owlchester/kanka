@@ -22,6 +22,13 @@ class CampaignUserRoleResource extends EntityChild
             'id' => $model->id,
             'name' => $model->name,
             'is_admin' => $model->isAdmin(),
+            'is_public' => $model->isPublic(),
+            'permissions' => $this->whenLoaded('rolePermissions', fn () => $model->rolePermissions->map(fn ($permission) => [
+                'id' => $permission->id,
+                'entity_type_id' => $permission->entity_type_id,
+                'action' => $permission->action,
+                'access' => (bool) $permission->access,
+            ])->values()),
         ];
     }
 }

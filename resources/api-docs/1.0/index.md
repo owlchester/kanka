@@ -17,14 +17,20 @@
 - ## Campaigns
   - [Campaigns](/api-docs/{{version}}/campaigns)
   - [Campaign Members](/api-docs/{{version}}/campaigns/members)
+  - [Campaign Invites](/api-docs/{{version}}/campaigns/invites)
   - [Campaign Roles](/api-docs/{{version}}/campaigns/roles)
+  - [Campaign Defaults](/api-docs/{{version}}/campaigns/defaults)
   - [Default Thumbnails](/api-docs/{{version}}/campaigns/default-thumbnails)
   - [Campaign Styles](/api-docs/{{version}}/campaigns/styles)
+  - [Dashboards](/api-docs/{{version}}/campaigns/dashboards)
   - [Dashboard Widgets](/api-docs/{{version}}/campaigns/dashboard-widgets)
   - [Gallery](/api-docs/{{version}}/campaigns/images)
   - [Categories](/api-docs/{{version}}/campaigns/categories)
   - [Statuses](/api-docs/{{version}}/campaigns/statuses)
   - [Campaign Applications](/api-docs/{{version}}/campaigns/applications)
+  - [Webhooks](/api-docs/{{version}}/campaigns/webhooks)
+  - [Plugins](/api-docs/{{version}}/campaigns/plugins)
+  - [Exports & Imports](/api-docs/{{version}}/campaigns/exports)
 
 - ## Core Objects
   - [Entities](/api-docs/{{version}}/entities)
@@ -53,11 +59,13 @@
   - [Conversations](/api-docs/{{version}}/conversations)
   - [Dice Rolls](/api-docs/{{version}}/dice-rolls)
   - [Property Kits](/api-docs/{{version}}/attribute-templates)
+  - [Whiteboards](/api-docs/{{version}}/whiteboards)
 
 - ## Entities
   - [Abilities](/api-docs/{{version}}/entities/entity-abilities)
   - [Properties](/api-docs/{{version}}/entities/attributes)
   - [Assets](/api-docs/{{version}}/entities/entity-assets)
+  - [Bulk Operations](/api-docs/{{version}}/entities/bulk)
   - [Image](/api-docs/{{version}}/entities/entity-image)
   - [Inventory](/api-docs/{{version}}/entities/entity-inventory)
   - [Mentions](/api-docs/{{version}}/entities/entity-mentions)

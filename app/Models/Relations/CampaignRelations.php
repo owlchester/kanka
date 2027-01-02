@@ -55,6 +55,7 @@ use App\Models\Tag;
 use App\Models\Timeline;
 use App\Models\User;
 use App\Models\Webhook;
+use App\Models\Whiteboard;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -330,6 +331,14 @@ trait CampaignRelations
     public function creatures(): HasMany
     {
         return $this->hasMany(Creature::class);
+    }
+
+    /**
+     * @return HasMany<Whiteboard, $this>
+     */
+    public function whiteboards(): HasMany
+    {
+        return $this->hasMany(Whiteboard::class);
     }
 
     public function images(): HasMany|Image
